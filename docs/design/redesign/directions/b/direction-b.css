@@ -58,7 +58,7 @@
   --bg-sidebar: #FFFFFF; --sidebar-active-bg: rgba(99,68,224,0.07);
   --grid-line: rgba(0,0,0,0.07); --chart-label: #8891A5;
   --flow-from-o: 0.20; --flow-to-o: 0.70;
-  --toggle-off: rgba(0,0,0,0.12);
+  --toggle-off: rgba(0,0,0,0.20);
 }
 
 /* ——— BASE ——— */
