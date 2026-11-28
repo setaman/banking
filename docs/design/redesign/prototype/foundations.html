@@ -7,342 +7,266 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="banking.css">
 <style>
-  .fs-wrap { max-width: 1200px; margin: 0 auto; padding: 32px; }
+  .fs { max-width: 1200px; margin: 0 auto; padding: 32px; }
   .fs-section { margin-bottom: 48px; }
   .fs-h1 { font: 700 36px/1.1 var(--bk-font-display); letter-spacing: -0.02em; margin-bottom: 32px; }
-  .fs-h2 { font: 700 24px/1.2 var(--bk-font-display); letter-spacing: -0.02em; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--bk-border); }
-  .fs-h3 { font: 600 14px/1.3 var(--bk-font-display); margin-bottom: 12px; color: var(--bk-text-secondary); }
+  .fs-h2 { font: 700 20px/1.2 var(--bk-font-display); letter-spacing: -0.02em; margin-bottom: 16px; }
+  .fs-h3 { font: 600 14px/1.3 var(--bk-font-display); margin-bottom: 12px; color: var(--bk-text-secondary); margin-top: 24px; }
   .fs-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
   .fs-swatch { width: 100px; }
   .fs-swatch-box { width: 100px; height: 56px; border-radius: 8px; border: 1px solid var(--bk-border); margin-bottom: 4px; }
-  .fs-swatch-label { font-size: 11px; color: var(--bk-text-secondary); line-height: 1.3; }
-  .fs-swatch-hex { font-size: 11px; color: var(--bk-text-muted); font-variant-numeric: tabular-nums; }
+  .fs-label { font-size: 11px; color: var(--bk-text-secondary); line-height: 1.3; }
   .fs-type-row { margin-bottom: 16px; }
   .fs-type-meta { font-size: 11px; color: var(--bk-text-muted); margin-bottom: 2px; }
   .fs-spacing-bar { height: 12px; background: var(--bk-primary-fill); border-radius: 2px; margin-bottom: 2px; }
   .fs-radius-box { background: var(--bk-panel); border: 1px solid var(--bk-border); width: 80px; height: 48px; }
-  .fs-component-card { background: var(--bk-panel); border: 1px solid var(--bk-border); border-radius: 12px; padding: 20px; }
+  .fs-panel { background: var(--bk-panel); border: 1px solid var(--bk-border); border-radius: 12px; padding: 20px; }
   .fs-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
   .fs-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-  .fs-inline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .fs-cat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
   .fs-cat-dot { width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0; }
+  .fs-demo-bg { background: var(--bk-ground); border: 1px solid var(--bk-border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
 </style>
 </head>
 <body>
 <div class="bk">
-<div class="fs-wrap">
+<div class="fs">
 
-<h1 class="fs-h1">BanKing Design System — Vivid</h1>
+<h1 class="fs-h1">BanKing Design System</h1>
 
-<!-- ═══ COLOUR: SURFACES ═══ -->
+<!-- SURFACES -->
 <div class="fs-section">
 <h2 class="fs-h2">Surfaces</h2>
 <div class="fs-row">
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#0C0E16"></div><div class="fs-swatch-label">--bk-ground</div><div class="fs-swatch-hex">#0C0E16</div></div>
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#161822"></div><div class="fs-swatch-label">--bk-panel</div><div class="fs-swatch-hex">#161822</div></div>
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#1E2030"></div><div class="fs-swatch-label">--bk-panel-alt</div><div class="fs-swatch-hex">#1E2030</div></div>
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#1E2236"></div><div class="fs-swatch-label">--bk-floating</div><div class="fs-swatch-hex">#1E2236</div></div>
-</div>
-</div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-ground)"></div><div class="fs-label">--bk-ground</div></div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-panel)"></div><div class="fs-label">--bk-panel</div></div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-panel-alt)"></div><div class="fs-label">--bk-panel-alt</div></div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-floating)"></div><div class="fs-label">--bk-floating</div></div>
+</div></div>
 
-<!-- ═══ COLOUR: TEXT ═══ -->
+<!-- TEXT -->
 <div class="fs-section">
 <h2 class="fs-h2">Text</h2>
 <div class="fs-row">
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#EDEFF5"></div><div class="fs-swatch-label">--bk-text</div><div class="fs-swatch-hex">#EDEFF5</div></div>
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#8891A5"></div><div class="fs-swatch-label">--bk-text-secondary</div><div class="fs-swatch-hex">#8891A5</div></div>
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#6B7580"></div><div class="fs-swatch-label">--bk-text-muted</div><div class="fs-swatch-hex">#6B7580</div></div>
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#565E75"></div><div class="fs-swatch-label">--bk-text-faint</div><div class="fs-swatch-hex">#565E75</div></div>
-</div>
-</div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-text)"></div><div class="fs-label">--bk-text</div></div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-text-secondary)"></div><div class="fs-label">--bk-text-secondary</div></div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-text-muted)"></div><div class="fs-label">--bk-text-muted</div></div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-text-faint)"></div><div class="fs-label">--bk-text-faint</div></div>
+</div></div>
 
-<!-- ═══ COLOUR: PRIMARY ═══ -->
+<!-- PRIMARY -->
 <div class="fs-section">
 <h2 class="fs-h2">Primary accent</h2>
 <div class="fs-row">
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#9B85FD"></div><div class="fs-swatch-label">--bk-primary (text)</div><div class="fs-swatch-hex">#9B85FD</div></div>
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#7C5CFC"></div><div class="fs-swatch-label">--bk-primary-fill</div><div class="fs-swatch-hex">#7C5CFC</div></div>
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#6B4AEB"></div><div class="fs-swatch-label">--bk-primary-hover</div><div class="fs-swatch-hex">#6B4AEB</div></div>
-</div>
-</div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-primary)"></div><div class="fs-label">--bk-primary</div></div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-primary-fill)"></div><div class="fs-label">--bk-primary-fill</div></div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-primary-hover)"></div><div class="fs-label">--bk-primary-hover</div></div>
+</div></div>
 
-<!-- ═══ COLOUR: SEMANTIC ═══ -->
+<!-- SEMANTIC -->
 <div class="fs-section">
 <h2 class="fs-h2">Semantic</h2>
 <div class="fs-row">
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#34D399"></div><div class="fs-swatch-label">--bk-positive</div><div class="fs-swatch-hex">#34D399</div></div>
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#F87171"></div><div class="fs-swatch-label">--bk-negative</div><div class="fs-swatch-hex">#F87171</div></div>
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#FBBF24"></div><div class="fs-swatch-label">--bk-warning</div><div class="fs-swatch-hex">#FBBF24</div></div>
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#60A5FA"></div><div class="fs-swatch-label">--bk-info</div><div class="fs-swatch-hex">#60A5FA</div></div>
-  <div class="fs-swatch"><div class="fs-swatch-box" style="background:#EF4444"></div><div class="fs-swatch-label">--bk-destructive</div><div class="fs-swatch-hex">#EF4444</div></div>
-</div>
-</div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-positive)"></div><div class="fs-label">--bk-positive</div></div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-negative)"></div><div class="fs-label">--bk-negative</div></div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-warning)"></div><div class="fs-label">--bk-warning</div></div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-info)"></div><div class="fs-label">--bk-info</div></div>
+  <div class="fs-swatch"><div class="fs-swatch-box" style="background:var(--bk-destructive)"></div><div class="fs-label">--bk-destructive</div></div>
+</div></div>
 
-<!-- ═══ COLOUR: CATEGORIES ═══ -->
+<!-- CATEGORIES -->
 <div class="fs-section">
 <h2 class="fs-h2">Category palette</h2>
 <div class="fs-grid-3">
   <div>
-    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:#06B6D4"></div> <strong>1 Groceries</strong> <span style="color:var(--bk-text-muted)">#06B6D4</span></div>
-    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:#EF4444"></div> <strong>2 Rent</strong> <span style="color:var(--bk-text-muted)">#EF4444</span></div>
-    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:#FBBF24"></div> <strong>3 Bills</strong> <span style="color:var(--bk-text-muted)">#FBBF24</span></div>
-    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:#EC4899"></div> <strong>4 Shopping</strong> <span style="color:var(--bk-text-muted)">#EC4899</span></div>
+    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:var(--bk-cat-1)"></div> <strong>1 Groceries</strong></div>
+    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:var(--bk-cat-2)"></div> <strong>2 Rent</strong></div>
+    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:var(--bk-cat-3)"></div> <strong>3 Bills</strong></div>
+    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:var(--bk-cat-4)"></div> <strong>4 Shopping</strong></div>
+  </div><div>
+    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:var(--bk-cat-5)"></div> <strong>5 Dining</strong></div>
+    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:var(--bk-cat-6)"></div> <strong>6 Transport</strong></div>
+    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:var(--bk-cat-7)"></div> <strong>7 Entertainment</strong></div>
+    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:var(--bk-cat-8)"></div> <strong>8 Healthcare</strong></div>
+  </div><div>
+    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:var(--bk-cat-9)"></div> <strong>9 Travel</strong></div>
+    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:var(--bk-cat-10)"></div> <strong>10 Subscriptions</strong></div>
+    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:var(--bk-cat-other)"></div> <strong>Other</strong></div>
+    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:var(--bk-cat-income)"></div> <strong>Income</strong></div>
   </div>
-  <div>
-    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:#8B5CF6"></div> <strong>5 Dining</strong> <span style="color:var(--bk-text-muted)">#8B5CF6</span></div>
-    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:#22C55E"></div> <strong>6 Transport</strong> <span style="color:var(--bk-text-muted)">#22C55E</span></div>
-    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:#F97316"></div> <strong>7 Entertainment</strong> <span style="color:var(--bk-text-muted)">#F97316</span></div>
-    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:#3B82F6"></div> <strong>8 Healthcare</strong> <span style="color:var(--bk-text-muted)">#3B82F6</span></div>
-  </div>
-  <div>
-    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:#84CC16"></div> <strong>9 Travel</strong> <span style="color:var(--bk-text-muted)">#84CC16</span></div>
-    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:#D4A56E"></div> <strong>10 Subscriptions</strong> <span style="color:var(--bk-text-muted)">#D4A56E</span></div>
-    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:#78716C"></div> <strong>-- Other</strong> <span style="color:var(--bk-text-muted)">#78716C</span></div>
-    <div class="fs-cat-row"><div class="fs-cat-dot" style="background:#34D399"></div> <strong>-- Income</strong> <span style="color:var(--bk-text-muted)">#34D399</span></div>
-  </div>
-</div>
-</div>
+</div></div>
 
-<!-- ═══ TYPE SCALE ═══ -->
+<!-- TYPE SCALE -->
 <div class="fs-section">
 <h2 class="fs-h2">Type scale</h2>
-<div class="fs-type-row"><div class="fs-type-meta">hero — Sora 700 56px</div><div style="font:700 56px/1.05 var(--bk-font-display);letter-spacing:-0.03em">24.198<span style="font-size:0.72em;font-weight:400;opacity:0.6">,06 €</span></div></div>
-<div class="fs-type-row"><div class="fs-type-meta">stat — Sora 600 28px</div><div style="font:600 28px/1.15 var(--bk-font-display);letter-spacing:-0.02em">+4.263<span style="font-size:0.72em;font-weight:400;opacity:0.6">,89 €</span></div></div>
-<div class="fs-type-row"><div class="fs-type-meta">title — Sora 700 24px</div><div style="font:700 24px/1.2 var(--bk-font-display);letter-spacing:-0.02em">Dashboard</div></div>
-<div class="fs-type-row"><div class="fs-type-meta">subhead — Sora 600 14px</div><div style="font:600 14px/1.3 var(--bk-font-display)">Balance history</div></div>
-<div class="fs-type-row"><div class="fs-type-meta">body — DM Sans 400 14px</div><div style="font:400 14px/1.5 var(--bk-font-body)">Where your income went in November 2026</div></div>
-<div class="fs-type-row"><div class="fs-type-meta">small — DM Sans 500 13px</div><div style="font:500 13px/1.4 var(--bk-font-body)">Girokonto 11.698,06 €</div></div>
-<div class="fs-type-row"><div class="fs-type-meta">caption — DM Sans 400 12px</div><div style="font:400 12px/1.4 var(--bk-font-body);color:var(--bk-text-secondary)">Avg monthly income</div></div>
-<div class="fs-type-row"><div class="fs-type-meta">chart — DM Sans 400 11px</div><div style="font:400 11px/1.3 var(--bk-font-body);color:var(--bk-text-muted)">Jun Jul Aug Sep Oct Nov</div></div>
+<div class="fs-type-row"><div class="fs-type-meta">hero - Sora 700 56px</div><div style="font:700 56px/1.05 var(--bk-font-display);letter-spacing:-0.03em">24.198<span class="bk-frac">,06 €</span></div></div>
+<div class="fs-type-row"><div class="fs-type-meta">stat - Sora 600 28px</div><div style="font:600 28px/1.15 var(--bk-font-display);letter-spacing:-0.02em">+4.263<span class="bk-frac">,89 €</span></div></div>
+<div class="fs-type-row"><div class="fs-type-meta">title - Sora 700 24px</div><div style="font:700 24px/1.2 var(--bk-font-display);letter-spacing:-0.02em">Dashboard</div></div>
+<div class="fs-type-row"><div class="fs-type-meta">subhead - Sora 600 14px</div><div style="font:600 14px/1.3 var(--bk-font-display)">Balance history</div></div>
+<div class="fs-type-row"><div class="fs-type-meta">body - DM Sans 400 14px</div><div style="font:400 14px/1.5 var(--bk-font-body)">Where your income went in November 2026</div></div>
+<div class="fs-type-row"><div class="fs-type-meta">small - DM Sans 500 13px</div><div style="font:500 13px/1.4 var(--bk-font-body)">Girokonto 11.698,06 €</div></div>
+<div class="fs-type-row"><div class="fs-type-meta">caption - DM Sans 400 12px</div><div style="font:400 12px/1.4 var(--bk-font-body);color:var(--bk-text-secondary)">Avg monthly income</div></div>
+<div class="fs-type-row"><div class="fs-type-meta">chart - DM Sans 400 11px</div><div style="font:400 11px/1.3 var(--bk-font-body);color:var(--bk-text-muted)">Jun  Jul  Aug  Sep  Oct  Nov</div></div>
 </div>
 
-<!-- ═══ SPACING ═══ -->
+<!-- SPACING -->
 <div class="fs-section">
-<h2 class="fs-h2">Spacing (4px grid)</h2>
+<h2 class="fs-h2">Spacing</h2>
 <div style="display:flex;flex-direction:column;gap:4px;max-width:500px">
-  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:4px"></div><span class="fs-swatch-label">4px</span></div>
-  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:8px"></div><span class="fs-swatch-label">8px</span></div>
-  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:12px"></div><span class="fs-swatch-label">12px</span></div>
-  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:16px"></div><span class="fs-swatch-label">16px — grid gap</span></div>
-  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:20px"></div><span class="fs-swatch-label">20px — card padding</span></div>
-  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:24px"></div><span class="fs-swatch-label">24px — page padding top/bottom</span></div>
-  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:32px"></div><span class="fs-swatch-label">32px — page padding sides</span></div>
-  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:40px"></div><span class="fs-swatch-label">40px</span></div>
-  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:48px"></div><span class="fs-swatch-label">48px</span></div>
-  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:64px"></div><span class="fs-swatch-label">64px</span></div>
-</div>
-</div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:4px"></div><span class="fs-label">4</span></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:8px"></div><span class="fs-label">8</span></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:12px"></div><span class="fs-label">12</span></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:16px"></div><span class="fs-label">16 grid gap</span></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:20px"></div><span class="fs-label">20 card padding</span></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:24px"></div><span class="fs-label">24</span></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:32px"></div><span class="fs-label">32 page sides</span></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:48px"></div><span class="fs-label">48</span></div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="fs-spacing-bar" style="width:64px"></div><span class="fs-label">64</span></div>
+</div></div>
 
-<!-- ═══ RADIUS ═══ -->
+<!-- RADIUS + ELEVATION -->
 <div class="fs-section">
-<h2 class="fs-h2">Radius</h2>
+<h2 class="fs-h2">Radius and elevation</h2>
 <div class="fs-row">
-  <div><div class="fs-radius-box" style="border-radius:8px"></div><div class="fs-swatch-label">8px — sm (buttons, inputs)</div></div>
-  <div><div class="fs-radius-box" style="border-radius:12px"></div><div class="fs-swatch-label">12px — md (cards, panels)</div></div>
-  <div><div class="fs-radius-box" style="border-radius:16px"></div><div class="fs-swatch-label">16px — lg (hero tile)</div></div>
-</div>
-</div>
+  <div><div class="fs-radius-box" style="border-radius:8px"></div><div class="fs-label">8px sm</div></div>
+  <div><div class="fs-radius-box" style="border-radius:12px"></div><div class="fs-label">12px md</div></div>
+  <div><div class="fs-radius-box" style="border-radius:16px"></div><div class="fs-label">16px lg</div></div>
+  <div style="width:16px"></div>
+  <div class="fs-panel" style="box-shadow:var(--bk-shadow-sm);width:120px;text-align:center"><div class="fs-label">sm</div></div>
+  <div class="fs-panel" style="box-shadow:var(--bk-shadow-md);width:120px;text-align:center"><div class="fs-label">md</div></div>
+  <div class="fs-panel" style="box-shadow:var(--bk-shadow-lg);width:120px;text-align:center"><div class="fs-label">lg</div></div>
+</div></div>
 
-<!-- ═══ ELEVATION ═══ -->
-<div class="fs-section">
-<h2 class="fs-h2">Elevation</h2>
-<div class="fs-row">
-  <div class="fs-component-card" style="box-shadow:var(--bk-shadow-sm);width:160px;text-align:center"><div class="fs-swatch-label">shadow-sm</div></div>
-  <div class="fs-component-card" style="box-shadow:var(--bk-shadow-md);width:160px;text-align:center"><div class="fs-swatch-label">shadow-md</div></div>
-  <div class="fs-component-card" style="box-shadow:var(--bk-shadow-lg);width:160px;text-align:center"><div class="fs-swatch-label">shadow-lg</div></div>
-</div>
-</div>
-
-<!-- ═══ COMPONENTS ═══ -->
+<!-- COMPONENTS -->
 <div class="fs-section">
 <h2 class="fs-h2">Components</h2>
 
-<!-- Buttons -->
+<h3 class="fs-h3">Hero tile</h3>
+<div style="margin-bottom:16px">
+  <div class="bk-card bk-hero" style="max-width:600px"><div class="bk-hero-left"><span class="bk-hero-label">Total balance</span><div class="bk-hero-value">24.198<span class="bk-hero-cents">,06 €</span></div></div><div class="bk-hero-right"><svg width="240" height="80" viewBox="0 0 240 80"><path class="hero-area" d="M 0,70 L 48,58 L 96,48 L 144,38 L 192,26 L 240,10 L 240,80 L 0,80 Z"/><path class="hero-line" d="M 0,70 L 48,58 L 96,48 L 144,38 L 192,26 L 240,10"/><circle cx="240" cy="10" r="3" class="hero-dot"/></svg></div></div>
+</div>
+
+<h3 class="fs-h3">Section heading</h3>
+<div style="margin-bottom:16px"><div class="bk-section-head"><div class="bk-section-title">Monthly averages</div><div class="bk-section-meta">Jun to Nov 2026</div></div></div>
+
+<h3 class="fs-h3">Page header with actions</h3>
+<div class="fs-demo-bg">
+  <div class="bk-header" style="margin-bottom:0"><h1 class="bk-page-title">Dashboard</h1><button class="bk-filter-btn">All accounts <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="bk-period"><button class="bk-period-nav" aria-label="Previous"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><span class="bk-period-label">November 2026</span><button class="bk-period-nav" aria-label="Next"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button></div></div>
+</div>
+
+<h3 class="fs-h3">Stat tiles (sparkline, ring, ratio bar)</h3>
+<div style="display:flex;gap:16px;margin-bottom:16px;max-width:720px">
+  <div class="bk-card" style="flex:1"><div class="bk-stat-label">Income</div><div class="bk-stat-value bk-stat-value--income">+4.263<span class="bk-frac">,89 €</span></div><div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 15l-6-6-6 6"/></svg> +3.494,0 %</div><div class="bk-stat-visual"><svg width="170" height="48" viewBox="0 0 170 48"><path class="spark-area-income" d="M 0,34 L 34,25 L 68,43 L 102,20 L 136,25 L 170,5 L 170,48 L 0,48 Z"/><path class="spark-income" d="M 0,34 L 34,25 L 68,43 L 102,20 L 136,25 L 170,5"/></svg></div></div>
+  <div class="bk-card" style="flex:1"><div class="bk-stat-label">Savings rate</div><div class="bk-stat-value bk-stat-value--net">25,7<span class="bk-frac"> %</span></div><div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 15l-6-6-6 6"/></svg> +102,0 %</div><div class="bk-stat-visual bk-stat-visual--ring"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="ring-bg" stroke-width="5"/><circle cx="32" cy="32" r="26" class="ring-fg" stroke-width="5" stroke-dasharray="42 121.4" stroke-dashoffset="0" transform="rotate(-90, 32, 32)"/><text x="32" y="30" class="ring-val">25,7</text><text x="32" y="41" class="ring-unit">%</text></svg></div></div>
+  <div class="bk-card" style="flex:1"><div class="bk-stat-label">Expense-to-income</div><div class="bk-stat-value">74,3<span class="bk-frac"> %</span></div><div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg> -94,7 %</div><div class="bk-stat-visual"><svg width="170" height="48" viewBox="0 0 170 48"><rect x="0" y="20" width="170" height="8" rx="4" class="ratio-bg"/><rect x="0" y="20" width="126" height="8" rx="4" class="ratio-fill"/><line x1="126" y1="14" x2="126" y2="34" class="ratio-mark"/></svg></div></div>
+</div>
+
 <h3 class="fs-h3">Buttons</h3>
-<div class="fs-row" style="margin-bottom:24px">
-  <button class="bk-btn bk-btn--primary">Primary</button>
-  <button class="bk-btn bk-btn--secondary">Secondary</button>
-  <button class="bk-btn bk-btn--ghost">Ghost</button>
-  <button class="bk-btn bk-btn--destructive">Destructive</button>
-  <button class="bk-btn bk-btn--primary bk-btn--sm">Small</button>
-  <button class="bk-btn bk-btn--icon" aria-label="Icon button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"/></svg></button>
-</div>
+<div class="fs-row"><button class="bk-btn bk-btn--primary">Primary</button><button class="bk-btn bk-btn--secondary">Secondary</button><button class="bk-btn bk-btn--ghost">Ghost</button><button class="bk-btn bk-btn--destructive">Destructive</button><button class="bk-btn bk-btn--primary bk-btn--sm">Small</button><button class="bk-btn bk-btn--icon" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg></button></div>
 
-<!-- Inputs -->
-<h3 class="fs-h3">Inputs</h3>
-<div class="fs-grid-2" style="margin-bottom:24px">
-  <div class="bk-field"><label class="bk-field-label">Label</label><input class="bk-input" type="text" placeholder="Placeholder text"><div class="bk-field-help">Help text goes here</div></div>
-  <div class="bk-field"><label class="bk-field-label">With error</label><input class="bk-input" type="text" value="Invalid value"><div class="bk-field-error">This field is required</div></div>
+<h3 class="fs-h3">Inputs and textarea</h3>
+<div class="fs-grid-2" style="margin-bottom:16px">
+  <div class="bk-field"><label class="bk-field-label">Label</label><input class="bk-input" type="text" placeholder="Placeholder text"><div class="bk-field-help">Help text</div></div>
+  <div class="bk-field"><label class="bk-field-label">With error</label><input class="bk-input" type="text" value="Invalid"><div class="bk-field-error">Required</div></div>
 </div>
+<div style="max-width:580px;margin-bottom:16px"><div class="bk-field"><label class="bk-field-label">Textarea</label><textarea class="bk-textarea" placeholder="Description..."></textarea></div></div>
 
-<!-- Select -->
 <h3 class="fs-h3">Select</h3>
-<div style="margin-bottom:24px"><select class="bk-select"><option>All accounts</option><option>Girokonto</option><option>Tagesgeldkonto</option></select></div>
+<div style="margin-bottom:16px"><select class="bk-select"><option>All accounts</option><option>Girokonto</option></select></div>
 
-<!-- Checkbox & Switch -->
-<h3 class="fs-h3">Checkbox and switch</h3>
-<div class="fs-row" style="margin-bottom:24px;align-items:center">
+<h3 class="fs-h3">Checkbox, switch, slider</h3>
+<div class="fs-row" style="align-items:center;margin-bottom:8px">
   <label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type="checkbox" class="bk-checkbox"> Unchecked</label>
   <label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type="checkbox" class="bk-checkbox" checked> Checked</label>
   <div style="display:flex;align-items:center;gap:8px;font-size:14px"><button class="bk-switch" role="switch" aria-checked="false" aria-label="Off"></button> Off</div>
   <div style="display:flex;align-items:center;gap:8px;font-size:14px"><button class="bk-switch" role="switch" aria-checked="true" aria-label="On"></button> On</div>
 </div>
+<div style="max-width:300px;margin-bottom:16px"><input type="range" class="bk-slider" min="0" max="100" value="40"></div>
 
-<!-- Segmented -->
 <h3 class="fs-h3">Segmented control</h3>
-<div style="margin-bottom:24px"><div class="bk-segmented"><button class="bk-segmented-btn" aria-pressed="true">Month</button><button class="bk-segmented-btn" aria-pressed="false">Quarter</button><button class="bk-segmented-btn" aria-pressed="false">Year</button></div></div>
+<div style="margin-bottom:16px"><div class="bk-segmented"><button class="bk-segmented-btn" aria-pressed="true">Month</button><button class="bk-segmented-btn" aria-pressed="false">Quarter</button><button class="bk-segmented-btn" aria-pressed="false">Year</button></div></div>
 
-<!-- Badges -->
 <h3 class="fs-h3">Badges (status only)</h3>
-<div class="fs-row" style="margin-bottom:24px">
-  <span class="bk-badge bk-badge--muted">Muted</span>
-  <span class="bk-badge bk-badge--positive">Synced</span>
-  <span class="bk-badge bk-badge--negative">Error</span>
-  <span class="bk-badge bk-badge--warning">Demo</span>
-  <span class="bk-badge bk-badge--info">New</span>
-</div>
+<div class="fs-row"><span class="bk-badge bk-badge--muted">Muted</span><span class="bk-badge bk-badge--positive">Synced</span><span class="bk-badge bk-badge--negative">Error</span><span class="bk-badge bk-badge--warning">Demo</span><span class="bk-badge bk-badge--info">New</span></div>
 
-<!-- Toast -->
 <h3 class="fs-h3">Toast</h3>
-<div style="margin-bottom:24px"><div class="bk-toast" style="display:inline-flex"><svg class="bk-toast-icon bk-toast-icon--success" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span>Sync completed successfully.</span></div></div>
+<div style="margin-bottom:16px"><div class="bk-toast" style="display:inline-flex"><svg class="bk-toast-icon bk-toast-icon--success" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> <span>Sync completed successfully.</span></div></div>
 
-<!-- Empty states -->
-<h3 class="fs-h3">Empty state (panel-level)</h3>
-<div class="fs-component-card" style="margin-bottom:24px">
-  <div class="bk-empty-panel">
-    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--bk-text-faint);margin-bottom:12px"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-    <div class="bk-empty-panel-title">No data for this period</div>
-    <div class="bk-empty-panel-desc">Try selecting a wider date range.</div>
-  </div>
-</div>
+<h3 class="fs-h3">Popover / menu</h3>
+<div style="margin-bottom:16px"><div class="bk-popover" style="display:inline-block"><div class="bk-menu-item">Settings</div><div class="bk-menu-item">Sync history</div><div class="bk-menu-sep"></div><div class="bk-menu-item" style="color:var(--bk-destructive)">Sign out</div></div></div>
 
-<!-- Skeleton -->
-<h3 class="fs-h3">Skeleton loading</h3>
-<div class="fs-component-card" style="margin-bottom:24px;display:flex;flex-direction:column;gap:12px">
-  <div class="bk-skeleton bk-skeleton--hero"></div>
-  <div class="bk-skeleton bk-skeleton--stat"></div>
-  <div class="bk-skeleton bk-skeleton--text"></div>
-  <div class="bk-skeleton bk-skeleton--bar" style="width:80%"></div>
-  <div class="bk-skeleton bk-skeleton--bar" style="width:60%"></div>
-</div>
+<h3 class="fs-h3">Dialog</h3>
+<div style="margin-bottom:16px"><div class="bk-dialog" style="display:inline-block"><div class="bk-dialog-title">Confirm sync</div><div class="bk-dialog-desc">Fetch new transactions from your bank?</div><div class="bk-dialog-actions"><button class="bk-btn bk-btn--secondary bk-btn--sm">Cancel</button><button class="bk-btn bk-btn--primary bk-btn--sm">Sync now</button></div></div></div>
 
-<!-- Inline error -->
-<h3 class="fs-h3">Inline error</h3>
-<div style="margin-bottom:24px">
-  <div class="bk-inline-error">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-    <div class="bk-inline-error-body">
-      <div class="bk-inline-error-title">Sync failed</div>
-      <div class="bk-inline-error-desc">Could not connect to DKB. Check your credentials.</div>
-      <div class="bk-inline-error-actions"><button class="bk-btn bk-btn--secondary bk-btn--sm">Retry</button><button class="bk-btn bk-btn--ghost bk-btn--sm">Open settings</button></div>
-    </div>
-  </div>
-</div>
+<h3 class="fs-h3">Tooltip</h3>
+<div style="margin-bottom:16px"><div class="bk-tooltip" style="display:inline-block">November 2026: 3.167,05 €</div></div>
 
-<!-- Data table -->
+<h3 class="fs-h3">Key-value list</h3>
+<div class="fs-panel" style="max-width:400px;margin-bottom:16px"><div class="bk-kv-list"><div class="bk-kv-row"><span class="bk-kv-key">Transactions</span><span class="bk-kv-val">57</span></div><div class="bk-kv-row"><span class="bk-kv-key">Date range</span><span class="bk-kv-val">01 Nov - 30 Nov 2026</span></div><div class="bk-kv-row"><span class="bk-kv-key">Largest expense</span><span class="bk-kv-val">950,00 €</span></div></div></div>
+
 <h3 class="fs-h3">Data table</h3>
-<div class="fs-component-card" style="margin-bottom:24px;padding:0;overflow:hidden">
-  <table class="bk-table" style="width:100%">
-    <thead><tr><th>Date</th><th>Description</th><th>Category</th><th style="text-align:right">Amount</th></tr></thead>
-    <tbody>
-      <tr><td>28 Nov 2026</td><td><div class="bk-table-desc">REWE Markt</div><div class="bk-table-desc-sub">Groceries purchase</div></td><td><div class="bk-table-cat"><span class="bk-cat-marker" style="background:var(--bk-cat-1)"></span> Groceries</div></td><td class="bk-table-amount">-26,49 €</td></tr>
-      <tr><td>27 Nov 2026</td><td><div class="bk-table-desc">Gehalt November</div><div class="bk-table-desc-sub">Monthly salary</div></td><td><div class="bk-table-cat"><span class="bk-cat-marker" style="background:var(--bk-cat-income)"></span> Income</div></td><td class="bk-table-amount bk-table-amount--income">+4.164,00 €</td></tr>
-      <tr><td>25 Nov 2026</td><td><div class="bk-table-desc">Vonovia Miete</div><div class="bk-table-desc-sub">Monthly rent</div></td><td><div class="bk-table-cat"><span class="bk-cat-marker" style="background:var(--bk-cat-2)"></span> Rent</div></td><td class="bk-table-amount">-950,00 €</td></tr>
-    </tbody>
-  </table>
+<div class="fs-panel" style="margin-bottom:16px;padding:0;overflow:hidden">
+  <table class="bk-table" style="width:100%"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th style="text-align:right">Amount</th></tr></thead><tbody>
+    <tr><td>28 Nov 2026</td><td><div class="bk-table-desc">REWE Markt</div><div class="bk-table-desc-sub">Groceries</div></td><td><div class="bk-table-cat"><span class="bk-cat-marker" style="background:var(--bk-cat-1)"></span> Groceries</div></td><td class="bk-table-amount">-26,49 €</td></tr>
+    <tr><td>27 Nov 2026</td><td><div class="bk-table-desc">Gehalt</div><div class="bk-table-desc-sub">Salary</div></td><td><div class="bk-table-cat"><span class="bk-cat-marker" style="background:var(--bk-cat-income)"></span> Income</div></td><td class="bk-table-amount bk-table-amount--income">+4.164,00 €</td></tr>
+  </tbody></table>
   <div class="bk-table-pagination"><button class="bk-btn bk-btn--ghost bk-btn--sm">Previous</button><span>Page 1 of 6</span><button class="bk-btn bk-btn--ghost bk-btn--sm">Next</button></div>
 </div>
 
-<!-- Meter -->
+<h3 class="fs-h3">Empty states</h3>
+<div class="fs-grid-2">
+  <div class="fs-demo-bg"><div class="bk-empty-page"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7v10l9 5 9-5V7L12 2 3 7z"/><path d="M3 7l9 5 9-5"/><path d="M12 22V12"/></svg><div class="bk-empty-page-title">No data yet</div><div class="bk-empty-page-desc">Connect your bank or enable demo data.</div><div class="bk-empty-page-actions"><button class="bk-btn bk-btn--primary bk-btn--sm">Connect</button><button class="bk-btn bk-btn--secondary bk-btn--sm">Demo</button></div></div></div>
+  <div class="fs-panel"><div class="bk-empty-panel"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div class="bk-empty-panel-title">No data for this period</div><div class="bk-empty-panel-desc">Try a wider date range.</div></div></div>
+</div>
+
+<h3 class="fs-h3">Skeleton loading</h3>
+<div class="fs-panel" style="margin-bottom:16px"><div style="display:flex;flex-direction:column;gap:12px"><div class="bk-skeleton bk-skeleton--hero"></div><div class="bk-skeleton bk-skeleton--stat"></div><div class="bk-skeleton bk-skeleton--text"></div><div class="bk-skeleton bk-skeleton--bar" style="width:80%"></div></div></div>
+
+<h3 class="fs-h3">Inline error</h3>
+<div style="margin-bottom:16px"><div class="bk-inline-error"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><div class="bk-inline-error-body"><div class="bk-inline-error-title">Sync failed</div><div class="bk-inline-error-desc">Could not connect to DKB.</div><div class="bk-inline-error-actions"><button class="bk-btn bk-btn--secondary bk-btn--sm">Retry</button><button class="bk-btn bk-btn--ghost bk-btn--sm">Settings</button></div></div></div></div>
+
 <h3 class="fs-h3">Meter</h3>
-<div style="margin-bottom:24px;max-width:300px">
-  <div class="bk-meter"><div class="bk-meter-fill bk-meter-fill--positive" style="width:72%"></div></div>
-</div>
+<div style="margin-bottom:16px;max-width:300px"><div class="bk-meter"><div class="bk-meter-fill bk-meter-fill--positive" style="width:72%"></div></div></div>
 
-<!-- Popover -->
-<h3 class="fs-h3">Popover / menu</h3>
-<div style="margin-bottom:24px">
-  <div class="bk-popover" style="display:inline-block">
-    <div class="bk-menu-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg> Settings</div>
-    <div class="bk-menu-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/></svg> Sync history</div>
-    <div class="bk-menu-sep"></div>
-    <div class="bk-menu-item" style="color:var(--bk-destructive)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Sign out</div>
-  </div>
-</div>
-
-<!-- Dialog -->
-<h3 class="fs-h3">Dialog</h3>
-<div style="margin-bottom:24px">
-  <div class="bk-dialog" style="display:inline-block">
-    <div class="bk-dialog-title">Confirm sync</div>
-    <div class="bk-dialog-desc">This will fetch new transactions from your bank. Continue?</div>
-    <div class="bk-dialog-actions"><button class="bk-btn bk-btn--secondary bk-btn--sm">Cancel</button><button class="bk-btn bk-btn--primary bk-btn--sm">Sync now</button></div>
-  </div>
-</div>
-
-<!-- Tooltip -->
-<h3 class="fs-h3">Tooltip</h3>
-<div style="margin-bottom:24px"><div class="bk-tooltip" style="display:inline-block">November 2026: 3.167,05 €</div></div>
-
-<!-- Chat messages -->
 <h3 class="fs-h3">Chat messages</h3>
-<div class="fs-component-card" style="margin-bottom:24px">
-  <div class="bk-chat-area">
-    <div class="bk-chat-msg bk-chat-msg--user">What were my biggest expenses this month?</div>
-    <div class="bk-chat-tool"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L3 7v10l9 5 9-5V7z"/></svg> Analysing transactions...</div>
-    <div class="bk-chat-msg bk-chat-msg--assistant">Your top 3 expenses in November were:<br>1. Rent: 950,00 €<br>2. Groceries: 916,48 €<br>3. Bills: 351,14 €</div>
+<div class="fs-panel" style="margin-bottom:16px"><div class="bk-chat-area"><div class="bk-chat-msg bk-chat-msg--user">Biggest expenses?</div><div class="bk-chat-tool"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L3 7v10l9 5 9-5V7z"/></svg> Analysing...</div><div class="bk-chat-msg bk-chat-msg--assistant">Rent 950 €, Groceries 916 €, Bills 351 €.</div></div></div>
+
+<h3 class="fs-h3">Chart frame with legend</h3>
+<div style="margin-bottom:16px"><div class="bk-chart-frame"><div class="bk-chart-frame-head"><div class="bk-chart-frame-title">Income vs expenses</div><div class="bk-chart-frame-sub">Click a month</div></div><div class="bk-legend"><div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-income)"></div> Income</div><div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-expense)"></div> Expenses</div><div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-net)"></div> Net</div></div><div style="height:60px;display:flex;align-items:flex-end;gap:4px"><div style="width:20px;height:50px;background:var(--bk-income);border-radius:3px 3px 0 0"></div><div style="width:20px;height:32px;background:var(--bk-expense);border-radius:3px 3px 0 0"></div><div style="width:16px"></div><div style="width:20px;height:54px;background:var(--bk-income);border-radius:3px 3px 0 0"></div><div style="width:20px;height:44px;background:var(--bk-expense);border-radius:3px 3px 0 0"></div></div></div></div>
+
+<h3 class="fs-h3">Sidebar</h3>
+<div style="margin-bottom:16px">
+  <div style="width:220px;background:var(--bk-sidebar-bg);border:1px solid var(--bk-sidebar-border);border-radius:12px;padding:16px 0">
+    <div class="bk-logo" style="padding:8px 20px;margin-bottom:16px"><div class="bk-logo-mark">B</div><div class="bk-logo-text">BanKing</div></div>
+    <ul class="bk-nav" style="padding:0 12px"><li><a href="#" class="bk-nav-item" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> Dashboard</a></li><li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V4"/><path d="M12 20V10"/><path d="M6 20V16"/></svg> Insights</a></li></ul>
+    <div style="padding:0 20px;margin-top:16px"><div class="bk-sidebar-divider"></div><div style="padding-top:12px"><div class="bk-toggle-row"><span>Demo data</span><button class="bk-toggle-track bk-toggle-track--on" role="switch" aria-checked="true"><span class="bk-toggle-knob"></span></button></div></div></div>
+  </div>
+</div>
+
+<h3 class="fs-h3">Mobile bottom tab bar</h3>
+<div style="margin-bottom:16px">
+  <div style="background:var(--bk-panel);border:1px solid var(--bk-border);border-radius:12px;padding:8px 0;max-width:400px">
+    <div style="display:flex;justify-content:space-around">
+      <div class="bk-bottombar-item" aria-current="page" style="color:var(--bk-primary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> Dashboard</div>
+      <div class="bk-bottombar-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V4"/><path d="M12 20V10"/><path d="M6 20V16"/></svg> Insights</div>
+      <div class="bk-bottombar-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/></svg> Txns</div>
+      <div class="bk-bottombar-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg> More</div>
+    </div>
   </div>
 </div>
 
 </div><!-- section -->
 
-<!-- ═══ CHART MARKS ═══ -->
+<!-- CHART MARKS -->
 <div class="fs-section">
 <h2 class="fs-h2">Chart marks</h2>
 <div class="fs-grid-2">
-  <div class="fs-component-card">
-    <div class="fs-h3">Line + area</div>
-    <svg width="200" height="60" viewBox="0 0 200 60" role="img" aria-label="Line and area mark sample">
-      <path d="M 0,50 L 50,30 L 100,40 L 150,15 L 200,25 L 200,60 L 0,60 Z" fill="var(--bk-income)" opacity="0.12"/>
-      <path d="M 0,50 L 50,30 L 100,40 L 150,15 L 200,25" fill="none" stroke="var(--bk-income)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="200" cy="25" r="4" fill="var(--bk-income)"/>
-    </svg>
-  </div>
-  <div class="fs-component-card">
-    <div class="fs-h3">Bars</div>
-    <svg width="200" height="60" viewBox="0 0 200 60" role="img" aria-label="Bar mark sample">
-      <rect x="10" y="20" width="20" height="40" rx="3" fill="var(--bk-income)"/>
-      <rect x="34" y="30" width="20" height="30" rx="3" fill="var(--bk-expense)"/>
-      <rect x="70" y="15" width="20" height="45" rx="3" fill="var(--bk-income)"/>
-      <rect x="94" y="25" width="20" height="35" rx="3" fill="var(--bk-expense)"/>
-      <rect x="130" y="10" width="20" height="50" rx="3" fill="var(--bk-income)"/>
-      <rect x="154" y="22" width="20" height="38" rx="3" fill="var(--bk-expense)"/>
-    </svg>
-  </div>
-  <div class="fs-component-card">
-    <div class="fs-h3">Donut segment</div>
-    <svg width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="Donut segment sample">
-      <circle cx="40" cy="40" r="30" fill="none" stroke="var(--bk-panel-alt)" stroke-width="12"/>
-      <circle cx="40" cy="40" r="30" fill="none" stroke="var(--bk-cat-1)" stroke-width="12" stroke-dasharray="56 132" stroke-dashoffset="0" transform="rotate(-90,40,40)"/>
-      <circle cx="40" cy="40" r="30" fill="none" stroke="var(--bk-cat-2)" stroke-width="12" stroke-dasharray="38 150" stroke-dashoffset="-58" transform="rotate(-90,40,40)"/>
-    </svg>
-  </div>
-  <div class="fs-component-card">
-    <div class="fs-h3">Grid + axis</div>
-    <svg width="200" height="60" viewBox="0 0 200 60" role="img" aria-label="Grid and axis sample">
-      <line x1="30" y1="10" x2="200" y2="10" stroke="var(--bk-chart-grid)" stroke-width="1"/>
-      <line x1="30" y1="30" x2="200" y2="30" stroke="var(--bk-chart-grid)" stroke-width="1"/>
-      <line x1="30" y1="50" x2="200" y2="50" stroke="var(--bk-chart-axis)" stroke-width="1"/>
-      <text x="26" y="14" fill="var(--bk-chart-ink-secondary)" font-family="var(--bk-font-body)" font-size="10" text-anchor="end">20k</text>
-      <text x="26" y="34" fill="var(--bk-chart-ink-secondary)" font-family="var(--bk-font-body)" font-size="10" text-anchor="end">10k</text>
-      <text x="26" y="54" fill="var(--bk-chart-ink-secondary)" font-family="var(--bk-font-body)" font-size="10" text-anchor="end">0</text>
-    </svg>
-  </div>
-</div>
-</div>
+  <div class="fs-panel"><div class="fs-h3" style="margin-top:0">Line + area + end dot</div><svg width="200" height="60" viewBox="0 0 200 60"><path d="M 0,50 L 50,30 L 100,40 L 150,15 L 200,25 L 200,60 L 0,60 Z" fill="var(--bk-income)" opacity="0.12"/><path d="M 0,50 L 50,30 L 100,40 L 150,15 L 200,25" fill="none" stroke="var(--bk-income)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="200" cy="25" r="4" fill="var(--bk-income)"/></svg></div>
+  <div class="fs-panel"><div class="fs-h3" style="margin-top:0">Grouped bars</div><svg width="200" height="60" viewBox="0 0 200 60"><rect x="10" y="20" width="20" height="40" rx="3" fill="var(--bk-income)"/><rect x="34" y="30" width="20" height="30" rx="3" fill="var(--bk-expense)"/><rect x="70" y="15" width="20" height="45" rx="3" fill="var(--bk-income)"/><rect x="94" y="25" width="20" height="35" rx="3" fill="var(--bk-expense)"/><rect x="130" y="10" width="20" height="50" rx="3" fill="var(--bk-income)"/><rect x="154" y="22" width="20" height="38" rx="3" fill="var(--bk-expense)"/></svg></div>
+  <div class="fs-panel"><div class="fs-h3" style="margin-top:0">Donut segment</div><svg width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="30" fill="none" stroke="var(--bk-panel-alt)" stroke-width="12"/><circle cx="40" cy="40" r="30" fill="none" stroke="var(--bk-cat-1)" stroke-width="12" stroke-dasharray="56 132" stroke-dashoffset="0" transform="rotate(-90,40,40)"/><circle cx="40" cy="40" r="30" fill="none" stroke="var(--bk-cat-2)" stroke-width="12" stroke-dasharray="38 150" stroke-dashoffset="-58" transform="rotate(-90,40,40)"/></svg></div>
+  <div class="fs-panel"><div class="fs-h3" style="margin-top:0">Grid + axis</div><svg width="200" height="60" viewBox="0 0 200 60"><line x1="30" y1="10" x2="200" y2="10" stroke="var(--bk-chart-grid)" stroke-width="1"/><line x1="30" y1="30" x2="200" y2="30" stroke="var(--bk-chart-grid)" stroke-width="1"/><line x1="30" y1="50" x2="200" y2="50" stroke="var(--bk-chart-axis)" stroke-width="1"/><text x="26" y="14" fill="var(--bk-chart-ink-secondary)" font-family="var(--bk-font-body)" font-size="10" text-anchor="end">20k</text><text x="26" y="34" fill="var(--bk-chart-ink-secondary)" font-family="var(--bk-font-body)" font-size="10" text-anchor="end">10k</text><text x="26" y="54" fill="var(--bk-chart-ink-secondary)" font-family="var(--bk-font-body)" font-size="10" text-anchor="end">0</text></svg></div>
+</div></div>
 
-</div><!-- .fs-wrap -->
-</div><!-- .bk -->
+</div></div>
 </body>
 </html>

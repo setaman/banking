@@ -286,7 +286,7 @@ body { margin: 0; }
    ---------------------------------------------------------------- */
 .bk { font: 400 14px/1.5 var(--bk-font-body); color: var(--bk-text); background: var(--bk-ground); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 .bk *, .bk *::before, .bk *::after { box-sizing: border-box; margin: 0; padding: 0; }
-.bk button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+.bk :where(button) { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
 .bk a { color: inherit; text-decoration: none; }
 .bk ul, .bk ol { list-style: none; }
 .bk img, .bk svg { display: block; }
@@ -375,7 +375,7 @@ body { margin: 0; }
 /* ----------------------------------------------------------------
    7. GRID
    ---------------------------------------------------------------- */
-.bk-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--bk-grid-gap); margin-bottom: var(--bk-grid-gap); }
+.bk-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--bk-grid-gap); margin-bottom: var(--bk-grid-gap); align-items: start; }
 .bk-span-3  { grid-column: span 3; }
 .bk-span-4  { grid-column: span 4; }
 .bk-span-5  { grid-column: span 5; }
@@ -434,7 +434,7 @@ body { margin: 0; }
 .bk-stat-visual { flex: 1; display: flex; align-items: flex-end; justify-content: center; min-height: 48px; margin-top: var(--bk-sp-2); }
 .bk-stat-visual svg { display: block; width: 100%; height: 100%; }
 .bk-stat-visual--ring { align-items: center; }
-.bk-stat-visual--ring svg { width: 56px; height: 56px; }
+.bk-stat-visual--ring svg { width: 64px; height: 64px; }
 
 /* Sparklines */
 .bk .spark-income  { stroke: var(--bk-income); fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
@@ -471,9 +471,9 @@ body { margin: 0; }
 .bk-avg-value--income { color: var(--bk-positive); }
 .bk-avg-value--net    { color: var(--bk-primary); }
 .bk-avg-chart svg { display: block; width: 100%; height: auto; }
-.bk .avg-bar-income     { fill: var(--bk-income); opacity: 0.45; }
-.bk .avg-bar-expense    { fill: var(--bk-expense); opacity: 0.45; }
-.bk .avg-bar-net        { fill: var(--bk-net); opacity: 0.45; }
+.bk .avg-bar-income     { fill: var(--bk-income); opacity: 0.60; }
+.bk .avg-bar-expense    { fill: var(--bk-expense); opacity: 0.60; }
+.bk .avg-bar-net        { fill: var(--bk-net); opacity: 0.60; }
 .bk .avg-bar-income-now { fill: var(--bk-income); }
 .bk .avg-bar-expense-now{ fill: var(--bk-expense); }
 .bk .avg-bar-net-now    { fill: var(--bk-net); }
@@ -512,7 +512,7 @@ body { margin: 0; }
 .bk .bar-income { fill: var(--bk-income); }
 .bk .bar-expense { fill: var(--bk-expense); }
 .bk .dot-net    { fill: var(--bk-net); }
-.bk .net-line   { stroke: var(--bk-net); stroke-width: 1.5; stroke-dasharray: 3 3; fill: none; stroke-linejoin: round; }
+.bk .net-line   { stroke: var(--bk-net); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
 
 /* ----------------------------------------------------------------
    17. MONEY FLOW (Sankey)

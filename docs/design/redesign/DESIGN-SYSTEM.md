@@ -516,7 +516,7 @@ Rule: a page never shows a stack of panel-level empties. When no panels have dat
 
 **Income vs expenses** (grouped bars):
 - Paired bars per month: income (green) + expense (red). 20px wide, 4px gap.
-- Net: dashed line + dots connecting centres of bar groups.
+- Net: solid 2px line + 8px dots connecting centres of bar groups, in `--bk-net`.
 - Legend: 3 items (income, expenses, net).
 - Clicking a month navigates to that month's transactions.
 
@@ -529,7 +529,7 @@ Rule: a page never shows a stack of panel-level empties. When no panels have dat
 
 **Monthly average bars:**
 - 6 bars per card (Jun-Nov). Bar width 30px, 20px gap. 3px rounded data-end.
-- Previous months at 45% opacity, current month at 100%.
+- Previous months at 60% opacity, current month at 100%.
 - Dashed average line across all bars with "avg" label.
 
 **Stat sparklines:**
@@ -555,7 +555,8 @@ Rule: a page never shows a stack of panel-level empties. When no panels have dat
 |---|---|
 | Spending > income (net is negative) | "Saved" band in Sankey disappears. Net value and sparkline show negative in `--bk-text` (not red). Savings rate shows 0,0 %. |
 | No income in a period | Expense-to-income shows "---". Savings rate shows "---". Sankey shows only the expense side. |
-| Multi-month selection | Stats show totals for the range. Averages adjust to the range length. Charts show all months in the range. |
+| Multi-month selection | Stats show totals for the range. Averages follow the selected period when it spans two or more calendar months; when the selection is a single month or shorter, averages are computed over the six months ending with that month. The heading always states the span in plain text beside the title (for example "Jun to Nov 2026"). The mini bar charts show the months of that span, capped at the most recent 12. |
+| Stat sparklines | Always show the six months ending with the selected period's last month. The tile's figure and change indicator are for the selected period itself. |
 | More categories than 10 | Fold smallest into "Other" until at most 10 segments remain. |
 | Single account | Account filter shows only that account. Balance history shows one line. No legend needed. |
 | No data at all | Page-level empty state. No stack of empty panels. |
