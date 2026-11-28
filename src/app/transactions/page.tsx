@@ -12,68 +12,20 @@ import {
   subMonths,
   subYears,
 } from "date-fns";
-import {
-  Search,
-  ChevronUp,
-  ChevronDown,
-  ChevronsUpDown,
-  Filter,
-  X,
-  ShoppingCart,
-  Home,
-  CreditCard,
-  Bus,
-  Film,
-  Heart,
-  ShoppingBag,
-  Coffee,
-  Repeat,
-  TrendingUp,
-  MoreHorizontal,
-} from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { DateRangePicker } from "@/components/dashboard/date-range-picker";
+
 import { getTransactions } from "@/actions/transactions.actions";
 import { getAccounts } from "@/actions/accounts.actions";
+import type {
+  SortDirection,
+  SortField,
+} from "@/components/transactions/shared";
+import { TransactionFilters } from "@/components/transactions/transaction-filters";
 import { TransactionSummaryStrip } from "@/components/transactions/transaction-summary-strip";
-import { categorizeTransaction, CATEGORIES } from "@/lib/stats/categories";
+import { TransactionTable } from "@/components/transactions/transaction-table";
+import { categorizeTransaction } from "@/lib/stats/categories";
 import { computeTransactionSummary } from "@/lib/stats/transaction-summary";
 import type { UnifiedTransaction, UnifiedAccount } from "@/lib/banking/types";
-import { cn } from "@/lib/utils";
-import type { DateRangePreset } from "@/hooks/use-date-range";
-import { formatCurrency } from "@/lib/format";
-
-type SortField =
-  | "date"
-  | "description"
-  | "counterparty"
-  | "category"
-  | "amount"
-  | "account";
-type SortDirection = "asc" | "desc";
+import type { DateRange, DateRangePreset } from "@/hooks/use-date-range";
 
 /**
  * Transactions page body: loads all transactions and accounts once, then
@@ -382,53 +334,6 @@ function TransactionsPageContent() {
     dateTo,
   ]);
 
-  const getSortIcon = (field: SortField) => {
-    if (sortField !== field) {
-      return (
-        <ChevronsUpDown className="ml-1 inline-block h-4 w-4 opacity-30" />
-      );
-    }
-    return sortDirection === "asc" ? (
-      <ChevronUp className="ml-1 inline-block h-4 w-4" />
-    ) : (
-      <ChevronDown className="ml-1 inline-block h-4 w-4" />
-    );
-  };
-
-  const getAmountColor = (amount: number) => {
-    if (amount < 0) return "text-red-500 dark:text-red-400";
-    if (amount > 0) return "text-green-500 dark:text-green-400";
-    return "text-foreground";
-  };
-
-  const getCategoryIcon = (category: string) => {
-    const iconClass = "h-4 w-4";
-    switch (category) {
-      case "Groceries":
-        return <ShoppingCart className={iconClass} />;
-      case "Rent":
-        return <Home className={iconClass} />;
-      case "Bills":
-        return <CreditCard className={iconClass} />;
-      case "Transport":
-        return <Bus className={iconClass} />;
-      case "Entertainment":
-        return <Film className={iconClass} />;
-      case "Healthcare":
-        return <Heart className={iconClass} />;
-      case "Shopping":
-        return <ShoppingBag className={iconClass} />;
-      case "Dining":
-        return <Coffee className={iconClass} />;
-      case "Subscriptions":
-        return <Repeat className={iconClass} />;
-      case "Income":
-        return <TrendingUp className={iconClass} />;
-      default:
-        return <MoreHorizontal className={iconClass} />;
-    }
-  };
-
   // NOTE: we intentionally avoid forcing pickerPreset from URL on every searchParams change
   // Initial state is already derived from search params; when the user picks a preset we set
   // the local pickerPreset and update the URL. When clearing filters we reset to the default.
@@ -530,6 +435,17 @@ function TransactionsPageContent() {
     handleDateRangeChange(from, to);
   };
 
+  const handleCustomRangeChange = (range: DateRange) => {
+    // update localRange immediately and mark as custom
+    setLocalRange({
+      from: range.from || new Date(),
+      to: range.to || new Date(),
+    });
+    setPickerPreset("custom");
+    handleDateRangeChange(range.from, range.to);
+    // Do not close anything here; the picker keeps the popover open for adjustments
+  };
+
   return (
     <div className="flex flex-col gap-8 pb-12">
       {/* Header */}
@@ -545,468 +461,46 @@ function TransactionsPageContent() {
       </div>
 
       {/* Filters Section */}
-      <Card className="shadow-primary/10 dark:shadow-primary/5">
-        <CardContent className="p-6">
-          <div className="flex flex-col gap-4">
-            {/* Search Bar */}
-            <div className="relative">
-              <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-              <Input
-                type="text"
-                placeholder="Search by description or counterparty..."
-                value={searchQuery}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-
-            {/* Filter Controls - Desktop: Horizontal, Mobile: Vertical */}
-            <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
-              {/* Category Filter */}
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "justify-start text-left font-normal",
-                      "bg-card/50 border-white/10 backdrop-blur-xl dark:border-white/5",
-                      "hover:bg-card/70 hover:border-primary/20",
-                      "transition-all duration-200",
-                      selectedCategories.length > 0 && "border-primary/30"
-                    )}
-                  >
-                    <Filter className="text-primary mr-2 h-4 w-4" />
-                    Categories
-                    {selectedCategories.length > 0 && (
-                      <Badge variant="secondary" className="ml-2">
-                        {selectedCategories.length}
-                      </Badge>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  className={cn(
-                    "w-64 p-4",
-                    "bg-card/95 border-white/10 backdrop-blur-xl dark:border-white/5",
-                    "shadow-primary/5 shadow-xl"
-                  )}
-                  align="start"
-                >
-                  <div className="space-y-2">
-                    <div className="mb-3 text-sm font-medium">
-                      Filter by Category
-                    </div>
-                    {CATEGORIES.map((category) => (
-                      <div
-                        key={category}
-                        className="flex items-center space-x-2"
-                      >
-                        <Checkbox
-                          id={`category-${category}`}
-                          checked={selectedCategories.includes(category)}
-                          onCheckedChange={() => toggleCategory(category)}
-                        />
-                        <label
-                          htmlFor={`category-${category}`}
-                          className="flex-1 cursor-pointer text-sm"
-                        >
-                          {category}
-                        </label>
-                      </div>
-                    ))}
-                  </div>
-                </PopoverContent>
-              </Popover>
-
-              {/* Account Filter */}
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "justify-start text-left font-normal",
-                      "bg-card/50 border-white/10 backdrop-blur-xl dark:border-white/5",
-                      "hover:bg-card/70 hover:border-primary/20",
-                      "transition-all duration-200",
-                      selectedAccounts.length > 0 && "border-primary/30"
-                    )}
-                  >
-                    <Filter className="text-primary mr-2 h-4 w-4" />
-                    Accounts
-                    {selectedAccounts.length > 0 && (
-                      <Badge variant="secondary" className="ml-2">
-                        {selectedAccounts.length}
-                      </Badge>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  className={cn(
-                    "w-64 p-4",
-                    "bg-card/95 border-white/10 backdrop-blur-xl dark:border-white/5",
-                    "shadow-primary/5 shadow-xl"
-                  )}
-                  align="start"
-                >
-                  <div className="space-y-2">
-                    <div className="mb-3 text-sm font-medium">
-                      Filter by Account
-                    </div>
-                    {accounts.map((account) => (
-                      <div
-                        key={account.id}
-                        className="flex items-center space-x-2"
-                      >
-                        <Checkbox
-                          id={`account-${account.id}`}
-                          checked={selectedAccounts.includes(account.id)}
-                          onCheckedChange={() => toggleAccount(account.id)}
-                        />
-                        <label
-                          htmlFor={`account-${account.id}`}
-                          className="flex-1 cursor-pointer text-sm"
-                        >
-                          {account.name}
-                          {account.status === "closed" && (
-                            <span className="text-muted-foreground ml-1">
-                              (closed)
-                            </span>
-                          )}
-                        </label>
-                      </div>
-                    ))}
-                  </div>
-                </PopoverContent>
-              </Popover>
-
-              {/* Date Range Filter - render the dashboard picker directly (it manages its own popover) */}
-              <div>
-                <DateRangePicker
-                  range={localRange}
-                  preset={pickerPreset}
-                  onPresetChange={handlePresetChange}
-                  onCustomRangeChange={(range) => {
-                    // update localRange immediately and mark as custom
-                    setLocalRange({
-                      from: range.from || new Date(),
-                      to: range.to || new Date(),
-                    });
-                    setPickerPreset("custom");
-                    handleDateRangeChange(range.from, range.to);
-                    // Do not close anything here; the picker keeps the popover open for adjustments
-                  }}
-                />
-              </div>
-
-              {/* Amount Range Filter */}
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "justify-start text-left font-normal",
-                      "bg-card/50 border-white/10 backdrop-blur-xl dark:border-white/5",
-                      "hover:bg-card/70 hover:border-primary/20",
-                      "transition-all duration-200",
-                      (minAmount !== undefined || maxAmount !== undefined) &&
-                        "border-primary/30"
-                    )}
-                  >
-                    <Filter className="text-primary mr-2 h-4 w-4" />
-                    Amount Range
-                    {(minAmount !== undefined || maxAmount !== undefined) && (
-                      <Badge variant="secondary" className="ml-2">
-                        {minAmount !== undefined && maxAmount !== undefined
-                          ? "2"
-                          : "1"}
-                      </Badge>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  className={cn(
-                    "w-72 p-4",
-                    "bg-card/95 border-white/10 backdrop-blur-xl dark:border-white/5",
-                    "shadow-primary/5 shadow-xl"
-                  )}
-                  align="start"
-                >
-                  <div className="space-y-4">
-                    <div className="text-sm font-medium">
-                      Amount Range (EUR)
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-muted-foreground text-xs">
-                          Min Amount
-                        </label>
-                        <Input
-                          type="number"
-                          placeholder="0.00"
-                          value={minAmountInput}
-                          onChange={(e) => setMinAmountInput(e.target.value)}
-                          step="0.01"
-                          min="0"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-muted-foreground text-xs">
-                          Max Amount
-                        </label>
-                        <Input
-                          type="number"
-                          placeholder="9999.99"
-                          value={maxAmountInput}
-                          onChange={(e) => setMaxAmountInput(e.target.value)}
-                          step="0.01"
-                          min="0"
-                        />
-                      </div>
-                    </div>
-                    <Button
-                      onClick={handleAmountFilterApply}
-                      size="sm"
-                      className="w-full"
-                    >
-                      Apply
-                    </Button>
-                  </div>
-                </PopoverContent>
-              </Popover>
-
-              {/* Clear Filters Button */}
-              {activeFilterCount > 0 && (
-                <Button
-                  variant="ghost"
-                  onClick={clearAllFilters}
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  <X className="mr-2 h-4 w-4" />
-                  Clear all
-                  <Badge variant="outline" className="ml-2">
-                    {activeFilterCount}
-                  </Badge>
-                </Button>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <TransactionFilters
+        searchQuery={searchQuery}
+        onSearchChange={handleSearchChange}
+        selectedCategories={selectedCategories}
+        onToggleCategory={toggleCategory}
+        accounts={accounts}
+        selectedAccounts={selectedAccounts}
+        onToggleAccount={toggleAccount}
+        dateRange={localRange}
+        datePreset={pickerPreset}
+        onPresetChange={handlePresetChange}
+        onCustomRangeChange={handleCustomRangeChange}
+        minAmount={minAmount}
+        maxAmount={maxAmount}
+        minAmountInput={minAmountInput}
+        maxAmountInput={maxAmountInput}
+        onMinAmountInputChange={setMinAmountInput}
+        onMaxAmountInputChange={setMaxAmountInput}
+        onApplyAmount={handleAmountFilterApply}
+        activeFilterCount={activeFilterCount}
+        onClearAll={clearAllFilters}
+      />
 
       {/* Summary Strip (reflects the currently filtered transactions) */}
       {!loading && <TransactionSummaryStrip summary={summary} />}
 
-      {/* Table Card */}
-      <Card className="shadow-primary/10 dark:shadow-primary/5">
-        <CardHeader>
-          <CardTitle className="flex items-center justify-between">
-            <span>
-              {filteredTransactions.length} Transaction
-              {filteredTransactions.length !== 1 ? "s" : ""}
-            </span>
-            {filteredTransactions.length > 0 && (
-              <span className="text-muted-foreground text-sm font-normal">
-                Page {currentPage} of {totalPages}
-              </span>
-            )}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          {loading ? (
-            <div className="flex h-64 items-center justify-center">
-              <p className="text-muted-foreground">Loading transactions...</p>
-            </div>
-          ) : paginatedTransactions.length === 0 ? (
-            <div className="flex h-64 flex-col items-center justify-center gap-2">
-              <p className="text-muted-foreground">
-                {activeFilterCount > 0
-                  ? "No transactions found matching your filters."
-                  : "No transactions available."}
-              </p>
-              {activeFilterCount > 0 && (
-                <Button variant="outline" onClick={clearAllFilters} size="sm">
-                  Clear all filters
-                </Button>
-              )}
-            </div>
-          ) : (
-            <div className="w-full overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-white/10 dark:border-white/5">
-                    <TableHead
-                      className="hover:bg-accent/50 cursor-pointer select-none"
-                      onClick={() => handleSort("date")}
-                    >
-                      Date{getSortIcon("date")}
-                    </TableHead>
-                    <TableHead
-                      className="hover:bg-accent/50 cursor-pointer select-none"
-                      onClick={() => handleSort("description")}
-                    >
-                      Description{getSortIcon("description")}
-                    </TableHead>
-                    <TableHead
-                      className="hover:bg-accent/50 cursor-pointer select-none"
-                      onClick={() => handleSort("category")}
-                    >
-                      Category{getSortIcon("category")}
-                    </TableHead>
-                    <TableHead
-                      className="hover:bg-accent/50 cursor-pointer text-right select-none"
-                      onClick={() => handleSort("amount")}
-                    >
-                      Amount{getSortIcon("amount")}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {paginatedTransactions.map((tx) => {
-                    const category = categorizeTransaction(tx);
-
-                    return (
-                      <TableRow
-                        key={tx.id}
-                        className="hover:bg-accent/30 border-white/10 transition-colors dark:border-white/5"
-                      >
-                        <TableCell className="text-sm font-medium whitespace-nowrap">
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <span className="cursor-help">
-                                  {format(
-                                    new Date(tx.bookingDate),
-                                    "MMM dd, yyyy"
-                                  )}
-                                </span>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <div className="space-y-1 text-xs">
-                                  <div>
-                                    <span className="font-semibold">
-                                      Booked:
-                                    </span>{" "}
-                                    {format(
-                                      new Date(tx.bookingDate),
-                                      "MMM dd, yyyy"
-                                    )}
-                                  </div>
-                                  {(tx.raw as any)?.attributes?.valueDate && (
-                                    <div>
-                                      <span className="font-semibold">
-                                        Executed:
-                                      </span>{" "}
-                                      {format(
-                                        new Date(
-                                          (tx.raw as any).attributes.valueDate
-                                        ),
-                                        "MMM dd, yyyy"
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        </TableCell>
-                        <TableCell className="max-w-md">
-                          <div className="flex items-center gap-3">
-                            {/* Merchant logo or placeholder */}
-                            <div className="bg-muted/50 flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10">
-                              {(() => {
-                                const merchantLogo = (tx.raw as any)?.attributes
-                                  ?.merchant?.logo?.url;
-                                return merchantLogo ? (
-                                  <img
-                                    src={merchantLogo}
-                                    alt={tx.counterparty || "Merchant"}
-                                    className="h-full w-full object-contain"
-                                    onError={(e) => {
-                                      // Fallback to placeholder if image fails to load
-                                      e.currentTarget.style.display = "none";
-                                      const sibling =
-                                        e.currentTarget.nextElementSibling;
-                                      if (sibling) {
-                                        sibling.classList.remove("hidden");
-                                      }
-                                    }}
-                                  />
-                                ) : null;
-                              })()}
-                              <div
-                                className={
-                                  (tx.raw as any)?.attributes?.merchant?.logo
-                                    ?.url
-                                    ? "hidden"
-                                    : ""
-                                }
-                              >
-                                <ShoppingBag className="text-muted-foreground/50 h-5 w-5" />
-                              </div>
-                            </div>
-                            <div className="flex min-w-0 flex-col gap-0.5">
-                              <span className="truncate text-sm font-medium">
-                                {tx.description}
-                              </span>
-                              {tx.counterparty && (
-                                <span className="text-muted-foreground truncate text-xs">
-                                  {tx.counterparty}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <div className="bg-primary/10 text-primary flex h-8 w-8 items-center justify-center rounded-lg">
-                              {getCategoryIcon(category)}
-                            </div>
-                            <span className="text-sm font-medium">
-                              {category}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell
-                          className={`text-right text-base font-bold tabular-nums ${getAmountColor(tx.amount)}`}
-                        >
-                          {formatCurrency(tx.amount)}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
-            disabled={currentPage === 1}
-          >
-            Previous
-          </Button>
-          <span className="text-muted-foreground text-sm">
-            Page {currentPage} of {totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              handlePageChange(Math.min(totalPages, currentPage + 1))
-            }
-            disabled={currentPage === totalPages}
-          >
-            Next
-          </Button>
-        </div>
-      )}
+      {/* Table Card + Pagination */}
+      <TransactionTable
+        transactions={paginatedTransactions}
+        totalCount={filteredTransactions.length}
+        loading={loading}
+        sortField={sortField}
+        sortDirection={sortDirection}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        activeFilterCount={activeFilterCount}
+        onSort={handleSort}
+        onPageChange={handlePageChange}
+        onClearFilters={clearAllFilters}
+      />
     </div>
   );
 }
