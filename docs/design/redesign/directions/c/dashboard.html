@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction C — Luminous</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="direction-c.css">
+<style>body{margin:0}</style>
+</head>
+<body>
+
+<div class="dirc" data-theme="dark">
+
+  <!-- ============ SIDEBAR ============ -->
+  <nav class="c-sidebar" aria-label="Main navigation">
+    <div class="c-sidebar__logo">
+      <div class="c-sidebar__logo-mark">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8b5cf6"></stop>
+              <stop offset="100%" stop-color="#22d3ee"></stop>
+            </linearGradient>
+          </defs>
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="none" stroke="url(#logoGrad)" stroke-width="2"></rect>
+          <text x="16" y="22" text-anchor="middle" fill="url(#logoGrad)" font-family="Outfit, sans-serif" font-size="18" font-weight="700">B</text>
+        </svg>
+      </div>
+      <span class="c-sidebar__logo-text">BanKing</span>
+    </div>
+
+    <div class="c-sidebar__nav">
+      <a href="#" class="c-sidebar__link c-sidebar__link--active">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"></rect><rect x="10" y="2" width="6" height="6" rx="1"></rect><rect x="2" y="10" width="6" height="6" rx="1"></rect><rect x="10" y="10" width="6" height="6" rx="1"></rect></svg>
+        Dashboard
+      </a>
+      <a href="#" class="c-sidebar__link">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13l4-5 3 3 5-7"></path><circle cx="15" cy="5" r="1.5"></circle></svg>
+        Insights
+      </a>
+      <a href="#" class="c-sidebar__link">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h10"></path></svg>
+        Transactions
+      </a>
+      <a href="#" class="c-sidebar__link">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="12" height="12" rx="2"></rect><path d="M7 7l4 4M11 7l-4 4"></path></svg>
+        Sandbox
+      </a>
+      <a href="#" class="c-sidebar__link">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7"></circle><path d="M6 10c0 0 1.5 2 3 2s3-2 3-2"></path><circle cx="7" cy="7" r="0.5" fill="currentColor"></circle><circle cx="11" cy="7" r="0.5" fill="currentColor"></circle></svg>
+        Assistant
+      </a>
+      <a href="#" class="c-sidebar__link">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3"></circle><path d="M9 2v2M9 14v2M2 9h2M14 9h2M4.2 4.2l1.4 1.4M12.4 12.4l1.4 1.4M4.2 13.8l1.4-1.4M12.4 5.6l1.4-1.4"></path></svg>
+        Settings
+      </a>
+      <a href="#" class="c-sidebar__link">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v14M5 6l4-4 4 4M4 16h10"></path></svg>
+        Sync history
+      </a>
+    </div>
+
+    <div class="c-sidebar__footer">
+      <div class="c-sidebar__sync">
+        <span class="c-sidebar__sync-dot"></span>
+        Synced 1 min ago
+      </div>
+      <button class="c-sidebar__sync-btn" aria-label="Sync now">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7a6 6 0 0 1 10.2-4.2M13 7a6 6 0 0 1-10.2 4.2"></path><path d="M11.2 1v2.8H8.4M2.8 13v-2.8h2.8"></path></svg>
+        Sync now
+      </button>
+      <div class="c-sidebar__toggle">
+        Demo data
+        <span class="c-toggle c-toggle--on" role="switch" aria-checked="true" aria-label="Demo data" tabindex="0"><span class="c-toggle__dot"></span></span>
+      </div>
+      <div class="c-sidebar__toggle">
+        Dark theme
+        <span class="c-toggle c-toggle--on" role="switch" aria-checked="true" aria-label="Dark theme" tabindex="0"><span class="c-toggle__dot"></span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="c-main">
+
+    <!-- Top bar -->
+    <div class="c-topbar">
+      <h1 class="c-topbar__title">Dashboard</h1>
+      <span class="c-topbar__spacer"></span>
+      <div class="c-topbar__ctrl">
+        <button class="c-pill" aria-label="Filter by account">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 3h12M3 7h8M5 11h4"></path></svg>
+          All accounts
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5l3 3 3-3"></path></svg>
+        </button>
+        <button class="c-pill c-pill--nav" aria-label="Previous month">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5l-4 3.5 4 3.5"></path></svg>
+        </button>
+        <span class="c-pill">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="11" height="10" rx="1.5"></rect><path d="M1.5 5.5h11M4.5 1v3M9.5 1v3"></path></svg>
+          November 2026
+        </span>
+        <button class="c-pill c-pill--nav" aria-label="Next month">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5l4 3.5-4 3.5"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============ HERO: BALANCE CURVE ============ -->
+    <section class="c-hero" aria-label="Total balance and history">
+      <div class="c-hero__header">
+        <div>
+          <div class="c-hero__balance-label">Total balance</div>
+          <div class="c-hero__balance-value">24.198,06 €</div>
+        </div>
+        <div class="c-hero__accounts">
+          <div class="c-hero__account">
+            <div class="c-hero__account-name">Girokonto</div>
+            <div class="c-hero__account-value">11.698,06 €</div>
+          </div>
+          <div class="c-hero__account">
+            <div class="c-hero__account-name">Tagesgeldkonto</div>
+            <div class="c-hero__account-value">12.500,00 €</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Balance history chart: 6 months Jun-Nov 2026 -->
+      <!-- viewBox: full width of rendered area, ~1180 x 200 -->
+      <!-- Data points (evenly spaced, x positions at month boundaries):
+           Jun=0, Jul=1, Aug=2, Sep=3, Oct=4, Nov=5
+           Total:  17500, 18200, 19800, 21000, 22600, 24198
+           Giro:    5000,  5700,  7300,  8500, 10100, 11698
+           Tages:  12500, 12500, 12500, 12500, 12500, 12500
+           Y scale: 0 to 30000, chart area height 160px, bottom at y=180, top at y=20
+           Y mapping: y = 180 - (val/30000)*160
+      -->
+      <svg class="c-chart-svg" viewBox="0 0 1180 220" role="img" aria-label="Balance history from June to November 2026. Total balance rose from 17.500 to 24.198 euros. Girokonto from 5.000 to 11.698 euros. Tagesgeldkonto stayed at 12.500 euros.">
+        <defs>
+          <linearGradient id="heroLineGrad" x1="0" y1="0" x2="1180" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#8b5cf6"></stop>
+            <stop offset="30%" stop-color="#6366f1"></stop>
+            <stop offset="60%" stop-color="#3b82f6"></stop>
+            <stop offset="100%" stop-color="#22d3ee"></stop>
+          </linearGradient>
+          <linearGradient id="heroFillGrad" x1="0" y1="20" x2="0" y2="190" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.35"></stop>
+            <stop offset="30%" stop-color="#6366f1" stop-opacity="0.18"></stop>
+            <stop offset="70%" stop-color="#3b82f6" stop-opacity="0.08"></stop>
+            <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"></stop>
+          </linearGradient>
+          <filter id="heroGlow" x="-20%" y="-50%" width="140%" height="200%">
+            <feGaussianBlur stdDeviation="10" result="blur"></feGaussianBlur>
+            <feMerge>
+              <feMergeNode in="blur"></feMergeNode>
+              <feMergeNode in="SourceGraphic"></feMergeNode>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Grid lines (y axis) -->
+        <line x1="60" y1="20" x2="1140" y2="20" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+        <line x1="60" y1="73" x2="1140" y2="73" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+        <line x1="60" y1="127" x2="1140" y2="127" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+        <line x1="60" y1="180" x2="1140" y2="180" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+
+        <!-- Y axis labels -->
+        <text x="52" y="24" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">30k</text>
+        <text x="52" y="77" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">20k</text>
+        <text x="52" y="131" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">10k</text>
+        <text x="52" y="184" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">0</text>
+
+        <!-- X axis labels -->
+        <!-- x positions: 60 + i*(1080/5) = 60, 276, 492, 708, 924, 1140 -->
+        <text x="60" y="200" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Jun</text>
+        <text x="276" y="200" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Jul</text>
+        <text x="492" y="200" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Aug</text>
+        <text x="708" y="200" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Sep</text>
+        <text x="924" y="200" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Oct</text>
+        <text x="1140" y="200" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Nov</text>
+
+        <!-- Tagesgeldkonto line (flat at 12500) -->
+        <!-- y = 180 - (12500/30000)*160 = 180 - 66.7 = 113.3 -->
+        <line x1="60" y1="113" x2="1140" y2="113" stroke="var(--text-tertiary)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"></line>
+
+        <!-- Girokonto line -->
+        <!-- 5000: 180 - 26.7 = 153;  5700: 149.6;  7300: 141;  8500: 134.7;  10100: 126.1;  11698: 117.6 -->
+        <polyline points="60,153 276,150 492,141 708,135 924,126 1140,118" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" opacity="0.6"></polyline>
+
+        <!-- Total balance area fill -->
+        <!-- 17500: y=86.7;  18200: 82.9;  19800: 74.4;  21000: 68;  22600: 59.5;  24198: 50.9 -->
+        <path d="M60,87 L276,83 L492,74 L708,68 L924,60 L1140,51 L1140,180 L60,180 Z" fill="url(#heroFillGrad)"></path>
+
+        <!-- Total balance line with glow -->
+        <polyline points="60,87 276,83 492,74 708,68 924,60 1140,51" fill="none" stroke="url(#heroLineGrad)" stroke-width="4" filter="url(#heroGlow)" opacity="var(--hero-glow-opacity)"></polyline>
+        <polyline points="60,87 276,83 492,74 708,68 924,60 1140,51" fill="none" stroke="url(#heroLineGrad)" stroke-width="3"></polyline>
+
+        <!-- End dot on total balance -->
+        <circle cx="1140" cy="51" r="4" fill="#22d3ee" stroke="var(--field-base)" stroke-width="2"></circle>
+
+        <!-- Legend labels inline on chart -->
+        <text x="1148" y="55" fill="var(--text-primary)" font-family="DM Sans, sans-serif" font-size="11" font-weight="500" opacity="0" aria-hidden="true">24.198</text>
+        <text x="1148" y="122" fill="var(--text-secondary)" font-family="DM Sans, sans-serif" font-size="11" opacity="0" aria-hidden="true">12.500</text>
+        <text x="1148" y="122" fill="var(--text-secondary)" font-family="DM Sans, sans-serif" font-size="11" opacity="0" aria-hidden="true">11.698</text>
+      </svg>
+
+      <!-- Legend below the chart area -->
+      <div style="display:flex; gap:20px; padding:0 24px 16px; justify-content:center">
+        <span class="c-legend__item">
+          <span class="c-legend__line" style="background:linear-gradient(90deg, #8b5cf6, #22d3ee)"></span>
+          Total
+        </span>
+        <span class="c-legend__item">
+          <span class="c-legend__line" style="background:var(--text-secondary); opacity:0.6"></span>
+          Girokonto
+        </span>
+        <span class="c-legend__item">
+          <span class="c-legend__line" style="background:var(--text-tertiary); border-top: 1px dashed var(--text-tertiary); height:0"></span>
+          Tagesgeldkonto
+        </span>
+      </div>
+    </section>
+
+
+    <!-- ============ METRIC TILES (6 figures) ============ -->
+    <div class="c-metrics">
+      <!-- Income -->
+      <div class="c-metric">
+        <span class="c-metric__label">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V3M4 5.5L7 3l3 2.5"></path></svg>
+          Income
+        </span>
+        <span class="c-metric__value u-positive">+4.263,89 €</span>
+        <span class="c-metric__change c-metric__change--up">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3M4 5l2-2 2 2"></path></svg>
+          +3.494,0 % vs last month
+        </span>
+      </div>
+
+      <!-- Expenses -->
+      <div class="c-metric">
+        <span class="c-metric__label">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M4 8.5L7 11l3-2.5"></path></svg>
+          Expenses
+        </span>
+        <span class="c-metric__value u-negative">−3.167,05 €</span>
+        <span class="c-metric__change c-metric__change--down">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v6M4 7l2 2 2-2"></path></svg>
+          +89,0 % vs last month
+        </span>
+      </div>
+
+      <!-- Net cash flow -->
+      <div class="c-metric">
+        <span class="c-metric__label">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10l4-4 2 2 4-5"></path></svg>
+          Net cash flow
+        </span>
+        <span class="c-metric__value u-positive">+1.096,84 €</span>
+        <span class="c-metric__change c-metric__change--up">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3M4 5l2-2 2 2"></path></svg>
+          +170,4 % vs last month
+        </span>
+      </div>
+
+      <!-- Savings rate -->
+      <div class="c-metric">
+        <span class="c-metric__label">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="5"></circle><path d="M7 4v3h3"></path></svg>
+          Savings rate
+        </span>
+        <span class="c-metric__value">25,7 %</span>
+        <span class="c-metric__change c-metric__change--up">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3M4 5l2-2 2 2"></path></svg>
+          +102,0 % vs last month
+        </span>
+      </div>
+
+      <!-- Expense-to-income ratio -->
+      <div class="c-metric">
+        <span class="c-metric__label">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12L12 2M4 2h8v8"></path></svg>
+          Expense-to-income
+        </span>
+        <span class="c-metric__value">74,3 %</span>
+        <span class="c-metric__change c-metric__change--up">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v6M4 7l2 2 2-2"></path></svg>
+          −94,7 % vs last month
+        </span>
+      </div>
+    </div>
+
+
+    <!-- ============ MONTHLY AVERAGES ============ -->
+    <section class="c-averages" aria-label="Monthly averages">
+      <div class="c-averages__header">
+        <h2 class="c-averages__title">Monthly averages</h2>
+        <span class="c-averages__period">across 6 months</span>
+      </div>
+      <div class="c-averages__grid">
+        <div class="c-avg">
+          <span class="c-avg__label">Avg. monthly income</span>
+          <span class="c-avg__value u-positive">4.149,39 €</span>
+          <span class="c-avg__unit">per month</span>
+        </div>
+        <div class="c-avg">
+          <span class="c-avg__label">Avg. monthly spending</span>
+          <span class="c-avg__value u-negative">3.066,38 €</span>
+          <span class="c-avg__unit">per month</span>
+        </div>
+        <div class="c-avg">
+          <span class="c-avg__label">Avg. monthly net</span>
+          <span class="c-avg__value">1.083,01 €</span>
+          <span class="c-avg__unit">per month</span>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============ TWO-COLUMN: Balance History + Spending ============ -->
+    <div class="c-grid-2">
+
+      <!-- Balance history (detailed line chart) -->
+      <section class="c-card" aria-label="Balance history chart">
+        <div class="c-card__header">
+          <div>
+            <h2 class="c-card__title">Balance history</h2>
+            <div class="c-card__subtitle">2 accounts, Jun — Nov 2026</div>
+          </div>
+        </div>
+        <div class="c-legend">
+          <span class="c-legend__item"><span class="c-legend__line" style="background:linear-gradient(90deg, #8b5cf6, #22d3ee)"></span> Total</span>
+          <span class="c-legend__item"><span class="c-legend__line" style="background:var(--text-secondary); opacity:0.6"></span> Girokonto</span>
+          <span class="c-legend__item"><span class="c-legend__line" style="background:var(--text-tertiary); height:0; border-top:1.5px dashed var(--text-tertiary)"></span> Tagesgeldkonto</span>
+        </div>
+        <!-- Chart SVG: 520 x 240 -->
+        <!-- Y scale: 0–30k, chart area 40–200 (160px), x: 45–500 (455px span, 5 intervals = 91px each) -->
+        <!-- Y mapping: y = 200 - (val/30000)*160 -->
+        <!-- Total:  17500(106.7) 18200(102.9) 19800(94.4) 21000(88) 22600(79.5) 24198(70.9) -->
+        <!-- Giro:   5000(173.3) 5700(169.6) 7300(161) 8500(154.7) 10100(146.1) 11698(137.6) -->
+        <!-- Tages:  12500(133.3) flat -->
+        <svg class="c-chart-svg" viewBox="0 0 560 240" role="img" aria-label="Balance history line chart from June to November 2026 showing total, checking and savings accounts.">
+          <defs>
+            <linearGradient id="balLineGrad" x1="45" y1="0" x2="470" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8b5cf6"></stop>
+              <stop offset="100%" stop-color="#22d3ee"></stop>
+            </linearGradient>
+            <linearGradient id="balFillGrad" x1="0" y1="70" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6366f1" stop-opacity="0.15"></stop>
+              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+
+          <!-- Grid lines -->
+          <line x1="45" y1="40" x2="470" y2="40" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+          <line x1="45" y1="93" x2="470" y2="93" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+          <line x1="45" y1="147" x2="470" y2="147" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+          <line x1="45" y1="200" x2="470" y2="200" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+
+          <!-- Y labels -->
+          <text x="40" y="44" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">30k</text>
+          <text x="40" y="97" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">20k</text>
+          <text x="40" y="151" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">10k</text>
+          <text x="40" y="204" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">0</text>
+
+          <!-- X labels: 6 points across 45..470, step=85 -->
+          <text x="45" y="220" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Jun</text>
+          <text x="130" y="220" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Jul</text>
+          <text x="215" y="220" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Aug</text>
+          <text x="300" y="220" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Sep</text>
+          <text x="385" y="220" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Oct</text>
+          <text x="470" y="220" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Nov</text>
+
+          <!-- Tagesgeldkonto (dashed, flat at y=133) -->
+          <line x1="45" y1="133" x2="470" y2="133" stroke="var(--text-tertiary)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"></line>
+
+          <!-- Girokonto -->
+          <polyline points="45,173 130,170 215,161 300,155 385,146 470,138" fill="none" stroke="var(--text-secondary)" stroke-width="1.5" opacity="0.6"></polyline>
+
+          <!-- Total area fill -->
+          <path d="M45,107 L130,103 L215,94 L300,88 L385,80 L470,71 L470,200 L45,200 Z" fill="url(#balFillGrad)"></path>
+
+          <!-- Total line -->
+          <polyline points="45,107 130,103 215,94 300,88 385,80 470,71" fill="none" stroke="url(#balLineGrad)" stroke-width="2.5"></polyline>
+
+          <!-- End labels (right side, with room) -->
+          <text x="480" y="74" fill="var(--text-primary)" font-family="DM Sans, sans-serif" font-size="11" font-weight="500">24.198</text>
+          <text x="480" y="130" fill="var(--text-tertiary)" font-family="DM Sans, sans-serif" font-size="11">12.500</text>
+          <text x="480" y="145" fill="var(--text-secondary)" font-family="DM Sans, sans-serif" font-size="11">11.698</text>
+        </svg>
+      </section>
+
+      <!-- Spending by category -->
+      <section class="c-card" aria-label="Spending by category">
+        <div class="c-card__header">
+          <div>
+            <h2 class="c-card__title">Spending by category</h2>
+            <div class="c-card__subtitle">November 2026</div>
+          </div>
+          <div class="c-card__value">3.167,05 €</div>
+        </div>
+
+        <div class="c-spending-row">
+          <span class="c-spending-row__cat">Rent</span>
+          <div class="c-spending-row__bar-wrap"><div class="c-spending-row__bar" style="width:30%;background:var(--cat-1)"></div></div>
+          <span class="c-spending-row__val">950,00 €</span>
+          <span class="c-spending-row__pct">30 %</span>
+        </div>
+        <div class="c-spending-row">
+          <span class="c-spending-row__cat">Groceries</span>
+          <div class="c-spending-row__bar-wrap"><div class="c-spending-row__bar" style="width:29%;background:var(--cat-2)"></div></div>
+          <span class="c-spending-row__val">916,48 €</span>
+          <span class="c-spending-row__pct">29 %</span>
+        </div>
+        <div class="c-spending-row">
+          <span class="c-spending-row__cat">Bills</span>
+          <div class="c-spending-row__bar-wrap"><div class="c-spending-row__bar" style="width:11%;background:var(--cat-3)"></div></div>
+          <span class="c-spending-row__val">351,14 €</span>
+          <span class="c-spending-row__pct">11 %</span>
+        </div>
+        <div class="c-spending-row">
+          <span class="c-spending-row__cat">Shopping</span>
+          <div class="c-spending-row__bar-wrap"><div class="c-spending-row__bar" style="width:9%;background:var(--cat-4)"></div></div>
+          <span class="c-spending-row__val">279,34 €</span>
+          <span class="c-spending-row__pct">9 %</span>
+        </div>
+        <div class="c-spending-row">
+          <span class="c-spending-row__cat">Other</span>
+          <div class="c-spending-row__bar-wrap"><div class="c-spending-row__bar" style="width:8%;background:var(--cat-5)"></div></div>
+          <span class="c-spending-row__val">246,32 €</span>
+          <span class="c-spending-row__pct">8 %</span>
+        </div>
+        <div class="c-spending-row">
+          <span class="c-spending-row__cat">Transport</span>
+          <div class="c-spending-row__bar-wrap"><div class="c-spending-row__bar" style="width:7%;background:var(--cat-6)"></div></div>
+          <span class="c-spending-row__val">223,39 €</span>
+          <span class="c-spending-row__pct">7 %</span>
+        </div>
+        <div class="c-spending-row">
+          <span class="c-spending-row__cat">Dining</span>
+          <div class="c-spending-row__bar-wrap"><div class="c-spending-row__bar" style="width:5%;background:var(--cat-7)"></div></div>
+          <span class="c-spending-row__val">146,41 €</span>
+          <span class="c-spending-row__pct">5 %</span>
+        </div>
+        <div class="c-spending-row">
+          <span class="c-spending-row__cat">Health</span>
+          <div class="c-spending-row__bar-wrap"><div class="c-spending-row__bar" style="width:1%;background:var(--cat-8)"></div></div>
+          <span class="c-spending-row__val">53,97 €</span>
+          <span class="c-spending-row__pct">1 %</span>
+        </div>
+      </section>
+    </div>
+
+
+    <!-- ============ INCOME VS EXPENSES ============ -->
+    <section class="c-card" aria-label="Income vs expenses by month">
+      <div class="c-card__header">
+        <div>
+          <h2 class="c-card__title">Income vs expenses</h2>
+          <div class="c-card__subtitle">Click a month to view its transactions</div>
+        </div>
+      </div>
+      <div class="c-legend">
+        <span class="c-legend__item"><span class="c-legend__swatch" style="background:var(--positive)"></span> Income</span>
+        <span class="c-legend__item"><span class="c-legend__swatch" style="background:var(--negative); opacity:0.7"></span> Expenses</span>
+        <span class="c-legend__item"><span class="c-legend__swatch" style="background:var(--brand-cyan); border-radius:50%; width:8px; height:8px"></span> Net</span>
+      </div>
+
+      <!-- Bar chart: 6 months Jun-Nov
+           Income:   4100, 4150, 4200, 4100, 4280, 4264
+           Expenses: 2300, 2900, 3000, 3400, 2700, 3167
+           Net:      1800, 1250, 1200, 700, 1580, 1097
+           Y scale: 0-5000, chart area 30-200 (170px)
+           Y mapping: y = 200 - (val/5000)*170
+           Bar groups: 6 groups at x= 80, 230, 380, 530, 680, 830
+           Each group: income bar 40px wide, expenses bar 40px wide, 8px gap
+      -->
+      <svg class="c-chart-svg" viewBox="0 0 960 240" role="img" aria-label="Income vs expenses chart from June to November 2026 with net cash flow. Income ranges from 4.100 to 4.280 euros, expenses from 2.300 to 3.400 euros.">
+        <defs>
+          <linearGradient id="incBarGrad" x1="0" y1="200" x2="0" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="var(--positive)" stop-opacity="0.4"></stop>
+            <stop offset="100%" stop-color="var(--positive)" stop-opacity="0.85"></stop>
+          </linearGradient>
+          <linearGradient id="expBarGrad" x1="0" y1="200" x2="0" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="var(--negative)" stop-opacity="0.25"></stop>
+            <stop offset="100%" stop-color="var(--negative)" stop-opacity="0.65"></stop>
+          </linearGradient>
+        </defs>
+
+        <!-- Grid lines: 0-5k at y=200 to y=30, step=34px per 1k -->
+        <line x1="45" y1="30" x2="920" y2="30" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+        <line x1="45" y1="64" x2="920" y2="64" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+        <line x1="45" y1="98" x2="920" y2="98" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+        <line x1="45" y1="132" x2="920" y2="132" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+        <line x1="45" y1="166" x2="920" y2="166" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+        <line x1="45" y1="200" x2="920" y2="200" stroke="var(--chart-grid)" stroke-width="0.5"></line>
+
+        <!-- Y labels -->
+        <text x="40" y="34" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">5k</text>
+        <text x="40" y="68" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">4k</text>
+        <text x="40" y="102" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">3k</text>
+        <text x="40" y="136" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">2k</text>
+        <text x="40" y="170" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">1k</text>
+        <text x="40" y="204" text-anchor="end" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">0</text>
+
+        <!-- Group centers: 115, 260, 405, 550, 695, 840 -->
+        <!-- Bar width: 36px each, gap 8px between income and expense -->
+        <!-- Income bar x = center - 40, Expense bar x = center + 4 -->
+
+        <!-- Jun: Inc 4100 -> y=200-(4100/5000)*170=60.6, h=139.4; Exp 2300 -> y=200-(2300/5000)*170=121.8, h=78.2; Net 1800 -> y=200-(1800/5000)*170=138.8 -->
+        <rect x="75" y="61" width="36" height="139" rx="3" fill="url(#incBarGrad)"></rect>
+        <rect x="119" y="122" width="36" height="78" rx="3" fill="url(#expBarGrad)"></rect>
+        <circle cx="115" cy="139" r="4" fill="var(--brand-cyan)"></circle>
+
+        <!-- Jul: Inc 4150 -> y=58.9, h=141.1; Exp 2900 -> y=101.4, h=98.6; Net 1250 -> y=157.5 -->
+        <rect x="220" y="59" width="36" height="141" rx="3" fill="url(#incBarGrad)"></rect>
+        <rect x="264" y="101" width="36" height="99" rx="3" fill="url(#expBarGrad)"></rect>
+        <circle cx="260" cy="158" r="4" fill="var(--brand-cyan)"></circle>
+
+        <!-- Aug: Inc 4200 -> y=57.2, h=142.8; Exp 3000 -> y=98, h=102; Net 1200 -> y=159.2 -->
+        <rect x="365" y="57" width="36" height="143" rx="3" fill="url(#incBarGrad)"></rect>
+        <rect x="409" y="98" width="36" height="102" rx="3" fill="url(#expBarGrad)"></rect>
+        <circle cx="405" cy="159" r="4" fill="var(--brand-cyan)"></circle>
+
+        <!-- Sep: Inc 4100 -> y=60.6, h=139.4; Exp 3400 -> y=84.4, h=115.6; Net 700 -> y=176.2 -->
+        <rect x="510" y="61" width="36" height="139" rx="3" fill="url(#incBarGrad)"></rect>
+        <rect x="554" y="84" width="36" height="116" rx="3" fill="url(#expBarGrad)"></rect>
+        <circle cx="550" cy="176" r="4" fill="var(--brand-cyan)"></circle>
+
+        <!-- Oct: Inc 4280 -> y=54.5, h=145.5; Exp 2700 -> y=108.2, h=91.8; Net 1580 -> y=146.3 -->
+        <rect x="655" y="55" width="36" height="145" rx="3" fill="url(#incBarGrad)"></rect>
+        <rect x="699" y="108" width="36" height="92" rx="3" fill="url(#expBarGrad)"></rect>
+        <circle cx="695" cy="146" r="4" fill="var(--brand-cyan)"></circle>
+
+        <!-- Nov: Inc 4264 -> y=55.0, h=145; Exp 3167 -> y=92.3, h=107.7; Net 1097 -> y=162.7 -->
+        <rect x="800" y="55" width="36" height="145" rx="3" fill="url(#incBarGrad)"></rect>
+        <rect x="844" y="92" width="36" height="108" rx="3" fill="url(#expBarGrad)"></rect>
+        <circle cx="840" cy="163" r="4" fill="var(--brand-cyan)"></circle>
+
+        <!-- X labels -->
+        <text x="115" y="220" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Jun</text>
+        <text x="260" y="220" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Jul</text>
+        <text x="405" y="220" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Aug</text>
+        <text x="550" y="220" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Sep</text>
+        <text x="695" y="220" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Oct</text>
+        <text x="840" y="220" text-anchor="middle" fill="var(--chart-label)" font-family="DM Sans, sans-serif" font-size="11">Nov</text>
+      </svg>
+    </section>
+
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="c-footer">
+      57 transactions — 01 Nov 2026 to 30 Nov 2026
+    </footer>
+
+  </main>
+
+</div>
+
+</body>
+</html>

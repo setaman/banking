@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="direction-b.css">
+<style>body{margin:0}</style>
+</head>
+<body>
+<div class="dirb" data-theme="dark">
+<div class="dirb-wrap">
+
+<nav class="dirb-sidebar" aria-label="Main navigation">
+  <div class="dirb-logo">
+    <div class="dirb-logo-mark">B</div>
+    <div class="dirb-logo-text">BanKing</div>
+  </div>
+
+  <ul class="dirb-nav">
+    <li><a href="#" class="dirb-nav-item" aria-current="page">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="4" rx="1"></rect><rect x="14" y="11" width="7" height="10" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+      Dashboard
+    </a></li>
+    <li><a href="#" class="dirb-nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V4"></path><path d="M12 20V10"></path><path d="M6 20V16"></path></svg>
+      Insights
+    </a></li>
+    <li><a href="#" class="dirb-nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M3 6h.01"></path><path d="M3 12h.01"></path><path d="M3 18h.01"></path></svg>
+      Transactions
+    </a></li>
+    <li><a href="#" class="dirb-nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 7v10l9 5 9-5V7z"></path><path d="M12 22V12"></path><path d="M3 7l9 5 9-5"></path></svg>
+      Sandbox
+    </a></li>
+    <li><a href="#" class="dirb-nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path></svg>
+      Assistant
+    </a></li>
+    <li><a href="#" class="dirb-nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      Settings
+    </a></li>
+    <li><a href="#" class="dirb-nav-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+      Sync history
+    </a></li>
+  </ul>
+
+  <div class="dirb-sidebar-spacer"></div>
+
+  <div class="dirb-sidebar-footer">
+    <div class="dirb-sync-row">
+      <span class="dirb-sync-dot"></span>
+      Synced 1 min ago
+    </div>
+    <button class="dirb-sync-btn" aria-label="Sync now">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"></path><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"></path></svg>
+      Sync now
+    </button>
+    <div class="dirb-toggle-row">
+      <span>Demo data</span>
+      <button class="dirb-toggle-track dirb-toggle-track--on" aria-label="Demo data is on" role="switch" aria-checked="true">
+        <span class="dirb-toggle-knob"></span>
+      </button>
+    </div>
+    <div class="dirb-toggle-row">
+      <span>Dark theme</span>
+      <button class="dirb-toggle-track dirb-toggle-track--on" aria-label="Dark theme is on" role="switch" aria-checked="true">
+        <span class="dirb-toggle-knob"></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main class="dirb-main">
+<div class="dirb-content">
+
+<header class="dirb-header">
+  <h1 class="dirb-page-title">Dashboard</h1>
+  <button class="dirb-filter-btn" aria-label="Filter by account: All accounts">
+    All accounts
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+  </button>
+  <div class="dirb-period">
+    <button class="dirb-period-nav" aria-label="Previous month">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </button>
+    <span class="dirb-period-label">November 2026</span>
+    <button class="dirb-period-nav" aria-label="Next month">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+    </button>
+  </div>
+</header>
+
+<div class="dirb-grid dirb-mb-6">
+
+  <div class="dirb-card dirb-span-2 dirb-hero">
+    <span class="dirb-hero-label">Total balance</span>
+    <div class="dirb-hero-value">24.198<span class="dirb-hero-cents">,06 €</span></div>
+    <div class="dirb-hero-sparkline">
+      <svg width="200" height="48" viewBox="0 0 200 48" role="img" aria-label="Balance trend June to November, rising from 17.500 to 24.198 euro">
+        <defs>
+          <linearGradient id="dirb-hero-grad" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" class="stop-saved" stop-opacity="0.25"></stop>
+            <stop offset="100%" class="stop-saved" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+        <path class="hero-spark-area" d="M 0,44 L 40,36.8 L 80,29.7 L 120,24.9 L 160,15.3 L 200,4 L 200,48 L 0,48 Z" fill="url(#dirb-hero-grad)"></path>
+        <path class="hero-spark-line" d="M 0,44 L 40,36.8 L 80,29.7 L 120,24.9 L 160,15.3 L 200,4"></path>
+        <circle cx="200" cy="4" r="3" class="dot-total"></circle>
+      </svg>
+    </div>
+  </div>
+
+  <div class="dirb-card dirb-accounts">
+    <div class="dirb-card-title">Accounts</div>
+    <div class="dirb-account-row">
+      <div class="dirb-account-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path></svg>
+      </div>
+      <div>
+        <div class="dirb-account-name">Girokonto</div>
+        <div class="dirb-account-bal">11.698<span class="dirb-account-cents">,06 €</span></div>
+      </div>
+    </div>
+    <div class="dirb-account-row">
+      <div class="dirb-account-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"></path><path d="M2 9.1C1.3 10 1 11.2 1 12.5 1 15.3 2.7 17 5 17"></path></svg>
+      </div>
+      <div>
+        <div class="dirb-account-name">Tagesgeldkonto</div>
+        <div class="dirb-account-bal">12.500<span class="dirb-account-cents">,00 €</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dirb-card dirb-stat">
+    <div class="dirb-stat-top">
+      <span class="dirb-stat-label">Income</span>
+    </div>
+    <div class="dirb-stat-value dirb-stat-value--income">+4.263,89 €</div>
+    <div class="dirb-stat-change dirb-stat-change--up">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"></path></svg>
+      +3.494,0 % vs last month
+    </div>
+    <div class="dirb-stat-visual">
+      <svg width="80" height="28" viewBox="0 0 80 28" role="img" aria-label="Income trend, rising">
+        <path class="spark-area-income" d="M 0,21.6 L 16,17.9 L 32,14.2 L 48,24 L 64,5.7 L 80,4 L 80,28 L 0,28 Z"></path>
+        <path class="spark-income" d="M 0,21.6 L 16,17.9 L 32,14.2 L 48,24 L 64,5.7 L 80,4"></path>
+      </svg>
+    </div>
+  </div>
+
+  <div class="dirb-card dirb-stat">
+    <div class="dirb-stat-top">
+      <span class="dirb-stat-label">Expenses</span>
+    </div>
+    <div class="dirb-stat-value dirb-stat-value--expense">-3.167,05 €</div>
+    <div class="dirb-stat-change dirb-stat-change--down">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"></path></svg>
+      +89,0 % vs last month
+    </div>
+    <div class="dirb-stat-visual">
+      <svg width="80" height="28" viewBox="0 0 80 28" role="img" aria-label="Expense trend, volatile">
+        <path class="spark-area-expense" d="M 0,24 L 16,13.1 L 32,11.3 L 48,4 L 64,16.7 L 80,8.2 L 80,28 L 0,28 Z"></path>
+        <path class="spark-expense" d="M 0,24 L 16,13.1 L 32,11.3 L 48,4 L 64,16.7 L 80,8.2"></path>
+      </svg>
+    </div>
+  </div>
+
+  <div class="dirb-card dirb-stat">
+    <div class="dirb-stat-top">
+      <span class="dirb-stat-label">Net cash flow</span>
+    </div>
+    <div class="dirb-stat-value dirb-stat-value--saved">+1.096,84 €</div>
+    <div class="dirb-stat-change dirb-stat-change--up">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"></path></svg>
+      +170,4 % vs last month
+    </div>
+    <div class="dirb-stat-visual">
+      <svg width="80" height="28" viewBox="0 0 80 28" role="img" aria-label="Net cash flow trend">
+        <path class="spark-area-net" d="M 0,4 L 16,16 L 32,15.4 L 48,24 L 64,8.8 L 80,16.9 L 80,28 L 0,28 Z"></path>
+        <path class="spark-net" d="M 0,4 L 16,16 L 32,15.4 L 48,24 L 64,8.8 L 80,16.9"></path>
+      </svg>
+    </div>
+  </div>
+
+  <div class="dirb-card dirb-stat">
+    <div class="dirb-stat-top">
+      <span class="dirb-stat-label">Savings rate</span>
+    </div>
+    <div class="dirb-stat-value dirb-stat-value--saved">25,7 %</div>
+    <div class="dirb-stat-change dirb-stat-change--up">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"></path></svg>
+      +102,0 % vs last month
+    </div>
+    <div class="dirb-stat-visual">
+      <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Savings rate 25,7 percent gauge">
+        <circle cx="22" cy="22" r="16" class="ring-bg" stroke-width="5"></circle>
+        <circle cx="22" cy="22" r="16" class="ring-fg" stroke-width="5" stroke-dasharray="25.8 74.7" stroke-dashoffset="25.1" transform="rotate(-90, 22, 22)"></circle>
+        <text x="22" y="26" class="ring-text">25,7</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="dirb-card dirb-stat dirb-span-2">
+    <div class="dirb-stat-top">
+      <span class="dirb-stat-label">Expense-to-income ratio</span>
+    </div>
+    <div class="dirb-stat-value">74,3 %</div>
+    <div class="dirb-stat-change dirb-stat-change--up">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+      -94,7 % vs last month
+    </div>
+    <div class="dirb-stat-visual">
+      <svg width="200" height="8" viewBox="0 0 200 8" role="img" aria-label="Expense-to-income ratio 74,3 percent">
+        <rect x="0" y="1" width="200" height="6" class="ratio-bg"></rect>
+        <rect x="0" y="1" width="148.6" height="6" class="ratio-fill"></rect>
+      </svg>
+    </div>
+  </div>
+
+  <div class="dirb-card dirb-span-3">
+    <div class="dirb-section-head">
+      <div class="dirb-section-title">Monthly averages</div>
+      <div class="dirb-section-rule"></div>
+      <div class="dirb-averages-badge">across 6 months</div>
+    </div>
+    <div class="dirb-averages-row">
+      <div class="dirb-avg-item dirb-avg-accent dirb-avg-accent--income">
+        <div class="dirb-avg-label">Avg monthly income</div>
+        <div class="dirb-avg-value dirb-avg-value--income">4.149,39 €</div>
+      </div>
+      <div class="dirb-avg-item dirb-avg-accent dirb-avg-accent--expense">
+        <div class="dirb-avg-label">Avg monthly spending</div>
+        <div class="dirb-avg-value dirb-avg-value--expense">3.066,38 €</div>
+      </div>
+      <div class="dirb-avg-item dirb-avg-accent dirb-avg-accent--net">
+        <div class="dirb-avg-label">Avg monthly net</div>
+        <div class="dirb-avg-value dirb-avg-value--net">1.083,01 €</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="dirb-grid dirb-mb-6">
+  <div class="dirb-card dirb-span-3">
+    <div class="dirb-card-title">Money flow</div>
+    <div class="dirb-card-sub">Where your income went in November 2026</div>
+    <div class="dirb-chart-wrap">
+      <svg width="1080" height="320" viewBox="0 0 1080 320" role="img" aria-label="Money flow diagram showing income of 4.263,89 euro flowing into spending categories and savings">
+        <defs>
+          <linearGradient id="dirb-flow-rent" x1="124" y1="0" x2="830" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" class="flow-from stop-rent"></stop>
+            <stop offset="100%" class="flow-to stop-rent"></stop>
+          </linearGradient>
+          <linearGradient id="dirb-flow-groceries" x1="124" y1="0" x2="830" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" class="flow-from stop-groceries"></stop>
+            <stop offset="100%" class="flow-to stop-groceries"></stop>
+          </linearGradient>
+          <linearGradient id="dirb-flow-bills" x1="124" y1="0" x2="830" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" class="flow-from stop-bills"></stop>
+            <stop offset="100%" class="flow-to stop-bills"></stop>
+          </linearGradient>
+          <linearGradient id="dirb-flow-shopping" x1="124" y1="0" x2="830" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" class="flow-from stop-shopping"></stop>
+            <stop offset="100%" class="flow-to stop-shopping"></stop>
+          </linearGradient>
+          <linearGradient id="dirb-flow-other" x1="124" y1="0" x2="830" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" class="flow-from stop-other"></stop>
+            <stop offset="100%" class="flow-to stop-other"></stop>
+          </linearGradient>
+          <linearGradient id="dirb-flow-transport" x1="124" y1="0" x2="830" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" class="flow-from stop-transport"></stop>
+            <stop offset="100%" class="flow-to stop-transport"></stop>
+          </linearGradient>
+          <linearGradient id="dirb-flow-dining" x1="124" y1="0" x2="830" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" class="flow-from stop-dining"></stop>
+            <stop offset="100%" class="flow-to stop-dining"></stop>
+          </linearGradient>
+          <linearGradient id="dirb-flow-saved" x1="124" y1="0" x2="830" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" class="flow-from stop-saved"></stop>
+            <stop offset="100%" class="flow-to stop-saved"></stop>
+          </linearGradient>
+        </defs>
+
+        <rect x="100" y="20" width="24" height="220" rx="4" class="flow-bar-left"></rect>
+
+        <rect x="830" y="20" width="24" height="49" rx="3" class="flow-bar-rent"></rect>
+        <rect x="830" y="75" width="24" height="47.3" rx="3" class="flow-bar-groceries"></rect>
+        <rect x="830" y="128.3" width="24" height="18.1" rx="3" class="flow-bar-bills"></rect>
+        <rect x="830" y="152.4" width="24" height="14.4" rx="3" class="flow-bar-shopping"></rect>
+        <rect x="830" y="172.8" width="24" height="15.5" rx="3" class="flow-bar-other"></rect>
+        <rect x="830" y="194.3" width="24" height="11.5" rx="3" class="flow-bar-transport"></rect>
+        <rect x="830" y="211.8" width="24" height="7.6" rx="2" class="flow-bar-dining"></rect>
+        <rect x="830" y="231.4" width="24" height="56.6" rx="3" class="flow-bar-saved"></rect>
+
+        <path d="M 124,20 C 359,20 595,20 830,20 L 830,69 C 595,69 359,69 124,69 Z" fill="url(#dirb-flow-rent)"></path>
+        <path d="M 124,69 C 359,69 595,75 830,75 L 830,122.3 C 595,122.3 359,116.3 124,116.3 Z" fill="url(#dirb-flow-groceries)"></path>
+        <path d="M 124,116.3 C 359,116.3 595,128.3 830,128.3 L 830,146.4 C 595,146.4 359,134.4 124,134.4 Z" fill="url(#dirb-flow-bills)"></path>
+        <path d="M 124,134.4 C 359,134.4 595,152.4 830,152.4 L 830,166.8 C 595,166.8 359,148.8 124,148.8 Z" fill="url(#dirb-flow-shopping)"></path>
+        <path d="M 124,148.8 C 359,148.8 595,172.8 830,172.8 L 830,188.3 C 595,188.3 359,164.3 124,164.3 Z" fill="url(#dirb-flow-other)"></path>
+        <path d="M 124,164.3 C 359,164.3 595,194.3 830,194.3 L 830,205.8 C 595,205.8 359,175.8 124,175.8 Z" fill="url(#dirb-flow-transport)"></path>
+        <path d="M 124,175.8 C 359,175.8 595,211.8 830,211.8 L 830,219.4 C 595,219.4 359,183.4 124,183.4 Z" fill="url(#dirb-flow-dining)"></path>
+        <path d="M 124,183.4 C 359,183.4 595,231.4 830,231.4 L 830,288 C 595,288 359,240 124,240 Z" fill="url(#dirb-flow-saved)"></path>
+
+        <text x="92" y="126" class="flow-label-left" text-anchor="end">Income</text>
+        <text x="92" y="142" class="flow-label-left-amount" text-anchor="end">4.263,89 €</text>
+
+        <text x="862" y="48" class="flow-label flow-label-name">Rent</text>
+        <text x="1072" y="48" class="flow-label flow-label-amount" text-anchor="end">950,00 €</text>
+        <text x="862" y="102" class="flow-label flow-label-name">Groceries</text>
+        <text x="1072" y="102" class="flow-label flow-label-amount" text-anchor="end">916,48 €</text>
+        <text x="862" y="141" class="flow-label flow-label-name">Bills</text>
+        <text x="1072" y="141" class="flow-label flow-label-amount" text-anchor="end">351,14 €</text>
+        <text x="862" y="163" class="flow-label flow-label-name">Shopping</text>
+        <text x="1072" y="163" class="flow-label flow-label-amount" text-anchor="end">279,34 €</text>
+        <text x="862" y="184" class="flow-label flow-label-name">Other</text>
+        <text x="1072" y="184" class="flow-label flow-label-amount" text-anchor="end">300,29 €</text>
+        <text x="862" y="204" class="flow-label flow-label-name">Transport</text>
+        <text x="1072" y="204" class="flow-label flow-label-amount" text-anchor="end">223,39 €</text>
+        <text x="862" y="219" class="flow-label flow-label-name">Dining</text>
+        <text x="1072" y="219" class="flow-label flow-label-amount" text-anchor="end">146,41 €</text>
+        <text x="862" y="256" class="flow-label-saved">Saved</text>
+        <text x="1072" y="256" class="flow-label flow-label-amount" text-anchor="end">1.096,84 €</text>
+        <text x="1072" y="272" class="chart-text" text-anchor="end">25,7 %</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<div class="dirb-grid dirb-mb-6">
+
+  <div class="dirb-card dirb-span-2">
+    <div class="dirb-card-title">Balance history</div>
+    <div class="dirb-card-sub">2 accounts, Jun - Nov 2026</div>
+    <div class="dirb-legend">
+      <div class="dirb-legend-item"><div class="dirb-legend-dot dirb-legend-dot--brand"></div> Total</div>
+      <div class="dirb-legend-item"><div class="dirb-legend-dot dirb-legend-dot--income"></div> Girokonto</div>
+      <div class="dirb-legend-item"><div class="dirb-legend-dot dirb-legend-dot--muted"></div> Tagesgeldkonto</div>
+    </div>
+    <div class="dirb-chart-wrap">
+      <svg width="700" height="220" viewBox="0 0 700 220" role="img" aria-label="Balance history line chart from June to November 2026 showing total rising from 17.500 to 24.198 euro">
+
+        <line x1="45" y1="10" x2="630" y2="10" class="chart-grid"></line>
+        <line x1="45" y1="72" x2="630" y2="72" class="chart-grid"></line>
+        <line x1="45" y1="134" x2="630" y2="134" class="chart-grid"></line>
+        <line x1="45" y1="196" x2="630" y2="196" class="chart-grid"></line>
+
+        <text x="40" y="14" class="chart-text" text-anchor="end">30k</text>
+        <text x="40" y="76" class="chart-text" text-anchor="end">20k</text>
+        <text x="40" y="138" class="chart-text" text-anchor="end">10k</text>
+        <text x="40" y="200" class="chart-text" text-anchor="end">0</text>
+
+        <text x="45" y="212" class="chart-text" text-anchor="middle">Jun</text>
+        <text x="162" y="212" class="chart-text" text-anchor="middle">Jul</text>
+        <text x="279" y="212" class="chart-text" text-anchor="middle">Aug</text>
+        <text x="396" y="212" class="chart-text" text-anchor="middle">Sep</text>
+        <text x="513" y="212" class="chart-text" text-anchor="middle">Oct</text>
+        <text x="630" y="212" class="chart-text" text-anchor="middle">Nov</text>
+
+        <defs>
+          <linearGradient id="dirb-bal-area" x1="0" y1="46" x2="0" y2="196" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" class="stop-saved" stop-opacity="0.18"></stop>
+            <stop offset="100%" class="stop-saved" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M 45,87.5 L 162,80.1 L 279,72.6 L 396,67.7 L 513,57.7 L 630,46 L 630,196 L 45,196 Z" fill="url(#dirb-bal-area)"></path>
+
+        <polyline class="line-tages" points="45,118.5 162,118.5 279,118.5 396,118.5 513,118.5 630,118.5"></polyline>
+
+        <polyline class="line-giro" points="45,165 162,157.6 279,150.1 396,145.2 513,135.2 630,123.5"></polyline>
+
+        <polyline class="line-total" points="45,87.5 162,80.1 279,72.6 396,67.7 513,57.7 630,46"></polyline>
+
+        <circle cx="630" cy="46" r="4" class="dot-total"></circle>
+        <circle cx="630" cy="123.5" r="3" class="dot-giro"></circle>
+
+        <text x="638" y="49" class="chart-text-end">24.198</text>
+        <text x="638" y="120" class="chart-text-end">11.698</text>
+        <text x="638" y="135" class="chart-text" text-anchor="start">12.500</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="dirb-card">
+    <div class="dirb-card-title">Income vs expenses</div>
+    <div class="dirb-card-sub">Click a month to view transactions</div>
+    <div class="dirb-legend">
+      <div class="dirb-legend-item"><div class="dirb-legend-dot dirb-legend-dot--income"></div> Income</div>
+      <div class="dirb-legend-item"><div class="dirb-legend-dot dirb-legend-dot--expense"></div> Expenses</div>
+      <div class="dirb-legend-item"><div class="dirb-legend-dot dirb-legend-dot--net"></div> Net</div>
+    </div>
+    <div class="dirb-chart-wrap">
+      <svg width="320" height="220" viewBox="0 0 320 220" role="img" aria-label="Income versus expenses bar chart for June to November 2026 with net cash flow">
+
+        <line x1="42" y1="10" x2="310" y2="10" class="chart-grid"></line>
+        <line x1="42" y1="47.2" x2="310" y2="47.2" class="chart-grid"></line>
+        <line x1="42" y1="84.4" x2="310" y2="84.4" class="chart-grid"></line>
+        <line x1="42" y1="121.6" x2="310" y2="121.6" class="chart-grid"></line>
+        <line x1="42" y1="158.8" x2="310" y2="158.8" class="chart-grid"></line>
+        <line x1="42" y1="196" x2="310" y2="196" class="chart-grid"></line>
+
+        <text x="38" y="14" class="chart-text" text-anchor="end">5k</text>
+        <text x="38" y="51" class="chart-text" text-anchor="end">4k</text>
+        <text x="38" y="88" class="chart-text" text-anchor="end">3k</text>
+        <text x="38" y="125" class="chart-text" text-anchor="end">2k</text>
+        <text x="38" y="162" class="chart-text" text-anchor="end">1k</text>
+        <text x="38" y="200" class="chart-text" text-anchor="end">0</text>
+
+        <rect x="49" y="42.7" width="16" height="153.3" class="bar-income"></rect>
+        <rect x="69" y="110.4" width="16" height="85.6" class="bar-expense"></rect>
+
+        <rect x="93.6" y="41.6" width="16" height="154.4" class="bar-income"></rect>
+        <rect x="113.6" y="88.1" width="16" height="107.9" class="bar-expense"></rect>
+
+        <rect x="138.2" y="40.5" width="16" height="155.5" class="bar-income"></rect>
+        <rect x="158.2" y="84.4" width="16" height="111.6" class="bar-expense"></rect>
+
+        <rect x="182.8" y="43.5" width="16" height="152.5" class="bar-income"></rect>
+        <rect x="202.8" y="69.5" width="16" height="126.5" class="bar-expense"></rect>
+
+        <rect x="227.4" y="37.9" width="16" height="158.1" class="bar-income"></rect>
+        <rect x="247.4" y="95.6" width="16" height="100.4" class="bar-expense"></rect>
+
+        <rect x="272" y="37.4" width="16" height="158.6" class="bar-income"></rect>
+        <rect x="292" y="78.2" width="16" height="117.8" class="bar-expense"></rect>
+
+        <polyline class="net-line" points="68,128.3 112.6,153.2 157.2,152.1 201.8,170 246.4,138.3 291,155.2"></polyline>
+        <circle cx="68" cy="128.3" class="dot-net"></circle>
+        <circle cx="112.6" cy="153.2" class="dot-net"></circle>
+        <circle cx="157.2" cy="152.1" class="dot-net"></circle>
+        <circle cx="201.8" cy="170" class="dot-net"></circle>
+        <circle cx="246.4" cy="138.3" class="dot-net"></circle>
+        <circle cx="291" cy="155.2" class="dot-net"></circle>
+
+        <text x="68" y="210" class="chart-text" text-anchor="middle">Jun</text>
+        <text x="112.6" y="210" class="chart-text" text-anchor="middle">Jul</text>
+        <text x="157.2" y="210" class="chart-text" text-anchor="middle">Aug</text>
+        <text x="201.8" y="210" class="chart-text" text-anchor="middle">Sep</text>
+        <text x="246.4" y="210" class="chart-text" text-anchor="middle">Oct</text>
+        <text x="291" y="210" class="chart-text" text-anchor="middle">Nov</text>
+      </svg>
+    </div>
+  </div>
+
+</div>
+
+<div class="dirb-grid dirb-mb-4">
+  <div class="dirb-card dirb-span-3">
+    <div class="dirb-card-title">Spending by category</div>
+    <div class="dirb-card-sub">November 2026 - 3.167,05 € total across 9 categories</div>
+    <div class="dirb-spending-layout">
+
+      <div class="dirb-donut-col">
+        <svg width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Donut chart showing spending by category, rent 30 percent, groceries 29 percent, bills 11 percent">
+          <circle cx="100" cy="100" r="76" class="donut-bg" stroke-width="28"></circle>
+          <g transform="rotate(-90, 100, 100)">
+            <circle cx="100" cy="100" r="76" fill="none" class="donut-rent" stroke-width="28" stroke-dasharray="143.3 334.2" stroke-dashoffset="0"></circle>
+            <circle cx="100" cy="100" r="76" fill="none" class="donut-groceries" stroke-width="28" stroke-dasharray="138.2 339.3" stroke-dashoffset="-145.3"></circle>
+            <circle cx="100" cy="100" r="76" fill="none" class="donut-bills" stroke-width="28" stroke-dasharray="52.9 424.6" stroke-dashoffset="-285.5"></circle>
+            <circle cx="100" cy="100" r="76" fill="none" class="donut-shopping" stroke-width="28" stroke-dasharray="42.1 435.4" stroke-dashoffset="-340.4"></circle>
+            <circle cx="100" cy="100" r="76" fill="none" class="donut-other" stroke-width="28" stroke-dasharray="37.1 440.4" stroke-dashoffset="-384.5"></circle>
+            <circle cx="100" cy="100" r="76" fill="none" class="donut-transport" stroke-width="28" stroke-dasharray="33.7 443.8" stroke-dashoffset="-423.6"></circle>
+            <circle cx="100" cy="100" r="76" fill="none" class="donut-dining" stroke-width="28" stroke-dasharray="22.1 455.4" stroke-dashoffset="-459.3"></circle>
+            <circle cx="100" cy="100" r="76" fill="none" class="donut-entertainment" stroke-width="28" stroke-dasharray="4.5 473.0" stroke-dashoffset="-483.4"></circle>
+            <circle cx="100" cy="100" r="76" fill="none" class="donut-health" stroke-width="28" stroke-dasharray="3.6 473.9" stroke-dashoffset="-489.9"></circle>
+          </g>
+          <text x="100" y="96" class="donut-center-amount">3.167</text>
+          <text x="100" y="113" class="donut-center-label">total €</text>
+        </svg>
+      </div>
+
+      <div class="dirb-catlist-col">
+        <div class="dirb-catlist">
+          <div class="dirb-catrow">
+            <div class="dirb-catdot dirb-catdot--rent"></div>
+            <div class="dirb-catname">Rent</div>
+            <div class="dirb-catamount">950,00 €</div>
+            <div class="dirb-catpct">30 %</div>
+            <div class="dirb-catbar-track"><div class="dirb-catbar dirb-catbar--rent" style="width:100%"></div></div>
+          </div>
+          <div class="dirb-catrow">
+            <div class="dirb-catdot dirb-catdot--groceries"></div>
+            <div class="dirb-catname">Groceries</div>
+            <div class="dirb-catamount">916,48 €</div>
+            <div class="dirb-catpct">29 %</div>
+            <div class="dirb-catbar-track"><div class="dirb-catbar dirb-catbar--groceries" style="width:96.5%"></div></div>
+          </div>
+          <div class="dirb-catrow">
+            <div class="dirb-catdot dirb-catdot--bills"></div>
+            <div class="dirb-catname">Bills</div>
+            <div class="dirb-catamount">351,14 €</div>
+            <div class="dirb-catpct">11 %</div>
+            <div class="dirb-catbar-track"><div class="dirb-catbar dirb-catbar--bills" style="width:36.9%"></div></div>
+          </div>
+          <div class="dirb-catrow">
+            <div class="dirb-catdot dirb-catdot--shopping"></div>
+            <div class="dirb-catname">Shopping</div>
+            <div class="dirb-catamount">279,34 €</div>
+            <div class="dirb-catpct">9 %</div>
+            <div class="dirb-catbar-track"><div class="dirb-catbar dirb-catbar--shopping" style="width:29.4%"></div></div>
+          </div>
+          <div class="dirb-catrow">
+            <div class="dirb-catdot dirb-catdot--other"></div>
+            <div class="dirb-catname">Other</div>
+            <div class="dirb-catamount">246,32 €</div>
+            <div class="dirb-catpct">8 %</div>
+            <div class="dirb-catbar-track"><div class="dirb-catbar dirb-catbar--other" style="width:25.9%"></div></div>
+          </div>
+          <div class="dirb-catrow">
+            <div class="dirb-catdot dirb-catdot--transport"></div>
+            <div class="dirb-catname">Transport</div>
+            <div class="dirb-catamount">223,39 €</div>
+            <div class="dirb-catpct">7 %</div>
+            <div class="dirb-catbar-track"><div class="dirb-catbar dirb-catbar--transport" style="width:23.5%"></div></div>
+          </div>
+          <div class="dirb-catrow">
+            <div class="dirb-catdot dirb-catdot--dining"></div>
+            <div class="dirb-catname">Dining</div>
+            <div class="dirb-catamount">146,41 €</div>
+            <div class="dirb-catpct">5 %</div>
+            <div class="dirb-catbar-track"><div class="dirb-catbar dirb-catbar--dining" style="width:15.4%"></div></div>
+          </div>
+          <div class="dirb-catrow">
+            <div class="dirb-catdot dirb-catdot--entertainment"></div>
+            <div class="dirb-catname">Entertainment</div>
+            <div class="dirb-catamount">29,99 €</div>
+            <div class="dirb-catpct">1 %</div>
+            <div class="dirb-catbar-track"><div class="dirb-catbar dirb-catbar--entertainment" style="width:3.2%"></div></div>
+          </div>
+          <div class="dirb-catrow">
+            <div class="dirb-catdot dirb-catdot--health"></div>
+            <div class="dirb-catname">Health</div>
+            <div class="dirb-catamount">23,98 €</div>
+            <div class="dirb-catpct">1 %</div>
+            <div class="dirb-catbar-track"><div class="dirb-catbar dirb-catbar--health" style="width:2.5%"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer class="dirb-footer">
+  57 transactions  -  01 Nov 2026 to 30 Nov 2026
+</footer>
+
+</div>
+</main>
+
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,947 @@
+/* ===================================================================
+   Direction B  "Vivid"  –  BanKing dashboard redesign
+   Scoped under .dirb   |  Dark-first, light override
+   =================================================================== */
+
+/* ——— TOKENS: dark (default) ——— */
+.dirb {
+  /* page */
+  --bg-page: #0C0E16;
+  --bg-card: #161822;
+  --bg-card-alt: #1E2030;
+  --bg-hover: #1F2233;
+  --border-card: rgba(255,255,255,0.07);
+  --shadow-card: none;
+
+  /* text */
+  --fg-1: #EDEFF5;
+  --fg-2: #8891A5;
+  --fg-3: #565E75;
+
+  /* brand violet (from logo) */
+  --brand-400: #9B85FD;
+  --brand-500: #7C5CFC;
+  --brand-600: #6344E0;
+
+  /* semantic */
+  --clr-income: #34D399;
+  --clr-expense: #F87171;
+  --clr-saved: #7C5CFC;
+  --clr-positive: #34D399;
+  --clr-negative: #F87171;
+
+  /* categories */
+  --cat-rent: #F59E0B;
+  --cat-groceries: #22D3EE;
+  --cat-bills: #A78BFA;
+  --cat-shopping: #F472B6;
+  --cat-other: #94A3B8;
+  --cat-transport: #2DD4BF;
+  --cat-dining: #FB923C;
+  --cat-entertainment: #60A5FA;
+  --cat-health: #C084FC;
+
+  /* sidebar */
+  --bg-sidebar: #0F1119;
+  --sidebar-active-bg: rgba(124,92,252,0.10);
+  --sidebar-border: var(--brand-500);
+
+  /* chart helpers */
+  --grid-line: rgba(255,255,255,0.06);
+  --chart-label: #565E75;
+  --area-opacity: 0.14;
+
+  /* flow ribbon opacities */
+  --flow-from-o: 0.06;
+  --flow-to-o: 0.42;
+
+  /* typography */
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+
+  /* radius */
+  --r-sm: 8px;
+  --r-md: 16px;
+  --r-lg: 24px;
+
+  /* spacing grid (4 px) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  --grid-gap: 16px;
+  --sidebar-w: 220px;
+}
+
+/* ——— TOKENS: light ——— */
+.dirb[data-theme="light"] {
+  --bg-page: #F2F3F7;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #F8F9FB;
+  --bg-hover: #EDEEF3;
+  --border-card: rgba(0,0,0,0.08);
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.04);
+
+  --fg-1: #0C0E16;
+  --fg-2: #565E75;
+  --fg-3: #8891A5;
+
+  --brand-400: #7C5CFC;
+  --brand-500: #6344E0;
+  --brand-600: #5235C0;
+
+  --clr-income: #047857;
+  --clr-expense: #DC2626;
+  --clr-positive: #047857;
+  --clr-negative: #DC2626;
+
+  --cat-rent: #D97706;
+  --cat-groceries: #0891B2;
+  --cat-bills: #7C3AED;
+  --cat-shopping: #DB2777;
+  --cat-other: #64748B;
+  --cat-transport: #0D9488;
+  --cat-dining: #EA580C;
+  --cat-entertainment: #2563EB;
+  --cat-health: #9333EA;
+
+  --bg-sidebar: #FFFFFF;
+  --sidebar-active-bg: rgba(99,68,224,0.07);
+  --sidebar-border: var(--brand-500);
+
+  --grid-line: rgba(0,0,0,0.07);
+  --chart-label: #8891A5;
+  --area-opacity: 0.10;
+
+  --flow-from-o: 0.04;
+  --flow-to-o: 0.24;
+}
+
+/* ——— BASE ——— */
+.dirb {
+  background: var(--bg-page);
+  color: var(--fg-1);
+  font: 400 14px/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.dirb *, .dirb *::before, .dirb *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.dirb button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.dirb a { color: inherit; text-decoration: none; }
+
+/* ——— LAYOUT ——— */
+.dirb-wrap {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.dirb-sidebar {
+  flex: 0 0 var(--sidebar-w);
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-card);
+  padding: var(--sp-5) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-height: 100px;
+}
+
+.dirb-main {
+  flex: 999 1 560px;
+  min-width: 0;
+  padding: var(--sp-6) var(--sp-8);
+}
+
+.dirb-content {
+  max-width: 1120px;
+}
+
+/* ——— SIDEBAR ——— */
+.dirb-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-5);
+  margin-bottom: var(--sp-4);
+}
+
+.dirb-logo-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  background: linear-gradient(135deg, var(--brand-500), var(--brand-400));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font: 700 16px var(--font-display);
+}
+
+.dirb-logo-text {
+  font: 600 17px var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.dirb-nav {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 var(--sp-3);
+}
+
+.dirb-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  font: 400 13.5px/1.4 var(--font-body);
+  color: var(--fg-2);
+  transition: none;
+  border-left: 3px solid transparent;
+}
+
+.dirb-nav-item:hover {
+  background: var(--bg-hover);
+  color: var(--fg-1);
+}
+
+.dirb-nav-item[aria-current="page"] {
+  background: var(--sidebar-active-bg);
+  color: var(--fg-1);
+  font-weight: 500;
+  border-left-color: var(--sidebar-border);
+}
+
+.dirb-nav-item svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.dirb-sidebar-spacer { flex: 1; }
+
+.dirb-sidebar-footer {
+  padding: 0 var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.dirb-sync-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 12px;
+  color: var(--fg-2);
+}
+
+.dirb-sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--clr-income);
+  flex-shrink: 0;
+}
+
+.dirb-sync-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-card);
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-2);
+  width: 100%;
+  justify-content: center;
+}
+.dirb-sync-btn:hover { background: var(--bg-hover); color: var(--fg-1); }
+
+.dirb-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--fg-2);
+}
+
+.dirb-toggle-track {
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--fg-3);
+  position: relative;
+  display: inline-block;
+}
+.dirb-toggle-track--on {
+  background: var(--brand-500);
+}
+
+.dirb-toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.dirb-toggle-track--on .dirb-toggle-knob {
+  left: 18px;
+}
+
+/* ——— HEADER ——— */
+.dirb-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+
+.dirb-page-title {
+  font: 700 24px/1.2 var(--font-display);
+  letter-spacing: -0.02em;
+  margin-right: auto;
+}
+
+.dirb-filter-btn,
+.dirb-period-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-card);
+  border-radius: var(--r-sm);
+  font: 500 13px var(--font-body);
+  color: var(--fg-2);
+  background: var(--bg-card);
+}
+.dirb-filter-btn:hover,
+.dirb-period-btn:hover { color: var(--fg-1); background: var(--bg-hover); }
+
+.dirb-period {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.dirb-period-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  color: var(--fg-2);
+}
+.dirb-period-nav:hover { background: var(--bg-hover); color: var(--fg-1); }
+
+.dirb-period-label {
+  font: 600 14px var(--font-display);
+  min-width: 130px;
+  text-align: center;
+}
+
+/* ——— GRID ——— */
+.dirb-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--grid-gap);
+}
+
+.dirb-span-2 { grid-column: span 2; }
+.dirb-span-3 { grid-column: span 3; }
+
+/* ——— CARDS ——— */
+.dirb-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--r-md);
+  padding: var(--sp-5);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.dirb-card-title {
+  font: 600 15px/1.3 var(--font-display);
+  margin-bottom: var(--sp-1);
+  letter-spacing: -0.01em;
+}
+
+.dirb-card-sub {
+  font-size: 12px;
+  color: var(--fg-3);
+  margin-bottom: var(--sp-4);
+}
+
+/* ——— HERO BALANCE ——— */
+.dirb-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.dirb-hero-label {
+  font: 500 13px var(--font-body);
+  color: var(--fg-2);
+}
+
+.dirb-hero-value {
+  font: 700 44px/1.1 var(--font-display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dirb-hero-cents {
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--fg-2);
+}
+
+.dirb-hero-sparkline {
+  margin-top: var(--sp-2);
+}
+
+/* ——— ACCOUNTS CARD ——— */
+.dirb-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.dirb-account-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.dirb-account-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  background: var(--bg-card-alt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-2);
+  flex-shrink: 0;
+}
+
+.dirb-account-name {
+  font: 500 13px var(--font-body);
+  color: var(--fg-2);
+}
+
+.dirb-account-bal {
+  font: 600 18px/1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.dirb-account-cents {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--fg-2);
+}
+
+/* ——— STAT CARDS ——— */
+.dirb-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.dirb-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dirb-stat-label {
+  font: 500 13px var(--font-body);
+  color: var(--fg-2);
+}
+
+.dirb-stat-value {
+  font: 600 26px/1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dirb-stat-value--income { color: var(--clr-income); }
+.dirb-stat-value--expense { color: var(--clr-expense); }
+.dirb-stat-value--saved { color: var(--brand-400); }
+
+.dirb-stat-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font: 500 12px var(--font-body);
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.dirb-stat-change--up { color: var(--clr-positive); }
+.dirb-stat-change--down { color: var(--clr-negative); }
+
+.dirb-stat-visual {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+}
+
+/* ——— MONTHLY AVERAGES ——— */
+.dirb-averages-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-6);
+  align-items: flex-start;
+}
+
+.dirb-avg-item {
+  flex: 1 1 160px;
+}
+
+.dirb-avg-label {
+  font: 500 12px var(--font-body);
+  color: var(--fg-3);
+  margin-bottom: var(--sp-1);
+}
+
+.dirb-avg-value {
+  font: 600 22px/1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.dirb-avg-value--income { color: var(--clr-income); }
+.dirb-avg-value--expense { color: var(--clr-expense); }
+.dirb-avg-value--net { color: var(--brand-400); }
+
+.dirb-avg-period {
+  font-size: 12px;
+  color: var(--fg-3);
+  margin-top: var(--sp-1);
+}
+
+.dirb-avg-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.dirb-averages-badge {
+  font: 500 11px var(--font-body);
+  color: var(--fg-3);
+  background: var(--bg-card-alt);
+  padding: 3px 10px;
+  border-radius: 20px;
+  align-self: center;
+  white-space: nowrap;
+}
+
+.dirb-avg-accent {
+  padding-left: var(--sp-3);
+  border-left: 3px solid var(--border-card);
+}
+.dirb-avg-accent--income { border-color: var(--clr-income); }
+.dirb-avg-accent--expense { border-color: var(--clr-expense); }
+.dirb-avg-accent--net { border-color: var(--brand-400); }
+
+.dirb-legend-dot--brand { background: var(--brand-500); }
+.dirb-legend-dot--income { background: var(--clr-income); }
+.dirb-legend-dot--expense { background: var(--clr-expense); }
+.dirb-legend-dot--muted { background: var(--fg-3); }
+.dirb-legend-dot--net { background: var(--brand-400); }
+
+/* ——— SECTION HEADING ——— */
+.dirb-section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.dirb-section-title {
+  font: 600 15px/1.3 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.dirb-section-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--border-card);
+}
+
+/* ——— CHARTS: shared ——— */
+.dirb-chart-wrap {
+  width: 100%;
+  overflow: visible;
+}
+
+.dirb-chart-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dirb .chart-text {
+  font-family: var(--font-body);
+  font-size: 11px;
+  fill: var(--chart-label);
+}
+
+.dirb .chart-text-end {
+  font-family: var(--font-body);
+  font-size: 11px;
+  fill: var(--fg-2);
+  font-weight: 500;
+}
+
+.dirb .chart-grid {
+  stroke: var(--grid-line);
+  stroke-width: 1;
+}
+
+.dirb .chart-axis {
+  stroke: var(--grid-line);
+  stroke-width: 1;
+}
+
+/* ——— LEGEND ——— */
+.dirb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3) var(--sp-5);
+  font-size: 12px;
+  color: var(--fg-2);
+  margin-bottom: var(--sp-4);
+}
+
+.dirb-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.dirb-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ——— BALANCE HISTORY ——— */
+.dirb .line-total {
+  stroke: var(--brand-500);
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.dirb .line-giro {
+  stroke: var(--clr-income);
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.dirb .line-tages {
+  stroke: var(--fg-3);
+  fill: none;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+
+.dirb .area-total {
+  fill: var(--brand-500);
+  opacity: var(--area-opacity);
+}
+
+.dirb .dot-end {
+  r: 4;
+}
+
+.dirb .dot-total { fill: var(--brand-500); }
+.dirb .dot-giro { fill: var(--clr-income); }
+
+/* ——— INCOME vs EXPENSES BARS ——— */
+.dirb .bar-income {
+  fill: var(--clr-income);
+  rx: 3;
+  ry: 3;
+}
+
+.dirb .bar-expense {
+  fill: var(--clr-expense);
+  rx: 3;
+  ry: 3;
+}
+
+.dirb .dot-net {
+  fill: var(--brand-400);
+  r: 3.5;
+}
+
+.dirb .net-line {
+  stroke: var(--brand-400);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  fill: none;
+  stroke-linejoin: round;
+}
+
+/* ——— MONEY FLOW SANKEY ——— */
+.dirb .flow-from { stop-opacity: var(--flow-from-o); }
+.dirb .flow-to { stop-opacity: var(--flow-to-o); }
+
+.dirb .stop-rent { stop-color: var(--cat-rent); }
+.dirb .stop-groceries { stop-color: var(--cat-groceries); }
+.dirb .stop-bills { stop-color: var(--cat-bills); }
+.dirb .stop-shopping { stop-color: var(--cat-shopping); }
+.dirb .stop-other { stop-color: var(--cat-other); }
+.dirb .stop-transport { stop-color: var(--cat-transport); }
+.dirb .stop-dining { stop-color: var(--cat-dining); }
+.dirb .stop-saved { stop-color: var(--brand-400); }
+
+.dirb .flow-bar-left {
+  fill: var(--fg-3);
+  opacity: 0.25;
+}
+
+.dirb .flow-bar-rent { fill: var(--cat-rent); }
+.dirb .flow-bar-groceries { fill: var(--cat-groceries); }
+.dirb .flow-bar-bills { fill: var(--cat-bills); }
+.dirb .flow-bar-shopping { fill: var(--cat-shopping); }
+.dirb .flow-bar-other { fill: var(--cat-other); }
+.dirb .flow-bar-transport { fill: var(--cat-transport); }
+.dirb .flow-bar-dining { fill: var(--cat-dining); }
+.dirb .flow-bar-saved { fill: var(--brand-400); }
+
+.dirb .flow-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  fill: var(--fg-2);
+}
+
+.dirb .flow-label-name {
+  font-weight: 500;
+}
+
+.dirb .flow-label-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.dirb .flow-label-left {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  fill: var(--fg-1);
+}
+
+.dirb .flow-label-left-amount {
+  font-family: var(--font-body);
+  font-size: 12px;
+  fill: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.dirb .flow-label-saved {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  fill: var(--brand-400);
+}
+
+/* ——— DONUT ——— */
+.dirb .donut-bg {
+  stroke: var(--bg-card-alt);
+  fill: none;
+  stroke-width: 28;
+}
+
+.dirb .donut-rent { stroke: var(--cat-rent); }
+.dirb .donut-groceries { stroke: var(--cat-groceries); }
+.dirb .donut-bills { stroke: var(--cat-bills); }
+.dirb .donut-shopping { stroke: var(--cat-shopping); }
+.dirb .donut-other { stroke: var(--cat-other); }
+.dirb .donut-transport { stroke: var(--cat-transport); }
+.dirb .donut-dining { stroke: var(--cat-dining); }
+.dirb .donut-entertainment { stroke: var(--cat-entertainment); }
+.dirb .donut-health { stroke: var(--cat-health); }
+
+.dirb .donut-center-amount {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  fill: var(--fg-1);
+  text-anchor: middle;
+}
+
+.dirb .donut-center-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  fill: var(--fg-3);
+  text-anchor: middle;
+}
+
+/* ——— CATEGORY LIST ——— */
+.dirb-catlist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.dirb-catrow {
+  display: grid;
+  grid-template-columns: 24px 1fr auto auto;
+  gap: var(--sp-2) var(--sp-3);
+  align-items: center;
+  font-size: 13px;
+}
+
+.dirb-catdot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  justify-self: center;
+}
+
+.dirb-catdot--rent { background: var(--cat-rent); }
+.dirb-catdot--groceries { background: var(--cat-groceries); }
+.dirb-catdot--bills { background: var(--cat-bills); }
+.dirb-catdot--shopping { background: var(--cat-shopping); }
+.dirb-catdot--other { background: var(--cat-other); }
+.dirb-catdot--transport { background: var(--cat-transport); }
+.dirb-catdot--dining { background: var(--cat-dining); }
+.dirb-catdot--entertainment { background: var(--cat-entertainment); }
+.dirb-catdot--health { background: var(--cat-health); }
+
+.dirb-catname {
+  font-weight: 500;
+  color: var(--fg-1);
+}
+
+.dirb-catamount {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--fg-1);
+  font-weight: 500;
+}
+
+.dirb-catpct {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--fg-3);
+  min-width: 36px;
+}
+
+.dirb-catbar-track {
+  grid-column: 2 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-card-alt);
+  overflow: hidden;
+}
+
+.dirb-catbar {
+  height: 100%;
+  border-radius: 2px;
+}
+
+.dirb-catbar--rent { background: var(--cat-rent); }
+.dirb-catbar--groceries { background: var(--cat-groceries); }
+.dirb-catbar--bills { background: var(--cat-bills); }
+.dirb-catbar--shopping { background: var(--cat-shopping); }
+.dirb-catbar--other { background: var(--cat-other); }
+.dirb-catbar--transport { background: var(--cat-transport); }
+.dirb-catbar--dining { background: var(--cat-dining); }
+.dirb-catbar--entertainment { background: var(--cat-entertainment); }
+.dirb-catbar--health { background: var(--cat-health); }
+
+/* ——— SPENDING SECTION LAYOUT ——— */
+.dirb-spending-layout {
+  display: flex;
+  gap: var(--sp-6);
+  align-items: flex-start;
+}
+
+.dirb-donut-col {
+  flex: 0 0 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.dirb-catlist-col {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ——— FOOTER ——— */
+.dirb-footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--fg-3);
+  padding: var(--sp-6) 0 var(--sp-4);
+}
+
+/* ——— INLINE SPARKLINE FILLS ——— */
+.dirb .spark-income { stroke: var(--clr-income); fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.dirb .spark-expense { stroke: var(--clr-expense); fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.dirb .spark-net { stroke: var(--brand-400); fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+
+.dirb .spark-area-income { fill: var(--clr-income); opacity: 0.12; }
+.dirb .spark-area-expense { fill: var(--clr-expense); opacity: 0.12; }
+.dirb .spark-area-net { fill: var(--brand-400); opacity: 0.12; }
+
+.dirb .ring-bg { stroke: var(--bg-card-alt); fill: none; }
+.dirb .ring-fg { stroke: var(--brand-500); fill: none; stroke-linecap: round; }
+.dirb .ring-text { font-family: var(--font-display); font-size: 11px; font-weight: 600; fill: var(--fg-1); text-anchor: middle; }
+
+.dirb .ratio-bg { fill: var(--bg-card-alt); rx: 3; ry: 3; }
+.dirb .ratio-fill { fill: var(--clr-expense); rx: 3; ry: 3; }
+
+/* ——— SPARKLINE HERO GRADIENT ——— */
+.dirb .hero-spark-area { fill: var(--brand-500); opacity: var(--area-opacity); }
+.dirb .hero-spark-line { stroke: var(--brand-500); fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+
+/* ——— CHART HINT ——— */
+.dirb-chart-hint {
+  font-size: 11px;
+  color: var(--fg-3);
+  margin-top: var(--sp-2);
+}
+
+/* ——— UTILS ——— */
+.dirb-mb-4 { margin-bottom: var(--sp-4); }
+.dirb-mb-6 { margin-bottom: var(--sp-6); }
+.dirb-mt-4 { margin-top: var(--sp-4); }
+
+.dirb .text-right { text-align: right; }
+.dirb .tabnum { font-variant-numeric: tabular-nums; }
