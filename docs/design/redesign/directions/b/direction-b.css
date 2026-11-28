@@ -89,8 +89,9 @@
 .dirb-sync-btn { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border-card); border-radius: var(--r-sm); font-size: 12px; font-weight: 500; color: var(--fg-2); width: 100%; justify-content: center; }
 .dirb-sync-btn:hover { background: var(--bg-hover); color: var(--fg-1); }
 .dirb-toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--fg-2); }
-.dirb-toggle-track { width: 36px; height: 20px; border-radius: 10px; background: var(--toggle-off); position: relative; display: inline-block; }
-.dirb-toggle-track--on { background: var(--brand-500); }
+.dirb-toggle-track { width: 36px; height: 20px; border-radius: 10px; position: relative; display: inline-block; }
+.dirb .dirb-toggle-track { background: var(--toggle-off); }
+.dirb .dirb-toggle-track--on { background: var(--brand-500); }
 .dirb-toggle-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
 .dirb-toggle-track--on .dirb-toggle-knob { left: 18px; }
 
@@ -129,7 +130,7 @@
 .dirb .hero-area { fill: rgba(255,255,255,0.12); }
 .dirb .hero-line { fill: none; stroke: rgba(255,255,255,0.5); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .dirb .hero-dot { fill: #fff; }
-.dirb .hero-end-label { font-family: var(--font-body); font-size: 11px; fill: rgba(255,255,255,0.7); font-weight: 500; text-anchor: end; }
+.dirb .hero-end-label { font-family: var(--font-body); font-size: 13px; fill: rgba(255,255,255,0.8); font-weight: 600; text-anchor: end; }
 
 /* ——— ACCOUNTS ——— */
 .dirb-accounts { display: flex; flex-direction: column; gap: var(--sp-4); }
@@ -146,11 +147,12 @@
 .dirb-stat-value { font: 600 28px/1.15 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-bottom: var(--sp-1); }
 .dirb-stat-value--income { color: var(--clr-income); }
 .dirb-stat-value--saved { color: var(--brand-400); }
-.dirb-stat-change { display: inline-flex; align-items: center; gap: 3px; font: 500 11px var(--font-body); color: var(--fg-3); font-variant-numeric: tabular-nums; margin-bottom: var(--sp-3); }
+.dirb-stat-change { display: inline-flex; align-items: center; gap: 3px; font: 500 11px var(--font-body); color: var(--fg-3); font-variant-numeric: tabular-nums; }
 .dirb-stat-change--up { color: var(--clr-positive); }
 .dirb-stat-change--down { color: var(--clr-negative); }
-.dirb-stat-visual { margin-top: auto; }
-.dirb-stat-visual svg { display: block; width: 100%; height: auto; }
+.dirb-stat-visual { height: 64px; display: flex; align-items: center; justify-content: center; margin-top: var(--sp-2); }
+.dirb-stat-visual svg { display: block; width: 100%; height: 100%; }
+.dirb-stat-visual--ring svg { width: 64px; height: 64px; }
 
 /* sparklines */
 .dirb .spark-income { stroke: var(--clr-income); fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
@@ -163,8 +165,8 @@
 /* ring */
 .dirb .ring-bg { stroke: var(--bg-card-alt); fill: none; }
 .dirb .ring-fg { stroke: var(--brand-500); fill: none; stroke-linecap: round; }
-.dirb .ring-val { font-family: var(--font-display); font-size: 16px; font-weight: 700; fill: var(--fg-1); text-anchor: middle; }
-.dirb .ring-unit { font-family: var(--font-body); font-size: 10px; fill: var(--fg-3); text-anchor: middle; }
+.dirb .ring-val { font-family: var(--font-display); font-size: 15px; font-weight: 700; fill: var(--fg-1); text-anchor: middle; }
+.dirb .ring-unit { font-family: var(--font-body); font-size: 9px; fill: var(--fg-3); text-anchor: middle; }
 
 /* ratio bar */
 .dirb .ratio-bg { fill: var(--bg-card-alt); }
@@ -177,10 +179,14 @@
 .dirb-avg-value--income { color: var(--clr-income); }
 .dirb-avg-value--net { color: var(--brand-400); }
 .dirb-avg-chart svg { display: block; width: 100%; height: auto; }
-.dirb .avg-bar-income { fill: var(--clr-income); opacity: 0.35; }
-.dirb .avg-bar-expense { fill: var(--clr-expense); opacity: 0.35; }
-.dirb .avg-bar-net { fill: var(--brand-400); opacity: 0.35; }
-.dirb .avg-line { stroke: var(--fg-1); stroke-width: 1; stroke-dasharray: 4 3; }
+.dirb .avg-bar-income { fill: var(--clr-income); opacity: 0.55; }
+.dirb .avg-bar-expense { fill: var(--clr-expense); opacity: 0.55; }
+.dirb .avg-bar-net { fill: var(--brand-400); opacity: 0.55; }
+.dirb .avg-bar-income-now { fill: var(--clr-income); }
+.dirb .avg-bar-expense-now { fill: var(--clr-expense); }
+.dirb .avg-bar-net-now { fill: var(--brand-400); }
+.dirb .avg-line { stroke: var(--fg-2); stroke-width: 1; stroke-dasharray: 4 3; }
+.dirb .avg-line-label { font-family: var(--font-body); font-size: 9px; fill: var(--fg-2); font-weight: 500; }
 .dirb-averages-badge { font: 500 11px var(--font-body); color: var(--fg-3); background: var(--bg-card-alt); padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
 .dirb-section-head { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); }
 .dirb-section-title { font: 600 14px/1.3 var(--font-display); }
