@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BanKing — Design foundations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="local-fonts.css">
+<link rel="stylesheet" href="banking.css">
+<style>
+  .fs-section { margin-bottom: 56px; }
+  .fs-heading { font-size: 20px; font-weight: 600; margin: 0 0 20px; padding-bottom: 8px; border-bottom: 1px solid var(--bk-border); }
+  .fs-subhead { font-size: 15px; font-weight: 600; margin: 24px 0 12px; }
+
+  /* Swatch grids */
+  .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .swatch { border-radius: 6px; overflow: hidden; border: 1px solid var(--bk-border); }
+  .swatch-color { height: 48px; }
+  .swatch-info { padding: 8px 10px; font-size: 12px; line-height: 16px; }
+  .swatch-name { font-weight: 500; color: var(--bk-text); }
+  .swatch-hex { color: var(--bk-text-muted); font-variant-numeric: tabular-nums; }
+
+  /* Type scale demo */
+  .type-row { display: flex; align-items: baseline; gap: 20px; padding: 8px 0; border-bottom: 1px solid var(--bk-border-subtle); }
+  .type-meta { width: 100px; flex-shrink: 0; font-size: 12px; color: var(--bk-text-muted); font-variant-numeric: tabular-nums; }
+
+  /* Spacing demo */
+  .space-row { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .space-bar { background: var(--bk-primary); border-radius: 2px; height: 12px; }
+  .space-label { font-size: 12px; color: var(--bk-text-muted); width: 50px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Radius demo */
+  .radius-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .radius-box { width: 56px; height: 56px; background: var(--bk-panel-alt); border: 1px solid var(--bk-border); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--bk-text-muted); }
+
+  /* Component gallery */
+  .comp-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<div class="bk" data-theme="dark">
+<div class="main-inner" style="max-width: 960px; padding: 40px 32px;">
+
+  <h1 style="font-size: 24px; font-weight: 600; margin: 0 0 4px;">BanKing design foundations</h1>
+  <p style="font-size: 14px; color: var(--bk-text-muted); margin: 0 0 40px;">Design system at a glance. Toggle data-theme on the root .bk element to switch themes.</p>
+
+  <!-- ======== COLOUR PALETTE ======== -->
+  <section class="fs-section">
+    <h2 class="fs-heading">Colour palette</h2>
+
+    <h3 class="fs-subhead">Surfaces</h3>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-ground);"></div><div class="swatch-info"><div class="swatch-name">Ground</div><div class="swatch-hex">--bk-ground</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-panel);"></div><div class="swatch-info"><div class="swatch-name">Panel</div><div class="swatch-hex">--bk-panel</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-panel-alt);"></div><div class="swatch-info"><div class="swatch-name">Panel alt</div><div class="swatch-hex">--bk-panel-alt</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-floating);"></div><div class="swatch-info"><div class="swatch-name">Floating</div><div class="swatch-hex">--bk-floating</div></div></div>
+    </div>
+
+    <h3 class="fs-subhead">Text</h3>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-text);"></div><div class="swatch-info"><div class="swatch-name">Text</div><div class="swatch-hex">--bk-text</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-text-secondary);"></div><div class="swatch-info"><div class="swatch-name">Secondary</div><div class="swatch-hex">--bk-text-secondary</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-text-muted);"></div><div class="swatch-info"><div class="swatch-name">Muted</div><div class="swatch-hex">--bk-text-muted</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-text-faint);"></div><div class="swatch-info"><div class="swatch-name">Faint</div><div class="swatch-hex">--bk-text-faint</div></div></div>
+    </div>
+
+    <h3 class="fs-subhead">Interactive &amp; semantic</h3>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-primary);"></div><div class="swatch-info"><div class="swatch-name">Primary</div><div class="swatch-hex">--bk-primary</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-positive);"></div><div class="swatch-info"><div class="swatch-name">Positive</div><div class="swatch-hex">--bk-positive</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-negative);"></div><div class="swatch-info"><div class="swatch-name">Negative</div><div class="swatch-hex">--bk-negative</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-warning);"></div><div class="swatch-info"><div class="swatch-name">Warning</div><div class="swatch-hex">--bk-warning</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-destructive);"></div><div class="swatch-info"><div class="swatch-name">Destructive</div><div class="swatch-hex">--bk-destructive</div></div></div>
+    </div>
+
+    <h3 class="fs-subhead">Category palette (10 slots)</h3>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-1);"></div><div class="swatch-info"><div class="swatch-name">1 Groceries</div><div class="swatch-hex">--bk-cat-1</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-2);"></div><div class="swatch-info"><div class="swatch-name">2 Rent</div><div class="swatch-hex">--bk-cat-2</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-3);"></div><div class="swatch-info"><div class="swatch-name">3 Bills</div><div class="swatch-hex">--bk-cat-3</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-4);"></div><div class="swatch-info"><div class="swatch-name">4 Shopping</div><div class="swatch-hex">--bk-cat-4</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-5);"></div><div class="swatch-info"><div class="swatch-name">5 Dining</div><div class="swatch-hex">--bk-cat-5</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-6);"></div><div class="swatch-info"><div class="swatch-name">6 Transport</div><div class="swatch-hex">--bk-cat-6</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-7);"></div><div class="swatch-info"><div class="swatch-name">7 Entertainment</div><div class="swatch-hex">--bk-cat-7</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-8);"></div><div class="swatch-info"><div class="swatch-name">8 Healthcare</div><div class="swatch-hex">--bk-cat-8</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-9);"></div><div class="swatch-info"><div class="swatch-name">9 Travel</div><div class="swatch-hex">--bk-cat-9</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-10);"></div><div class="swatch-info"><div class="swatch-name">10 Subscriptions</div><div class="swatch-hex">--bk-cat-10</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-other);"></div><div class="swatch-info"><div class="swatch-name">Other</div><div class="swatch-hex">--bk-cat-other</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-income);"></div><div class="swatch-info"><div class="swatch-name">Income</div><div class="swatch-hex">--bk-cat-income</div></div></div>
+    </div>
+  </section>
+
+  <!-- ======== TYPOGRAPHY ======== -->
+  <section class="fs-section">
+    <h2 class="fs-heading">Type scale &mdash; IBM Plex Sans</h2>
+    <div class="type-row"><span class="type-meta">11 / 16</span><span style="font-size: 11px; line-height: 16px;">Nov 28, 2026 &middot; caption text</span></div>
+    <div class="type-row"><span class="type-meta">13 / 20</span><span style="font-size: 13px; line-height: 20px;">REWE Markt &middot; Groceries &middot; small text</span></div>
+    <div class="type-row"><span class="type-meta">15 / 24</span><span style="font-size: 15px; line-height: 24px;">Body text. Sync your bank account to see your finances.</span></div>
+    <div class="type-row"><span class="type-meta">17 / 24</span><span style="font-size: 17px; line-height: 24px; font-weight: 600;">Balance history</span></div>
+    <div class="type-row"><span class="type-meta">20 / 28</span><span style="font-size: 20px; line-height: 28px; font-weight: 600;">Dashboard</span></div>
+    <div class="type-row"><span class="type-meta">24 / 32</span><span style="font-size: 24px; line-height: 32px; font-weight: 600;"><span class="money"><span class="money-sign">+</span><span class="money-int">4.263</span><span class="money-frac">,89</span><span class="money-cur"> &euro;</span></span></span></div>
+    <div class="type-row"><span class="type-meta">36 / 44</span><span style="font-size: 36px; line-height: 44px; font-weight: 600;"><span class="money"><span class="money-int">24.198</span><span class="money-frac">,06</span><span class="money-cur"> &euro;</span></span></span></div>
+    <div class="type-row"><span class="type-meta">48 / 56</span><span style="font-size: 48px; line-height: 56px; font-weight: 600; letter-spacing: -0.02em;"><span class="money"><span class="money-int">24.198</span><span class="money-frac">,06</span><span class="money-cur"> &euro;</span></span></span></div>
+
+    <h3 class="fs-subhead">Money format</h3>
+    <p style="font-size: 13px; color: var(--bk-text-secondary); margin: 0 0 12px;">de-DE format: thousands separator <code>.</code>, decimal <code>,</code>, currency <code>&euro;</code> after. Explicit +/&minus; signs. Cents and currency de-emphasised via smaller font-size (0.72em) and muted colour.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: baseline;">
+      <div>
+        <div style="font-size: 12px; color: var(--bk-text-muted); margin-bottom: 4px;">Income (positive, green)</div>
+        <div style="font-size: 24px; font-weight: 600; color: var(--bk-positive);"><span class="money"><span class="money-sign">+</span><span class="money-int">4.263</span><span class="money-frac">,89</span><span class="money-cur"> &euro;</span></span></div>
+      </div>
+      <div>
+        <div style="font-size: 12px; color: var(--bk-text-muted); margin-bottom: 4px;">Expense (default text colour)</div>
+        <div style="font-size: 24px; font-weight: 600;"><span class="money"><span class="money-sign">&minus;</span><span class="money-int">3.167</span><span class="money-frac">,05</span><span class="money-cur"> &euro;</span></span></div>
+      </div>
+      <div>
+        <div style="font-size: 12px; color: var(--bk-text-muted); margin-bottom: 4px;">Balance (no sign)</div>
+        <div style="font-size: 24px; font-weight: 600;"><span class="money"><span class="money-int">24.198</span><span class="money-frac">,06</span><span class="money-cur"> &euro;</span></span></div>
+      </div>
+      <div>
+        <div style="font-size: 12px; color: var(--bk-text-muted); margin-bottom: 4px;">Table cell (tabular-nums, full size)</div>
+        <div style="font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums lining-nums;">&minus;950,00 &euro;</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== SPACING ======== -->
+  <section class="fs-section">
+    <h2 class="fs-heading">Spacing (4px grid)</h2>
+    <div class="space-row"><span class="space-label">4px</span><div class="space-bar" style="width: 4px;"></div></div>
+    <div class="space-row"><span class="space-label">8px</span><div class="space-bar" style="width: 8px;"></div></div>
+    <div class="space-row"><span class="space-label">12px</span><div class="space-bar" style="width: 12px;"></div></div>
+    <div class="space-row"><span class="space-label">16px</span><div class="space-bar" style="width: 16px;"></div></div>
+    <div class="space-row"><span class="space-label">20px</span><div class="space-bar" style="width: 20px;"></div></div>
+    <div class="space-row"><span class="space-label">24px</span><div class="space-bar" style="width: 24px;"></div></div>
+    <div class="space-row"><span class="space-label">32px</span><div class="space-bar" style="width: 32px;"></div></div>
+    <div class="space-row"><span class="space-label">40px</span><div class="space-bar" style="width: 40px;"></div></div>
+    <div class="space-row"><span class="space-label">48px</span><div class="space-bar" style="width: 48px;"></div></div>
+    <div class="space-row"><span class="space-label">64px</span><div class="space-bar" style="width: 64px;"></div></div>
+  </section>
+
+  <!-- ======== RADIUS ======== -->
+  <section class="fs-section">
+    <h2 class="fs-heading">Border radius</h2>
+    <div class="radius-row">
+      <div class="radius-box" style="border-radius: 0;">0</div>
+      <div class="radius-box" style="border-radius: 2px;">2px</div>
+      <div class="radius-box" style="border-radius: 4px;">4px</div>
+      <div class="radius-box" style="border-radius: 6px;">6px</div>
+      <div class="radius-box" style="border-radius: 8px;">8px</div>
+      <div class="radius-box" style="border-radius: 50%;">full</div>
+    </div>
+  </section>
+
+  <!-- ======== COMPONENTS ======== -->
+  <section class="fs-section">
+    <h2 class="fs-heading">Component gallery</h2>
+
+    <h3 class="fs-subhead">Buttons</h3>
+    <div class="comp-row">
+      <button type="button" class="btn btn--primary">Primary</button>
+      <button type="button" class="btn btn--secondary">Secondary</button>
+      <button type="button" class="btn btn--ghost">Ghost</button>
+      <button type="button" class="btn btn--primary btn--sm">Small primary</button>
+      <button type="button" class="btn btn--secondary btn--sm">Small secondary</button>
+    </div>
+
+    <h3 class="fs-subhead">Badges</h3>
+    <div class="comp-row">
+      <span class="badge badge--muted">Neutral</span>
+      <span class="badge badge--positive">Positive</span>
+      <span class="badge badge--negative">Negative</span>
+      <span class="badge badge--warning">Warning</span>
+      <span class="badge badge--info">Info</span>
+      <span class="demo-indicator"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"></path></svg> Demo data</span>
+    </div>
+
+    <h3 class="fs-subhead">Category markers</h3>
+    <div class="comp-row">
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px;"><span class="cat-dot cat-dot--1"></span> Groceries</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px;"><span class="cat-dot cat-dot--2"></span> Rent</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px;"><span class="cat-dot cat-dot--3"></span> Bills</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px;"><span class="cat-dot cat-dot--4"></span> Shopping</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px;"><span class="cat-dot cat-dot--5"></span> Dining</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px;"><span class="cat-dot cat-dot--6"></span> Transport</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px;"><span class="cat-dot cat-dot--other"></span> Other</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px;"><span class="cat-dot cat-dot--income"></span> Income</span>
+    </div>
+
+    <h3 class="fs-subhead">Inputs</h3>
+    <div style="max-width: 400px; display: flex; flex-direction: column; gap: 12px;">
+      <div class="search-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="search" class="input" placeholder="Search transactions">
+      </div>
+      <button type="button" class="select-trigger">
+        All accounts
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+    </div>
+
+    <h3 class="fs-subhead">Delta indicators</h3>
+    <div class="comp-row">
+      <span class="delta is-up"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg> +3.494% vs last month</span>
+      <span class="delta is-down"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg> &minus;94,7%</span>
+      <span class="delta is-up is-bad"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg> +89,0% (expenses up = bad)</span>
+    </div>
+  </section>
+
+  <!-- ======== CHART SAMPLE ======== -->
+  <section class="fs-section">
+    <h2 class="fs-heading">Chart language</h2>
+    <p style="font-size: 13px; color: var(--bk-text-secondary); margin: 0 0 16px;">Thin marks (&le;24px bars, 2px lines), 4px rounded data-ends square at baseline, hairline recessive grid, 2px surface gap between adjacent fills, selective direct labels (endpoint, extreme), legend always present for 2+ series.</p>
+
+    <div class="panel" style="max-width: 500px;">
+      <div class="panel-head">
+        <div>
+          <h3 class="panel-title">Monthly spending</h3>
+          <p class="panel-subtitle">Last 4 months</p>
+        </div>
+      </div>
+      <div class="chart-legend">
+        <span class="chart-legend-item"><span class="chart-legend-rect" style="background: var(--bk-cat-1);"></span> Groceries</span>
+        <span class="chart-legend-item"><span class="chart-legend-rect" style="background: var(--bk-cat-2);"></span> Rent</span>
+      </div>
+      <div class="chart-frame">
+        <svg viewBox="0 0 400 140" role="img" aria-label="Sample bar chart showing monthly spending for Groceries and Rent across 4 months.">
+          <!-- Grid -->
+          <line x1="40" y1="10" x2="380" y2="10" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="40" x2="380" y2="40" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="70" x2="380" y2="70" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="100" x2="380" y2="100" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="120" x2="380" y2="120" stroke="var(--bk-chart-axis)" stroke-width="1"></line>
+          <!-- Y-axis -->
+          <text x="36" y="123" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="10" font-family="IBM Plex Sans, sans-serif" style="font-variant-numeric: tabular-nums;">0</text>
+          <text x="36" y="43" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="10" font-family="IBM Plex Sans, sans-serif" style="font-variant-numeric: tabular-nums;">800</text>
+          <text x="36" y="13" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="10" font-family="IBM Plex Sans, sans-serif" style="font-variant-numeric: tabular-nums;">1k</text>
+          <!-- Month groups -->
+          <!-- Aug -->
+          <text x="100" y="136" text-anchor="middle" fill="var(--bk-chart-ink-secondary)" font-size="10" font-family="IBM Plex Sans, sans-serif">Aug</text>
+          <rect x="85" y="22" width="12" height="98" rx="4" ry="0" fill="var(--bk-cat-1)"></rect>
+          <rect x="99" y="14" width="12" height="106" rx="4" ry="0" fill="var(--bk-cat-2)"></rect>
+          <!-- Sep -->
+          <text x="175" y="136" text-anchor="middle" fill="var(--bk-chart-ink-secondary)" font-size="10" font-family="IBM Plex Sans, sans-serif">Sep</text>
+          <rect x="160" y="30" width="12" height="90" rx="4" ry="0" fill="var(--bk-cat-1)"></rect>
+          <rect x="174" y="14" width="12" height="106" rx="4" ry="0" fill="var(--bk-cat-2)"></rect>
+          <!-- Oct -->
+          <text x="250" y="136" text-anchor="middle" fill="var(--bk-chart-ink-secondary)" font-size="10" font-family="IBM Plex Sans, sans-serif">Oct</text>
+          <rect x="235" y="18" width="12" height="102" rx="4" ry="0" fill="var(--bk-cat-1)"></rect>
+          <rect x="249" y="14" width="12" height="106" rx="4" ry="0" fill="var(--bk-cat-2)"></rect>
+          <!-- Nov -->
+          <text x="325" y="136" text-anchor="middle" fill="var(--bk-chart-ink-secondary)" font-size="10" font-family="IBM Plex Sans, sans-serif">Nov</text>
+          <rect x="310" y="16" width="12" height="104" rx="4" ry="0" fill="var(--bk-cat-1)"></rect>
+          <rect x="324" y="14" width="12" height="106" rx="4" ry="0" fill="var(--bk-cat-2)"></rect>
+          <!-- End labels -->
+          <text x="316" y="10" text-anchor="middle" fill="var(--bk-chart-ink)" font-size="10" font-weight="500" font-family="IBM Plex Sans, sans-serif" style="font-variant-numeric: tabular-nums;">916</text>
+          <text x="330" y="10" text-anchor="middle" fill="var(--bk-chart-ink)" font-size="10" font-weight="500" font-family="IBM Plex Sans, sans-serif" style="font-variant-numeric: tabular-nums;">950</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+</div>
+</div>
+</body>
+</html>

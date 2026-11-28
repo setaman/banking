@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>BanKing — Mobile dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="local-fonts.css">
+<link rel="stylesheet" href="banking.css">
+<style>
+  .bk-mobile { width: 390px; position: relative; overflow-x: hidden; padding-bottom: 72px; }
+  .bk-mobile .main-inner { padding: 16px; max-width: 100%; }
+  .bk-mobile .page-head { margin-bottom: 20px; gap: 8px 12px; }
+  .bk-mobile .page-title { font-size: 17px; }
+  .bk-mobile .page-filters { margin-left: 0; width: 100%; }
+  .bk-mobile .hero-value { font-size: 32px; line-height: 40px; }
+  .bk-mobile .stat-row { flex-direction: column; gap: 0; border-top: 1px solid var(--bk-border); border-bottom: 1px solid var(--bk-border); }
+  .bk-mobile .stat-cell { flex: 0 0 auto; padding: 10px 0; }
+  .bk-mobile .stat-cell + .stat-cell { border-left: none; border-top: 1px solid var(--bk-border); padding-left: 0; padding-right: 0; }
+  .bk-mobile .stat-cell:first-child { padding-right: 0; }
+  .bk-mobile .stat-cell:not(:first-child):not(:last-child) { padding-right: 0; }
+  .bk-mobile .stat-value { font-size: 20px; line-height: 28px; }
+  .bk-mobile .grid-2 { grid-template-columns: 1fr; }
+  .bk-mobile .hbar-row { grid-template-columns: 80px 1fr 70px; }
+  .bk-mobile .hbar-value { font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="bk bk-mobile" data-theme="dark">
+
+  <!-- Mobile header -->
+  <header class="page-head" style="padding: 12px 16px; border-bottom: 1px solid var(--bk-border); margin-bottom: 0; background: var(--bk-panel);">
+    <h1 class="page-title" style="margin: 0;">Dashboard</h1>
+    <div style="margin-left: auto; display: flex; gap: 4px; align-items: center;">
+      <span class="demo-indicator"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"></path></svg> Demo</span>
+    </div>
+  </header>
+
+  <div class="main-inner">
+
+    <!-- Filters row -->
+    <div style="display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px;">
+      <button type="button" class="select-trigger" style="font-size: 13px; padding: 4px 10px;">
+        All accounts
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+      <div class="period-nav">
+        <button type="button" class="btn btn--ghost btn--icon" aria-label="Previous" style="padding: 4px; min-width: 28px; min-height: 28px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <span class="period-label" style="font-size: 13px; min-width: 80px;">Nov 2026</span>
+        <button type="button" class="btn btn--ghost btn--icon" aria-label="Next" style="padding: 4px; min-width: 28px; min-height: 28px;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <section class="summary-band" style="margin-bottom: 20px;">
+      <div class="hero-row" style="margin-bottom: 12px;">
+        <div class="hero-label">Total balance</div>
+        <div class="hero-value">
+          <span class="money"><span class="money-int">24.198</span><span class="money-frac">,06</span><span class="money-cur"> &euro;</span></span>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-cell">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <div>
+              <div class="stat-label">Income</div>
+              <div class="stat-value c-positive"><span class="money"><span class="money-sign">+</span><span class="money-int">4.263</span><span class="money-frac">,89</span><span class="money-cur"> &euro;</span></span></div>
+            </div>
+            <span class="delta is-up" style="margin-top: 0;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg> +3.494%</span>
+          </div>
+        </div>
+        <div class="stat-cell">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <div>
+              <div class="stat-label">Expenses</div>
+              <div class="stat-value"><span class="money"><span class="money-sign">&minus;</span><span class="money-int">3.167</span><span class="money-frac">,05</span><span class="money-cur"> &euro;</span></span></div>
+            </div>
+            <span class="delta is-up is-bad" style="margin-top: 0;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg> +89%</span>
+          </div>
+        </div>
+        <div class="stat-cell">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <div>
+              <div class="stat-label">Net cash flow</div>
+              <div class="stat-value c-positive"><span class="money"><span class="money-sign">+</span><span class="money-int">1.096</span><span class="money-frac">,84</span><span class="money-cur"> &euro;</span></span></div>
+            </div>
+            <div style="font-size: 13px; color: var(--bk-text-muted);">25,7% saved</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spending by category -->
+    <div class="panel" style="margin-bottom: 20px;">
+      <div class="panel-head">
+        <h2 class="panel-title">Spending by category</h2>
+      </div>
+      <div class="hbar-list">
+        <div class="hbar-row">
+          <span class="hbar-label"><span class="cat-dot cat-dot--2"></span> Rent</span>
+          <span class="hbar-track"><span class="hbar-fill" style="width: 100%; background: var(--bk-cat-2);"></span></span>
+          <span class="hbar-value">950 &euro; <span class="hbar-pct">30%</span></span>
+        </div>
+        <div class="hbar-row">
+          <span class="hbar-label"><span class="cat-dot cat-dot--1"></span> Groceries</span>
+          <span class="hbar-track"><span class="hbar-fill" style="width: 96%; background: var(--bk-cat-1);"></span></span>
+          <span class="hbar-value">916 &euro; <span class="hbar-pct">29%</span></span>
+        </div>
+        <div class="hbar-row">
+          <span class="hbar-label"><span class="cat-dot cat-dot--3"></span> Bills</span>
+          <span class="hbar-track"><span class="hbar-fill" style="width: 37%; background: var(--bk-cat-3);"></span></span>
+          <span class="hbar-value">351 &euro; <span class="hbar-pct">11%</span></span>
+        </div>
+        <div class="hbar-row">
+          <span class="hbar-label"><span class="cat-dot cat-dot--4"></span> Shopping</span>
+          <span class="hbar-track"><span class="hbar-fill" style="width: 29%; background: var(--bk-cat-4);"></span></span>
+          <span class="hbar-value">279 &euro; <span class="hbar-pct">9%</span></span>
+        </div>
+        <div class="hbar-row">
+          <span class="hbar-label"><span class="cat-dot cat-dot--other"></span> Other</span>
+          <span class="hbar-track"><span class="hbar-fill" style="width: 26%; background: var(--bk-cat-other);"></span></span>
+          <span class="hbar-value">248 &euro; <span class="hbar-pct">8%</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Balance history (simplified for mobile) -->
+    <div class="panel" style="margin-bottom: 20px;">
+      <div class="panel-head">
+        <h2 class="panel-title">Balance history</h2>
+      </div>
+      <div class="chart-frame">
+        <svg viewBox="0 0 360 150" role="img" aria-label="Balance history line chart, Jun to Nov 2026.">
+          <line x1="40" y1="10" x2="345" y2="10" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="45" x2="345" y2="45" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="80" x2="345" y2="80" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="115" x2="345" y2="115" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="130" x2="345" y2="130" stroke="var(--bk-chart-axis)" stroke-width="1"></line>
+          <text x="36" y="133" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="9" font-family="IBM Plex Sans, sans-serif" style="font-variant-numeric: tabular-nums;">0</text>
+          <text x="36" y="83" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="9" font-family="IBM Plex Sans, sans-serif" style="font-variant-numeric: tabular-nums;">15k</text>
+          <text x="36" y="48" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="9" font-family="IBM Plex Sans, sans-serif" style="font-variant-numeric: tabular-nums;">25k</text>
+          <text x="40" y="145" fill="var(--bk-chart-ink-secondary)" font-size="9" font-family="IBM Plex Sans, sans-serif">Jun</text>
+          <text x="162" y="145" text-anchor="middle" fill="var(--bk-chart-ink-secondary)" font-size="9" font-family="IBM Plex Sans, sans-serif">Sep</text>
+          <text x="345" y="145" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="9" font-family="IBM Plex Sans, sans-serif">Nov</text>
+          <!-- Total balance line -->
+          <polygon points="40,56 101,54 162,45 223,38 284,27 345,28 345,130 40,130" fill="var(--bk-primary)" opacity="0.06"></polygon>
+          <polyline points="40,56 101,54 162,45 223,38 284,27 345,28" fill="none" stroke="var(--bk-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          <circle cx="345" cy="28" r="4" fill="var(--bk-primary)" stroke="var(--bk-chart-surface)" stroke-width="2"></circle>
+          <text x="338" y="22" text-anchor="end" fill="var(--bk-chart-ink)" font-size="10" font-weight="500" font-family="IBM Plex Sans, sans-serif" style="font-variant-numeric: tabular-nums;">24.198</text>
+        </svg>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom tab bar -->
+  <nav class="tab-bar" aria-label="Main navigation">
+    <a href="#" class="tab-bar-item is-active">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"></path></svg>
+      Home
+    </a>
+    <a href="#" class="tab-bar-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+      Insights
+    </a>
+    <a href="#" class="tab-bar-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+      Transactions
+    </a>
+    <a href="#" class="tab-bar-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V5M9 21H5a2 2 0 01-2-2V5"></path></svg>
+      Sandbox
+    </a>
+    <a href="#" class="tab-bar-item">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+      More
+    </a>
+  </nav>
+
+</div>
+</body>
+</html>
