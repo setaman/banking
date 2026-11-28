@@ -227,13 +227,14 @@
 .dirc .c-sidebar__link--active {
   color: var(--text-primary);
   font-weight: 500;
+  background: var(--glass-bg);
 }
 
 .dirc .c-sidebar__indicator {
   position: absolute;
   left: -4px;
-  top: 6px;
-  bottom: 6px;
+  top: 0;
+  bottom: 0;
   width: 3px;
   border-radius: 2px;
 }
@@ -485,13 +486,16 @@
 .dirc .c-metric__change--neg { color: var(--negative); }
 
 .dirc .c-metric__graphic {
-  margin-top: var(--sp-2);
+  margin-top: auto;
+  height: 48px;
+  display: flex;
+  align-items: center;
 }
 
 .dirc .c-metric__graphic svg {
   display: block;
   width: 100%;
-  height: auto;
+  max-height: 48px;
 }
 
 /* ---- AVERAGES ---- */
