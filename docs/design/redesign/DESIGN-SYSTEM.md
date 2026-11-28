@@ -45,27 +45,27 @@ Version 1.0 — November 2026
 
 ### 2.4 Interactive accent
 
-Descends from the existing indigo/violet identity.
+Derived from the product's own mark (the violet-to-cyan glass B in `public/logo-dark.png`). The logo's dominant hue sits at OKLCH ~280 (blue-violet). The accent is shifted from stock Tailwind indigo-600 to a true violet at hue 280 that descends from the mark.
 
 | Token | Light | Dark |
 |---|---|---|
-| `--bk-primary` | `#4f46e5` | `#818cf8` |
-| `--bk-primary-hover` | `#4338ca` | `#6366f1` |
+| `--bk-primary` | `#5f43c6` | `#9b85e3` |
+| `--bk-primary-hover` | `#4f36b0` | `#8872d4` |
 | `--bk-primary-fg` | `#ffffff` | `#ffffff` |
-| `--bk-primary-subtle` | `#eef2ff` | `#1e1b4b` |
+| `--bk-primary-subtle` | `#f0ecfa` | `#1f1836` |
 
 ### 2.5 Semantic
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bk-positive` | `#15803d` | `#4ade80` | Income values, positive deltas |
-| `--bk-positive-bg` | `#f0fdf4` | `#052e16` | Positive badge background |
-| `--bk-negative` | `#b91c1c` | `#f87171` | Negative deltas, things needing attention |
-| `--bk-negative-bg` | `#fef2f2` | `#450a0a` | Negative badge, error backgrounds |
-| `--bk-warning` | `#a16207` | `#fbbf24` | Warning states, demo mode indicator |
-| `--bk-warning-bg` | `#fefce8` | `#422006` | Warning badge background |
-| `--bk-info` | `#1d4ed8` | `#60a5fa` | Informational states |
-| `--bk-destructive` | `#dc2626` | `#ef4444` | Error borders, destructive actions |
+| `--bk-positive` | `#177b3c` | `#5cd98a` | Income values, positive deltas |
+| `--bk-positive-bg` | `#edf8f1` | `#071f12` | Positive badge background |
+| `--bk-negative` | `#bf3030` | `#e87070` | Negative deltas, things needing attention |
+| `--bk-negative-bg` | `#fcf0f0` | `#2a0d0d` | Negative badge, error backgrounds |
+| `--bk-warning` | `#a86a08` | `#e8b430` | Warning states, demo mode indicator |
+| `--bk-warning-bg` | `#fdf7ea` | `#231905` | Warning badge background |
+| `--bk-info` | `#2860c4` | `#6da1e8` | Informational states |
+| `--bk-destructive` | `#c93030` | `#e85050` | Error borders, destructive actions |
 
 **Critical rule: expenses are NOT red.** Expenses are the normal case and use `--bk-text` (default text colour). Only income gets the semantic positive green. Reserve `--bk-negative` for things that need attention (negative deltas where "down" is bad, errors). Direction of money is always carried by explicit `+` and `−` signs; colour reinforces but never acts alone.
 
@@ -86,7 +86,14 @@ Validated with the dataviz six-checks validator. Slots 1–8 pass all adjacent-p
 | 9 | Travel | `#5b8fb9` | `#6fa0cc` |
 | 10 | Subscriptions | `#9c6644` | `#b87a50` |
 | — | Other | `#8b8b8b` | `#6b6b6b` |
-| — | Income | `#15803d` | `#4ade80` |
+| — | Income | `#177b3c` | `#5cd98a` |
+
+**Account colours** (balance history, not from the category palette):
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bk-account-1` | `#2d94a8` | `#40b5cc` | First account line (Girokonto) |
+| `--bk-account-2` | `#b8842e` | `#d4a04a` | Second account line (Tagesgeldkonto) |
 
 **Binding is permanent.** A category keeps its colour regardless of which categories are visible. Filtering out a category never repaints the survivors.
 
@@ -124,14 +131,14 @@ Text and UI colour pairs the system relies on:
 | `--bk-text-muted` on panel | Dark | 4.6:1 | AA |
 | `--bk-text-faint` on panel | Light | 3.8:1 | AA-large only |
 | `--bk-text-faint` on panel | Dark | 3.5:1 | AA-large only |
-| `--bk-primary` on panel | Light | 5.6:1 | AA |
-| `--bk-primary` on panel | Dark | 6.4:1 | AA |
-| `--bk-positive` on panel | Light | 5.6:1 | AA |
-| `--bk-positive` on panel | Dark | 9.3:1 | AAA |
-| `--bk-negative` on panel | Light | 5.6:1 | AA |
-| `--bk-negative` on panel | Dark | 6.0:1 | AA |
-| `--bk-primary-fg` on `--bk-primary` | Light | 7.1:1 | AAA |
-| `--bk-primary-fg` on `--bk-primary` | Dark | 3.6:1 | AA-large |
+| `--bk-primary` on panel | Light | 7.0:1 | AA |
+| `--bk-primary` on panel | Dark | 5.6:1 | AA |
+| `--bk-positive` on panel | Light | 5.7:1 | AA |
+| `--bk-positive` on panel | Dark | 9.9:1 | AAA |
+| `--bk-negative` on panel | Light | 5.9:1 | AA |
+| `--bk-negative` on panel | Dark | 5.8:1 | AA |
+| `--bk-primary-fg` on `--bk-primary` | Light | 7.0:1 | AAA |
+| `--bk-primary-fg` on `--bk-primary` | Dark | 4.3:1 | AA |
 
 ---
 
@@ -196,9 +203,19 @@ One treatment, applied everywhere. Format: de-DE (`24.198,06 €`).
 </span>
 ```
 
-### 4.3 In tables
+### 4.3 Cents rule
+
+Cents are de-emphasised (0.72em, muted colour, weight 400) **in stat tiles and hero figures** where the integer is the primary reading and the cents are subordinate detail. Cents are rendered at **full size (1em)** in data tables and summary strips where every digit must align vertically for scanning. The `.money--table` class switches to this full-size treatment.
+
+### 4.4 In tables
 
 Add `.money--table` to the container. This switches to `tabular-nums` and renders cents/currency at full size (1em) so digits align vertically.
+
+### 4.5 Number and date formatting
+
+- **Percentages**: de-DE with space before the percent sign: `25,7 %`, `+3.494,0 %`. Thousands separator in percentages above 999: `+3.494,0 %` (three thousand four hundred ninety-four percent).
+- **Date format**: `28 Nov 2026` everywhere (day month-name year). No US month-first format.
+- **Delta text**: show "vs last month" once for the whole stat band, not on each individual stat cell.
 
 ---
 
@@ -408,8 +425,9 @@ Sizes: default (padding 8px 16px, 14px text, 6px radius) and small (padding 4px 
 
 ### 8.15 Inline error
 
-- Background: `--bk-negative-bg`. Border: 1px `--bk-negative`. Radius: 6px.
-- Icon (16px, `--bk-negative`) + text (13px, `--bk-negative`). Bold for the error name, normal for the description.
+- Background: `--bk-panel` (panel surface, not a coloured slab). Border: 1px `--bk-border`. Radius: 6px.
+- Icon (18px, `--bk-negative`) on the left. Text in `--bk-text` (normal text colour). Bold for the error name, normal for the description.
+- Recovery action buttons below the text: secondary and ghost variants (Retry, Open settings).
 
 ---
 
@@ -444,15 +462,23 @@ Sizes: default (padding 8px 16px, 14px text, 6px radius) and small (padding 4px 
 - Position: below the panel head, above the chart area.
 - Items: coloured mark (line-key for lines: 16px×2px, rect for bars: 10px×10px square) + label in `--bk-chart-ink`, 13px.
 
-### 9.5 Chart types in the app
+### 9.5 Dashed projection line (documented exception)
+
+All chart lines are solid 2px per the mark specs. The **one exception** is the balance projection on Insights: a dashed line meaning "estimate, not data." Pattern: `stroke-dasharray="6 4"`, same colour and weight as a solid line. It is always accompanied by a range band (the confidence interval as a low-opacity polygon).
+
+### 9.6 Chart types in the app
 
 | Chart | Form | Colour job | Direct labels |
 |---|---|---|---|
-| Balance history | Multi-line, area wash for total | Categorical (3 series) | End value on total |
-| Spending by category | Horizontal bars, ranked | Categorical (1 colour per category) | Value + percentage on each row |
-| Income vs expenses | Grouped bars + dot for net | Categorical (2 series + net marker) | Value above each bar |
-| Balance projection (Insights) | Line + dashed projection | Emphasis (1 hue + grey context) | End value |
-| Budget allocation (Insights) | Thin segmented bar | Categorical | Percentages in adjacent text |
+| Balance history | Multi-line, area wash for total | Account colours (teal, amber) + accent for total | End label per line: name + value; no legend box |
+| Spending by category | Thin stacked bar + ranked horizontal bars | Categorical (1 colour per category) | Value + percentage on each row |
+| Income vs expenses | Grouped bars + dot for net | Semantic: income in `--bk-positive`, expenses in `--bk-chart-ink-secondary`, net dot in `--bk-primary` | Value above each bar |
+| Balance projection (Insights) | Dashed line + range band (documented exception) | Accent with range fill | End value |
+| Budget allocation (Insights) | Thin segmented bar, 12px | Categorical (needs/wants/saved) | Percentages in adjacent text |
+| Weekend vs weekday (Insights) | Two bars | Emphasis (accent for weekend, neutral for weekday) | Value above each bar |
+| Safety net (Insights) | Meter (horizontal bar) | Semantic (positive fill) | Big number above |
+| Expense volatility (Insights) | Line | Accent | End value |
+| Financial pulse (Insights) | Sparkline bars + dots | Neutral bars, positive dots for income | None (tooltip) |
 | Scenario projection (Sandbox) | Line | Emphasis | End value |
 
 ### 9.6 Anti-patterns (never do)
@@ -505,14 +531,21 @@ Sizes: default (padding 8px 16px, 14px text, 6px radius) and small (padding 4px 
 │ sidebar  │  Insights                                               │
 │          ├──────────────────────────────────────────────────────────┤
 │          │  [Balance projection]  full-width panel                 │
+│          │  Dashed line + range band + end value ~132.222 €        │
 │          ├──────────────────────────────────────────────────────────┤
-│          │  [Budget allocation]   full-width panel, thin bar       │
+│          │  [Budget allocation]   50/30/20 rule                    │
+│          │  Needs/Wants/Saved stats + thin stacked bar + guidance  │
 │          ├──────────────────────────┬───────────────────────────────┤
 │          │  [Weekend vs weekday]   │  [Safety net]                 │
+│          │  2-bar comparison chart │  Big number + meter bar       │
+│          │  + totals below         │  + badge (not a gauge)        │
 │          ├──────────────────────────┼───────────────────────────────┤
 │          │  [Recurring expenses]   │  [Expense volatility]        │
+│          │  Simple data table      │  Line chart + end label       │
+│          │  (no card-in-card rows) │  Std dev + mean + coefficient │
 │          ├──────────────────────────┴───────────────────────────────┤
 │          │  [Financial pulse]      full-width sparkline panel      │
+│          │  Small vertical bars per day + green dots for income    │
 └──────────┴──────────────────────────────────────────────────────────┘
 ```
 
@@ -625,6 +658,11 @@ Section headings are on the ground (not in a panel). No repeated panel titles ma
 - Use sentence case for all labels and headings.
 - Show one page-level empty state when there is no data at all.
 - Use horizontal bars for part-to-whole comparisons (not donut/pie).
+- Use semantic colours (positive/neutral/accent) for income vs expenses, not category colours.
+- Use de-DE number formatting for percentages: `25,7 %` with space before `%`.
+- Use `28 Nov 2026` date format everywhere.
+- Show "vs last month" once for the whole stat band.
+- De-emphasise cents in stat tiles and hero figures; full-size cents in tables.
 - Keep chart marks thin (<=24px bars, 2px lines) with hairline grids.
 - Use tabular-nums only where numbers must align vertically.
 - Provide explicit signs (+/−) so direction is never colour-alone.
@@ -646,6 +684,10 @@ Section headings are on the ground (not in a panel). No repeated panel titles ma
 - Don't use a donut or pie chart.
 - Don't use a dual-axis chart.
 - Don't use colour as the only signal for direction of money.
+- Don't use category colours (blue/orange) for income vs expenses charts; use semantic colours.
+- Don't use US date format (Nov 28, 2026); use `28 Nov 2026`.
+- Don't join metadata strings with middle dots.
+- Don't make the inline error a full-colour slab; use panel surface with a negative icon.
 - Don't use more than 8 categorical colours in a single chart.
 - Don't add "Welcome back" or "Crafted for the future" filler copy.
 - Don't repeat a section heading as a panel title.

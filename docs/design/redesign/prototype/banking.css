@@ -29,21 +29,21 @@ body { margin: 0; }
   --bk-rule: #d1d5db;
 
   /* Interactive accent (indigo) */
-  --bk-primary: #4f46e5;
-  --bk-primary-hover: #4338ca;
+  --bk-primary: #5f43c6;
+  --bk-primary-hover: #4f36b0;
   --bk-primary-fg: #ffffff;
-  --bk-primary-subtle: #eef2ff;
+  --bk-primary-subtle: #f0ecfa;
 
   /* Semantic */
-  --bk-positive: #15803d;
-  --bk-positive-bg: #f0fdf4;
-  --bk-negative: #b91c1c;
-  --bk-negative-bg: #fef2f2;
-  --bk-warning: #a16207;
-  --bk-warning-bg: #fefce8;
-  --bk-info: #1d4ed8;
-  --bk-info-bg: #eff6ff;
-  --bk-destructive: #dc2626;
+  --bk-positive: #177b3c;
+  --bk-positive-bg: #edf8f1;
+  --bk-negative: #bf3030;
+  --bk-negative-bg: #fcf0f0;
+  --bk-warning: #a86a08;
+  --bk-warning-bg: #fdf7ea;
+  --bk-info: #2860c4;
+  --bk-info-bg: #edf2fc;
+  --bk-destructive: #c93030;
   --bk-destructive-fg: #ffffff;
 
   /* Category palette — validated, 8 slots + 2 supplementary */
@@ -58,7 +58,11 @@ body { margin: 0; }
   --bk-cat-9: #5b8fb9;
   --bk-cat-10: #9c6644;
   --bk-cat-other: #8b8b8b;
-  --bk-cat-income: #15803d;
+  --bk-cat-income: #177b3c;
+
+  /* Account line colours (balance history) */
+  --bk-account-1: #2d94a8;
+  --bk-account-2: #b8842e;
 
   /* Chart chrome */
   --bk-chart-surface: #ffffff;
@@ -76,8 +80,8 @@ body { margin: 0; }
   --bk-sidebar-bg: #f3f4f6;
   --bk-sidebar-text: #374151;
   --bk-sidebar-muted: #6b7280;
-  --bk-sidebar-active-bg: #eef2ff;
-  --bk-sidebar-active-text: #4f46e5;
+  --bk-sidebar-active-bg: #f0ecfa;
+  --bk-sidebar-active-text: #5f43c6;
   --bk-sidebar-hover-bg: #e5e7eb;
   --bk-sidebar-border: #e2e5ea;
 
@@ -88,19 +92,19 @@ body { margin: 0; }
   --card-foreground: #111827;
   --popover: #ffffff;
   --popover-foreground: #111827;
-  --primary: #4f46e5;
+  --primary: #5f43c6;
   --primary-foreground: #ffffff;
   --secondary: #f3f4f6;
   --secondary-foreground: #374151;
   --muted: #f3f4f6;
   --muted-foreground: #6b7280;
-  --accent: #eef2ff;
-  --accent-foreground: #3730a3;
-  --destructive: #dc2626;
+  --accent: #f0ecfa;
+  --accent-foreground: #3d2a8c;
+  --destructive: #c93030;
   --destructive-foreground: #ffffff;
   --border: #e2e5ea;
   --input: #e2e5ea;
-  --ring: #4f46e5;
+  --ring: #5f43c6;
   --radius: 6px;
   --chart-1: #257de0;
   --chart-2: #f47230;
@@ -109,12 +113,12 @@ body { margin: 0; }
   --chart-5: #ee7fac;
   --sidebar: #f3f4f6;
   --sidebar-foreground: #374151;
-  --sidebar-primary: #4f46e5;
+  --sidebar-primary: #5f43c6;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef2ff;
-  --sidebar-accent-foreground: #3730a3;
+  --sidebar-accent: #f0ecfa;
+  --sidebar-accent-foreground: #3d2a8c;
   --sidebar-border: #e2e5ea;
-  --sidebar-ring: #4f46e5;
+  --sidebar-ring: #5f43c6;
 }
 
 .bk[data-theme="dark"] {
@@ -136,21 +140,21 @@ body { margin: 0; }
   --bk-rule: #3b4049;
 
   /* Interactive accent (indigo, brighter for dark) */
-  --bk-primary: #818cf8;
-  --bk-primary-hover: #6366f1;
+  --bk-primary: #9b85e3;
+  --bk-primary-hover: #8872d4;
   --bk-primary-fg: #ffffff;
-  --bk-primary-subtle: #1e1b4b;
+  --bk-primary-subtle: #1f1836;
 
   /* Semantic */
-  --bk-positive: #4ade80;
-  --bk-positive-bg: #052e16;
-  --bk-negative: #f87171;
-  --bk-negative-bg: #450a0a;
-  --bk-warning: #fbbf24;
-  --bk-warning-bg: #422006;
-  --bk-info: #60a5fa;
-  --bk-info-bg: #172554;
-  --bk-destructive: #ef4444;
+  --bk-positive: #5cd98a;
+  --bk-positive-bg: #071f12;
+  --bk-negative: #e87070;
+  --bk-negative-bg: #2a0d0d;
+  --bk-warning: #e8b430;
+  --bk-warning-bg: #231905;
+  --bk-info: #6da1e8;
+  --bk-info-bg: #121d3a;
+  --bk-destructive: #e85050;
   --bk-destructive-fg: #ffffff;
 
   /* Category palette — dark-stepped */
@@ -165,7 +169,11 @@ body { margin: 0; }
   --bk-cat-9: #6fa0cc;
   --bk-cat-10: #b87a50;
   --bk-cat-other: #6b6b6b;
-  --bk-cat-income: #4ade80;
+  --bk-cat-income: #5cd98a;
+
+  /* Account line colours (balance history) */
+  --bk-account-1: #40b5cc;
+  --bk-account-2: #d4a04a;
 
   /* Chart chrome */
   --bk-chart-surface: #1a1d21;
@@ -183,8 +191,8 @@ body { margin: 0; }
   --bk-sidebar-bg: #15171b;
   --bk-sidebar-text: #d1d5db;
   --bk-sidebar-muted: #7f8694;
-  --bk-sidebar-active-bg: #262347;
-  --bk-sidebar-active-text: #a5b4fc;
+  --bk-sidebar-active-bg: #201838;
+  --bk-sidebar-active-text: #b8a5f0;
   --bk-sidebar-hover-bg: #22262c;
   --bk-sidebar-border: #2d3139;
 
@@ -195,19 +203,19 @@ body { margin: 0; }
   --card-foreground: #f3f4f6;
   --popover: #252830;
   --popover-foreground: #f3f4f6;
-  --primary: #818cf8;
+  --primary: #9b85e3;
   --primary-foreground: #ffffff;
   --secondary: #252830;
   --secondary-foreground: #d1d5db;
   --muted: #1f2228;
   --muted-foreground: #9ca3af;
-  --accent: #1e1b4b;
-  --accent-foreground: #c7d2fe;
-  --destructive: #ef4444;
+  --accent: #1f1836;
+  --accent-foreground: #c8b8f0;
+  --destructive: #e85050;
   --destructive-foreground: #ffffff;
   --border: #2d3139;
   --input: #2d3139;
-  --ring: #818cf8;
+  --ring: #9b85e3;
   --radius: 6px;
   --chart-1: #338ced;
   --chart-2: #e76624;
@@ -216,12 +224,12 @@ body { margin: 0; }
   --chart-5: #e24d8b;
   --sidebar: #15171b;
   --sidebar-foreground: #d1d5db;
-  --sidebar-primary: #818cf8;
+  --sidebar-primary: #9b85e3;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1e1b4b;
-  --sidebar-accent-foreground: #c7d2fe;
+  --sidebar-accent: #1f1836;
+  --sidebar-accent-foreground: #c8b8f0;
   --sidebar-border: #2d3139;
-  --sidebar-ring: #818cf8;
+  --sidebar-ring: #9b85e3;
 }
 
 
@@ -559,10 +567,6 @@ body { margin: 0; }
 /* Summary band: sits on page ground, no card wrapper */
 .bk .summary-band {
   margin-bottom: 32px;
-}
-
-.bk .hero-row {
-  margin-bottom: 20px;
 }
 
 .bk .hero-label {
@@ -924,7 +928,7 @@ body { margin: 0; }
 }
 
 .bk .data-table td {
-  padding: 10px 12px;
+  padding: 6px 12px;
   border-bottom: 1px solid var(--bk-border-subtle);
   vertical-align: top;
 }
@@ -1053,6 +1057,7 @@ body { margin: 0; }
 }
 
 .bk .hbar-fill {
+  display: block;
   height: 100%;
   border-radius: 4px;
 }
@@ -1078,6 +1083,12 @@ body { margin: 0; }
 .bk .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.bk .grid-7-5 {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
   gap: 20px;
 }
 
@@ -1192,18 +1203,24 @@ body { margin: 0; }
 .bk .inline-error {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 12px 16px;
-  background: var(--bk-negative-bg);
-  border: 1px solid var(--bk-negative);
+  gap: 10px;
+  padding: 16px 20px;
+  background: var(--bk-panel);
+  border: 1px solid var(--bk-border);
   border-radius: 6px;
   font-size: 13px;
-  color: var(--bk-negative);
+  color: var(--bk-text);
 }
 .bk .inline-error svg {
-  width: 16px; height: 16px;
+  width: 18px; height: 18px;
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: 1px;
+  color: var(--bk-negative);
+}
+.bk .inline-error-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 /* Sync status indicator */
@@ -1303,16 +1320,10 @@ body { margin: 0; }
    ---------------------------------------------------------------- */
 
 .bk .tab-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
   display: flex;
   background: var(--bk-panel);
   border-top: 1px solid var(--bk-border);
-  padding: 4px 0;
-  padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
-  z-index: 100;
+  padding: 4px 0 8px;
 }
 
 .bk .tab-bar-item {
@@ -1414,7 +1425,119 @@ body { margin: 0; }
 
 
 /* ----------------------------------------------------------------
-   21. FOCUS RING
+   22. STAT SECONDARY LINE
+   ---------------------------------------------------------------- */
+
+.bk .stat-secondary {
+  font-size: 12px;
+  color: var(--bk-text-muted);
+  margin-top: 2px;
+}
+
+
+/* ----------------------------------------------------------------
+   23. HERO ACCOUNTS
+   ---------------------------------------------------------------- */
+
+.bk .hero-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.bk .hero-accounts {
+  display: flex;
+  gap: 24px;
+  padding-bottom: 8px;
+}
+
+.bk .hero-acct {
+  font-size: 13px;
+}
+.bk .hero-acct-label {
+  color: var(--bk-text-muted);
+  margin-bottom: 2px;
+}
+.bk .hero-acct-value {
+  font-size: 17px;
+  font-weight: 600;
+}
+.bk .hero-acct-type {
+  font-size: 12px;
+  color: var(--bk-text-muted);
+}
+
+
+/* ----------------------------------------------------------------
+   24. THIN STACKED BAR (spending overview)
+   ---------------------------------------------------------------- */
+
+.bk .stacked-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  gap: 2px;
+  margin: 0 20px 16px;
+  background: var(--bk-panel-alt);
+}
+
+.bk .stacked-bar-seg {
+  height: 100%;
+  min-width: 2px;
+}
+
+
+/* ----------------------------------------------------------------
+   25. SORT INDICATOR
+   ---------------------------------------------------------------- */
+
+.bk .data-table th.is-sortable {
+  cursor: pointer;
+}
+.bk .data-table th .sort-icon {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  vertical-align: -1px;
+  margin-left: 4px;
+  color: var(--bk-text-faint);
+}
+.bk .data-table th.is-sorted .sort-icon {
+  color: var(--bk-primary);
+}
+
+
+/* ----------------------------------------------------------------
+   26. METER (insights)
+   ---------------------------------------------------------------- */
+
+.bk .meter {
+  height: 20px;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+.bk .meter-track {
+  position: absolute;
+  inset: 0;
+  background: var(--bk-panel-alt);
+  border-radius: 10px;
+}
+.bk .meter-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  border-radius: 10px;
+}
+
+
+/* ----------------------------------------------------------------
+   27. FOCUS RING
    ---------------------------------------------------------------- */
 
 .bk *:focus-visible {

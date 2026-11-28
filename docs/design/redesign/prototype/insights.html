@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BanKing — Insights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="local-fonts.css">
+<link rel="stylesheet" href="banking.css">
+</head>
+<body>
+<div class="bk" data-theme="dark">
+<div class="shell">
+
+<!-- SIDEBAR (full) -->
+<nav class="sidebar" aria-label="Main navigation">
+  <a href="#" class="sidebar-brand"><span class="sidebar-brand-icon">B</span><span class="sidebar-brand-name">BanKing</span></a>
+  <div class="sidebar-nav">
+    <a href="dashboard.html" class="sidebar-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"></path></svg> Dashboard</a>
+    <a href="insights.html" class="sidebar-link is-active" aria-current="page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg> Insights</a>
+    <a href="transactions.html" class="sidebar-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg> Transactions</a>
+    <a href="#" class="sidebar-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V5M9 21H5a2 2 0 01-2-2V5"></path></svg> Sandbox</a>
+    <a href="#" class="sidebar-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path></svg> Assistant</a>
+    <a href="#" class="sidebar-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"></path></svg> Settings</a>
+    <a href="#" class="sidebar-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Sync history</a>
+  </div>
+  <div class="sidebar-foot">
+    <div class="sidebar-status"><span class="sidebar-status-dot is-ok"></span> Synced 1 min ago</div>
+    <button type="button" class="btn btn--secondary btn--sm" style="align-self:flex-start"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg> Sync now</button>
+    <div class="sidebar-toggle"><span>Demo data</span><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+    <div class="sidebar-toggle"><span>Dark theme</span><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+  </div>
+</nav>
+
+<main class="main">
+<div class="main-inner">
+  <header class="page-head"><h1 class="page-title">Insights</h1></header>
+
+  <!-- 1. Balance projection -->
+  <div class="panel mb-32">
+    <div class="panel-head">
+      <div><h2 class="panel-title">Balance projection</h2><p class="panel-subtitle">A rough estimate based on your last 6 months of income and spending. Not a guarantee.</p></div>
+      <div style="text-align:right"><span style="font-size:20px;font-weight:600">~132.222,46 &euro;</span><br><span class="t-sm c-muted">expected by 2036, between 125.829 &euro; and 138.616 &euro;</span></div>
+    </div>
+    <div class="chart-frame">
+      <!-- Dashed "estimate" line = documented exception in chart language -->
+      <svg viewBox="0 0 1056 180" role="img" aria-label="Balance projection from November 2026 to 2036. Current balance 24.198 euros rising to approximately 132.222 euros.">
+        <line x1="45" y1="10" x2="1046" y2="10" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+        <line x1="45" y1="52" x2="1046" y2="52" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+        <line x1="45" y1="94" x2="1046" y2="94" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+        <line x1="45" y1="136" x2="1046" y2="136" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+        <line x1="45" y1="160" x2="1046" y2="160" stroke="var(--bk-chart-axis)" stroke-width="1"></line>
+        <text x="41" y="163" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">0</text>
+        <text x="41" y="139" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">30k</text>
+        <text x="41" y="97" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">60k</text>
+        <text x="41" y="55" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">90k</text>
+        <text x="41" y="13" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">150k</text>
+        <text x="50" y="176" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif">Nov</text>
+        <text x="250" y="176" text-anchor="middle" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif">2028</text>
+        <text x="450" y="176" text-anchor="middle" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif">2030</text>
+        <text x="650" y="176" text-anchor="middle" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif">2032</text>
+        <text x="850" y="176" text-anchor="middle" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif">2034</text>
+        <text x="1046" y="176" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif">2036</text>
+        <!-- Range band (confidence interval) -->
+        <polygon points="50,148 250,130 450,108 650,80 850,48 1046,25 1046,32 850,56 650,90 450,118 250,140 50,152" fill="var(--bk-primary)" opacity="0.08"></polygon>
+        <!-- Projection dashed line (documented exception) -->
+        <polyline points="50,150 250,135 450,113 650,85 850,52 1046,28" fill="none" stroke="var(--bk-primary)" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        <!-- Current point -->
+        <circle cx="50" cy="150" r="5" fill="var(--bk-primary)" stroke="var(--bk-chart-surface)" stroke-width="2"></circle>
+        <!-- End label -->
+        <text x="1040" y="22" text-anchor="end" fill="var(--bk-chart-ink)" font-size="11" font-weight="500" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">~132.222</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 2. Budget allocation (50/30/20) -->
+  <div class="panel mb-32">
+    <div class="panel-head">
+      <div><h2 class="panel-title">Budget allocation</h2><p class="panel-subtitle">50/30/20 rule</p></div>
+      <div style="display:flex;gap:24px;font-size:13px">
+        <div style="text-align:center"><span style="font-weight:600;font-size:17px">55 %</span><br><span class="c-muted">Needs</span><br><span class="c-secondary">13.793,02 &euro;</span></div>
+        <div style="text-align:center"><span style="font-weight:600;font-size:17px">19 %</span><br><span class="c-muted">Wants</span><br><span class="c-secondary">4.605,23 &euro;</span></div>
+        <div style="text-align:center"><span style="font-weight:600;font-size:17px;color:var(--bk-positive)">26 %</span><br><span class="c-muted">Saved</span><br><span class="c-secondary">6.498,06 &euro;</span></div>
+      </div>
+    </div>
+    <!-- Thin stacked bar -->
+    <div class="stacked-bar" style="height:12px;border-radius:6px">
+      <div class="stacked-bar-seg" style="flex:55;background:var(--bk-cat-1)"></div>
+      <div class="stacked-bar-seg" style="flex:19;background:var(--bk-cat-2)"></div>
+      <div class="stacked-bar-seg" style="flex:26;background:var(--bk-positive)"></div>
+    </div>
+    <div style="padding:0 20px;font-size:12px;color:var(--bk-text-muted)">
+      Ideal is 50 % needs, 30 % wants, 20 % saved. Your essential expenses (55 %) are above the 50 % guideline &mdash; consider reviewing fixed costs.
+    </div>
+  </div>
+
+  <!-- 3. Weekend vs weekday + Safety net -->
+  <div class="grid-2 mb-32">
+    <div class="panel">
+      <div class="panel-head"><div><h2 class="panel-title">Weekend vs weekday</h2><p class="panel-subtitle">Average daily spending comparison</p></div></div>
+      <div class="chart-frame">
+        <svg viewBox="0 0 476 160" role="img" aria-label="Weekday average daily spending 124,46 euros, weekend 126,79 euros.">
+          <line x1="40" y1="10" x2="466" y2="10" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="40" x2="466" y2="40" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="70" x2="466" y2="70" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="100" x2="466" y2="100" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="120" x2="466" y2="120" stroke="var(--bk-chart-axis)" stroke-width="1"></line>
+          <text x="36" y="123" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">0</text>
+          <text x="36" y="43" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">100</text>
+          <text x="36" y="13" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">150</text>
+          <!-- Weekday bar -->
+          <rect x="170" y="21" width="24" height="99" rx="4" ry="0" fill="var(--bk-chart-ink-secondary)"></rect>
+          <text x="182" y="15" text-anchor="middle" fill="var(--bk-chart-ink)" font-size="11" font-weight="500" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">124,46 &euro;</text>
+          <text x="182" y="137" text-anchor="middle" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif">Weekday</text>
+          <!-- Weekend bar -->
+          <rect x="280" y="19" width="24" height="101" rx="4" ry="0" fill="var(--bk-primary)"></rect>
+          <text x="292" y="13" text-anchor="middle" fill="var(--bk-chart-ink)" font-size="11" font-weight="500" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">126,79 &euro;</text>
+          <text x="292" y="137" text-anchor="middle" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif">Weekend</text>
+        </svg>
+      </div>
+      <div style="padding:0 20px 16px;font-size:12px;color:var(--bk-text-muted);display:flex;gap:24px">
+        <span>Weekday total: 12.819,50 &euro; (103 days)</span>
+        <span>Weekend total: 5.578,75 &euro; (44 days)</span>
+      </div>
+    </div>
+
+    <!-- Safety net (meter instead of gauge) -->
+    <div class="panel">
+      <div class="panel-head"><div><h2 class="panel-title">Safety net</h2><p class="panel-subtitle">Emergency fund coverage</p></div></div>
+      <div class="panel-body" style="text-align:center">
+        <div style="font-size:36px;font-weight:600;margin-bottom:4px">9,2</div>
+        <div style="font-size:13px;color:var(--bk-text-muted);margin-bottom:16px">months of expenses covered</div>
+        <div class="meter" style="max-width:280px;margin:0 auto 12px">
+          <div class="meter-track"></div>
+          <!-- 9.2 months / 12 max = 77% -->
+          <div class="meter-fill" style="width:77%;background:var(--bk-positive)"></div>
+        </div>
+        <div style="font-size:12px;color:var(--bk-text-muted);margin-bottom:8px">Current balance: 24.198,06 &euro;<br>Avg monthly expenses: 2.628,32 &euro;</div>
+        <span class="badge badge--positive">Excellent coverage</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Recurring expenses + Expense volatility -->
+  <div class="grid-2 mb-32">
+    <div class="panel">
+      <div class="panel-head"><div><h2 class="panel-title">Recurring expenses</h2><p class="panel-subtitle">Detected monthly patterns</p></div></div>
+      <div class="panel-body">
+        <table class="data-table">
+          <thead><tr><th>Counterparty</th><th>Category</th><th>Interval</th><th data-align="right">Amount</th><th data-align="right">Count</th></tr></thead>
+          <tbody>
+            <tr><td class="td-desc-primary">REWE Markt</td><td><span class="td-category"><span class="cat-dot cat-dot--1"></span> Groceries</span></td><td class="c-secondary">~31 days</td><td data-align="right" class="td-amount">55,81 &euro;</td><td data-align="right" class="c-secondary">10</td></tr>
+            <tr><td class="td-desc-primary">Restaurant Bella Italia</td><td><span class="td-category"><span class="cat-dot cat-dot--5"></span> Dining</span></td><td class="c-secondary">~29 days</td><td data-align="right" class="td-amount">57,46 &euro;</td><td data-align="right" class="c-secondary">8</td></tr>
+            <tr><td class="td-desc-primary">REWE Markt</td><td><span class="td-category"><span class="cat-dot cat-dot--1"></span> Groceries</span></td><td class="c-secondary">~30 days</td><td data-align="right" class="td-amount">25,59 &euro;</td><td data-align="right" class="c-secondary">7</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Expense volatility</h2><p class="panel-subtitle">Monthly spending variation</p></div>
+        <div style="text-align:right;font-size:13px"><span class="c-muted">Std dev</span><br><span style="font-size:17px;font-weight:600">981,85 &euro;</span></div>
+      </div>
+      <div class="chart-frame">
+        <svg viewBox="0 0 476 150" role="img" aria-label="Expense volatility line chart from May to November 2026. Standard deviation 981,85 euros.">
+          <line x1="40" y1="10" x2="466" y2="10" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="45" x2="466" y2="45" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="80" x2="466" y2="80" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="115" x2="466" y2="115" stroke="var(--bk-chart-grid)" stroke-width="1"></line>
+          <line x1="40" y1="130" x2="466" y2="130" stroke="var(--bk-chart-axis)" stroke-width="1"></line>
+          <text x="36" y="133" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">0</text>
+          <text x="36" y="83" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">1,5k</text>
+          <text x="36" y="48" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">2,5k</text>
+          <text x="36" y="13" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">3,5k</text>
+          <text x="40" y="146" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif">May</text>
+          <text x="182" y="146" text-anchor="middle" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif">Jul</text>
+          <text x="324" y="146" text-anchor="middle" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif">Sep</text>
+          <text x="466" y="146" text-anchor="end" fill="var(--bk-chart-ink-secondary)" font-size="11" font-family="IBM Plex Sans,sans-serif">Nov</text>
+          <!-- Line showing monthly expenses -->
+          <polyline points="40,126 111,118 182,105 253,65 324,42 395,38 466,45" fill="none" stroke="var(--bk-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          <circle cx="466" cy="45" r="4" fill="var(--bk-primary)" stroke="var(--bk-chart-surface)" stroke-width="2"></circle>
+          <text x="460" y="38" text-anchor="end" fill="var(--bk-chart-ink)" font-size="11" font-weight="500" font-family="IBM Plex Sans,sans-serif" style="font-variant-numeric:tabular-nums">3.167</text>
+        </svg>
+      </div>
+      <div style="padding:0 20px 16px;font-size:12px;color:var(--bk-text-muted);display:flex;gap:24px">
+        <span>Mean: 2.628,32 &euro;</span>
+        <span>Coefficient: 37,4 %</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Financial pulse -->
+  <div class="panel mb-32">
+    <div class="panel-head"><div><h2 class="panel-title">Financial pulse</h2><p class="panel-subtitle">Last 30 days spending rhythm (green dots = income)</p></div></div>
+    <div class="chart-frame">
+      <svg viewBox="0 0 1056 80" role="img" aria-label="Financial pulse sparkline showing daily spending over the last 30 days with income spikes marked in green.">
+        <line x1="10" y1="70" x2="1046" y2="70" stroke="var(--bk-chart-axis)" stroke-width="1"></line>
+        <!-- Spending bars (small verticals, one per day, most are small) -->
+        <rect x="10" y="60" width="8" height="10" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="44" y="55" width="8" height="15" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="78" y="58" width="8" height="12" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="112" y="52" width="8" height="18" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="146" y="62" width="8" height="8" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="180" y="45" width="8" height="25" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="214" y="56" width="8" height="14" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="248" y="64" width="8" height="6" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="282" y="50" width="8" height="20" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="316" y="58" width="8" height="12" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="350" y="60" width="8" height="10" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="384" y="55" width="8" height="15" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="418" y="62" width="8" height="8" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="452" y="48" width="8" height="22" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="486" y="38" width="8" height="32" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="520" y="62" width="8" height="8" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="554" y="56" width="8" height="14" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="588" y="60" width="8" height="10" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="622" y="58" width="8" height="12" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="656" y="52" width="8" height="18" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="690" y="45" width="8" height="25" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="724" y="40" width="8" height="30" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="758" y="62" width="8" height="8" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="792" y="56" width="8" height="14" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="826" y="58" width="8" height="12" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="860" y="62" width="8" height="8" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="894" y="55" width="8" height="15" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="928" y="50" width="8" height="20" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="962" y="56" width="8" height="14" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <rect x="996" y="60" width="8" height="10" rx="2" ry="0" fill="var(--bk-chart-ink-secondary)" opacity="0.5"></rect>
+        <!-- Income dots (green) on days 1 and 4 -->
+        <circle cx="14" cy="10" r="4" fill="var(--bk-positive)"></circle>
+        <circle cx="116" cy="30" r="3" fill="var(--bk-positive)"></circle>
+      </svg>
+    </div>
+  </div>
+
+</div>
+</main>
+</div>
+</div>
+</body>
+</html>
