@@ -90,6 +90,12 @@
       <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-other);"></div><div class="swatch-info"><div class="swatch-name">Other</div><div class="swatch-hex">--bk-cat-other</div></div></div>
       <div class="swatch"><div class="swatch-color" style="background: var(--bk-cat-income);"></div><div class="swatch-info"><div class="swatch-name">Income</div><div class="swatch-hex">--bk-cat-income</div></div></div>
     </div>
+
+    <h3 class="fs-subhead">Account line colours</h3>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-account-1);"></div><div class="swatch-info"><div class="swatch-name">Account 1 (Girokonto)</div><div class="swatch-hex">--bk-account-1</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background: var(--bk-account-2);"></div><div class="swatch-info"><div class="swatch-name">Account 2 (Tagesgeld)</div><div class="swatch-hex">--bk-account-2</div></div></div>
+    </div>
   </section>
 
   <!-- ======== TYPOGRAPHY ======== -->
@@ -203,9 +209,40 @@
 
     <h3 class="fs-subhead">Delta indicators</h3>
     <div class="comp-row">
-      <span class="delta is-up"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg> +3.494% vs last month</span>
-      <span class="delta is-down"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg> &minus;94,7%</span>
-      <span class="delta is-up is-bad"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg> +89,0% (expenses up = bad)</span>
+      <span class="delta is-up"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg> +3.494,0 %</span>
+      <span class="delta is-down"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg> -94,7 %</span>
+      <span class="delta is-up is-bad"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg> +89,0 % (expenses up = bad)</span>
+    </div>
+
+    <h3 class="fs-subhead">Stacked bar</h3>
+    <div style="max-width:400px">
+      <div class="stacked-bar">
+        <div class="stacked-bar-seg" style="flex:30;background:var(--bk-cat-2)"></div>
+        <div class="stacked-bar-seg" style="flex:29;background:var(--bk-cat-1)"></div>
+        <div class="stacked-bar-seg" style="flex:11;background:var(--bk-cat-3)"></div>
+        <div class="stacked-bar-seg" style="flex:9;background:var(--bk-cat-4)"></div>
+        <div class="stacked-bar-seg" style="flex:8;background:var(--bk-cat-other)"></div>
+        <div class="stacked-bar-seg" style="flex:7;background:var(--bk-cat-6)"></div>
+        <div class="stacked-bar-seg" style="flex:5;background:var(--bk-cat-5)"></div>
+      </div>
+    </div>
+
+    <h3 class="fs-subhead">Meter</h3>
+    <div style="max-width:280px">
+      <div class="meter"><div class="meter-track"></div><div class="meter-fill" style="width:77%;background:var(--bk-positive)"></div></div>
+    </div>
+
+    <h3 class="fs-subhead">Sort header</h3>
+    <div style="font-size:13px;display:flex;gap:24px">
+      <span style="font-weight:500;color:var(--bk-text-muted)">Description</span>
+      <span style="font-weight:500;color:var(--bk-primary)">Date <svg class="sort-icon" style="display:inline-block;width:12px;height:12px;vertical-align:-1px;color:var(--bk-primary)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+      <span style="font-weight:500;color:var(--bk-text-muted)">Amount</span>
+    </div>
+
+    <h3 class="fs-subhead">Inline error</h3>
+    <div class="inline-error" style="max-width:600px">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <div><strong>Sync failed</strong> -- could not connect to DKB.<div class="inline-error-actions"><button type="button" class="btn btn--secondary btn--sm">Retry</button><button type="button" class="btn btn--ghost btn--sm">Open settings</button></div></div>
     </div>
   </section>
 

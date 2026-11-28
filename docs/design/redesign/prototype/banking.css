@@ -121,7 +121,8 @@ body { margin: 0; }
   --sidebar-ring: #5f43c6;
 }
 
-.bk[data-theme="dark"] {
+.bk {
+  /* Dark theme — default fallback when data-theme is absent */
   /* Surfaces */
   --bk-ground: #0f1114;
   --bk-panel: #1a1d21;
@@ -350,7 +351,6 @@ body { margin: 0; }
 .bk .shell {
   display: flex;
   flex-wrap: wrap;
-  min-height: 100vh;
 }
 
 /* Sidebar */
@@ -783,6 +783,19 @@ body { margin: 0; }
   background: var(--bk-primary);
 }
 .bk .switch input:checked + .switch-track::after {
+  left: 18px;
+}
+/* Theme switch: on in dark, off in light — driven by data-theme */
+.bk[data-theme="light"] .switch--theme .switch-track {
+  background: var(--bk-border);
+}
+.bk[data-theme="light"] .switch--theme .switch-track::after {
+  left: 2px;
+}
+.bk:not([data-theme="light"]) .switch--theme .switch-track {
+  background: var(--bk-primary);
+}
+.bk:not([data-theme="light"]) .switch--theme .switch-track::after {
   left: 18px;
 }
 

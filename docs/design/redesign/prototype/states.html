@@ -34,7 +34,7 @@
   <div class="sidebar-foot">
     <div class="sidebar-status"><span class="sidebar-status-dot is-warn"></span> No credentials</div>
     <div class="sidebar-toggle"><span>Demo data</span><label class="switch"><input type="checkbox"><span class="switch-track"></span></label></div>
-    <div class="sidebar-toggle"><span>Dark theme</span><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label></div>
+    <div class="sidebar-toggle"><span>Dark theme</span><label class="switch switch--theme"><input type="checkbox" checked="checked"><span class="switch-track"></span></label></div>
   </div>
 </nav>
 
@@ -85,19 +85,29 @@
 
     <!-- 3. Loading skeletons -->
     <div>
-      <div class="states-label">Loading skeleton (matches the final layout)</div>
+      <div class="states-label">Loading skeleton (mirrors the current dashboard layout)</div>
+      <!-- Hero with account balances -->
       <div class="summary-band" style="margin-bottom:20px">
-        <div style="margin-bottom:20px"><div class="skeleton skeleton--text" style="width:80px"></div><div class="skeleton skeleton--hero"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px">
+          <div><div class="skeleton skeleton--text" style="width:80px"></div><div class="skeleton skeleton--hero"></div></div>
+          <div style="display:flex;gap:24px"><div><div class="skeleton skeleton--text" style="width:70px"></div><div class="skeleton skeleton--stat" style="width:100px;height:24px"></div></div><div><div class="skeleton skeleton--text" style="width:70px"></div><div class="skeleton skeleton--stat" style="width:100px;height:24px"></div></div></div>
+        </div>
+        <!-- Five-cell stat band -->
         <div class="stat-row">
-          <div class="stat-cell"><div class="skeleton skeleton--text" style="width:60px"></div><div class="skeleton skeleton--stat"></div></div>
-          <div class="stat-cell"><div class="skeleton skeleton--text" style="width:60px"></div><div class="skeleton skeleton--stat"></div></div>
-          <div class="stat-cell"><div class="skeleton skeleton--text" style="width:60px"></div><div class="skeleton skeleton--stat"></div></div>
+          <div class="stat-cell"><div class="skeleton skeleton--text" style="width:50px"></div><div class="skeleton skeleton--stat"></div><div class="skeleton skeleton--text" style="width:70px;margin-top:4px"></div></div>
+          <div class="stat-cell"><div class="skeleton skeleton--text" style="width:50px"></div><div class="skeleton skeleton--stat"></div><div class="skeleton skeleton--text" style="width:70px;margin-top:4px"></div></div>
+          <div class="stat-cell"><div class="skeleton skeleton--text" style="width:60px"></div><div class="skeleton skeleton--stat"></div><div class="skeleton skeleton--text" style="width:70px;margin-top:4px"></div></div>
+          <div class="stat-cell"><div class="skeleton skeleton--text" style="width:60px"></div><div class="skeleton skeleton--stat" style="width:80px"></div></div>
+          <div class="stat-cell"><div class="skeleton skeleton--text" style="width:70px"></div><div class="skeleton skeleton--stat" style="width:80px"></div></div>
         </div>
       </div>
-      <div class="states-row">
+      <!-- 7/5 chart row -->
+      <div class="grid-7-5" style="margin-bottom:20px">
         <div class="panel"><div class="panel-head"><div><div class="skeleton skeleton--title"></div><div class="skeleton skeleton--text" style="width:160px"></div></div></div><div class="panel-body"><div class="skeleton skeleton--chart"></div></div></div>
-        <div class="panel"><div class="panel-head"><div><div class="skeleton skeleton--title"></div><div class="skeleton skeleton--text" style="width:120px"></div></div></div><div class="panel-body" style="display:flex;flex-direction:column;gap:12px"><div class="skeleton skeleton--bar" style="width:100%"></div><div class="skeleton skeleton--bar" style="width:85%"></div><div class="skeleton skeleton--bar" style="width:50%"></div><div class="skeleton skeleton--bar" style="width:35%"></div><div class="skeleton skeleton--bar" style="width:25%"></div></div></div>
+        <div class="panel"><div class="panel-head"><div><div class="skeleton skeleton--title"></div><div class="skeleton skeleton--text" style="width:120px"></div></div></div><div class="panel-body"><div class="skeleton skeleton--chart" style="height:160px"></div></div></div>
       </div>
+      <!-- Full-width category panel -->
+      <div class="panel"><div class="panel-head"><div><div class="skeleton skeleton--title"></div><div class="skeleton skeleton--text" style="width:120px"></div></div></div><div class="panel-body"><div class="skeleton skeleton--bar" style="width:100%;margin-bottom:16px"></div><div style="display:flex;flex-direction:column;gap:12px"><div class="skeleton skeleton--bar" style="width:100%"></div><div class="skeleton skeleton--bar" style="width:85%"></div><div class="skeleton skeleton--bar" style="width:50%"></div><div class="skeleton skeleton--bar" style="width:35%"></div><div class="skeleton skeleton--bar" style="width:25%"></div></div></div></div>
     </div>
 
     <!-- 4. Inline error (item 12: panel surface, negative icon, normal text, action buttons) -->
