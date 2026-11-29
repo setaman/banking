@@ -1,105 +1,143 @@
 "use client";
 
-import { Repeat } from "lucide-react";
-
-import { Badge } from "@/components/ui/badge";
-import { CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import type { RecurringTransactionGroup } from "@/lib/stats/categories";
-import { formatCurrency } from "@/lib/format";
+import { CategoryBar } from "@/components/shared/category-bar";
+import { CategoryMarker } from "@/components/shared/category-marker";
+import {
+  CompactTable,
+  type CompactColumn,
+} from "@/components/shared/compact-table";
+import { InsightCard } from "@/components/shared/insight-card";
+import { formatCurrency, formatCurrencySigned } from "@/lib/format";
+import type {
+  InsightGate,
+  RecurringInsight,
+  RecurringRow,
+} from "@/lib/stats/insights";
 
 import {
-  MotionCard,
-  getOklchBadgeStyle,
-  useChartTheme,
-} from "@/components/insights/shared";
+  currentMonthBasis,
+  emphasize,
+  joinWithAnd,
+  wholeInteger,
+} from "./lower-card-utils";
 
 interface RecurringExpensesCardProps {
-  recurringExpenses: RecurringTransactionGroup[];
+  /** `InsightsData.recurring`: the card renders the insufficient state itself. */
+  gate: InsightGate<RecurringInsight>;
+  className?: string;
 }
 
-/** List of detected recurring (monthly) expenses. */
-export function RecurringExpensesCard({
-  recurringExpenses,
-}: RecurringExpensesCardProps) {
-  const { isDark } = useChartTheme();
-
-  return (
-    <MotionCard
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.3 }}
-      className="border-primary/10 relative overflow-hidden"
-    >
-      <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-pink-500/5 opacity-50" />
-      <CardHeader className="relative z-10 flex flex-row items-center justify-between pb-4">
-        <div>
-          <CardTitle className="flex items-center gap-2">
-            <Repeat className="h-5 w-5 text-purple-400" />
-            Recurring Expenses
-          </CardTitle>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Detected monthly patterns
-          </p>
+const COLUMNS: readonly CompactColumn<RecurringRow>[] = [
+  {
+    key: "payee",
+    header: "Payment",
+    cell: (r) => (
+      <>
+        <div className="bk-ct-primary">{r.payee}</div>
+        <div className="bk-ins-payee-sub">
+          <CategoryMarker category={r.category} />
+          <span>
+            {r.category}
+            <span className="bk-ins-payee-extra">
+              , every {r.everyDays} days, seen {r.seen} times
+            </span>
+          </span>
         </div>
-      </CardHeader>
-      <CardContent className="relative z-10">
-        {recurringExpenses.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <Repeat className="text-muted-foreground mb-4 h-12 w-12" />
-            <p className="text-muted-foreground">
-              No recurring expenses detected
-            </p>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Need at least 3 similar transactions to detect patterns
-            </p>
-          </div>
-        ) : (
-          <div className="max-h-[320px] space-y-3 overflow-y-auto pr-2">
-            {recurringExpenses.slice(0, 10).map((group, idx) => {
-              const baseColors = [
-                "0.6 0.2 260", // Blue
-                "0.65 0.2 310", // Magenta
-                "0.7 0.18 150", // Green
-                "0.8 0.15 80", // Orange
-                "0.7 0.2 340", // Pink
-              ];
-              const baseColor = baseColors[idx % 5];
+      </>
+    ),
+  },
+  {
+    key: "every",
+    header: "Every",
+    align: "end",
+    secondary: true,
+    cell: (r) => r.everyText,
+  },
+  {
+    key: "seen",
+    header: "Seen",
+    align: "end",
+    secondary: true,
+    cell: (r) => r.seenText,
+  },
+  {
+    key: "avg",
+    header: "Average",
+    align: "end",
+    cell: (r) => formatCurrency(r.amount),
+  },
+];
 
-              return (
-                <div
-                  key={idx}
-                  className="glass-panel bg-card/30 hover:bg-card/50 flex items-center justify-between rounded-xl border border-white/5 p-4 transition-all duration-200"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="text-foreground truncate text-base font-semibold">
-                      {group.counterparty}
-                    </p>
-                    <div className="mt-1.5 flex items-center gap-3">
-                      <Badge
-                        className="px-2 py-0.5 text-xs font-bold"
-                        style={getOklchBadgeStyle(baseColor, isDark)}
-                      >
-                        {group.category}
-                      </Badge>
-                      <span className="text-muted-foreground/90 text-xs font-medium">
-                        ~{Math.round(group.averageInterval)} days
-                      </span>
-                    </div>
-                  </div>
-                  <div className="ml-4 text-right">
-                    <p className="text-foreground text-lg font-bold">
-                      {formatCurrency(group.averageAmount)}
-                    </p>
-                    <p className="text-muted-foreground/80 mt-0.5 text-xs font-medium">
-                      {group.transactions.length}× occurrences
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </CardContent>
-    </MotionCard>
+/**
+ * "What goes out every month?" (spec 9.2): monthly total, composition bar and
+ * every detected regular payment, plus the regular income as a note.
+ */
+export function RecurringExpensesCard({
+  gate,
+  className,
+}: RecurringExpensesCardProps): React.JSX.Element {
+  const question = "What goes out every month?";
+  if (gate.status === "insufficient") {
+    return (
+      <InsightCard
+        id="ins-recurring"
+        question={question}
+        basis={currentMonthBasis()}
+        insufficient={gate}
+        className={className}
+      />
+    );
+  }
+  const d = gate.data;
+  return (
+    <InsightCard
+      id="ins-recurring"
+      question={question}
+      basis={d.basisText}
+      value={
+        <>
+          {wholeInteger(d.monthlyTotal)}
+          <span className="bk-frac">
+            ,{(Math.round(d.monthlyTotal * 100) % 100)
+              .toString()
+              .padStart(2, "0")}
+            {" €"}
+          </span>
+        </>
+      }
+      unitLabel="a month"
+      sentence={emphasize(d.sentence, [`${d.incomeSharePercent} %`])}
+      fill
+      className={className}
+      chart={
+        <div className="bk-ins-rec-body">
+          <CategoryBar groups={d.composition} hideNote />
+          {d.otherNote ? <p className="bk-ins-rec-note">{d.otherNote}</p> : null}
+          <CompactTable
+            columns={COLUMNS}
+            rows={d.rows}
+            getRowKey={(r) => r.payee}
+            caption="Regular monthly payments, largest first"
+            foldAt={500}
+          />
+        </div>
+      }
+    >
+      {d.income.length > 0 ? (
+        <p className="bk-ins-rec-income">
+          Also regular: income from{" "}
+          {joinWithAnd(d.income.map((i) => i.payee)).length > 0
+            ? d.income.map((i, idx) => (
+                <span key={i.payee}>
+                  {idx > 0 ? (idx === d.income.length - 1 ? " and " : ", ") : ""}
+                  {i.payee}, <strong>{formatCurrencySigned(i.amount)}</strong>{" "}
+                  every {i.everyDays} days, seen {i.seen} times
+                </span>
+              ))
+            : null}
+          .
+        </p>
+      ) : null}
+    </InsightCard>
   );
 }
