@@ -54,7 +54,7 @@ const ROW_GAP = 14;
 /** Rough 11px DM Sans 500 glyph width, deliberately generous. */
 const GLYPH_PX = 6;
 /** Series order matters: the visual map targets the scenario line by index. */
-const SCENARIO_SERIES_INDEX = 3;
+const SCENARIO_SERIES_INDEX = 1;
 
 function hasEndLabels(width: number): boolean {
   return width - LEFT - LABEL_W >= MIN_PLOT_FOR_LABELS;
@@ -185,6 +185,29 @@ export function ComparisonChart({
         });
       };
 
+      // Likely range (plus/minus one sigma times the square root of the
+      // month) as one polygon under the lines. Stacked line areas do not
+      // work on a value x axis, so it is drawn in pixel space.
+      const lower = (p: SandboxPoint): number =>
+        hasRules ? p.scenarioLower : p.baselineLower;
+      const upper = (p: SandboxPoint): number =>
+        hasRules ? p.scenarioUpper : p.baselineUpper;
+      graphic.push({
+        type: "polygon",
+        silent: true,
+        z: 1,
+        shape: {
+          points: [
+            ...points.map((p) => [px(p.month), py(upper(p))]),
+            ...[...points].reverse().map((p) => [px(p.month), py(lower(p))]),
+          ],
+        },
+        style: {
+          fill: hasRules ? palette.net : palette.spend,
+          opacity: 0.12,
+        },
+      });
+
       // X labels: "Now", then "Year N" at the stride the year slot allows.
       const slot = plotW / (10 + inset / 12);
       const stride = yearStride(slot);
@@ -252,13 +275,6 @@ export function ComparisonChart({
       const belowZero = hasRules && points.some((p) => p.scenario < 0);
       const lineData = (pick: (p: SandboxPoint) => number): number[][] =>
         points.map((p) => [p.month, pick(p)]);
-      const hidden = {
-        showSymbol: false,
-        silent: true,
-        tooltip: { show: false },
-        emphasis: { disabled: true },
-      } as const;
-      const bandColor = hasRules ? palette.net : palette.spend;
       const endDot =
         (radius: number) =>
         (_value: unknown, params: { dataIndex: number }): number =>
@@ -321,29 +337,6 @@ export function ComparisonChart({
             }
           : {}),
         series: [
-          {
-            ...hidden,
-            name: "range-base",
-            type: "line",
-            stack: "range",
-            lineStyle: { opacity: 0 },
-            data: lineData((p) =>
-              hasRules ? p.scenarioLower : p.baselineLower
-            ),
-          },
-          {
-            ...hidden,
-            name: "range",
-            type: "line",
-            stack: "range",
-            lineStyle: { opacity: 0 },
-            areaStyle: { color: bandColor, opacity: 0.12 },
-            data: lineData((p) =>
-              hasRules
-                ? p.scenarioUpper - p.scenarioLower
-                : p.baselineUpper - p.baselineLower
-            ),
-          },
           {
             name: "Baseline",
             type: "line",

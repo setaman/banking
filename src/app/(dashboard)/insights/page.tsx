@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Activity } from "lucide-react";
 import Link from "next/link";
 
@@ -89,24 +89,25 @@ function InsightsSkeleton(): React.JSX.Element {
 export default function InsightsPage(): React.JSX.Element {
   const [insights, setInsights] = useState<InsightsData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const seqRef = useRef(0);
-
-  const load = useCallback(async (): Promise<void> => {
-    const seq = ++seqRef.current;
-    try {
-      setError(null);
-      const data = await getInsights();
-      if (seq === seqRef.current) setInsights(data);
-    } catch (err) {
-      if (seq !== seqRef.current) return;
-      console.error("Failed to load insights:", err);
-      setError(err instanceof Error ? err.message : "Failed to load data");
-    }
-  }, []);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let cancelled = false;
+    getInsights()
+      .then((data) => {
+        if (cancelled) return;
+        setError(null);
+        setInsights(data);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        console.error("Failed to load insights:", err);
+        setError(err instanceof Error ? err.message : "Failed to load data");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt]);
 
   if (!insights && !error) return <InsightsSkeleton />;
 
@@ -118,8 +119,8 @@ export default function InsightsPage(): React.JSX.Element {
           title="Insights could not be loaded"
           description={error ?? "Something went wrong while loading your data."}
           onRetry={() => {
-            setInsights(null);
-            void load();
+            setError(null);
+            setAttempt((n) => n + 1);
           }}
           retryLabel="Try again"
         />
