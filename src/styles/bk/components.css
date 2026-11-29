@@ -1,1 +1,319 @@
-/* bk components styles. Owner: W09. */
+/* bk components styles. Owner: W09.
+   Display primitives: page header, panel, money, delta, empty state,
+   category marker/icon, meter, comparison rows. Ported from banking.css. */
+
+/* ---- Money (spec 5.1-5.2) ---- */
+.bk-frac {
+  font-size: 0.72em;
+  font-weight: 400;
+  opacity: 0.6;
+}
+.bk-money {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.bk-money--income {
+  color: var(--bk-positive);
+}
+.bk-money--net {
+  color: var(--bk-primary);
+}
+.bk-money--muted {
+  color: var(--bk-text-muted);
+}
+.bk-money--hero {
+  color: var(--bk-hero-fg);
+}
+.bk-money--hero .bk-frac {
+  font-size: 0.5714em;
+  font-weight: 500;
+  color: var(--bk-hero-muted);
+  opacity: 1;
+}
+
+/* ---- Page header (spec 7.2) ---- */
+.bk-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--bk-sp-4);
+  margin-bottom: var(--bk-sp-6);
+}
+.bk-header-text {
+  margin-right: auto;
+  min-width: 0;
+}
+.bk-page-title {
+  font: 700 24px/1.2 var(--bk-font-display);
+  letter-spacing: -0.02em;
+  color: var(--bk-text);
+}
+.bk-header-desc {
+  max-width: 560px;
+  margin-top: var(--bk-sp-1);
+  font: 400 13px/1.4 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--bk-sp-3);
+}
+@media (max-width: 640px) {
+  .bk-header {
+    gap: var(--bk-sp-3);
+    margin-bottom: var(--bk-sp-4);
+  }
+  .bk-header-text {
+    flex: 1 0 100%;
+  }
+  .bk-header-actions {
+    flex: 1 0 100%;
+  }
+  /* A single control takes the full width. */
+  .bk-header-actions > :only-child {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* ---- Section heading (spec 7.6) ---- */
+.bk-section-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--bk-sp-1) var(--bk-sp-3);
+  margin-bottom: var(--bk-sp-4);
+}
+.bk-section-title {
+  font: 600 14px/1.3 var(--bk-font-display);
+  letter-spacing: -0.01em;
+  color: var(--bk-text);
+}
+.bk-section-meta {
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+
+/* ---- Card / panel (spec 7.3) ---- */
+.bk-card {
+  background: var(--bk-panel);
+  border: 1px solid var(--bk-border);
+  border-radius: var(--bk-r-md);
+  padding: var(--bk-sp-5);
+  box-shadow: var(--bk-shadow-panel);
+  min-width: 0;
+  color: var(--bk-text);
+}
+.bk-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--bk-sp-3);
+  margin-bottom: var(--bk-sp-3);
+}
+.bk-card-title {
+  font: 600 14px/1.3 var(--bk-font-display);
+  letter-spacing: -0.01em;
+}
+.bk-card-meta {
+  margin-left: auto;
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+  text-align: right;
+}
+.bk-card-sub {
+  margin-top: calc(-1 * var(--bk-sp-1));
+  margin-bottom: var(--bk-sp-3);
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+.bk-card--fill {
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 640px) {
+  .bk-card {
+    padding: var(--bk-sp-4);
+  }
+}
+
+/* ---- Change indicator (spec 5.4, 7.5) ---- */
+.bk-delta {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 16px;
+  font: 500 11px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+.bk-delta svg {
+  flex-shrink: 0;
+}
+.bk-delta--good {
+  color: var(--bk-positive);
+}
+.bk-delta--bad {
+  color: var(--bk-negative);
+}
+.bk-delta-vs {
+  margin-left: 2px;
+  font-weight: 400;
+  color: var(--bk-text-muted);
+}
+.bk-delta--hero {
+  font-size: 13px;
+  color: var(--bk-hero-fg);
+}
+.bk-delta--hero .bk-delta-vs {
+  color: var(--bk-hero-muted);
+}
+
+/* ---- Empty state (spec 7.22) ---- */
+.bk-empty-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 80px var(--bk-sp-6) var(--bk-sp-6);
+}
+.bk-empty-page svg {
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--bk-sp-4);
+  color: var(--bk-text-faint);
+}
+.bk-empty-page-title {
+  margin-bottom: var(--bk-sp-2);
+  font: 500 17px/1.3 var(--bk-font-display);
+  color: var(--bk-text-secondary);
+}
+.bk-empty-page-desc {
+  max-width: 400px;
+  font: 400 15px/1.5 var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+.bk-empty-panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  padding: 40px var(--bk-sp-4) var(--bk-sp-4);
+}
+.bk-empty-panel svg {
+  width: 32px;
+  height: 32px;
+  margin-bottom: var(--bk-sp-3);
+  color: var(--bk-text-faint);
+}
+.bk-empty-panel-title {
+  margin-bottom: var(--bk-sp-1);
+  font: 500 15px/1.3 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-empty-panel-desc {
+  max-width: 320px;
+  font: 400 13px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+.bk-empty-action {
+  margin-top: var(--bk-sp-4);
+}
+.bk-empty-page .bk-empty-action {
+  margin-top: var(--bk-sp-6);
+}
+/* Centres the empty state in the height its row gives it. */
+.bk-empty-panel--center {
+  justify-content: center;
+  padding-top: var(--bk-sp-4);
+}
+
+/* ---- Category marker and icon circle (spec 7.18) ---- */
+.bk-cat-marker {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.bk-cat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bk-panel-alt);
+}
+.bk-cat-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---- Meter (spec 7.25) ---- */
+.bk-meter {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bk-panel-alt);
+  overflow: hidden;
+}
+.bk-meter-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--bk-primary-fill);
+  transition: width 0.3s;
+}
+.bk-meter-fill--positive {
+  background: var(--bk-positive);
+}
+.bk-meter-fill--negative {
+  background: var(--bk-negative);
+}
+.bk-meter-fill--neutral {
+  background: var(--bk-spend);
+}
+.bk-meter-fill--muted {
+  background: var(--bk-text-muted);
+}
+
+/* ---- Comparison bars on one scale (spec 7.56) ---- */
+.bk-compare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-sp-3);
+}
+.bk-compare-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: var(--bk-sp-3);
+}
+.bk-compare-label {
+  font: 400 13px/1.4 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-compare-value {
+  font: 500 13px/1.4 var(--bk-font-body);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--bk-text);
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .bk-compare-row {
+    grid-template-columns: 88px minmax(0, 1fr) 84px;
+    gap: var(--bk-sp-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-meter-fill {
+    transition: none;
+  }
+}

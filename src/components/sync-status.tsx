@@ -2,10 +2,14 @@
 
 import * as React from "react";
 import { formatDistanceToNow } from "date-fns";
-import { AlertCircle } from "lucide-react";
 import { useSync } from "@/contexts/sync-context";
 import { useDemoMode } from "@/contexts/demo-context";
+import { cn } from "@/lib/utils";
 
+/**
+ * Sidebar sync line (spec 7.1): status dot plus text, e.g. "Synced 1 min ago".
+ * Dot: green when synced, red on failure, muted when never synced or paused.
+ */
 export function SyncStatus() {
   const { lastSyncAt, isSyncing, syncStatus } = useSync();
   const { isDemoMode } = useDemoMode();
@@ -17,34 +21,35 @@ export function SyncStatus() {
     return () => clearInterval(interval);
   }, []);
 
+  let dot = "bg-positive";
+  let label: string;
+
   if (isDemoMode) {
-    return <span className="text-xs text-amber-500/80">Demo data</span>;
+    dot = "bg-text-muted";
+    label = "Demo data";
+  } else if (isSyncing) {
+    dot = "bg-text-muted animate-pulse";
+    label = "Syncing...";
+  } else if (syncStatus === "error") {
+    dot = "bg-negative";
+    label = "Sync failed";
+  } else if (!lastSyncAt) {
+    dot = "bg-text-muted";
+    label = "Never synced";
+  } else {
+    label = `Synced ${formatDistanceToNow(lastSyncAt, { addSuffix: true })}`;
   }
-
-  if (isSyncing) {
-    return (
-      <span className="text-muted-foreground animate-pulse text-xs">
-        Syncing...
-      </span>
-    );
-  }
-
-  if (syncStatus === "error") {
-    return (
-      <span className="text-destructive flex items-center gap-1 text-xs font-medium">
-        <AlertCircle className="h-3 w-3" />
-        Sync failed
-      </span>
-    );
-  }
-
-  if (!lastSyncAt) {
-    return <span className="text-muted-foreground text-xs">Never synced</span>;
-  }
-
-  const timeAgo = formatDistanceToNow(lastSyncAt, { addSuffix: true });
 
   return (
-    <span className="text-muted-foreground text-xs">Synced {timeAgo}</span>
+    <span
+      className="text-text-secondary flex items-center gap-2 text-xs"
+      role="status"
+    >
+      <span
+        className={cn("size-2 shrink-0 rounded-full", dot)}
+        aria-hidden="true"
+      />
+      {label}
+    </span>
   );
 }

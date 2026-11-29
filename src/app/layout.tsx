@@ -4,8 +4,8 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { DemoProvider } from "@/contexts/demo-context";
 import { SyncProvider } from "@/contexts/sync-context";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/footer";
+import { AppSidebar } from "@/components/layout/app-sidebar";
+import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 
 const sora = Sora({
   variable: "--font-sora",
@@ -39,16 +39,16 @@ export default function RootLayout({
           attribute="class"
           defaultTheme="system"
           enableSystem
-          disableTransitionOnChange
+          disableTransitionOnChange={false}
         >
           <DemoProvider>
             <SyncProvider>
-              <div className="flex min-h-screen flex-col">
-                <Header />
-                <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-32 sm:px-6 lg:px-8">
-                  {children}
+              <div className="bk-shell">
+                <AppSidebar />
+                <main className="bk-main">
+                  <div className="bk-content">{children}</div>
                 </main>
-                <Footer />
+                <MobileTabBar />
               </div>
               <Toaster />
             </SyncProvider>
