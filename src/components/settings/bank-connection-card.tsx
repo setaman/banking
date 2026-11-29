@@ -364,7 +364,7 @@ export function BankConnectionCard(): React.JSX.Element {
         title={info.title}
         description={
           <>
-            {info.description} {info.fix}
+            {info.description} {info.fix.replace(/ in Settings\.$/, " below.")}
             {lastSuccessText
               ? ` Your data from the last successful sync on ${lastSuccessText} is still shown.`
               : ""}

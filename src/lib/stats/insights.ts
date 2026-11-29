@@ -389,7 +389,7 @@ function splitFigure(
     amount,
     guideline,
     diffPp,
-    vsText: `${formatPp(diffPp).replace(/ pp$/, " pp")} vs ${guideline} % ${kind}`,
+    vsText: `${formatPp(diffPp).replace(/ pp$/, " pp")} vs ${guideline}\u00a0% ${kind}`,
   };
 }
 
@@ -400,25 +400,25 @@ function budgetSentence(
   deficit: number
 ): string {
   if (deficit < 0) {
-    return `You spent ${formatCurrency(Math.abs(deficit))} more than you earned. Needs make up ${needs} % of your spending and wants ${wants} %.`;
+    return `You spent ${formatCurrency(Math.abs(deficit))} more than you earned. Needs make up ${needs}\u00a0% of your spending and wants ${wants}\u00a0%.`;
   }
   const needsPhrase =
     needs - GUIDELINE.needs >= 8
-      ? `well over the ${GUIDELINE.needs} % guideline`
+      ? `well over the ${GUIDELINE.needs}\u00a0% guideline`
       : needs - GUIDELINE.needs >= 1
-        ? `a little over the ${GUIDELINE.needs} % guideline`
+        ? `a little over the ${GUIDELINE.needs}\u00a0% guideline`
         : needs - GUIDELINE.needs <= -1
-          ? `under the ${GUIDELINE.needs} % guideline`
-          : `right at the ${GUIDELINE.needs} % guideline`;
+          ? `under the ${GUIDELINE.needs}\u00a0% guideline`
+          : `right at the ${GUIDELINE.needs}\u00a0% guideline`;
   const wantsClause =
     wants - GUIDELINE.wants <= -8
-      ? `while wants stay well below ${GUIDELINE.wants} %`
+      ? `while wants stay well below ${GUIDELINE.wants}\u00a0%`
       : wants - GUIDELINE.wants >= 3
-        ? `while wants run above the ${GUIDELINE.wants} % guideline`
-        : `while wants are close to ${GUIDELINE.wants} %`;
+        ? `while wants run above the ${GUIDELINE.wants}\u00a0% guideline`
+        : `while wants are close to ${GUIDELINE.wants}\u00a0%`;
   if (saved >= GUIDELINE.saved) {
     const target = saved === GUIDELINE.saved ? "right at" : `above`;
-    return `You save ${saved} % of your income, ${target} the ${GUIDELINE.saved} % target. Needs such as rent, bills and groceries take ${needs} %, ${needsPhrase}, ${wantsClause}.`;
+    return `You save ${saved}\u00a0% of your income, ${target} the ${GUIDELINE.saved}\u00a0% target. Needs such as rent, bills and groceries take ${needs}\u00a0%, ${needsPhrase}, ${wantsClause}.`;
   }
   // Target missed: name the largest gap.
   const gaps: { name: string; pp: number }[] = [
@@ -426,9 +426,9 @@ function budgetSentence(
     { name: "wants", pp: wants - GUIDELINE.wants },
   ];
   const biggest = gaps.sort((a, b) => b.pp - a.pp)[0];
-  const lead = `You save ${saved} % of your income, ${GUIDELINE.saved - saved} pp short of the ${GUIDELINE.saved} % target.`;
+  const lead = `You save ${saved}\u00a0% of your income, ${GUIDELINE.saved - saved}\u00a0pp short of the ${GUIDELINE.saved}\u00a0% target.`;
   return biggest.pp > 0
-    ? `${lead} The largest gap is ${biggest.name}, at ${biggest.name === "needs" ? needs : wants} % against a ${biggest.name === "needs" ? GUIDELINE.needs : GUIDELINE.wants} % guideline.`
+    ? `${lead} The largest gap is ${biggest.name}, at ${biggest.name === "needs" ? needs : wants}\u00a0% against a ${biggest.name === "needs" ? GUIDELINE.needs : GUIDELINE.wants}\u00a0% guideline.`
     : `${lead} Needs and wants are both within their guidelines, so the gap is in what is left over.`;
 }
 
@@ -717,8 +717,8 @@ export function buildRecurring(
   const noun =
     rows.length === 1 ? "regular payment takes" : "regular payments take";
   const sentence =
-    `${rows.length} ${noun} ${incomeSharePercent} % of your average monthly income of ${formatCurrency(avgMonthlyIncome)}. ` +
-    `${largest.category} is ${largest.sharePercent} % of them.`;
+    `${rows.length} ${noun} ${incomeSharePercent}\u00a0% of your average monthly income of ${formatCurrency(avgMonthlyIncome)}. ` +
+    `${largest.category} is ${largest.sharePercent}\u00a0% of them.`;
 
   return {
     status: "ready",

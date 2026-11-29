@@ -285,6 +285,7 @@ export function PeriodPopover({
             ref={fromRef}
             id={`${uid}-from`}
             type="date"
+            lang="en-GB"
             className="bk-filter-date"
             value={from}
             max={to || undefined}
@@ -298,6 +299,7 @@ export function PeriodPopover({
           <Input
             id={`${uid}-to`}
             type="date"
+            lang="en-GB"
             className="bk-filter-date"
             value={to}
             min={from || undefined}

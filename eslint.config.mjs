@@ -3,7 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 /**
- * Design rules (redesign W05). Warn-level until W30 raises them to error.
+ * Design rules (redesign W05). Error-level (W30).
  * Selectors match string literals and template elements inside `className`
  * attributes and inside cn()/cva()/clsx() calls. esquery regexes cannot hold a
  * literal slash, so `\x2f` stands for "/".
@@ -61,9 +61,9 @@ const eslintConfig = defineConfig([
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/lib/chart-theme.ts"],
     rules: {
-      "no-restricted-syntax": ["warn", ...designRules],
+      "no-restricted-syntax": ["error", ...designRules],
       "no-restricted-imports": [
-        "warn",
+        "error",
         {
           paths: [
             {

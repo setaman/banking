@@ -702,6 +702,8 @@ function AssistantBubble({
     );
   const showBubble =
     hasText || steps.length > 0 || (showEvidence && hasEvidence);
+  // Stop pressed before any text: a minimal bubble instead of a lone meta line.
+  const emptyStopped = stopped && !message.isStreaming && !showBubble;
 
   const label = message.isStreaming
     ? "Assistant is answering"
@@ -753,6 +755,12 @@ function AssistantBubble({
         </div>
       ) : null}
 
+      {emptyStopped ? (
+        <div className="bk-bubble bk-bubble--assistant">
+          <p className="bk-prose text-text-muted">Stopped before an answer</p>
+        </div>
+      ) : null}
+
       {interrupted ? (
         <div className="bk-msg-flag">
           <TriangleAlert aria-hidden="true" />
@@ -763,7 +771,7 @@ function AssistantBubble({
       {!message.isStreaming ? (
         <div className="bk-msg-meta">
           <time dateTime={message.timestamp}>{time}</time>
-          {stopped ? <span>Stopped</span> : null}
+          {stopped && !emptyStopped ? <span>Stopped</span> : null}
           {hasText ? <CopyButton content={message.content} /> : null}
         </div>
       ) : null}
