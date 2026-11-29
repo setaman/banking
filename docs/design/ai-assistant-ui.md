@@ -27,7 +27,11 @@
 
 ### Aesthetic Direction
 
-**Tone: Conversational Glass** -- the assistant page is a full-height immersive conversation surface that inherits the Neo-Glass language (translucent cards, backdrop blur, OKLCH palette) but strips away the dashboard's grid density in favor of a single-column reading rhythm. The page should feel like a private briefing room, not a crowded control panel.
+> **Visual design superseded.** The look of the assistant page (surfaces, bubbles, composer, step list, provenance disclosure, states) is defined by the Vivid design system: see [DESIGN-SYSTEM.md §9.5](redesign/DESIGN-SYSTEM.md) and §7.26, §7.37, §7.44 to §7.46. Where this document's styling snippets differ, the design system wins. The component structure, data flow and tool behaviour below still apply.
+
+**Tone: calm conversation** -- the assistant page is a full-height conversation surface with a single-column reading rhythm. The answer is the content; every figure can be traced back to the transactions it came from. It should feel like a private briefing room, not a crowded control panel.
+
+Current behaviour (Vivid): the composer shows **Stop** while an answer streams (the text that arrived is kept and the message is marked as stopped); tool calls appear as a live **step list** with a label, a detail line and elapsed time; each answer carries a **collapsed "How I got this"** disclosure with the evidence (filters applied, rows returned, "Showing 50 of 213") that never opens automatically; there are no avatars, typing dots or blinking cursors.
 
 ### Key Differentiator
 
@@ -159,7 +163,7 @@ The `8rem` accounts for the fixed header offset (`pt-32` = 8rem from `layout.tsx
 ### Pinned Input Bar
 
 ```tsx
-<div className="sticky bottom-0 border-t border-border bg-background/80 px-2 py-3 backdrop-blur-xl sm:px-4">
+<div className="sticky bottom-0 border-t border-border bg-background/80 px-2 py-3 sm:px-4">
   <div className="relative">
     <Textarea
       ref={inputRef}
@@ -266,7 +270,7 @@ interface ToolActivity {
     {/* Text body */}
     <div className="rounded-2xl rounded-tl-md border border-border
                     bg-card px-4 py-3 text-sm leading-relaxed
-                    text-card-foreground backdrop-blur-xl
+                    text-card-foreground
                     dark:bg-card/80">
       <MarkdownRenderer content={message.content} />
 
@@ -294,9 +298,9 @@ interface ToolActivity {
 </div>
 ```
 
-- Left-aligned, with a small `Sparkles` icon avatar in a `bg-primary/10` rounded square.
-- Glass-card styling: `bg-card border-border backdrop-blur-xl dark:bg-card/80`. The `dark:bg-card/80` preserves translucency in dark mode while keeping the card opaque enough in light mode (same fix pattern as Sandbox Bug 4).
-- Flattened top-left corner (`rounded-tl-md`) to visually "point" toward the avatar.
+- Left-aligned, no avatar or icon tile in front of the answer.
+- Bubble styling follows DESIGN-SYSTEM.md §7.26 (panel surface, 1px border, `.bk-chat-msg` classes); no blur, no translucency.
+- Flattened bottom-left corner as in the spec.
 - Copy button on assistant messages only, appearing as a subtle icon to the right of the timestamp.
 - Copy action: copies raw Markdown text to clipboard, shows `Check` icon for 2 seconds after copy, then reverts to `Copy` icon.
 
@@ -540,7 +544,7 @@ A single stat card renders as a compact inline element, not a full dashboard car
 
 ```tsx
 <div className="mt-3 flex items-center gap-4 rounded-xl border border-border
-                bg-card p-4 backdrop-blur-xl dark:bg-card/80">
+                bg-card p-4 dark:bg-card/80">
   <div className="flex-1 min-w-0">
     <p className="text-xs font-medium text-muted-foreground">{spec.label}</p>
     <p className="text-2xl font-bold tabular-nums text-foreground mt-0.5">
@@ -695,7 +699,7 @@ Shown when the conversation is empty, AI is configured, and transaction data exi
         onClick={() => handleStarterClick(q.prompt)}
         className="flex items-center gap-2.5 rounded-xl border border-border
                    bg-card px-4 py-3 text-left text-sm
-                   text-card-foreground backdrop-blur-xl
+                   text-card-foreground
                    transition-all duration-200
                    hover:border-primary/30 hover:bg-card/80
                    hover:shadow-md hover:shadow-primary/5
@@ -1479,7 +1483,7 @@ interface PersistedConversation {
 ### Do
 
 - Use `border-border` everywhere (NEVER `border-white/10` without a dark: qualifier).
-- Use `bg-card dark:bg-card/80` for glass cards (opaque in light, translucent in dark).
+- Style the page with the Vivid `.bk-*` classes and `--bk-*` tokens (DESIGN-SYSTEM.md §9.5); no ad-hoc Tailwind colours.
 - Use `useTheme()` + `resolvedTheme` for chart color branching.
 - Use `"motion/react"` import path (not `"framer-motion"`).
 - Use `motion.create(Card)` for `MotionCard` (existing project pattern).

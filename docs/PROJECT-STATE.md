@@ -1,9 +1,44 @@
 # Project State: BanKing
 
-**Current Phase:** AI Assistant grounding & trust hardening (multi-turn memory)
-**Current Sprint:** fix/assistant-gemini-free-tier
-**Last Session:** 2026-10-07
-**Branch:** fix/assistant-gemini-free-tier (PR #38, awaiting client functionality check)
+**Current Phase:** Vivid redesign: implementation waves W01–W29 done, polish W30 in progress
+**Current Sprint:** redesign (direction B "Vivid")
+**Last Session:** 2026-11-29
+**Branch:** redesign work on the working branch; no PR yet (opened on client request)
+
+---
+
+## This session changes (2026-11-29) — Vivid redesign: design, prototypes, implementation, docs
+
+**Summary:** The visual redesign of the whole app was designed, prototyped for every page, approved by the client (direction B "Vivid") and implemented in waves W01–W29. The polish and enforcement wave W30 is in progress; W31 (this documentation update) is done. The previous translucent look is gone; the rules for the new one are in `docs/design/redesign/DESIGN-SYSTEM.md` (v2.2) and in `CLAUDE.md` / `AGENTS.md`.
+
+**Key files and folders**
+
+- `docs/design/redesign/DESIGN-SYSTEM.md`: the spec (principles, banned mannerisms, colour, type, components, chart language, page templates, engineering notes). `docs/design/redesign/IMPLEMENTATION-PLAN.md`: the wave plan (W01–W31) and risks. `docs/design/redesign/prototype/`: approved static prototypes for every page.
+- `src/app/globals.css`: design tokens (colours, type, radii, shadows, `--bk-*` variables), Sora and DM Sans fonts.
+- `src/styles/bk/*.css`: all `.bk-*` component and page styles; only `--bk-*` variables, no colour literals.
+- `src/components/shared`: shared building blocks (page header, panel, money, delta, empty state, callout, log box, disclosure, loading ring, meter, data table, and so on). `src/components/charts`: `ThemedChart` and `chart-theme.ts` (the only TypeScript file with colour literals).
+- Pages rebuilt: dashboard, insights, transactions, sandbox, assistant, settings, sync history, phone layout.
+- `scripts/check-design.mjs` (`npm run lint:design`) and `scripts/checks/*.check.ts` (`npm run check:engine`): enforcement and engine regression checks. `qa/redesign/shoot.mjs`: screenshot harness (output in `qa/redesign/out`, gitignored).
+
+**Engine fixes shipped with the redesign**
+
+- Sandbox: each investment rule keeps its own pot; only the return changes the total (the ETF overstatement is fixed). Per-rule impacts add up to the hero difference.
+- Complete-months rule: every average, baseline, projection and coverage figure uses complete months only (up to six), the months used are printed ("Jun to Oct 2026"), and the current month is never averaged in.
+- Recurring payments are merged by normalised payee inside `detectRecurring`, sorted by monthly amount; the page-level dedupe was removed.
+- Sync records carry `durationMs` and write `partial` when some accounts synced and others failed.
+- Credentials: the session cookie is write-only; only the saved date and the last 4 characters reach the client.
+- Assistant: Stop button (partial answer kept, marked stopped), live step list, collapsed "How I got this" evidence.
+
+**Documentation updated (W31):** `CLAUDE.md` and `AGENTS.md` (Vivid rules and commands), `README.md`, `docs/PRD.md`, `docs/design/ai-assistant-ui.md` (visual guidance now points to DESIGN-SYSTEM.md §9.5), `.claude/agents/designer-high.md`, DESIGN-SYSTEM.md (off-scale font size decision, §13 status marks).
+
+**Blockers:** none. There is no live AI provider in the dev environment, so assistant streaming (Stop, step list, evidence) was verified with mocked streams only.
+
+**Next steps**
+
+1. Finish W30: design rules to error in ESLint, final pass over the UI primitives, remove the `motion` dependency if unused, clean empty style stubs.
+2. Final QA sweep: all seven pages and their states at 1440, 1024 and 390 px in dark and light; `npx tsc --noEmit`, `npm run build`, `npm run lint:design` (0), `npm run check:engine`.
+3. Check the assistant against a real provider when one is available.
+4. Open the pull request when the client asks for it.
 
 ---
 

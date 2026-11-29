@@ -38,15 +38,18 @@ import transactions automatically. All data is stored locally on your machine wi
 - **Automatic Categorization**: Smart transaction categorization into 11 categories
 - **AI Assistant**: Conversational analyst over your own local data, with inline charts/tables — see [AI Assistant](#ai-assistant) below
 
-### Design & UI: Neo-Glass Theme
+### Design & UI: Vivid Design System
 
-The application features a custom "Neo-Glass" aesthetic designed to feel premium and modern:
+The interface follows the **Vivid** design system, a calm, dark-first look where colour carries meaning:
 
-- **Dark Mode**: Deep midnight blue (`oklch(0.12 0.04 260)`) with neon accents and frosted glass cards
-- **Light Mode**: Clean pearlescent white (`oklch(0.98 0.01 240)`) with soft, colorful shadows
-- **Glassmorphism**: Extensive use of `backdrop-filter: blur()`, semi-transparent backgrounds, and subtle borders
-- **Animations**: Smooth entry animations using Framer Motion
-- **Responsive**: Mobile-first design from 320px to 1920px viewports
+- **Numbers first**: every page starts with the figures; graphics (sparklines, bars) sit inside the tiles
+- **Colour has jobs**: one violet accent for the hero and primary actions, green for income, coral only for "worse", category colours for identity
+- **Two designed themes**: dark is the default, light is an equal product
+- **Typefaces**: Sora (headings, stat values) and DM Sans (body, tables, charts)
+- **Complete months only**: averages and projections never include a partial month and always name the months used
+- **Responsive**: sidebar on desktop and tablet, bottom tab bar on phones
+
+The specification is [`docs/design/redesign/DESIGN-SYSTEM.md`](docs/design/redesign/DESIGN-SYSTEM.md). Tokens live in `src/app/globals.css`, component styles are `.bk-*` classes in `src/styles/bk/`, shared building blocks are in `src/components/shared` and charts in `src/components/charts`.
 
 ## Tech Stack
 
@@ -64,7 +67,7 @@ The application features a custom "Neo-Glass" aesthetic designed to feel premium
 - **Icons:** Lucide React
 - **Animations:** Motion (Framer Motion v12)
 - **Theme:** next-themes with OKLCH color space
-- **Fonts:** Geist Sans & Geist Mono (next/font)
+- **Fonts:** Sora (display) & DM Sans (body) via next/font; system monospace for raw technical values
 
 ### Data & Backend
 
@@ -155,7 +158,17 @@ npm run dev      # Start development server (localhost:3000)
 npm run build    # Build for production
 npm run start    # Start production server
 npm run lint     # Run ESLint
+npm run lint:design   # Check the design-system rules (must report 0)
+npm run check:engine  # Run the stats and insights calculation checks (needs npx tsx)
 ```
+
+Screenshot harness for visual review (needs Playwright, downloaded on demand):
+
+```bash
+node qa/redesign/shoot.mjs --route <route> --proto <prototype file> --tag <tag>
+```
+
+Screenshots are written to `qa/redesign/out/`, which is gitignored; only the harness script itself is committed.
 
 ### Production Deployment
 
@@ -284,7 +297,7 @@ Key theme features:
 - OKLCH color space for perceptually uniform colors
 - CSS custom properties for runtime theme switching
 - Automatic dark mode with `next-themes`
-- Geist font family with variable fonts
+- Sora and DM Sans variable fonts (next/font); design tokens as `--bk-*` variables, component styles in `src/styles/bk/`
 
 ### Code Style
 

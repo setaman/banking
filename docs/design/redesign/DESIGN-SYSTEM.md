@@ -222,6 +222,17 @@ No sizes outside this set.
 | caption | 12px | 1.4 | 400-500 | DM Sans | Labels, timestamps, meta, change indicators |
 | chart | 11px | 1.3 | 400-500 | DM Sans | Chart axis labels, legends |
 
+**Allowed off-scale sizes (decision, resolves implementation risk R5).** The scale above is closed for everything except these named exceptions, which stay as specified in their components and are allowlisted in `npm run lint:design`:
+
+| Size | Where | Spec |
+|---|---|---|
+| 13.5px | Sidebar nav items (DM Sans 400) | §7.1 |
+| 15px | Empty state description (page) and empty state title (in card) | §7.22 |
+| 17px | Logo wordmark (§7.1), dialog title (§7.14), page empty state title (§7.22), empty conversation heading (§9.5) | |
+| 20px | Donut centre total (Sora 700) | §8.6 |
+
+No other off-scale size is allowed; new ones need a spec change first.
+
 ### 4.3 Case
 
 **Sentence case everywhere.** No all-caps, no tracked labels. The only uppercase text is abbreviations that are natively uppercase (IBAN, etc.).
@@ -1690,6 +1701,8 @@ Data and engine changes the designs in §9.2–§9.7 depend on. Paths are relati
 
 ### 13.1 Sandbox projection model (`src/lib/stats/sandbox-projector.ts`)
 
+**Status: implemented** (W06, per-rule pots; ETF overstatement fixed).
+
 - **Investment fix.** Today `computeRecurringDelta` adds an investment rule's `amount` to the balance as a deposit and `computeInterest` applies `annualRate / 12` to the whole previous balance. Both are wrong for §9.4. Required: each investment rule keeps its own pot. Each month the contribution moves from the balance into the pot (the total does not change); the pot earns `annualRate / 12`; only that return changes the total. Total = balance + all pots.
 - **Per-rule impact** = year-10 total with the rule on minus with it off, everything else unchanged. With independent pots the impacts of all enabled rules add up exactly to the hero difference; add a unit test for this.
 - A one-time rule applies at month `targetYear × 12`; month 120 is the 10-year point; milestones at months 12 and 60.
@@ -1698,12 +1711,16 @@ Data and engine changes the designs in §9.2–§9.7 depend on. Paths are relati
 
 ### 13.2 Complete-months rule (`src/lib/stats`)
 
+**Status: implemented** (W02, `completeMonths` helper; results carry the months used).
+
 - Add one helper (for example `completeMonths(transactions, today)`) that returns the complete months in the data: a month counts when the data covers it from its first to its last day. It drops a partial first month and the incomplete current month, caps at six, and returns the list so the UI can print the span.
 - Use it in every average, baseline, projection and coverage figure: `calculateMonthlyAverages`, `selectProjectionWindow`, `calculateBalancePrediction`, `calculateEmergencyFund` (average spending), `calculateExpenseVolatility`, `calculateBudgetSplit`, the weekday profile, the expense-to-income average marker, the Sandbox baseline, and averages the Assistant's tools report.
 - The incomplete current month stays available as its own figure (period totals, monthly columns).
 - Each result carries the months used (`monthsUsed: string[]` or first/last month) and the count, for the "5-month avg" labels and the "not enough history" states (fewer than 3).
 
 ### 13.3 Regular payments (`detectRecurring` in `src/lib/stats/categories.ts`)
+
+**Status: implemented** (W06, merge by normalised payee inside `detectRecurring`).
 
 - **Merge by counterparty:** one group per normalised payee. Today amount clusters for the same payee come out as separate groups, and `src/app/(dashboard)/sandbox/page.tsx` merges them ad hoc. Move the merge into `detectRecurring` (sum of the clusters' monthly amounts, all transactions kept) and remove the page-level dedupe, so Insights, Sandbox and the Assistant tool (`src/lib/ai/tools/get-recurring-expenses.ts`) agree.
 - Separate expense and income groups (income never appears in the regular-payments table or the Sandbox cancel list).
@@ -1712,12 +1729,16 @@ Data and engine changes the designs in §9.2–§9.7 depend on. Paths are relati
 
 ### 13.4 Transaction summary (`src/lib/stats/transaction-summary.ts`)
 
+**Status: implemented** (W06 summary fields; URL filter state in W21).
+
 - `computeTransactionSummary` runs on the whole filtered set (never one page).
 - Add: `incomeCount`, `expenseCount`, the date span of the set (`firstDate`, `lastDate`), net as a share of income (null without income), and the spending by category in §8.6a groups through the shared grouping function (one function for Sankey, donut, legend and the composition bar).
 - Booking counts per category and per account for the filter popovers.
 - Filter, sort and page state in the URL (`search`, `categories`, `accounts`, `minAmount`, `maxAmount`, `dateFrom`, `dateTo`, `sort`, `dir`, `page`). Amount sort stays by magnitude.
 
 ### 13.5 Sync records (`SyncMetadataSchema` in `src/lib/banking/types.ts`, `src/lib/banking/sync.ts`)
+
+**Status: implemented** for `durationMs` and `partial` runs (W06); sync history UI in W29. Live per-account progress: not part of the build, the block shows the loading ring.
 
 - Add optional `durationMs`, measured in `sync.ts`. The Duration column and "took 4,1 s" appear only for records that have it.
 - `status: "partial"` exists in the schema, but `sync.ts` writes only `success` and `error`. Write `partial` when some accounts synced and others failed, with the per-account error text. The Partial badge, the partial mark in the run strip and the partial count appear only once records carry it.
@@ -1735,6 +1756,8 @@ Data and engine changes the designs in §9.2–§9.7 depend on. Paths are relati
 
 ### 13.7 Assistant
 
+**Status: implemented** for Stop (composer button, partial text kept and marked stopped), step list and evidence (W04, W24, W25). Verified with mocked streams; no live AI provider was available in the dev environment.
+
 - **Stop:** abort the streaming request from the composer (an `AbortController` passed to the stream), keep the text that arrived and mark the message as stopped.
 - Tool-step events with a label, a detail line and elapsed time, for the live step list.
 - Evidence payload per tool call: applied filters, returned rows, total versus shown counts (for "Showing 50 of 213").
@@ -1744,11 +1767,15 @@ Data and engine changes the designs in §9.2–§9.7 depend on. Paths are relati
 
 ### 13.8 Settings
 
+**Status: implemented** for the session cookie: only the saved date and the last 4 characters reach the client (W27); AI profile inline forms in W28.
+
 - Accounts: "Not seen since" uses `lastSeenAt` (exists) compared with the last successful sync; "Mark as closed" and "Reactivate" set `status`.
 - Session cookie: store the saved date and the last 4 characters (or derive them without returning the value to the client); the value itself is write-only.
 - AI profiles: inline create, edit, delete (delete refused for the last profile), test connection for a saved profile.
 
 ### 13.9 Styles and tokens (`banking.css`)
+
+**Status: implemented** in `src/app/globals.css` and `src/styles/bk/*.css` (W01, W05 and the page waves).
 
 - Add `--bk-font-mono` (system stack, §4.1). Replace `'DM Mono'` in `.bk-chat-msg code`; do not load DM Mono.
 - Promote the page classes to the `.bk-*` names given in §7.26–§7.56 (prototype prefixes `tx-`, `sbx-`, `as-`, `bk-ins-`, `bk-sh-`). Settings' numbered help list (prototype `.bk-steps`) becomes `.bk-ol`; `.bk-steps` is the step list (§7.46).
@@ -1758,6 +1785,8 @@ Data and engine changes the designs in §9.2–§9.7 depend on. Paths are relati
 - Add the disabled button state and the destructive text button (§7.7).
 
 ### 13.10 Prototype updates still needed
+
+**Status: closed.** The prototypes were aligned with the spec before implementation; the built app is the reference from here on. The list below is kept as history.
 
 The prototypes are being edited in parallel; check them against the spec on these points (some may already be done):
 - Insights, Sandbox and dashboard: every average, including average monthly spending for the safety net and months of cover, over complete months only (Jun to Oct 2026 in the demo), span text as in §5.5. The Sandbox prototype's safety note still says "3.016,66 € a month, Jun to Nov 2026", which averages in November.
