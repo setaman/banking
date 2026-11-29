@@ -903,7 +903,12 @@ export function buildWeekday(
   }
   const expenses = inMonths(transactions, cm.months).filter((t) => t.amount < 0);
   const { expense: regular } = detectRegularGroups(transactions, cm.months);
-  const regularIds = new Set(regular.flatMap((g) => g.transactions.map((t) => t.id)));
+  // "Regular" here means fixed payments (rent, bills, subscriptions: amounts
+  // within +-5 %), the ones that land on a set day. Variable regulars such as
+  // groceries stay in, otherwise the profile would drop everyday spending.
+  const regularIds = new Set(
+    regular.filter((g) => g.isFixed).flatMap((g) => g.transactions.map((t) => t.id))
+  );
   const variable = expenses.filter((t) => !regularIds.has(t.id));
 
   const isWeekend = (t: UnifiedTransaction): boolean => {
