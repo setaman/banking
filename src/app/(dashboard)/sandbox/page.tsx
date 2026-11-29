@@ -13,7 +13,7 @@ import { RESULT_HERO_ID, ResultHero } from "@/components/sandbox/result-hero";
 import { RulesCard } from "@/components/sandbox/rules-card";
 import {
   buildRuleDefaults,
-  sortRecurringOptions,
+  toRecurringOptions,
   type RecurringOption,
   type RulePatch,
   type RuleType,
@@ -173,14 +173,7 @@ export default function SandboxPage(): React.JSX.Element {
     const subset = transactions.filter((tx) =>
       months.has(monthOf(tx.bookingDate))
     );
-    return sortRecurringOptions(
-      detectRecurring(subset)
-        .filter((group) => group.isFixed)
-        .map((group) => ({
-          name: group.counterparty,
-          monthlyAmount: Math.abs(group.monthlyAmount),
-        }))
-    );
+    return toRecurringOptions(detectRecurring(subset));
   }, [transactions, complete.months]);
 
   const rules = useMemo(
