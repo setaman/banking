@@ -1,295 +1,296 @@
-import { format } from "date-fns";
-import {
-  ChevronUp,
-  ChevronDown,
-  ChevronsUpDown,
-  ShoppingBag,
-} from "lucide-react";
+"use client";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
+import { SearchX } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
-  getAmountColor,
-  getCategoryIcon,
+  CategoryCell,
+  DataTable,
+  DescriptionCell,
+  type DataTableColumn,
+  type SortDir,
+} from "@/components/shared/data-table";
+import { EmptyState } from "@/components/shared/empty-state";
+import { LoadingRing } from "@/components/shared/loading-ring";
+import { Pagination } from "@/components/shared/pagination";
+import { Panel } from "@/components/shared/panel";
+import type { UnifiedTransaction } from "@/lib/banking/types";
+import { formatCurrencySigned, formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+import { TransactionList } from "./transaction-list";
+import {
+  PAGE_SIZE,
+  SORT_OPTIONS,
+  txCategory,
   type SortDirection,
   type SortField,
-} from "@/components/transactions/shared";
-import { categorizeTransaction } from "@/lib/stats/categories";
-import type { UnifiedTransaction } from "@/lib/banking/types";
-import { formatCurrency } from "@/lib/format";
+} from "./shared";
 
 export interface TransactionTableProps {
-  /** Rows of the current page. */
-  transactions: UnifiedTransaction[];
+  /** Rows of the current page, already sorted. */
+  transactions: readonly UnifiedTransaction[];
   /** Number of transactions matching the filters (all pages). */
+  filteredCount: number;
+  /** Number of transactions before filtering. */
   totalCount: number;
   loading: boolean;
+  /** True while at least one filter applies. */
+  filtered: boolean;
   sortField: SortField;
   sortDirection: SortDirection;
-  currentPage: number;
-  totalPages: number;
-  activeFilterCount: number;
-  onSort: (field: SortField) => void;
+  /** Current page, 1-based. */
+  page: number;
+  pageCount: number;
+  /** Account id to display name. */
+  accountNames: ReadonlyMap<string, string>;
+  /** True when more than one account has bookings in the whole result. */
+  showAccount: boolean;
+  onSort: (field: SortField, dir: SortDirection) => void;
   onPageChange: (page: number) => void;
   onClearFilters: () => void;
 }
 
+const nf = new Intl.NumberFormat("de-DE");
+
+const SORT_WORDS: Record<SortField, readonly [string, string]> = {
+  date: ["oldest first", "newest first"],
+  amount: ["smallest first", "largest first"],
+  description: ["A to Z", "Z to A"],
+  counterparty: ["A to Z", "Z to A"],
+  category: ["A to Z", "Z to A"],
+  account: ["A to Z", "Z to A"],
+};
+
+function sortLabel(field: SortField, dir: SortDirection): string {
+  const name = field.charAt(0).toUpperCase() + field.slice(1);
+  return `${name}, ${SORT_WORDS[field][dir === "asc" ? 0 : 1]}`;
+}
+
+const TABLE_ID = "tx-table";
+
 /**
- * Table card (count + page indicator, sortable headers, rows, loading and
- * empty states) followed by the pagination controls. Renders a fragment so
- * both stay direct children of the page's flex column.
+ * Table card (spec 7.19, 9.3): count and range in the head, the data table or,
+ * under 600px of card width, the list with a Sort select, the empty states
+ * and the pagination.
  */
 export function TransactionTable({
   transactions,
+  filteredCount,
   totalCount,
   loading,
+  filtered,
   sortField,
   sortDirection,
-  currentPage,
-  totalPages,
-  activeFilterCount,
+  page,
+  pageCount,
+  accountNames,
+  showAccount,
   onSort,
   onPageChange,
   onClearFilters,
-}: TransactionTableProps) {
-  const getSortIcon = (field: SortField) => {
-    if (sortField !== field) {
-      return (
-        <ChevronsUpDown className="ml-1 inline-block h-4 w-4 opacity-30" />
-      );
-    }
-    return sortDirection === "asc" ? (
-      <ChevronUp className="ml-1 inline-block h-4 w-4" />
-    ) : (
-      <ChevronDown className="ml-1 inline-block h-4 w-4" />
-    );
+}: TransactionTableProps): React.JSX.Element {
+  const noun = (n: number): string =>
+    n === 1 ? "transaction" : "transactions";
+  const title = filtered
+    ? `${nf.format(filteredCount)} of ${nf.format(totalCount)} ${noun(totalCount)}`
+    : `${nf.format(filteredCount)} ${noun(filteredCount)}`;
+  const start = (page - 1) * PAGE_SIZE;
+  const range =
+    filteredCount > 0
+      ? `Showing ${start + 1} to ${start + transactions.length}`
+      : "";
+
+  const sortValue = `${sortField}:${sortDirection}`;
+  const options = SORT_OPTIONS.some((o) => o.value === sortValue)
+    ? SORT_OPTIONS
+    : [
+        ...SORT_OPTIONS,
+        {
+          value: sortValue,
+          field: sortField,
+          dir: sortDirection,
+          label: sortLabel(sortField, sortDirection),
+        },
+      ];
+
+  const columns: readonly DataTableColumn<UnifiedTransaction>[] = [
+    {
+      key: "date",
+      header: "Date",
+      sortable: true,
+      firstDir: "desc",
+      width: 120,
+      cellClassName: "bk-tx-date",
+      cell: (tx) => formatDate(tx.bookingDate),
+    },
+    {
+      key: "description",
+      header: "Description",
+      sortable: true,
+      cell: (tx) => (
+        <DescriptionCell primary={tx.description} secondary={tx.counterparty} />
+      ),
+    },
+    {
+      key: "category",
+      header: "Category",
+      sortable: true,
+      width: 168,
+      cell: (tx) => <CategoryCell category={txCategory(tx)} />,
+    },
+    {
+      key: "account",
+      header: "Account",
+      sortable: true,
+      width: 148,
+      cellClassName: "bk-tx-account",
+      cell: (tx) => (
+        <span className="bk-table-ellip">
+          {accountNames.get(tx.accountId) ?? "Unknown account"}
+        </span>
+      ),
+    },
+    {
+      key: "amount",
+      header: "Amount",
+      sortable: true,
+      firstDir: "desc",
+      align: "end",
+      width: 136,
+      cell: (tx) => (
+        <span className={cn("bk-tx-amt", tx.amount > 0 && "bk-tx-amt--income")}>
+          {formatCurrencySigned(tx.amount)}
+        </span>
+      ),
+    },
+  ];
+
+  const caption = `Transactions, sorted by ${sortField}, ${
+    SORT_WORDS[sortField][sortDirection === "asc" ? 0 : 1]
+  }. Page ${page} of ${Math.max(1, pageCount)}.`;
+
+  const handlePage = (next: number): void => {
+    onPageChange(next);
+    document
+      .getElementById(TABLE_ID)
+      ?.scrollIntoView({ block: "start", behavior: "auto" });
   };
 
   return (
-    <>
-      {/* Table Card */}
-      <Card className="shadow-primary/10 dark:shadow-primary/5">
-        <CardHeader>
-          <CardTitle className="flex items-center justify-between">
-            <span>
-              {totalCount} Transaction
-              {totalCount !== 1 ? "s" : ""}
-            </span>
-            {totalCount > 0 && (
-              <span className="text-muted-foreground text-sm font-normal">
-                Page {currentPage} of {totalPages}
-              </span>
-            )}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          {loading ? (
-            <div className="flex h-64 items-center justify-center">
-              <p className="text-muted-foreground">Loading transactions...</p>
-            </div>
-          ) : transactions.length === 0 ? (
-            <div className="flex h-64 flex-col items-center justify-center gap-2">
-              <p className="text-muted-foreground">
-                {activeFilterCount > 0
-                  ? "No transactions found matching your filters."
-                  : "No transactions available."}
-              </p>
-              {activeFilterCount > 0 && (
-                <Button variant="outline" onClick={onClearFilters} size="sm">
-                  Clear all filters
-                </Button>
-              )}
-            </div>
-          ) : (
-            <div className="w-full overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-white/10 dark:border-white/5">
-                    <TableHead
-                      className="hover:bg-accent/50 cursor-pointer select-none"
-                      onClick={() => onSort("date")}
-                    >
-                      Date{getSortIcon("date")}
-                    </TableHead>
-                    <TableHead
-                      className="hover:bg-accent/50 cursor-pointer select-none"
-                      onClick={() => onSort("description")}
-                    >
-                      Description{getSortIcon("description")}
-                    </TableHead>
-                    <TableHead
-                      className="hover:bg-accent/50 cursor-pointer select-none"
-                      onClick={() => onSort("category")}
-                    >
-                      Category{getSortIcon("category")}
-                    </TableHead>
-                    <TableHead
-                      className="hover:bg-accent/50 cursor-pointer text-right select-none"
-                      onClick={() => onSort("amount")}
-                    >
-                      Amount{getSortIcon("amount")}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {transactions.map((tx) => {
-                    const category = categorizeTransaction(tx);
+    <Panel
+      id={TABLE_ID}
+      className="bk-tx-card"
+      aria-labelledby="tx-table-title"
+    >
+      <div className="bk-card-head bk-tx-head">
+        <h2 id="tx-table-title" className="bk-card-title">
+          {loading ? "Transactions" : title}
+        </h2>
+        {range ? <span className="bk-card-meta">{range}</span> : null}
+        {!loading && filteredCount > 0 ? (
+          <div className="bk-tx-sort">
+            <span id="tx-sort-label">Sort</span>
+            <Select
+              value={sortValue}
+              onValueChange={(v) => {
+                const o = options.find((x) => x.value === v);
+                if (o) onSort(o.field, o.dir);
+              }}
+            >
+              <SelectTrigger size="sm" aria-labelledby="tx-sort-label">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {options.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : null}
+      </div>
 
-                    return (
-                      <TableRow
-                        key={tx.id}
-                        className="hover:bg-accent/30 border-white/10 transition-colors dark:border-white/5"
-                      >
-                        <TableCell className="text-sm font-medium whitespace-nowrap">
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <span className="cursor-help">
-                                  {format(
-                                    new Date(tx.bookingDate),
-                                    "MMM dd, yyyy"
-                                  )}
-                                </span>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <div className="space-y-1 text-xs">
-                                  <div>
-                                    <span className="font-semibold">
-                                      Booked:
-                                    </span>{" "}
-                                    {format(
-                                      new Date(tx.bookingDate),
-                                      "MMM dd, yyyy"
-                                    )}
-                                  </div>
-                                  {(tx.raw as any)?.attributes?.valueDate && (
-                                    <div>
-                                      <span className="font-semibold">
-                                        Executed:
-                                      </span>{" "}
-                                      {format(
-                                        new Date(
-                                          (tx.raw as any).attributes.valueDate
-                                        ),
-                                        "MMM dd, yyyy"
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        </TableCell>
-                        <TableCell className="max-w-md">
-                          <div className="flex items-center gap-3">
-                            {/* Merchant logo or placeholder */}
-                            <div className="bg-muted/50 flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10">
-                              {(() => {
-                                const merchantLogo = (tx.raw as any)?.attributes
-                                  ?.merchant?.logo?.url;
-                                return merchantLogo ? (
-                                  <img
-                                    src={merchantLogo}
-                                    alt={tx.counterparty || "Merchant"}
-                                    className="h-full w-full object-contain"
-                                    onError={(e) => {
-                                      // Fallback to placeholder if image fails to load
-                                      e.currentTarget.style.display = "none";
-                                      const sibling =
-                                        e.currentTarget.nextElementSibling;
-                                      if (sibling) {
-                                        sibling.classList.remove("hidden");
-                                      }
-                                    }}
-                                  />
-                                ) : null;
-                              })()}
-                              <div
-                                className={
-                                  (tx.raw as any)?.attributes?.merchant?.logo
-                                    ?.url
-                                    ? "hidden"
-                                    : ""
-                                }
-                              >
-                                <ShoppingBag className="text-muted-foreground/50 h-5 w-5" />
-                              </div>
-                            </div>
-                            <div className="flex min-w-0 flex-col gap-0.5">
-                              <span className="truncate text-sm font-medium">
-                                {tx.description}
-                              </span>
-                              {tx.counterparty && (
-                                <span className="text-muted-foreground truncate text-xs">
-                                  {tx.counterparty}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <div className="bg-primary/10 text-primary flex h-8 w-8 items-center justify-center rounded-lg">
-                              {getCategoryIcon(category)}
-                            </div>
-                            <span className="text-sm font-medium">
-                              {category}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell
-                          className={`text-right text-base font-bold tabular-nums ${getAmountColor(tx.amount)}`}
-                        >
-                          {formatCurrency(tx.amount)}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-            disabled={currentPage === 1}
-          >
-            Previous
-          </Button>
-          <span className="text-muted-foreground text-sm">
-            Page {currentPage} of {totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
-            disabled={currentPage === totalPages}
-          >
-            Next
-          </Button>
-        </div>
+      {loading ? (
+        <p className="bk-tx-loading" role="status">
+          <LoadingRing />
+          Loading transactions
+        </p>
+      ) : filteredCount === 0 ? (
+        <EmptyState
+          level="panel"
+          icon={SearchX}
+          title="No transactions match these filters"
+          description={`Try a longer period or remove a filter. All ${nf.format(totalCount)} ${noun(totalCount)} ${totalCount === 1 ? "is" : "are"} still there.`}
+          action={
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={onClearFilters}
+            >
+              Clear all filters
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <DataTable
+            columns={columns}
+            rows={transactions}
+            getRowKey={(tx) => tx.id}
+            caption={caption}
+            sortKey={sortField}
+            sortDir={sortDirection as SortDir}
+            onSortChange={(key, dir) => onSort(key as SortField, dir)}
+            className="bk-tx-table"
+            narrow={
+              <TransactionList
+                transactions={transactions}
+                accountNames={accountNames}
+                sortField={sortField}
+                showAccount={showAccount}
+              />
+            }
+          />
+          <Pagination
+            page={page}
+            pageCount={pageCount}
+            onPageChange={handlePage}
+          />
+        </>
       )}
-    </>
+      <p className="sr-only" aria-live="polite">
+        {loading
+          ? ""
+          : `${nf.format(filteredCount)} ${noun(filteredCount)} shown`}
+      </p>
+    </Panel>
+  );
+}
+
+/** Link-style page empty state shown when no transactions exist at all. */
+export function NoTransactionsYet(): React.JSX.Element {
+  return (
+    <EmptyState
+      level="page"
+      title="No transactions yet"
+      description="Connect your bank and run a sync. Your bookings will show up here."
+      action={
+        <Button asChild>
+          <Link href="/settings">Connect your bank</Link>
+        </Button>
+      }
+    />
   );
 }

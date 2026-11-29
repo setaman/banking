@@ -1,166 +1,170 @@
-import { format } from "date-fns";
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  Coins,
-  Receipt,
-  type LucideIcon,
-} from "lucide-react";
+"use client";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { CategoryBar } from "@/components/shared/category-bar";
+import { Money, type MoneyTone } from "@/components/shared/money";
+import { Panel } from "@/components/shared/panel";
+import { formatDate, formatDayMonth } from "@/lib/format";
+import type { CategoryGroup } from "@/lib/stats/category-groups";
 import type { TransactionSummary } from "@/lib/stats/transaction-summary";
-import { cn } from "@/lib/utils";
-import { formatCurrency } from "@/lib/format";
 
 /** Props for {@link TransactionSummaryStrip}. */
 export interface TransactionSummaryStripProps {
-  /** Aggregated figures for the currently visible transactions. */
+  /** Aggregated figures for the whole filtered set (all pages). */
   summary: TransactionSummary;
+  /** Categories currently in the filter (drives the pressed legend item). */
+  selectedCategories: readonly string[];
+  /** Replaces the `categories` filter; an empty list clears it. */
+  onSelectCategories: (categories: string[]) => void;
 }
 
-const POSITIVE_COLOR = "text-green-500 dark:text-green-400";
-const NEGATIVE_COLOR = "text-red-500 dark:text-red-400";
+const NUMBER = new Intl.NumberFormat("de-DE");
+const PERCENT = new Intl.NumberFormat("de-DE", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
 
-interface StatCardProps {
-  title: string;
-  icon: LucideIcon;
-  gradient: string;
-  border: string;
-  children: React.ReactNode;
+function bookings(n: number): string {
+  return `${NUMBER.format(n)} ${n === 1 ? "booking" : "bookings"}`;
 }
 
-/** Compact Neo-Glass stat card shell shared by all four summary cards. */
-function StatCard({
-  title,
-  icon: Icon,
-  gradient,
-  border,
-  children,
-}: StatCardProps): React.JSX.Element {
+/** "28 May to 28 Nov 2026"; the year is written once when both ends share it. */
+function formatSpan(from: string, to: string): string {
+  if (from === to) return formatDate(from);
+  return from.slice(0, 4) === to.slice(0, 4)
+    ? `${formatDayMonth(from)} to ${formatDate(to)}`
+    : `${formatDate(from)} to ${formatDate(to)}`;
+}
+
+function sameSet(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((x) => b.includes(x));
+}
+
+interface CellProps {
+  label: string;
+  value: number | null;
+  tone?: MoneyTone;
+  note: string;
+  noteTitle?: string;
+}
+
+/** One summary figure: a `dl` pair with label, value and one note line. */
+function Cell({
+  label,
+  value,
+  tone = "default",
+  note,
+  noteTitle,
+}: CellProps): React.JSX.Element {
   return (
-    <Card className={cn("relative overflow-hidden", border)}>
-      <div
-        className={cn(
-          "absolute inset-0 bg-gradient-to-br opacity-50",
-          gradient
+    <div className="bk-summary-cell">
+      <dt className="bk-summary-label">{label}</dt>
+      <dd className="bk-summary-value">
+        {value === null ? (
+          <span className="bk-money--muted">–</span>
+        ) : value === 0 ? (
+          <Money value={0} frac tone="muted" />
+        ) : (
+          <Money value={value} format="signed" frac tone={tone} />
         )}
-      />
-      <CardContent className="relative z-10 flex min-w-0 flex-col gap-2 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-muted-foreground truncate text-sm font-medium">
-            {title}
-          </p>
-          <div className="bg-background/20 rounded-xl p-2 backdrop-blur-md">
-            <Icon className="h-4 w-4 text-current opacity-80" />
-          </div>
-        </div>
-        {children}
-      </CardContent>
-    </Card>
+      </dd>
+      <dd className="bk-summary-note" title={noteTitle ?? note}>
+        {note}
+      </dd>
+    </div>
   );
 }
 
 /**
- * Four compact stat cards (income, expenses, net cash flow, largest expense)
- * shown above the transactions table. Renders nothing when there are no
- * transactions.
+ * Summary strip (spec 7.30): income, expenses, net cash flow and largest
+ * expense of the whole filtered set, then the interactive spending-by-category
+ * bar (spec 7.31). Renders nothing when there are no transactions.
  */
 export function TransactionSummaryStrip({
   summary,
+  selectedCategories,
+  onSelectCategories,
 }: TransactionSummaryStripProps): React.JSX.Element | null {
   if (summary.transactionCount === 0) return null;
 
-  const { totalIncome, totalExpenses, netCashFlow, largestExpense } = summary;
-  const largestLabel = largestExpense
+  const {
+    totalIncome,
+    totalExpenses,
+    netCashFlow,
+    largestExpense,
+    incomeCount,
+    expenseCount,
+    firstDate,
+    lastDate,
+    netShareOfIncome,
+    categoryGroups,
+  } = summary;
+
+  const selected = categoryGroups.groups.find((g) =>
+    sameSet(g.members, selectedCategories)
+  );
+  const largestWho = largestExpense
     ? largestExpense.counterparty || largestExpense.description
     : "";
 
+  const handleSelect = (group: CategoryGroup | null): void =>
+    onSelectCategories(group ? [...group.members] : []);
+
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-      <StatCard
-        title="Total income"
-        icon={ArrowUpRight}
-        gradient="from-emerald-500/20 to-teal-500/20"
-        border="border-emerald-500/20"
-      >
-        <p
-          className={cn(
-            "truncate text-xl font-bold tabular-nums",
-            POSITIVE_COLOR
-          )}
-        >
-          {formatCurrency(totalIncome)}
-        </p>
-      </StatCard>
-
-      <StatCard
-        title="Total expenses"
-        icon={ArrowDownRight}
-        gradient="from-rose-500/20 to-orange-500/20"
-        border="border-rose-500/20"
-      >
-        <p
-          className={cn(
-            "truncate text-xl font-bold tabular-nums",
-            NEGATIVE_COLOR
-          )}
-        >
-          {formatCurrency(totalExpenses)}
-        </p>
-      </StatCard>
-
-      <StatCard
-        title="Net cash flow"
-        icon={Coins}
-        gradient="from-cyan-500/20 to-blue-500/20"
-        border="border-cyan-500/20"
-      >
-        <p
-          className={cn(
-            "truncate text-xl font-bold tabular-nums",
-            netCashFlow < 0
-              ? NEGATIVE_COLOR
-              : netCashFlow > 0
-                ? POSITIVE_COLOR
-                : "text-foreground"
-          )}
-        >
-          {formatCurrency(netCashFlow)}
-        </p>
-      </StatCard>
-
-      <StatCard
-        title="Largest expense"
-        icon={Receipt}
-        gradient="from-orange-500/20 to-red-500/20"
-        border="border-orange-500/20"
-      >
-        {largestExpense ? (
-          <>
-            <p
-              className={cn(
-                "truncate text-xl font-bold tabular-nums",
-                NEGATIVE_COLOR
-              )}
-            >
-              {formatCurrency(largestExpense.amount)}
-            </p>
-            <p
-              className="text-muted-foreground truncate text-xs"
-              title={
-                largestExpense.counterparty
-                  ? `${largestExpense.description} (${largestExpense.counterparty})`
-                  : largestExpense.description
-              }
-            >
-              {largestLabel} &middot;{" "}
-              {format(new Date(largestExpense.date), "MMM dd, yyyy")}
-            </p>
-          </>
-        ) : (
-          <p className="text-muted-foreground text-xl font-bold">No expenses</p>
-        )}
-      </StatCard>
-    </div>
+    <Panel
+      id="tx-summary"
+      className="bk-summary"
+      title="Summary"
+      meta={firstDate && lastDate ? formatSpan(firstDate, lastDate) : undefined}
+    >
+      <dl className="bk-summary-grid">
+        <Cell
+          label="Income"
+          value={totalIncome}
+          tone="income"
+          note={incomeCount > 0 ? bookings(incomeCount) : "No income"}
+        />
+        <Cell
+          label="Expenses"
+          value={-totalExpenses}
+          note={expenseCount > 0 ? bookings(expenseCount) : "No expenses"}
+        />
+        <Cell
+          label="Net cash flow"
+          value={netCashFlow}
+          tone={netCashFlow > 0 ? "net" : "default"}
+          note={
+            netShareOfIncome !== null
+              ? `${PERCENT.format(netShareOfIncome * 100)} % of income`
+              : "Expenses only in this selection"
+          }
+        />
+        <Cell
+          label="Largest expense"
+          value={largestExpense ? -largestExpense.amount : null}
+          note={
+            largestExpense
+              ? `${largestWho}, ${formatDate(largestExpense.date)}`
+              : "No expenses"
+          }
+          noteTitle={
+            largestExpense
+              ? `${largestExpense.description} (${largestExpense.counterparty}), ${formatDate(largestExpense.date)}`
+              : undefined
+          }
+        />
+      </dl>
+      <CategoryBar
+        className="bk-summary-cats"
+        groups={categoryGroups.groups}
+        title="Spending by category"
+        hint={
+          selected
+            ? "Select it again to show all categories"
+            : "Select a category to show only its bookings"
+        }
+        selectedKey={selected?.key ?? null}
+        onSelect={handleSelect}
+      />
+    </Panel>
   );
 }

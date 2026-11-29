@@ -1,17 +1,5 @@
-import type { JSX } from "react";
-import {
-  ShoppingCart,
-  Home,
-  CreditCard,
-  Bus,
-  Film,
-  Heart,
-  ShoppingBag,
-  Coffee,
-  Repeat,
-  TrendingUp,
-  MoreHorizontal,
-} from "lucide-react";
+import { categorizeTransaction } from "@/lib/stats/categories";
+import type { UnifiedTransaction } from "@/lib/banking/types";
 
 /** Columns the transactions table can be sorted by (the `sort` query param). */
 export type SortField =
@@ -25,38 +13,56 @@ export type SortField =
 /** Sort direction (the `dir` query param). */
 export type SortDirection = "asc" | "desc";
 
-/** Text colour class for a signed transaction amount. */
-export const getAmountColor = (amount: number): string => {
-  if (amount < 0) return "text-red-500 dark:text-red-400";
-  if (amount > 0) return "text-green-500 dark:text-green-400";
-  return "text-foreground";
-};
+/** Rows per page of the transactions list. */
+export const PAGE_SIZE = 50;
 
-/** Icon element for a derived transaction category. */
-export const getCategoryIcon = (category: string): JSX.Element => {
-  const iconClass = "h-4 w-4";
-  switch (category) {
-    case "Groceries":
-      return <ShoppingCart className={iconClass} />;
-    case "Rent":
-      return <Home className={iconClass} />;
-    case "Bills":
-      return <CreditCard className={iconClass} />;
-    case "Transport":
-      return <Bus className={iconClass} />;
-    case "Entertainment":
-      return <Film className={iconClass} />;
-    case "Healthcare":
-      return <Heart className={iconClass} />;
-    case "Shopping":
-      return <ShoppingBag className={iconClass} />;
-    case "Dining":
-      return <Coffee className={iconClass} />;
-    case "Subscriptions":
-      return <Repeat className={iconClass} />;
-    case "Income":
-      return <TrendingUp className={iconClass} />;
-    default:
-      return <MoreHorizontal className={iconClass} />;
-  }
-};
+/** Options of the "Sort" select shown when the table becomes a list. */
+export const SORT_OPTIONS: readonly {
+  value: string;
+  field: SortField;
+  dir: SortDirection;
+  label: string;
+}[] = [
+  {
+    value: "date:desc",
+    field: "date",
+    dir: "desc",
+    label: "Date, newest first",
+  },
+  { value: "date:asc", field: "date", dir: "asc", label: "Date, oldest first" },
+  {
+    value: "amount:desc",
+    field: "amount",
+    dir: "desc",
+    label: "Amount, largest first",
+  },
+  {
+    value: "amount:asc",
+    field: "amount",
+    dir: "asc",
+    label: "Amount, smallest first",
+  },
+  {
+    value: "description:asc",
+    field: "description",
+    dir: "asc",
+    label: "Description, A to Z",
+  },
+  {
+    value: "category:asc",
+    field: "category",
+    dir: "asc",
+    label: "Category, A to Z",
+  },
+  {
+    value: "account:asc",
+    field: "account",
+    dir: "asc",
+    label: "Account, A to Z",
+  },
+];
+
+/** Category of a transaction, the same derivation the summary and counts use. */
+export function txCategory(tx: UnifiedTransaction): string {
+  return tx.category ?? categorizeTransaction(tx);
+}

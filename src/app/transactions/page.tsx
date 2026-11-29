@@ -1,31 +1,69 @@
 "use client";
 
-import { useState, useEffect, useMemo, Suspense } from "react";
+import { useState, useEffect, useMemo, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import {
-  format,
-  subDays,
-  startOfMonth,
-  endOfMonth,
-  startOfYear,
-  endOfYear,
-  subMonths,
-  subYears,
-} from "date-fns";
 
 import { getTransactions } from "@/actions/transactions.actions";
 import { getAccounts } from "@/actions/accounts.actions";
-import type {
-  SortDirection,
-  SortField,
+import { LoadingRing } from "@/components/shared/loading-ring";
+import { PageHeader } from "@/components/shared/page-header";
+import {
+  parseTxParams,
+  serializeFilterPatch,
+  countActiveFilters,
+  type TxFilterCounts,
+  type TxFilterState,
+} from "@/components/transactions/filter-state";
+import {
+  PAGE_SIZE,
+  txCategory,
+  type SortDirection,
+  type SortField,
 } from "@/components/transactions/shared";
-import { TransactionFilters } from "@/components/transactions/transaction-filters";
+import { TransactionFilterBar } from "@/components/transactions/transaction-filters";
 import { TransactionSummaryStrip } from "@/components/transactions/transaction-summary-strip";
-import { TransactionTable } from "@/components/transactions/transaction-table";
-import { categorizeTransaction } from "@/lib/stats/categories";
+import {
+  NoTransactionsYet,
+  TransactionTable,
+} from "@/components/transactions/transaction-table";
 import { computeTransactionSummary } from "@/lib/stats/transaction-summary";
 import type { UnifiedTransaction, UnifiedAccount } from "@/lib/banking/types";
-import type { DateRange, DateRangePreset } from "@/hooks/use-date-range";
+
+/** Query params the page owns; clearing filters removes everything but sort. */
+const FILTER_PARAMS = [
+  "search",
+  "categories",
+  "accounts",
+  "minAmount",
+  "maxAmount",
+  "dateFrom",
+  "dateTo",
+  "page",
+] as const;
+
+/** True when `tx` passes every filter in `f`. */
+function matchesFilter(tx: UnifiedTransaction, f: TxFilterState): boolean {
+  const query = f.search.trim().toLowerCase();
+  if (
+    query &&
+    !tx.description.toLowerCase().includes(query) &&
+    !tx.counterparty.toLowerCase().includes(query)
+  ) {
+    return false;
+  }
+  if (f.categories.length > 0 && !f.categories.includes(txCategory(tx))) {
+    return false;
+  }
+  if (f.accounts.length > 0 && !f.accounts.includes(tx.accountId)) {
+    return false;
+  }
+  const size = Math.abs(tx.amount);
+  if (f.minAmount !== undefined && size < f.minAmount) return false;
+  if (f.maxAmount !== undefined && size > f.maxAmount) return false;
+  if (f.dateFrom && tx.bookingDate < f.dateFrom) return false;
+  if (f.dateTo && tx.bookingDate > f.dateTo) return false;
+  return true;
+}
 
 /**
  * Transactions page body: loads all transactions and accounts once, then
@@ -33,78 +71,51 @@ import type { DateRange, DateRangePreset } from "@/hooks/use-date-range";
  *
  * Filter, sort and page state lives in the URL query string (`search`,
  * `categories`, `accounts`, `minAmount`, `maxAmount`, `dateFrom`, `dateTo`,
- * `sort`, `dir`, `page`). Filtering (search on description/counterparty,
- * derived category, account, absolute amount range, booking date range)
- * produces the filtered set; that set is sorted (default: date, descending)
- * and then sliced into pages of 50. The summary strip is computed from the
- * whole filtered set, not just the current page.
+ * `sort`, `dir`, `page`), parsed and serialised by `filter-state.ts`. Every
+ * filter change resets `page`. The summary is computed from the whole
+ * filtered set, not just the current page. Pages hold 50 rows.
  *
  * Wrapped in `Suspense` by the default export because it reads search params.
  */
-function TransactionsPageContent() {
+function TransactionsPageContent(): React.JSX.Element {
   const searchParams = useSearchParams();
   const router = useRouter();
 
   const [transactions, setTransactions] = useState<UnifiedTransaction[]>([]);
   const [accounts, setAccounts] = useState<UnifiedAccount[]>([]);
   const [loading, setLoading] = useState(true);
-  const itemsPerPage = 50;
 
-  // add local preset state for the DateRangePicker
-  const [pickerPreset, setPickerPreset] = useState<DateRangePreset>(
-    // default to custom if URL already has dateFrom/dateTo, otherwise allTime (unset)
-    searchParams.get("dateFrom") || searchParams.get("dateTo")
-      ? "custom"
-      : "allTime"
-  );
-
-  // URL-based state
-  const searchQuery = searchParams.get("search") || "";
-  const currentPage = parseInt(searchParams.get("page") || "1", 10);
-  const sortField = (searchParams.get("sort") as SortField) || "date";
-  const sortDirection = (searchParams.get("dir") as SortDirection) || "desc";
-  const selectedCategories = useMemo(
-    () => searchParams.get("categories")?.split(",").filter(Boolean) || [],
+  const {
+    filter,
+    sort: sortField,
+    dir: sortDirection,
+    page: requestedPage,
+  } = useMemo(
+    () => parseTxParams(new URLSearchParams(searchParams.toString())),
     [searchParams]
   );
-  const selectedAccounts = useMemo(
-    () => searchParams.get("accounts")?.split(",").filter(Boolean) || [],
-    [searchParams]
+
+  // Helper function to update URL params (undefined or "" removes a param)
+  const updateParams = useCallback(
+    (updates: Record<string, string | undefined>) => {
+      const params = new URLSearchParams(searchParams.toString());
+
+      Object.entries(updates).forEach(([key, value]) => {
+        if (value === undefined || value === "") {
+          params.delete(key);
+        } else {
+          params.set(key, value);
+        }
+      });
+
+      const query = params.toString();
+      router.push(query ? `?${query}` : "?", { scroll: false });
+    },
+    [searchParams, router]
   );
-  const minAmount = searchParams.get("minAmount")
-    ? parseFloat(searchParams.get("minAmount")!)
-    : undefined;
-  const maxAmount = searchParams.get("maxAmount")
-    ? parseFloat(searchParams.get("maxAmount")!)
-    : undefined;
-  const dateFrom = searchParams.get("dateFrom") || undefined;
-  const dateTo = searchParams.get("dateTo") || undefined;
-
-  // Local state for filter inputs
-  const [minAmountInput, setMinAmountInput] = useState(
-    minAmount?.toString() || ""
-  );
-  const [maxAmountInput, setMaxAmountInput] = useState(
-    maxAmount?.toString() || ""
-  );
-
-  // Helper function to update URL params
-  const updateParams = (updates: Record<string, string | undefined>) => {
-    const params = new URLSearchParams(searchParams.toString());
-
-    Object.entries(updates).forEach(([key, value]) => {
-      if (value === undefined || value === "" || value === null) {
-        params.delete(key);
-      } else {
-        params.set(key, value);
-      }
-    });
-
-    router.push(`?${params.toString()}`, { scroll: false });
-  };
 
   useEffect(() => {
-    async function loadData() {
+    async function loadData(): Promise<void> {
       try {
         setLoading(true);
         const [txData, accountData] = await Promise.all([
@@ -122,381 +133,144 @@ function TransactionsPageContent() {
     loadData();
   }, []);
 
-  // Create account lookup map
-  const accountMap = useMemo(() => {
-    const map = new Map<string, UnifiedAccount>();
-    accounts.forEach((acc) => map.set(acc.id, acc));
-    return map;
-  }, [accounts]);
+  const accountNames = useMemo(
+    () => new Map(accounts.map((acc) => [acc.id, acc.name] as const)),
+    [accounts]
+  );
 
-  // Filter transactions based on all filters
-  const filteredTransactions = useMemo(() => {
-    let filtered = [...transactions];
-
-    // Search query filter
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (tx) =>
-          tx.description.toLowerCase().includes(query) ||
-          tx.counterparty.toLowerCase().includes(query)
-      );
+  // Booking counts over everything, shown next to the filter options
+  const counts = useMemo<TxFilterCounts>(() => {
+    const categories: Record<string, number> = {};
+    const byAccount: Record<string, number> = {};
+    for (const tx of transactions) {
+      const c = txCategory(tx);
+      categories[c] = (categories[c] ?? 0) + 1;
+      byAccount[tx.accountId] = (byAccount[tx.accountId] ?? 0) + 1;
     }
+    return { categories, accounts: byAccount };
+  }, [transactions]);
 
-    // Category filter
-    if (selectedCategories.length > 0) {
-      filtered = filtered.filter((tx) => {
-        const category = categorizeTransaction(tx);
-        return selectedCategories.includes(category);
-      });
-    }
+  const filteredTransactions = useMemo(
+    () => transactions.filter((tx) => matchesFilter(tx, filter)),
+    [transactions, filter]
+  );
 
-    // Account filter
-    if (selectedAccounts.length > 0) {
-      filtered = filtered.filter((tx) =>
-        selectedAccounts.includes(tx.accountId)
-      );
-    }
-
-    // Amount range filter
-    if (minAmount !== undefined) {
-      filtered = filtered.filter((tx) => Math.abs(tx.amount) >= minAmount);
-    }
-    if (maxAmount !== undefined) {
-      filtered = filtered.filter((tx) => Math.abs(tx.amount) <= maxAmount);
-    }
-
-    // Date range filter
-    if (dateFrom) {
-      filtered = filtered.filter((tx) => tx.bookingDate >= dateFrom);
-    }
-    if (dateTo) {
-      filtered = filtered.filter((tx) => tx.bookingDate <= dateTo);
-    }
-
-    return filtered;
-  }, [
-    transactions,
-    searchQuery,
-    selectedCategories,
-    selectedAccounts,
-    minAmount,
-    maxAmount,
-    dateFrom,
-    dateTo,
-  ]);
-
-  // Summary stats for the filtered (not just the current page's) transactions
+  // Summary stats for the whole filtered set, not just the current page
   const summary = useMemo(
     () => computeTransactionSummary(filteredTransactions),
     [filteredTransactions]
   );
 
-  // Sort transactions
   const sortedTransactions = useMemo(() => {
     const sorted = [...filteredTransactions];
+    const sign = sortDirection === "asc" ? 1 : -1;
+
+    const keyOf = (tx: UnifiedTransaction): string | number => {
+      switch (sortField) {
+        case "description":
+          return tx.description.toLowerCase();
+        case "counterparty":
+          return tx.counterparty.toLowerCase();
+        case "category":
+          return txCategory(tx).toLowerCase();
+        case "amount":
+          return Math.abs(tx.amount); // by magnitude
+        case "account":
+          return (accountNames.get(tx.accountId) ?? "").toLowerCase();
+        default:
+          return tx.bookingDate;
+      }
+    };
 
     sorted.sort((a, b) => {
-      let aValue: string | number;
-      let bValue: string | number;
-
-      switch (sortField) {
-        case "date":
-          aValue = a.bookingDate;
-          bValue = b.bookingDate;
-          break;
-        case "description":
-          aValue = a.description.toLowerCase();
-          bValue = b.description.toLowerCase();
-          break;
-        case "counterparty":
-          aValue = a.counterparty.toLowerCase();
-          bValue = b.counterparty.toLowerCase();
-          break;
-        case "category":
-          aValue = categorizeTransaction(a).toLowerCase();
-          bValue = categorizeTransaction(b).toLowerCase();
-          break;
-        case "amount":
-          aValue = Math.abs(a.amount);
-          bValue = Math.abs(b.amount);
-          break;
-        case "account":
-          aValue = accountMap.get(a.accountId)?.name.toLowerCase() || "";
-          bValue = accountMap.get(b.accountId)?.name.toLowerCase() || "";
-          break;
-        default:
-          return 0;
-      }
-
-      if (aValue < bValue) return sortDirection === "asc" ? -1 : 1;
-      if (aValue > bValue) return sortDirection === "asc" ? 1 : -1;
+      const x = keyOf(a);
+      const y = keyOf(b);
+      if (x < y) return -sign;
+      if (x > y) return sign;
       return 0;
     });
-
     return sorted;
-  }, [filteredTransactions, sortField, sortDirection, accountMap]);
+  }, [filteredTransactions, sortField, sortDirection, accountNames]);
 
-  // Paginate transactions
-  const paginatedTransactions = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    return sortedTransactions.slice(startIndex, endIndex);
-  }, [sortedTransactions, currentPage]);
+  const pageCount = Math.max(
+    1,
+    Math.ceil(sortedTransactions.length / PAGE_SIZE)
+  );
+  const page = Math.min(requestedPage, pageCount);
+  const pageRows = useMemo(
+    () => sortedTransactions.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [sortedTransactions, page]
+  );
 
-  const totalPages = Math.ceil(sortedTransactions.length / itemsPerPage);
+  const showAccount = useMemo(
+    () => new Set(filteredTransactions.map((tx) => tx.accountId)).size > 1,
+    [filteredTransactions]
+  );
 
-  const handleSort = (field: SortField) => {
-    const newDirection =
-      sortField === field ? (sortDirection === "asc" ? "desc" : "asc") : "desc";
-    updateParams({
-      sort: field,
-      dir: newDirection,
-      page: "1",
-    });
+  const activeFilterCount = countActiveFilters(filter);
+
+  const handleFilterChange = (patch: Partial<TxFilterState>): void => {
+    updateParams(serializeFilterPatch(patch));
   };
 
-  const handlePageChange = (page: number) => {
-    updateParams({ page: page.toString() });
+  const handleSort = (field: SortField, dir: SortDirection): void => {
+    updateParams({ sort: field, dir, page: undefined });
   };
 
-  const handleSearchChange = (value: string) => {
-    updateParams({
-      search: value,
-      page: "1",
-    });
+  const handlePageChange = (next: number): void => {
+    updateParams({ page: next > 1 ? String(next) : undefined });
   };
 
-  const toggleCategory = (category: string) => {
-    const newCategories = selectedCategories.includes(category)
-      ? selectedCategories.filter((c) => c !== category)
-      : [...selectedCategories, category];
-
-    updateParams({
-      categories: newCategories.join(","),
-      page: "1",
-    });
+  const clearAllFilters = (): void => {
+    updateParams(
+      Object.fromEntries(FILTER_PARAMS.map((key) => [key, undefined]))
+    );
   };
 
-  const toggleAccount = (accountId: string) => {
-    const newAccounts = selectedAccounts.includes(accountId)
-      ? selectedAccounts.filter((a) => a !== accountId)
-      : [...selectedAccounts, accountId];
-
-    updateParams({
-      accounts: newAccounts.join(","),
-      page: "1",
-    });
-  };
-
-  const handleAmountFilterApply = () => {
-    updateParams({
-      minAmount: minAmountInput || undefined,
-      maxAmount: maxAmountInput || undefined,
-      page: "1",
-    });
-  };
-
-  const handleDateRangeChange = (
-    from: Date | undefined,
-    to: Date | undefined
-  ) => {
-    updateParams({
-      dateFrom: from ? format(from, "yyyy-MM-dd") : undefined,
-      dateTo: to ? format(to, "yyyy-MM-dd") : undefined,
-      page: "1",
-    });
-  };
-
-  const clearAllFilters = () => {
-    setMinAmountInput("");
-    setMaxAmountInput("");
-    setPickerPreset("allTime");
-    router.push("/transactions");
-  };
-
-  // Count active filters
-  const activeFilterCount = useMemo(() => {
-    let count = 0;
-    if (searchQuery) count++;
-    if (selectedCategories.length > 0) count++;
-    if (selectedAccounts.length > 0) count++;
-    if (minAmount !== undefined || maxAmount !== undefined) count++;
-    if (dateFrom || dateTo) count++;
-    return count;
-  }, [
-    searchQuery,
-    selectedCategories,
-    selectedAccounts,
-    minAmount,
-    maxAmount,
-    dateFrom,
-    dateTo,
-  ]);
-
-  // NOTE: we intentionally avoid forcing pickerPreset from URL on every searchParams change
-  // Initial state is already derived from search params; when the user picks a preset we set
-  // the local pickerPreset and update the URL. When clearing filters we reset to the default.
-
-  // Compute the range to pass into the DateRangePicker: prefer URL values, otherwise derive from the selected preset
-  const pickerRange = useMemo(() => {
-    if (dateFrom || dateTo) {
-      return {
-        from: dateFrom ? new Date(dateFrom) : new Date(),
-        to: dateTo ? new Date(dateTo) : new Date(),
-      };
-    }
-
-    const now = new Date();
-    switch (pickerPreset) {
-      case "last7days":
-        return { from: subDays(now, 7), to: now };
-      case "last30days":
-        return { from: subDays(now, 30), to: now };
-      case "thisMonth":
-        return { from: startOfMonth(now), to: endOfMonth(now) };
-      case "lastMonth": {
-        const lastMonth = subMonths(now, 1);
-        return { from: startOfMonth(lastMonth), to: endOfMonth(lastMonth) };
-      }
-      case "thisYear":
-        return { from: startOfYear(now), to: endOfYear(now) };
-      case "lastYear": {
-        const lastYear = subYears(now, 1);
-        return { from: startOfYear(lastYear), to: endOfYear(lastYear) };
-      }
-      case "allTime":
-        // 'All Time' represents no active date filter; DateRangePicker shows the preset label
-        return { from: now, to: now };
-      default:
-        // If no preset chosen, default to a neutral same-day range (picker will show preset label if not custom)
-        return { from: now, to: now };
-    }
-  }, [dateFrom, dateTo, pickerPreset]);
-
-  // localRange mirrors pickerRange but updates immediately when user picks a preset/custom range
-  const [localRange, setLocalRange] = useState(pickerRange);
-
-  // sync localRange whenever derived pickerRange changes (e.g., after navigation completes)
-  useEffect(() => {
-    setLocalRange(pickerRange);
-  }, [pickerRange.from.getTime(), pickerRange.to.getTime()]);
-
-  // Map preset -> actual from/to dates and update URL
-  const handlePresetChange = (preset: DateRangePreset) => {
-    const now = new Date();
-    let from: Date | undefined = undefined;
-    let to: Date | undefined = undefined;
-
-    switch (preset) {
-      case "last7days":
-        from = subDays(now, 7);
-        to = now;
-        break;
-      case "last30days":
-        from = subDays(now, 30);
-        to = now;
-        break;
-      case "thisMonth":
-        from = startOfMonth(now);
-        to = endOfMonth(now);
-        break;
-      case "lastMonth": {
-        const lastMonth = subMonths(now, 1);
-        from = startOfMonth(lastMonth);
-        to = endOfMonth(lastMonth);
-        break;
-      }
-      case "thisYear":
-        from = startOfYear(now);
-        to = endOfYear(now);
-        break;
-      case "lastYear": {
-        const lastYear = subYears(now, 1);
-        from = startOfYear(lastYear);
-        to = endOfYear(lastYear);
-        break;
-      }
-      case "allTime":
-        // 'All Time' should clear the date filters (no dateFrom/dateTo in URL)
-        from = undefined;
-        to = undefined;
-        break;
-      default:
-        from = undefined;
-        to = undefined;
-    }
-
-    // update local picker preset so the picker shows the selected preset label
-    setPickerPreset(preset);
-    // update localRange immediately so the picker updates without waiting for router push
-    setLocalRange({ from: from || new Date(), to: to || new Date() });
-
-    handleDateRangeChange(from, to);
-  };
-
-  const handleCustomRangeChange = (range: DateRange) => {
-    // update localRange immediately and mark as custom
-    setLocalRange({
-      from: range.from || new Date(),
-      to: range.to || new Date(),
-    });
-    setPickerPreset("custom");
-    handleDateRangeChange(range.from, range.to);
-    // Do not close anything here; the picker keeps the popover open for adjustments
-  };
+  if (!loading && transactions.length === 0) {
+    return (
+      <div className="bk-tx-stack">
+        <PageHeader title="Transactions" />
+        <NoTransactionsYet />
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-8 pb-12">
-      {/* Header */}
-      <div className="flex flex-col gap-2">
-        <h1 className="text-glow text-4xl font-bold tracking-tight">
-          <span className="from-foreground to-foreground/50 bg-gradient-to-r bg-clip-text text-transparent">
-            Transactions
-          </span>
-        </h1>
-        <p className="text-muted-foreground">
-          View and search all your banking transactions
-        </p>
-      </div>
+    <div className="bk-tx-stack">
+      <PageHeader title="Transactions" />
 
-      {/* Filters Section */}
-      <TransactionFilters
-        searchQuery={searchQuery}
-        onSearchChange={handleSearchChange}
-        selectedCategories={selectedCategories}
-        onToggleCategory={toggleCategory}
+      <TransactionFilterBar
+        value={filter}
+        counts={counts}
         accounts={accounts}
-        selectedAccounts={selectedAccounts}
-        onToggleAccount={toggleAccount}
-        dateRange={localRange}
-        datePreset={pickerPreset}
-        onPresetChange={handlePresetChange}
-        onCustomRangeChange={handleCustomRangeChange}
-        minAmount={minAmount}
-        maxAmount={maxAmount}
-        minAmountInput={minAmountInput}
-        maxAmountInput={maxAmountInput}
-        onMinAmountInputChange={setMinAmountInput}
-        onMaxAmountInputChange={setMaxAmountInput}
-        onApplyAmount={handleAmountFilterApply}
-        activeFilterCount={activeFilterCount}
+        onChange={handleFilterChange}
         onClearAll={clearAllFilters}
       />
 
-      {/* Summary Strip (reflects the currently filtered transactions) */}
-      {!loading && <TransactionSummaryStrip summary={summary} />}
+      {/* Summary (reflects the whole filtered set, hidden when empty) */}
+      {!loading && (
+        <TransactionSummaryStrip
+          summary={summary}
+          selectedCategories={filter.categories}
+          onSelectCategories={(categories) =>
+            handleFilterChange({ categories })
+          }
+        />
+      )}
 
-      {/* Table Card + Pagination */}
       <TransactionTable
-        transactions={paginatedTransactions}
-        totalCount={filteredTransactions.length}
+        transactions={pageRows}
+        filteredCount={sortedTransactions.length}
+        totalCount={transactions.length}
         loading={loading}
+        filtered={activeFilterCount > 0}
         sortField={sortField}
         sortDirection={sortDirection}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        activeFilterCount={activeFilterCount}
+        page={page}
+        pageCount={pageCount}
+        accountNames={accountNames}
+        showAccount={showAccount}
         onSort={handleSort}
         onPageChange={handlePageChange}
         onClearFilters={clearAllFilters}
@@ -505,13 +279,14 @@ function TransactionsPageContent() {
   );
 }
 
-export default function TransactionsPage() {
+export default function TransactionsPage(): React.JSX.Element {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center">
-          <div className="border-primary/30 border-t-primary h-12 w-12 animate-spin rounded-full border-4" />
-        </div>
+        <p className="bk-tx-loading" role="status">
+          <LoadingRing />
+          Loading transactions
+        </p>
       }
     >
       <TransactionsPageContent />

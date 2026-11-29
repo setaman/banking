@@ -1,1 +1,286 @@
-/* bk transactions styles. Owner: W21. */
+/* bk transactions styles. Owner: W21.
+   Page stack, summary strip (7.30), transactions table card (9.3) and the
+   phone list (7.32). Ported from prototype/pages/transactions.css. */
+
+.bk-tx-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-sp-4);
+}
+.bk-tx-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bk-sp-2);
+  padding: var(--bk-sp-10) 0;
+  font: 400 13px/1.4 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+
+/* ---- Summary strip (7.30) ---- */
+.bk-summary {
+  container-type: inline-size;
+}
+.bk-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+.bk-summary-cell {
+  min-width: 0;
+  padding: 0 var(--bk-sp-5);
+  container-type: inline-size;
+}
+.bk-summary-cell:first-child {
+  padding-left: 0;
+}
+.bk-summary-cell:last-child {
+  padding-right: 0;
+}
+.bk-summary-cell + .bk-summary-cell {
+  border-left: 1px solid var(--bk-border-subtle);
+}
+.bk-summary-label {
+  margin-bottom: var(--bk-sp-1);
+  font: 500 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-summary-value {
+  margin: 0;
+  font: 600 28px/1.15 var(--bk-font-display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bk-summary-note {
+  margin: var(--bk-sp-1) 0 0;
+  overflow: hidden;
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 200px) {
+  .bk-summary-value {
+    font-size: 24px;
+  }
+}
+@container (min-width: 601px) and (max-width: 820px) {
+  .bk-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--bk-sp-4);
+  }
+  .bk-summary-cell:nth-child(odd) {
+    padding-left: 0;
+  }
+  .bk-summary-cell:nth-child(even) {
+    padding-right: 0;
+  }
+  .bk-summary-cell:nth-child(3) {
+    border-left: none;
+  }
+  .bk-summary-cell:nth-child(n + 3) {
+    padding-top: var(--bk-sp-4);
+    border-top: 1px solid var(--bk-border-subtle);
+  }
+}
+.bk-summary-cats {
+  margin-top: var(--bk-sp-5);
+  padding-top: var(--bk-sp-4);
+}
+@media (max-width: 640px) {
+  .bk-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bk-summary-cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--bk-sp-3);
+    align-items: baseline;
+    padding: var(--bk-sp-3) 0;
+  }
+  .bk-summary-cell:first-child {
+    padding-top: 0;
+  }
+  .bk-summary-cell + .bk-summary-cell {
+    border-left: none;
+    border-top: 1px solid var(--bk-border-subtle);
+  }
+  .bk-summary-label {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+  }
+  .bk-summary-value {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    font-size: 24px;
+    text-align: right;
+  }
+  .bk-summary-note {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+  }
+  .bk-summary-cats {
+    margin-top: var(--bk-sp-2);
+  }
+}
+
+/* ---- Table card (9.3) ---- */
+.bk-tx-card {
+  container-type: inline-size;
+}
+.bk-tx-card:has(.bk-pagination) {
+  padding-bottom: 0;
+}
+.bk-tx-head {
+  flex-wrap: wrap;
+  gap: var(--bk-sp-2) var(--bk-sp-3);
+}
+.bk-tx-head .bk-card-title,
+.bk-tx-head .bk-card-meta {
+  font-variant-numeric: tabular-nums;
+}
+.bk-tx-sort {
+  display: none;
+  align-items: center;
+  gap: var(--bk-sp-2);
+  margin-left: auto;
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-tx-sort [data-slot="select-trigger"] {
+  font-size: 13px;
+}
+@container (max-width: 600px) {
+  .bk-tx-sort {
+    display: flex;
+  }
+  .bk-tx-head .bk-card-meta {
+    display: none;
+  }
+}
+
+/* Fixed column widths: the inline widths of the shared table are the desktop
+   ones; narrower cards override them here. */
+.bk-tx-table .bk-table {
+  table-layout: fixed;
+}
+.bk-tx-table .bk-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.bk-tx-date {
+  color: var(--bk-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bk-tx-account {
+  min-width: 0;
+  color: var(--bk-text-secondary);
+}
+.bk-tx-amt,
+.bk-txrow-amt {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+.bk-tx-amt--income,
+.bk-txrow-amt--income {
+  color: var(--bk-positive);
+}
+@container (max-width: 760px) {
+  .bk-tx-table col:nth-child(1) {
+    width: 108px !important;
+  }
+  .bk-tx-table col:nth-child(3) {
+    width: 148px !important;
+  }
+  .bk-tx-table col:nth-child(4) {
+    width: 120px !important;
+  }
+  .bk-tx-table col:nth-child(5) {
+    width: 120px !important;
+  }
+}
+
+/* ---- Phone list (7.32) ---- */
+.bk-txlist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bk-txlist ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bk-txday {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bk-sp-3);
+  margin: 0;
+  padding: 6px var(--bk-sp-4);
+  background: var(--bk-panel-alt);
+  font: 500 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.bk-txday-net {
+  font-weight: 400;
+  color: var(--bk-text-secondary);
+  white-space: nowrap;
+}
+.bk-txrow {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-sp-3);
+  padding: 10px var(--bk-sp-4);
+  border-bottom: 1px solid var(--bk-border-subtle);
+}
+.bk-txlist li:last-child {
+  border-bottom: none;
+}
+.bk-txrow-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.bk-txrow-l1,
+.bk-txrow-l2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bk-sp-3);
+  min-width: 0;
+}
+.bk-txrow-desc {
+  min-width: 0;
+  overflow: hidden;
+  font: 500 13px/1.4 var(--bk-font-body);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bk-txrow-amt {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+.bk-txrow-l2 {
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+.bk-txrow-l2 > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bk-txrow-l2 > span:last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

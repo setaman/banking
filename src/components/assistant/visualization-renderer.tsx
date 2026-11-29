@@ -1,187 +1,199 @@
 "use client";
 
-import { Component, useMemo, useState, type ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { AlertTriangle, ChevronDown, Table as TableIcon } from "lucide-react";
+import { Component, useId, useMemo, useState, type ReactNode } from "react";
+import { ChevronDown, Table as TableIcon } from "lucide-react";
 
-import type { VisualizationSpec } from "@/lib/ai/visualization";
-import type {
-  BarChartSpec,
-  LineChartSpec,
-  PieChartSpec,
+import {
+  visualizationSpecSchema,
+  type VisualizationSpec,
+} from "@/lib/ai/visualization";
+import {
+  analyseBarSpec,
+  buildViewData,
+  describeChart,
+  describeSpan,
+  pieSpecToGroups,
+  type BarChartSpec,
+  type LineChartSpec,
+  type PieChartSpec,
 } from "@/lib/ai/visualization-mapper";
-import { cn } from "@/lib/utils";
 import { BarChartView } from "@/components/assistant/charts/bar-chart-view";
 import { LineChartView } from "@/components/assistant/charts/line-chart-view";
-import { PieChartView } from "@/components/assistant/charts/pie-chart-view";
 import { StatCard } from "@/components/assistant/charts/stat-card";
-import {
-  TableView,
-  type TableSpec,
-} from "@/components/assistant/charts/table-view";
+import { TableView } from "@/components/assistant/charts/table-view";
+import { Callout } from "@/components/shared/callout";
+import { CategoryBar } from "@/components/shared/category-bar";
 
 // ---------------------------------------------------------------------------
-// Fallback UI — shown by the error boundary when a spec's own chart type
-// crashes mid-render. Per `docs/design/ai-assistant-ui.md` §5: "Never crash
-// the message list because of a malformed chart spec."
+// Fallback: "Could not render this chart." plus the data as a list. Never
+// crash the message list because of a malformed spec (spec 9.5).
 // ---------------------------------------------------------------------------
 
-function VisualizationRenderFallback(): React.JSX.Element {
+/** Best-effort list of whatever data a (possibly malformed) spec carries. */
+function fallbackItems(raw: unknown): string[] {
+  if (typeof raw !== "object" || raw === null) return [];
+  const spec = raw as Record<string, unknown>;
+  const text = (v: unknown): string =>
+    typeof v === "string" || typeof v === "number" ? String(v) : "";
+  if (Array.isArray(spec.data)) {
+    return spec.data.slice(0, 20).flatMap((d: unknown) => {
+      if (typeof d !== "object" || d === null) return [];
+      const p = d as Record<string, unknown>;
+      const second = p.value2 !== undefined ? ` / ${text(p.value2)}` : "";
+      return [`${text(p.label)}: ${text(p.value)}${second}`];
+    });
+  }
+  if (Array.isArray(spec.rows)) {
+    return spec.rows
+      .slice(0, 20)
+      .map((r: unknown) => (Array.isArray(r) ? r.map(text).join(" · ") : ""))
+      .filter(Boolean);
+  }
+  if (typeof spec.value === "string") {
+    return [`${text(spec.title)}: ${spec.value}`];
+  }
+  return [];
+}
+
+function VisualizationFallback({ spec }: { spec: unknown }): React.JSX.Element {
+  const items = fallbackItems(spec);
   return (
-    <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
-      <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-      <span>Could not render this chart.</span>
+    <div className="bk-viz">
+      <Callout tone="warning" title="Could not render this chart." />
+      {items.length > 0 ? (
+        <ul className="bk-viz-list">
+          {items.map((item, i) => (
+            <li key={i}>{item}</li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
 
-/** Last-resort rendering of the spec's raw data as a simple bulleted list. */
-function DataAsList({ spec }: { spec: VisualizationSpec }): React.JSX.Element {
-  let items: string[];
-
-  switch (spec.type) {
-    case "bar":
-    case "line":
-      items = spec.data.map((d) =>
-        d.value2 !== undefined
-          ? `${d.label}: ${d.value} / ${d.value2}`
-          : `${d.label}: ${d.value}`
-      );
-      break;
-    case "pie":
-      items = spec.data.map((d) => `${d.label}: ${d.value}`);
-      break;
-    case "stat":
-      items = [
-        spec.change
-          ? `${spec.title}: ${spec.value} (${spec.change})`
-          : `${spec.title}: ${spec.value}`,
-      ];
-      break;
-    case "table":
-      items = spec.rows.map((row) => row.join(" · "));
-      break;
-    default:
-      items = [];
-  }
-
-  return (
-    <ul className="text-muted-foreground mt-2 list-disc space-y-0.5 pl-5 text-xs">
-      {items.slice(0, 20).map((item, i) => (
-        <li key={i}>{item}</li>
-      ))}
-    </ul>
-  );
-}
-
-interface VisualizationErrorBoundaryState {
-  readonly hasError: boolean;
-}
-
 class VisualizationErrorBoundary extends Component<
-  { spec: VisualizationSpec; children: ReactNode },
-  VisualizationErrorBoundaryState
+  { spec: unknown; children: ReactNode },
+  { hasError: boolean }
 > {
-  constructor(props: { spec: VisualizationSpec; children: ReactNode }) {
-    super(props);
-    this.state = { hasError: false };
-  }
+  state = { hasError: false };
 
-  static getDerivedStateFromError(): VisualizationErrorBoundaryState {
+  static getDerivedStateFromError(): { hasError: boolean } {
     return { hasError: true };
   }
 
   render(): ReactNode {
     if (this.state.hasError) {
-      return (
-        <div>
-          <VisualizationRenderFallback />
-          <DataAsList spec={this.props.spec} />
-        </div>
-      );
+      return <VisualizationFallback spec={this.props.spec} />;
     }
     return this.props.children;
   }
 }
 
 // ---------------------------------------------------------------------------
-// "View data" toggle — shown below every chart (bar/line/pie), flips between
-// the chart and a compact raw-data table built from the same spec.
+// Chart figure with the "View data" toggle
 // ---------------------------------------------------------------------------
 
-function buildDataTableSpec(
-  spec: BarChartSpec | LineChartSpec | PieChartSpec
-): TableSpec {
-  if (spec.type === "pie") {
-    return {
-      type: "table",
-      columns: ["Label", "Value"],
-      rows: spec.data.map((d) => [d.label, String(d.value)]),
-    };
-  }
-
-  const hasSeries2 = spec.data.some((d) => d.value2 !== undefined);
-  const columns = hasSeries2
-    ? ["Label", spec.seriesName ?? "Value", spec.series2Name ?? "Value 2"]
-    : ["Label", spec.seriesName ?? "Value"];
-  const rows = spec.data.map((d) =>
-    hasSeries2
-      ? [
-          d.label,
-          String(d.value),
-          d.value2 !== undefined ? String(d.value2) : "",
-        ]
-      : [d.label, String(d.value)]
-  );
-
-  return { type: "table", columns, rows };
-}
-
-function ViewDataToggle({
+function ChartFigure({
   spec,
 }: {
-  spec: BarChartSpec | LineChartSpec | PieChartSpec;
+  spec: BarChartSpec | LineChartSpec;
 }): React.JSX.Element {
   const [open, setOpen] = useState(false);
-  const tableSpec = useMemo(() => buildDataTableSpec(spec), [spec]);
+  const dataId = useId();
+  const analysis = useMemo(
+    () => (spec.type === "bar" ? analyseBarSpec(spec) : undefined),
+    [spec]
+  );
+  const view = useMemo(() => buildViewData(spec, analysis), [spec, analysis]);
+  const ariaLabel = describeChart(spec, analysis);
+  const meta = describeSpan(spec);
 
   return (
-    <div className="mt-2">
+    <figure className="bk-viz">
+      {spec.title ? (
+        <figcaption className="bk-viz-head">
+          <span className="bk-viz-title">{spec.title}</span>
+          {meta ? <span className="bk-viz-meta">{meta}</span> : null}
+        </figcaption>
+      ) : null}
+      <div className="bk-viz-chart">
+        {spec.type === "bar" && analysis ? (
+          <BarChartView spec={spec} analysis={analysis} ariaLabel={ariaLabel} />
+        ) : spec.type === "line" ? (
+          <LineChartView spec={spec} ariaLabel={ariaLabel} />
+        ) : null}
+      </div>
+      <DataToggle
+        open={open}
+        onToggle={() => setOpen((v) => !v)}
+        controls={dataId}
+      />
+      <div id={dataId} className="bk-viz-data" hidden={!open}>
+        {open ? (
+          <TableView
+            spec={{ columns: view.columns, rows: view.rows }}
+            footer={view.footer}
+            caption={`${spec.title ?? "Chart"} data`}
+          />
+        ) : null}
+      </div>
+    </figure>
+  );
+}
+
+function DataToggle({
+  open,
+  onToggle,
+  controls,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  controls: string;
+}): React.JSX.Element {
+  return (
+    <div className="bk-viz-actions">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-[11px] transition-colors"
+        className="bk-viz-toggle"
         aria-expanded={open}
+        aria-controls={controls}
+        onClick={onToggle}
       >
-        <TableIcon className="h-3 w-3" />
+        <TableIcon aria-hidden="true" />
         {open ? "Hide data" : "View data"}
-        <ChevronDown
-          className={cn("h-3 w-3 transition-transform", open && "rotate-180")}
-        />
+        <ChevronDown className="bk-viz-chev" aria-hidden="true" />
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden"
-          >
-            <div className="mt-2">
-              <TableView spec={tableSpec} />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Dispatcher
-// ---------------------------------------------------------------------------
+/** Pie specs are never drawn as pies (spec 8.8): a category bar instead. */
+function PieAsCategoryBar({ spec }: { spec: PieChartSpec }): React.JSX.Element {
+  const groups = useMemo(() => pieSpecToGroups(spec), [spec]);
+  const [open, setOpen] = useState(false);
+  const dataId = useId();
+  const view = useMemo(() => buildViewData(spec), [spec]);
 
-const CHART_CONTAINER_CLASS = "h-[300px] min-h-[250px] max-h-[400px] w-full";
+  if (groups.length === 0) return <VisualizationFallback spec={spec} />;
+  return (
+    <figure className="bk-viz">
+      <CategoryBar groups={groups} title={spec.title} />
+      <DataToggle
+        open={open}
+        onToggle={() => setOpen((v) => !v)}
+        controls={dataId}
+      />
+      <div id={dataId} className="bk-viz-data" hidden={!open}>
+        {open ? (
+          <TableView
+            spec={{ columns: view.columns, rows: view.rows }}
+            caption={`${spec.title ?? "Breakdown"} data`}
+          />
+        ) : null}
+      </div>
+    </figure>
+  );
+}
 
 function VisualizationContent({
   spec,
@@ -190,84 +202,33 @@ function VisualizationContent({
 }): React.JSX.Element {
   switch (spec.type) {
     case "bar":
-      return (
-        <div className="border-border mt-3 border-t pt-3">
-          {spec.title && (
-            <p className="text-muted-foreground mb-2 text-xs font-medium">
-              {spec.title}
-            </p>
-          )}
-          <div
-            className={CHART_CONTAINER_CLASS}
-            aria-label={`Bar chart${spec.title ? `: ${spec.title}` : ""} (${spec.data.length} data points)`}
-          >
-            <BarChartView spec={spec} />
-          </div>
-          <ViewDataToggle spec={spec} />
-        </div>
-      );
-
     case "line":
-      return (
-        <div className="border-border mt-3 border-t pt-3">
-          {spec.title && (
-            <p className="text-muted-foreground mb-2 text-xs font-medium">
-              {spec.title}
-            </p>
-          )}
-          <div
-            className={CHART_CONTAINER_CLASS}
-            aria-label={`Line chart${spec.title ? `: ${spec.title}` : ""} (${spec.data.length} data points)`}
-          >
-            <LineChartView spec={spec} />
-          </div>
-          <ViewDataToggle spec={spec} />
-        </div>
-      );
-
+      return <ChartFigure spec={spec} />;
     case "pie":
-      return (
-        <div className="border-border mt-3 border-t pt-3">
-          {spec.title && (
-            <p className="text-muted-foreground mb-2 text-xs font-medium">
-              {spec.title}
-            </p>
-          )}
-          <div
-            className={CHART_CONTAINER_CLASS}
-            aria-label={`Pie chart${spec.title ? `: ${spec.title}` : ""} (${spec.data.length} data points)`}
-          >
-            <PieChartView spec={spec} />
-          </div>
-          <ViewDataToggle spec={spec} />
-        </div>
-      );
-
+      return <PieAsCategoryBar spec={spec} />;
     case "stat":
       return (
-        <div className="mt-3">
+        <div className="bk-viz bk-viz--bare">
           <StatCard spec={spec} />
         </div>
       );
-
     case "table":
       return (
-        <div className="border-border mt-3 border-t pt-3">
-          {spec.title && (
-            <p className="text-muted-foreground mb-2 text-xs font-medium">
-              {spec.title}
-            </p>
-          )}
-          <TableView spec={spec} />
-        </div>
+        <figure className="bk-viz">
+          {spec.title ? (
+            <figcaption className="bk-viz-head">
+              <span className="bk-viz-title">{spec.title}</span>
+            </figcaption>
+          ) : null}
+          <div className="bk-viz-scroll">
+            <TableView spec={spec} />
+          </div>
+        </figure>
       );
-
     default: {
-      // Exhaustiveness guard — if `VisualizationSpec` ever gains a 6th
-      // member, this branch fails to compile until it's handled above.
-      const _exhaustiveCheck: never = spec;
-      void _exhaustiveCheck;
-      return <VisualizationRenderFallback />;
+      const _exhaustive: never = spec;
+      void _exhaustive;
+      return <VisualizationFallback spec={spec} />;
     }
   }
 }
@@ -277,23 +238,19 @@ interface VisualizationRendererProps {
 }
 
 /**
- * Dispatches a validated `VisualizationSpec` to its themed chart/stat/table
- * renderer, wrapped in an error boundary (renders "Could not render this
- * chart" plus the raw data as a simple list on crash) and a fade-in entrance
- * matching `docs/design/ai-assistant-ui.md` §9's inline chart animation.
+ * Dispatches a `VisualizationSpec` to its renderer (spec 9.5). The spec is
+ * re-validated here so a malformed one shows the fallback instead of
+ * crashing; an error boundary catches anything thrown while rendering. No
+ * entrance animation.
  */
 export function VisualizationRenderer({
   spec,
 }: VisualizationRendererProps): React.JSX.Element {
+  const parsed = useMemo(() => visualizationSpecSchema.safeParse(spec), [spec]);
+  if (!parsed.success) return <VisualizationFallback spec={spec} />;
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: 0.2 }}
-    >
-      <VisualizationErrorBoundary spec={spec}>
-        <VisualizationContent spec={spec} />
-      </VisualizationErrorBoundary>
-    </motion.div>
+    <VisualizationErrorBoundary spec={spec}>
+      <VisualizationContent spec={parsed.data} />
+    </VisualizationErrorBoundary>
   );
 }

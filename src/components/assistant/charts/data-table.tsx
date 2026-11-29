@@ -1,32 +1,16 @@
+"use client";
+
 import type { ReactNode } from "react";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { cn } from "@/lib/utils";
+import { CompactTable } from "@/components/shared/compact-table";
 
 /**
- * Shared, theme-aware data table shell used by both the `table` visualization
- * spec (`table-view.tsx`) and the GFM Markdown table renderer
- * (`chat-message.tsx`'s `MarkdownLite`). Kept generic over `ReactNode` cells
- * (rather than plain strings) so callers can pass either raw spec strings or
- * inline-formatted Markdown (bold/inline code) as cell content, while both
- * consumers share the exact same sticky-header / alternating-row / bordered
- * / scrollable styling.
+ * Thin adapter over `CompactTable` that keeps the original `DataTable`
+ * exports (used by the Markdown table renderer and the evidence panel), so
+ * their imports stay valid. Cells are `ReactNode`s; rows are keyed by index.
  */
 
 export type ColumnAlign = "left" | "center" | "right";
-
-const ALIGN_CLASS: Record<ColumnAlign, string> = {
-  left: "text-left",
-  center: "text-center",
-  right: "text-right",
-};
 
 export interface DataTableProps {
   readonly columns: readonly ReactNode[];
@@ -38,6 +22,11 @@ export interface DataTableProps {
   readonly rowKeyPrefix?: string;
 }
 
+interface IndexedRow {
+  readonly id: string;
+  readonly cells: readonly ReactNode[];
+}
+
 export function DataTable({
   columns,
   rows,
@@ -45,57 +34,27 @@ export function DataTable({
   maxVisibleRows,
   rowKeyPrefix = "row",
 }: DataTableProps): React.JSX.Element {
-  const visibleRows =
-    maxVisibleRows !== undefined ? rows.slice(0, maxVisibleRows) : rows;
-  const truncated =
-    maxVisibleRows !== undefined && rows.length > maxVisibleRows;
+  const capped = maxVisibleRows !== undefined && rows.length > maxVisibleRows;
+  const visible = capped ? rows.slice(0, maxVisibleRows) : rows;
+  const indexed: IndexedRow[] = visible.map((cells, i) => ({
+    id: `${rowKeyPrefix}-${i}`,
+    cells,
+  }));
 
   return (
-    <div>
-      <div className="border-border max-h-[320px] overflow-x-auto overflow-y-auto rounded-lg border">
-        <Table>
-          <TableHeader className="bg-card sticky top-0 z-10">
-            <TableRow className="border-border hover:bg-transparent">
-              {columns.map((col, i) => (
-                <TableHead
-                  key={`${rowKeyPrefix}-col-${i}`}
-                  className={cn(
-                    "bg-card text-muted-foreground sticky top-0 z-10 text-xs font-medium whitespace-nowrap",
-                    aligns?.[i] && ALIGN_CLASS[aligns[i] as ColumnAlign]
-                  )}
-                >
-                  {col}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {visibleRows.map((row, i) => (
-              <TableRow
-                key={`${rowKeyPrefix}-${i}`}
-                className={cn("border-border", i % 2 === 1 && "bg-muted/20")}
-              >
-                {row.map((cell, j) => (
-                  <TableCell
-                    key={j}
-                    className={cn(
-                      "py-2 text-sm whitespace-nowrap",
-                      aligns?.[j] && ALIGN_CLASS[aligns[j] as ColumnAlign]
-                    )}
-                  >
-                    {cell}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-      {truncated && maxVisibleRows !== undefined && (
-        <p className="text-muted-foreground mt-1.5 text-[11px]">
-          Showing {maxVisibleRows} of {rows.length} rows.
-        </p>
-      )}
-    </div>
+    <CompactTable
+      columns={columns.map((header, i) => ({
+        key: `c${i}`,
+        header,
+        align: aligns?.[i] === "right" ? ("end" as const) : ("start" as const),
+        cell: (row: IndexedRow) => row.cells[i] ?? null,
+      }))}
+      rows={indexed}
+      getRowKey={(row) => row.id}
+      caption="Table"
+      note={
+        capped ? `Showing ${maxVisibleRows} of ${rows.length} rows.` : undefined
+      }
+    />
   );
 }

@@ -30,8 +30,12 @@ export interface MenuAction {
 }
 
 export interface MenuButtonProps {
-  /** Key part of the two-part label (muted), for example "Scenario". */
+  /** Key part of the two-part label (muted), for example "Scenario". Empty: no key part. */
   label: string;
+  /** Muted 400 text after the current value (the model of an AI profile). */
+  valueSuffix?: React.ReactNode;
+  /** Accessible name of the trigger. Defaults to its visible text. */
+  triggerLabel?: string;
   /** Choices listed as radio rows with a check on the current one. */
   options: readonly MenuOption[];
   value: string;
@@ -60,6 +64,8 @@ export interface MenuButtonProps {
  */
 export function MenuButton({
   label,
+  valueSuffix,
+  triggerLabel,
   options,
   value,
   onValueChange,
@@ -93,16 +99,22 @@ export function MenuButton({
       <DropdownMenuTrigger
         ref={ref}
         disabled={disabled}
+        aria-label={triggerLabel}
         className={cn("bk-menu-btn", className)}
       >
-        <span className="bk-menu-btn-k">{label}</span>
+        {label ? <span className="bk-menu-btn-k">{label}</span> : null}
         <span className="bk-menu-btn-v">{current?.label ?? placeholder}</span>
+        {valueSuffix ? (
+          <span className="bk-menu-btn-k bk-menu-btn-suffix">
+            {valueSuffix}
+          </span>
+        ) : null}
         <ChevronDown className="bk-menu-btn-chev" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align={align}
         collisionPadding={16}
-        aria-label={menuLabel ?? caption ?? label}
+        aria-label={menuLabel ?? caption ?? (label || triggerLabel)}
         className="w-72 max-w-(--radix-dropdown-menu-content-available-width) min-w-66 rounded-md p-0 py-1 max-sm:w-(--radix-dropdown-menu-content-available-width)"
       >
         {caption ? (

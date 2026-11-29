@@ -1,62 +1,63 @@
 "use client";
 
-import { motion } from "motion/react";
-import {
-  CalendarClock,
-  Repeat,
-  Scale,
-  Shield,
-  ShoppingBasket,
-  TrendingUp,
-  type LucideIcon,
-} from "lucide-react";
+import { StarterSuggestions } from "@/components/shared/starter-suggestions";
 
 // ---------------------------------------------------------------------------
-// The 6 starter questions (docs/design/ai-assistant-ui.md §6.A)
+// The six starter questions (spec 9.5). Each shows the question as its title
+// and what the answer will contain as the hint; selecting one sends `prompt`.
 // ---------------------------------------------------------------------------
 
 interface StarterQuestion {
-  readonly icon: LucideIcon;
+  readonly id: string;
   readonly label: string;
+  readonly hint: string;
   readonly prompt: string;
 }
 
 export const STARTER_QUESTIONS: readonly StarterQuestion[] = [
   {
-    icon: ShoppingBasket,
+    id: "groceries",
     label: "How much did I spend on groceries last month?",
+    hint: "Total and the purchases behind it",
     prompt: "How much did I spend on groceries last month?",
   },
   {
-    icon: TrendingUp,
+    id: "trend",
     label: "Show my spending trend over the past 6 months",
+    hint: "Monthly chart with your average",
     prompt: "Show me my spending trend over the past 6 months as a chart.",
   },
   {
-    icon: Repeat,
+    id: "recurring",
     label: "What are my biggest recurring expenses?",
+    hint: "Subscriptions, contracts and bills",
     prompt: "What are my biggest recurring expenses?",
   },
   {
-    icon: Scale,
+    id: "balance",
     label: "Am I spending more than I earn?",
+    hint: "Income vs expenses by month",
     prompt: "Am I spending more than I earn? Show me my income vs expenses.",
   },
   {
-    icon: Shield,
+    id: "runway",
     label: "How long would my savings last?",
+    hint: "Months covered without income",
     prompt: "How long could my savings last without any income?",
   },
   {
-    icon: CalendarClock,
+    id: "weekend",
     label: "Compare my weekend vs weekday spending",
+    hint: "Average per day, both groups",
     prompt: "Compare how much I spend on weekdays vs weekends.",
   },
 ] as const;
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
+const ITEMS = STARTER_QUESTIONS.map((q) => ({
+  id: q.id,
+  title: q.label,
+  description: q.hint,
+}));
 
 export interface StarterChipsProps {
   readonly onSelect: (prompt: string) => void;
@@ -66,26 +67,14 @@ export function StarterChips({
   onSelect,
 }: StarterChipsProps): React.JSX.Element {
   return (
-    <div className="grid w-full max-w-lg grid-cols-1 gap-2 sm:grid-cols-2">
-      {STARTER_QUESTIONS.map((q, index) => {
-        const Icon = q.icon;
-        return (
-          <motion.button
-            key={q.label}
-            type="button"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.25 + index * 0.05 }}
-            onClick={() => onSelect(q.prompt)}
-            className="border-border bg-card text-card-foreground hover:border-primary/30 hover:bg-card/80 hover:shadow-primary/5 dark:bg-card/60 dark:hover:bg-card/80 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-sm backdrop-blur-xl transition-all duration-200 hover:shadow-md"
-          >
-            <span className="text-primary shrink-0">
-              <Icon className="h-4 w-4" />
-            </span>
-            <span>{q.label}</span>
-          </motion.button>
-        );
-      })}
-    </div>
+    <StarterSuggestions
+      variant="assistant"
+      label="Suggested questions"
+      items={ITEMS}
+      onSelect={(id) => {
+        const q = STARTER_QUESTIONS.find((s) => s.id === id);
+        if (q) onSelect(q.prompt);
+      }}
+    />
   );
 }
