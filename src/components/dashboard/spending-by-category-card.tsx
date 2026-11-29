@@ -29,7 +29,11 @@ function Donut({
   total: number;
 }): React.JSX.Element {
   const maskId = `${useId().replace(/[^a-zA-Z0-9]/g, "")}-sweep`;
-  let offset = 0;
+  const starts: number[] = [];
+  groups.reduce((acc, g) => {
+    starts.push(acc);
+    return acc + g.share * CIRCUMFERENCE;
+  }, 0);
   return (
     <svg
       viewBox={`0 0 ${SIZE} ${SIZE}`}
@@ -62,11 +66,10 @@ function Donut({
       />
       <g mask={`url(#${maskId})`}>
         <g transform={`rotate(-90 ${CENTRE} ${CENTRE})`}>
-          {groups.map((g) => {
+          {groups.map((g, i) => {
             const length = g.share * CIRCUMFERENCE;
             const visible = Math.max(1, length - SEGMENT_GAP);
-            const dashOffset = -offset;
-            offset += length;
+            const dashOffset = -starts[i];
             return (
               <circle
                 key={g.key}

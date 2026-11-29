@@ -260,6 +260,7 @@ export default function AssistantPage(): React.JSX.Element {
   useEffect(() => {
     if (!hasHydrated) return;
     if (restoredMessages && restoredMessages.length > 0) {
+      console.log('DBG restore');
       setMessages(restoredMessages);
     }
   }, [hasHydrated, restoredMessages, setMessages]);
@@ -382,6 +383,7 @@ export default function AssistantPage(): React.JSX.Element {
   // and a later follow-up.
   useEffect(() => {
     if (!error || isBusy) return;
+    console.log('DBG interrupted');
     patchLastAssistantMetadata({ interrupted: true });
   }, [error, isBusy, patchLastAssistantMetadata]);
 
@@ -390,6 +392,7 @@ export default function AssistantPage(): React.JSX.Element {
     if (isBusy || error) return;
     const { id, seen } = seenRef.current;
     if (id === null || seen === EMPTY_SEEN) return;
+    console.log('DBG settle');
     seenRef.current = { id: null, seen: EMPTY_SEEN };
     setMessages((prev) => {
       const index = prev.findIndex((m) => m.id === id);

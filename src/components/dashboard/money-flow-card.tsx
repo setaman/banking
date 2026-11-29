@@ -87,7 +87,6 @@ interface FlowSvgProps extends MoneyFlowCardProps {
 function FlowSvg({
   groups,
   income,
-  spent,
   saved,
   savingsRate,
   width,
@@ -154,7 +153,14 @@ function FlowSvg({
         ? (saved / income) * 100
         : null;
 
-  let cum = leftY;
+  const srcTops: number[] = [];
+  {
+    let acc = leftY;
+    for (const n of nodes) {
+      srcTops.push(acc);
+      acc += n.amount * srcK;
+    }
+  }
   return (
     <svg
       width={width}
@@ -202,9 +208,8 @@ function FlowSvg({
       {hasIncome ? (
         <g className="bk-flow-ribbons">
           {nodes.map((n, i) => {
-            const y0 = cum;
-            const y1 = cum + n.amount * srcK;
-            cum = y1;
+            const y0 = srcTops[i];
+            const y1 = y0 + n.amount * srcK;
             const d =
               `M${lx + NODE_W},${y0} C${midX},${y0} ${midX},${n.y} ${rx},${n.y}` +
               ` L${rx},${n.y + n.h} C${midX},${n.y + n.h} ${midX},${y1} ${lx + NODE_W},${y1} Z`;
