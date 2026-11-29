@@ -34,7 +34,7 @@ body {
   color: var(--bk-hero-fg);
 }
 .bk-money--hero .bk-frac {
-  font-size: 0.5714em;
+  font-size: 0.57em;
   font-weight: 500;
   color: var(--bk-hero-muted);
   opacity: 1;

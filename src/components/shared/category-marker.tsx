@@ -71,7 +71,7 @@ export function CategoryIcon({
   category,
   className,
 }: CategoryIconProps): React.JSX.Element {
-  const Icon = categoryIcon(category);
+  const Icon = ICONS[category] ?? MoreHorizontal;
   return (
     <span
       aria-hidden="true"

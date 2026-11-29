@@ -316,7 +316,7 @@
   flex-direction: column;
   align-items: stretch;
 }
-.bk-set-row--stack > * {
+.bk-set-row.bk-set-row--stack > * {
   flex: 0 0 auto;
 }
 .bk-set-row-text {
