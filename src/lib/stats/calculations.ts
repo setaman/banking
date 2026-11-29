@@ -8,7 +8,16 @@
 import { differenceInDays, parseISO, isWithinInterval, format } from "date-fns";
 import type { UnifiedTransaction } from "@/lib/banking/types";
 import { classifyTransaction, type Category } from "./categories";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatPercent } from "@/lib/format";
+import {
+  MAX_COMPLETE_MONTHS,
+  MIN_COMPLETE_MONTHS,
+  getCompleteMonths,
+  getCompleteMonthsInRange,
+  listCompleteMonths,
+  monthOf,
+  todayIso,
+} from "./complete-months";
 
 // --- Type Definitions ---
 
@@ -17,6 +26,12 @@ export interface MonthlyFlow {
   income: number;
   expenses: number;
   net: number;
+  /**
+   * Whether the data covers this month completely (DESIGN-SYSTEM §5.5).
+   * Set by `calculateMonthlyFlow`; averages and projections skip months where
+   * this is `false`. Absent means "unknown" and is treated as complete.
+   */
+  complete?: boolean;
 }
 
 export interface SavingsRate {
@@ -31,6 +46,11 @@ export interface EmergencyFund {
   balance: number;
   avgMonthlyExpenses: number;
   formatted: string; // e.g., "3.2 months"
+  /** Complete months (`YYYY-MM`) behind `avgMonthlyExpenses`. */
+  monthsUsed: string[];
+  monthCount: number;
+  /** True with fewer than 3 complete months. */
+  insufficient: boolean;
 }
 
 export interface ExpenseVolatility {
@@ -38,6 +58,11 @@ export interface ExpenseVolatility {
   mean: number;
   coefficient: number; // CV = std dev / mean
   formatted: string; // e.g., "€250.50"
+  /** Complete months (`YYYY-MM`) behind the figures. */
+  monthsUsed: string[];
+  monthCount: number;
+  /** True with fewer than 3 complete months. */
+  insufficient: boolean;
 }
 
 export interface IncomeStability {
@@ -116,6 +141,28 @@ function groupTransactionsByMonth(
   return groups;
 }
 
+/**
+ * Restricts transactions to the complete months (up to six, DESIGN-SYSTEM
+ * §5.5) and returns them together with the month list.
+ */
+function selectCompleteMonthTransactions(
+  transactions: readonly UnifiedTransaction[],
+  today?: string
+): { months: string[]; txs: UnifiedTransaction[] } {
+  const { months } = getCompleteMonths(transactions, { today });
+  const set = new Set(months);
+  return {
+    months,
+    txs: transactions.filter((tx) => set.has(monthOf(tx.bookingDate))),
+  };
+}
+
+function sumExpenses(txs: readonly UnifiedTransaction[]): number {
+  return Math.abs(
+    txs.filter((tx) => tx.amount < 0).reduce((sum, tx) => sum + tx.amount, 0)
+  );
+}
+
 // --- KPI Calculation Functions ---
 
 /**
@@ -123,9 +170,13 @@ function groupTransactionsByMonth(
  * Returns array of monthly data sorted chronologically.
  */
 export function calculateMonthlyFlow(
-  transactions: UnifiedTransaction[]
+  transactions: UnifiedTransaction[],
+  today?: string
 ): MonthlyFlow[] {
   const monthlyGroups = groupTransactionsByMonth(transactions);
+  const completeSet = new Set(
+    listCompleteMonths(transactions, today ?? todayIso())
+  );
   const results: MonthlyFlow[] = [];
 
   monthlyGroups.forEach((txs, month) => {
@@ -142,6 +193,7 @@ export function calculateMonthlyFlow(
       income,
       expenses,
       net: income - expenses,
+      complete: completeSet.has(month),
     });
   });
 
@@ -171,7 +223,7 @@ export function calculateSavingsRate(
     rate,
     income,
     expenses,
-    formatted: `${rate.toFixed(1)}%`,
+    formatted: formatPercent(rate),
   };
 }
 
@@ -181,24 +233,16 @@ export function calculateSavingsRate(
  */
 export function calculateEmergencyFund(
   balance: number,
-  transactions: UnifiedTransaction[]
+  transactions: UnifiedTransaction[],
+  today?: string
 ): EmergencyFund {
-  const monthlyGroups = groupTransactionsByMonth(transactions);
-  const monthlyExpenses: number[] = [];
+  const { months: monthsUsed, txs } = selectCompleteMonthTransactions(
+    transactions,
+    today
+  );
+  const monthCount = monthsUsed.length;
 
-  monthlyGroups.forEach((txs) => {
-    const expenses = Math.abs(
-      txs.filter((tx) => tx.amount < 0).reduce((sum, tx) => sum + tx.amount, 0)
-    );
-    monthlyExpenses.push(expenses);
-  });
-
-  const avgMonthlyExpenses =
-    monthlyExpenses.length > 0
-      ? monthlyExpenses.reduce((sum, val) => sum + val, 0) /
-        monthlyExpenses.length
-      : 0;
-
+  const avgMonthlyExpenses = monthCount > 0 ? sumExpenses(txs) / monthCount : 0;
   const months = avgMonthlyExpenses > 0 ? balance / avgMonthlyExpenses : 0;
 
   return {
@@ -206,6 +250,9 @@ export function calculateEmergencyFund(
     balance,
     avgMonthlyExpenses,
     formatted: `${months.toFixed(1)} months`,
+    monthsUsed,
+    monthCount,
+    insufficient: monthCount < MIN_COMPLETE_MONTHS,
   };
 }
 
@@ -214,17 +261,17 @@ export function calculateEmergencyFund(
  * Returns coefficient of variation for normalized comparison.
  */
 export function calculateExpenseVolatility(
-  transactions: UnifiedTransaction[]
+  transactions: UnifiedTransaction[],
+  today?: string
 ): ExpenseVolatility {
-  const monthlyGroups = groupTransactionsByMonth(transactions);
-  const monthlyExpenses: number[] = [];
-
-  monthlyGroups.forEach((txs) => {
-    const expenses = Math.abs(
-      txs.filter((tx) => tx.amount < 0).reduce((sum, tx) => sum + tx.amount, 0)
-    );
-    monthlyExpenses.push(expenses);
-  });
+  const { months: monthsUsed, txs } = selectCompleteMonthTransactions(
+    transactions,
+    today
+  );
+  const byMonth = groupTransactionsByMonth(txs);
+  const monthlyExpenses = monthsUsed.map((m) =>
+    sumExpenses(byMonth.get(m) ?? [])
+  );
 
   const mean =
     monthlyExpenses.length > 0
@@ -239,6 +286,9 @@ export function calculateExpenseVolatility(
     mean,
     coefficient,
     formatted: formatCurrency(standardDeviation),
+    monthsUsed,
+    monthCount: monthsUsed.length,
+    insufficient: monthsUsed.length < MIN_COMPLETE_MONTHS,
   };
 }
 
@@ -374,7 +424,7 @@ export function calculateRecurringRatio(
     ratio,
     recurringAmount,
     totalExpenses,
-    formatted: `${ratio.toFixed(1)}%`,
+    formatted: formatPercent(ratio),
   };
 }
 
@@ -416,7 +466,7 @@ export function calculateDiscretionaryRatio(
     ratio,
     discretionaryAmount,
     totalExpenses,
-    formatted: `${ratio.toFixed(1)}%`,
+    formatted: formatPercent(ratio),
   };
 }
 
@@ -426,6 +476,17 @@ export interface MonthlyAveragesInput {
   netCashFlow: number;
   startDate?: string; // ISO YYYY-MM-DD
   endDate?: string; // ISO YYYY-MM-DD
+  /**
+   * Full (unfiltered by period) transaction history. When given, averages are
+   * computed over complete months only (DESIGN-SYSTEM §5.5): the complete
+   * months inside the selected range when it spans two or more calendar
+   * months, otherwise up to six complete months ending with the range's
+   * month. The totals above are then ignored. Without it the legacy
+   * duration-based divisor is used.
+   */
+  transactions?: readonly UnifiedTransaction[];
+  /** ISO date treated as today (default: current date). */
+  today?: string;
 }
 
 export interface MonthlyAveragesResult {
@@ -434,6 +495,12 @@ export interface MonthlyAveragesResult {
   avgMonthlyNet: number;
   monthsCount: number; // whole number of months used as divisor (min 1)
   isPartialMonth: boolean; // true when the range spans fewer than 28 days
+  /** Complete months (`YYYY-MM`) averaged; empty on the legacy path. */
+  monthsUsed: string[];
+  /** Number of months averaged (equals `monthsCount`). */
+  monthCount: number;
+  /** True when a complete-months average had fewer than 3 months. */
+  insufficient: boolean;
 }
 
 /**
@@ -447,6 +514,45 @@ export function calculateMonthlyAverages(
   input: MonthlyAveragesInput
 ): MonthlyAveragesResult {
   const { totalIncome, totalExpenses, netCashFlow, startDate, endDate } = input;
+
+  if (input.transactions) {
+    const txs = input.transactions;
+    let monthsUsed: string[];
+    const spansMonths =
+      startDate && endDate && monthOf(startDate) !== monthOf(endDate);
+    if (spansMonths) {
+      monthsUsed = getCompleteMonthsInRange(
+        txs,
+        startDate,
+        endDate,
+        input.today
+      );
+    } else {
+      monthsUsed = getCompleteMonths(txs, {
+        today: input.today,
+        endMonth: endDate ? monthOf(endDate) : undefined,
+      }).months;
+    }
+    const set = new Set(monthsUsed);
+    const inWindow = txs.filter((tx) => set.has(monthOf(tx.bookingDate)));
+    const n = monthsUsed.length;
+    const income = inWindow
+      .filter((tx) => tx.amount > 0)
+      .reduce((sum, tx) => sum + tx.amount, 0);
+    const expenses = sumExpenses(inWindow);
+    const avg = (v: number): number =>
+      n > 0 ? Math.round((v / n) * 100) / 100 : 0;
+    return {
+      avgMonthlyIncome: avg(income),
+      avgMonthlyExpenses: avg(expenses),
+      avgMonthlyNet: avg(income - expenses),
+      monthsCount: Math.max(1, n),
+      isPartialMonth: false,
+      monthsUsed,
+      monthCount: n,
+      insufficient: n < MIN_COMPLETE_MONTHS,
+    };
+  }
 
   let monthsCount: number;
   let isPartialMonth: boolean;
@@ -467,6 +573,9 @@ export function calculateMonthlyAverages(
     avgMonthlyNet: Math.round((netCashFlow / monthsCount) * 100) / 100,
     monthsCount,
     isPartialMonth,
+    monthsUsed: [],
+    monthCount: monthsCount,
+    insufficient: false,
   };
 }
 
@@ -479,9 +588,10 @@ export function calculateMonthlyAverages(
  * Insights forecast at yearly marks.
  *
  * Rules:
- * - Excludes `currentMonth` (partial month).
+ * - Excludes `currentMonth` and any month flagged `complete: false` (partial
+ *   first month, incomplete current month; see `calculateMonthlyFlow`).
  * - Requires at least `minMonths` complete months (default 3).
- * - Uses at most the trailing 12 complete months.
+ * - Uses at most the trailing 6 complete months (DESIGN-SYSTEM §5.5).
  *
  * Returns `null` when the data is insufficient.
  */
@@ -489,21 +599,33 @@ export function selectProjectionWindow(
   monthlyCashFlow: readonly MonthlyFlow[],
   currentMonth: string,
   minMonths: number = 3
-): { window: MonthlyFlow[]; mean: number; stdDev: number } | null {
+): {
+  window: MonthlyFlow[];
+  mean: number;
+  stdDev: number;
+  monthsUsed: string[];
+  monthCount: number;
+} | null {
   const completeMonths = monthlyCashFlow.filter(
-    (m) => m.month !== currentMonth
+    (m) => m.month !== currentMonth && m.complete !== false
   );
 
   if (completeMonths.length < minMonths) {
     return null;
   }
 
-  const historyWindow = completeMonths.slice(-12);
+  const historyWindow = completeMonths.slice(-MAX_COMPLETE_MONTHS);
   const netValues = historyWindow.map((m) => m.net);
   const mean = netValues.reduce((sum, v) => sum + v, 0) / historyWindow.length;
   const stdDev = calculateStandardDeviation(netValues);
 
-  return { window: historyWindow, mean, stdDev };
+  return {
+    window: historyWindow,
+    mean,
+    stdDev,
+    monthsUsed: historyWindow.map((m) => m.month),
+    monthCount: historyWindow.length,
+  };
 }
 
 // --- Balance Prediction ---
@@ -519,7 +641,9 @@ export interface BalancePredictionPoint {
 export interface BalancePrediction {
   points: BalancePredictionPoint[]; // exactly N yearly points
   yearsProjected: number; // N
-  monthsUsed: number; // historical months used (3..12)
+  monthsUsed: number; // complete historical months used (3..6)
+  monthCount: number; // same as monthsUsed
+  monthKeys: string[]; // the months used, `YYYY-MM`
   meanMonthlyNet: number;
   stdDevMonthlyNet: number; // always >= 0
   confidence: "low" | "normal" | "volatile";
@@ -542,8 +666,8 @@ export interface BalancePredictionInput {
  * and, when available, N yearly prediction points with uncertainty bounds.
  *
  * - Requires at least 3 complete historical months.
- * - Uses up to the trailing 12 complete months for mean/std-dev computation.
- * - Excludes the current (partial) month from history.
+ * - Uses up to the trailing 6 complete months for mean/std-dev computation.
+ * - Excludes the current (partial) month and a partial first month.
  * - Uncertainty bounds widen proportionally to sqrt(months) (random-walk model).
  * - Default projection horizon: 5 years.
  */
@@ -558,7 +682,7 @@ export function calculateBalancePrediction(
 
   // Guard: no-data if truly empty with zero balance
   const completeMonths = monthlyCashFlow.filter(
-    (m) => m.month !== currentMonth
+    (m) => m.month !== currentMonth && m.complete !== false
   );
   if (completeMonths.length === 0 && totalBalance === 0) {
     return { available: false, reason: "no-data" };
@@ -611,6 +735,8 @@ export function calculateBalancePrediction(
       points,
       yearsProjected: N,
       monthsUsed,
+      monthCount: monthsUsed,
+      monthKeys: projection.monthsUsed,
       meanMonthlyNet,
       stdDevMonthlyNet,
       confidence,
@@ -644,6 +770,11 @@ export interface BudgetSplitResult {
    * 0 when income ≥ outflow.
    */
   deficit: number;
+  /** Complete months (`YYYY-MM`) the split covers. */
+  monthsUsed: string[];
+  monthCount: number;
+  /** True with fewer than 3 complete months. */
+  insufficient: boolean;
 }
 
 /**
@@ -686,17 +817,24 @@ export const WANTS_CATEGORIES = new Set<string>([
  *   - When saved ≤ 0: denominator = outflow; savedPercentage = 0.
  *   - When denominator = 0: all percentages = 0 (divide-by-zero guard).
  *
+ * Only complete months are used (up to six, DESIGN-SYSTEM §5.5); the result
+ * lists them in `monthsUsed`.
+ *
  * Uses `classifyTransaction` for transactions without a pre-set category,
  * mirroring the pattern used by `calculateTopCategories`.
  */
 export function calculateBudgetSplit(
-  transactions: readonly UnifiedTransaction[]
+  transactions: readonly UnifiedTransaction[],
+  today?: string
 ): BudgetSplitResult {
   let income = 0;
   let needs = 0;
   let wants = 0;
 
-  for (const tx of transactions) {
+  const { months: monthsUsed, txs: windowTxs } =
+    selectCompleteMonthTransactions(transactions, today);
+
+  for (const tx of windowTxs) {
     if (tx.amount > 0) {
       income += tx.amount;
       continue;
@@ -756,6 +894,9 @@ export function calculateBudgetSplit(
     wantsPercentage,
     savedPercentage,
     deficit,
+    monthsUsed,
+    monthCount: monthsUsed.length,
+    insufficient: monthsUsed.length < MIN_COMPLETE_MONTHS,
   };
 }
 
@@ -766,9 +907,10 @@ export function calculateBudgetSplit(
  * @deprecated Use calculateMonthlyFlow instead
  */
 export function calculateMonthlyCashFlow(
-  transactions: UnifiedTransaction[]
-): { month: string; income: number; expenses: number; net: number }[] {
-  return calculateMonthlyFlow(transactions);
+  transactions: UnifiedTransaction[],
+  today?: string
+): MonthlyFlow[] {
+  return calculateMonthlyFlow(transactions, today);
 }
 
 /**
@@ -878,7 +1020,7 @@ export function calculateMoMTrend(
       trend: 0,
       currentMonth: 0,
       previousMonth: 0,
-      formatted: "0.0%",
+      formatted: formatPercent(0),
     };
   }
 
@@ -904,8 +1046,7 @@ export function calculateMoMTrend(
       ? ((currentMonth - previousMonth) / previousMonth) * 100
       : 0;
 
-  const sign = trend > 0 ? "+" : "";
-  const formatted = `${sign}${trend.toFixed(1)}%`;
+  const formatted = formatPercent(trend, { sign: true });
 
   return {
     trend,

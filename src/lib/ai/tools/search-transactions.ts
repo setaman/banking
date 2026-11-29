@@ -81,6 +81,12 @@ export interface SearchTransactionsAppliedFilters {
 export interface SearchTransactionsResult {
   readonly transactions: readonly SearchTransactionEntry[];
   readonly totalMatches: number;
+  /** Same value as `totalMatches`, named for the evidence/provenance UI
+   * ("Showing `returned` of `totalMatched`"). Kept alongside the older name
+   * so previously persisted outputs and the model-facing wording both work. */
+  readonly totalMatched: number;
+  /** Number of rows in `transactions` (`transactions.length`). */
+  readonly returned: number;
   /** True when `totalMatches` exceeds the returned `transactions` array —
    * i.e. this is a partial result, not the complete set of matches. */
   readonly truncated: boolean;
@@ -158,6 +164,8 @@ export const searchTransactionsTool = tool({
     return {
       transactions,
       totalMatches,
+      totalMatched: totalMatches,
+      returned: transactions.length,
       truncated,
       note,
       appliedFilters: {
