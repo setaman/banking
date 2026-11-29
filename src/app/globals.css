@@ -1,243 +1,492 @@
+/*
+ * BanKing design system "Vivid" v2.2 (docs/design/redesign/DESIGN-SYSTEM.md).
+ *
+ * Structure:
+ *   1. :root (light) and .dark hold raw `--bk-*` tokens plus the shadcn
+ *      variables mapped onto them (spec 3.12). Values mirror
+ *      docs/design/redesign/prototype/banking.css.
+ *   2. @theme inline closes Tailwind's default palette, type scale, shadows,
+ *      radii and blurs and re-declares only system tokens as utilities.
+ *   3. @layer base: body, focus, reduced motion, tabular figures.
+ *
+ * Never write colour, size, radius or shadow literals in components. Use the
+ * utilities generated from this file.
+ */
 @import "tailwindcss";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
+/* ------------------------------------------------------------------
+   1a. Tokens: light theme
+   ------------------------------------------------------------------ */
+:root {
+  /* Surfaces */
+  --bk-ground: #f2f3f7;
+  --bk-panel: #ffffff;
+  --bk-panel-alt: #f0f1f5;
+  --bk-floating: #ffffff;
+
+  /* Text */
+  --bk-text: #0c0e16;
+  --bk-text-secondary: #565e75;
+  --bk-text-muted: #78808e;
+  --bk-text-faint: #8891a5;
+
+  /* Borders */
+  --bk-border: #d8dae0;
+  --bk-border-subtle: #edeef3;
+
+  /* Primary accent (violet) */
+  --bk-primary: #6344e0;
+  --bk-primary-fill: #6344e0;
+  --bk-primary-hover: #5235c0;
+  --bk-primary-fg: #ffffff;
+  --bk-primary-subtle: rgba(99, 68, 224, 0.07);
+
+  /* Hero */
+  --bk-hero: #6344e0;
+  --bk-hero-fg: #ffffff;
+  --bk-hero-muted: rgba(255, 255, 255, 0.6);
+
+  /* Semantic */
+  --bk-positive: #047857;
+  --bk-positive-fg: #ffffff;
+  --bk-positive-bg: #ecfdf5;
+  --bk-negative: #dc2626;
+  --bk-negative-fg: #ffffff;
+  --bk-negative-bg: #fef2f2;
+  --bk-warning: #d97706;
+  --bk-warning-fg: #ffffff;
+  --bk-warning-bg: #fffbeb;
+  --bk-info: #2563eb;
+  --bk-info-fg: #ffffff;
+  --bk-info-bg: #eff6ff;
+  --bk-destructive: #dc2626;
+  --bk-destructive-fg: #ffffff;
+
+  /* Series */
+  --bk-income: #047857;
+  --bk-expense: #dc2626; /* legacy alias of negative, not for spending marks */
+  --bk-spend: #78808e; /* spending as a quantity: neutral */
+  --bk-net: #6344e0;
+
+  /* Category palette. Slot to category binding (src/lib/stats/categories.ts):
+     1 Groceries, 2 Rent, 3 Bills, 4 Shopping, 5 Dining, 6 Transport,
+     7 Entertainment, 8 Healthcare, 9 Travel, 10 Subscriptions,
+     other = Other, income = Income. Fixed, never reassigned. */
+  --bk-cat-1: #0891b2;
+  --bk-cat-2: #dc2626;
+  --bk-cat-3: #d97706;
+  --bk-cat-4: #be185d;
+  --bk-cat-5: #7c3aed;
+  --bk-cat-6: #16a34a;
+  --bk-cat-7: #ea580c;
+  --bk-cat-8: #2563eb;
+  --bk-cat-9: #65a30d;
+  --bk-cat-10: #a67b4b;
+  --bk-cat-other: #57534e;
+  --bk-cat-income: #047857;
+
+  /* Account colours */
+  --bk-account-1: #047857;
+  --bk-account-2: #0284c7;
+  --bk-account-total: #6344e0;
+
+  /* Chart chrome */
+  --bk-chart-surface: #ffffff;
+  --bk-chart-grid: #edeef3;
+  --bk-chart-axis: #c2c6cc;
+  --bk-chart-ink: #565e75;
+  --bk-chart-ink-secondary: #78808e;
+
+  /* Elevation */
+  --bk-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --bk-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.07);
+  --bk-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.1);
+  /* Panels: border plus sm shadow in light, border only in dark (spec 3.11) */
+  --bk-shadow-panel: var(--bk-shadow-sm);
+
+  /* Sidebar */
+  --bk-sidebar-bg: #ffffff;
+  --bk-sidebar-text: #565e75;
+  --bk-sidebar-active-bg: rgba(99, 68, 224, 0.07);
+  --bk-sidebar-active-text: #6344e0;
+  --bk-sidebar-hover-bg: #f0f1f5;
+  --bk-sidebar-border: #edeef3;
+
+  /* Misc */
+  --bk-toggle-off: rgba(0, 0, 0, 0.2);
+  --bk-overlay: rgba(0, 0, 0, 0.5);
+
+  /* Radius reference values for third-party widgets (utilities come from
+     @theme inline) */
+  --bk-r-sm: 8px;
+  --bk-r-md: 12px;
+  --bk-r-lg: 16px;
+  --radius: 12px;
+
+  /* shadcn mapping (spec 3.12) */
+  --background: var(--bk-ground);
+  --foreground: var(--bk-text);
+  --card: var(--bk-panel);
+  --card-foreground: var(--bk-text);
+  --popover: var(--bk-floating);
+  --popover-foreground: var(--bk-text);
+  --primary: var(--bk-primary-fill);
+  --primary-foreground: var(--bk-primary-fg);
+  --secondary: var(--bk-panel-alt);
+  --secondary-foreground: var(--bk-text);
+  --muted: var(--bk-panel-alt);
+  --muted-foreground: var(--bk-text-secondary);
+  --accent: var(--bk-primary-subtle);
+  --accent-foreground: var(--bk-primary);
+  --destructive: var(--bk-destructive);
+  --destructive-foreground: var(--bk-destructive-fg);
+  --border: var(--bk-border);
+  --input: var(--bk-border);
+  --ring: var(--bk-primary-fill);
+  --chart-1: var(--bk-cat-1);
+  --chart-2: var(--bk-cat-2);
+  --chart-3: var(--bk-cat-3);
+  --chart-4: var(--bk-cat-4);
+  --chart-5: var(--bk-cat-5);
+  --sidebar: var(--bk-sidebar-bg);
+  --sidebar-foreground: var(--bk-sidebar-text);
+  --sidebar-primary: var(--bk-primary);
+  --sidebar-primary-foreground: var(--bk-primary-fg);
+  --sidebar-accent: var(--bk-sidebar-active-bg);
+  --sidebar-accent-foreground: var(--bk-sidebar-active-text);
+  --sidebar-border: var(--bk-sidebar-border);
+  --sidebar-ring: var(--bk-primary-fill);
+}
+
+/* ------------------------------------------------------------------
+   1b. Tokens: dark theme (default daily theme, class .dark via next-themes)
+   ------------------------------------------------------------------ */
+.dark {
+  --bk-ground: #0c0e16;
+  --bk-panel: #161822;
+  --bk-panel-alt: #1e2030;
+  --bk-floating: #1e2236;
+
+  --bk-text: #edeff5;
+  --bk-text-secondary: #8891a5;
+  --bk-text-muted: #6b7580;
+  --bk-text-faint: #565e75;
+
+  --bk-border: #262838;
+  --bk-border-subtle: #1e2030;
+
+  --bk-primary: #9b85fd;
+  --bk-primary-fill: #7c5cfc;
+  --bk-primary-hover: #6b4aeb;
+  --bk-primary-fg: #ffffff;
+  --bk-primary-subtle: rgba(124, 92, 252, 0.08);
+
+  --bk-hero: #7c5cfc;
+  --bk-hero-fg: #ffffff;
+  --bk-hero-muted: rgba(255, 255, 255, 0.55);
+
+  --bk-positive: #34d399;
+  --bk-positive-fg: #ffffff;
+  --bk-positive-bg: #0a2318;
+  --bk-negative: #f87171;
+  --bk-negative-fg: #ffffff;
+  --bk-negative-bg: #2a1010;
+  --bk-warning: #fbbf24;
+  --bk-warning-fg: #1a1400;
+  --bk-warning-bg: #231905;
+  --bk-info: #60a5fa;
+  --bk-info-fg: #ffffff;
+  --bk-info-bg: #121d3a;
+  --bk-destructive: #ef4444;
+  --bk-destructive-fg: #ffffff;
+
+  --bk-income: #34d399;
+  --bk-expense: #f87171;
+  --bk-spend: #8891a5;
+  --bk-net: #9b85fd;
+
+  --bk-cat-1: #06b6d4;
+  --bk-cat-2: #ef4444;
+  --bk-cat-3: #fbbf24;
+  --bk-cat-4: #ec4899;
+  --bk-cat-5: #8b5cf6;
+  --bk-cat-6: #22c55e;
+  --bk-cat-7: #f97316;
+  --bk-cat-8: #3b82f6;
+  --bk-cat-9: #84cc16;
+  --bk-cat-10: #d4a56e;
+  --bk-cat-other: #78716c;
+  --bk-cat-income: #34d399;
+
+  --bk-account-1: #34d399;
+  --bk-account-2: #38bdf8;
+  --bk-account-total: #7c5cfc;
+
+  --bk-chart-surface: #161822;
+  --bk-chart-grid: #262838;
+  --bk-chart-axis: #3a4050;
+  --bk-chart-ink: #8891a5;
+  --bk-chart-ink-secondary: #6b7580;
+
+  --bk-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --bk-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --bk-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --bk-shadow-panel: none;
+
+  --bk-sidebar-bg: #0f1119;
+  --bk-sidebar-text: #8891a5;
+  --bk-sidebar-active-bg: rgba(124, 92, 252, 0.1);
+  --bk-sidebar-active-text: #edeff5;
+  --bk-sidebar-hover-bg: #1a1d28;
+  --bk-sidebar-border: #262838;
+
+  --bk-toggle-off: rgba(255, 255, 255, 0.15);
+  --bk-overlay: rgba(0, 0, 0, 0.5);
+}
+
+/* ------------------------------------------------------------------
+   2. Tailwind theme: closed scales, system tokens only
+   ------------------------------------------------------------------ */
 @theme inline {
+  /* Close Tailwind defaults */
+  --color-*: initial;
+  --text-*: initial;
+  --font-size-*: initial;
+  --font-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --blur-*: initial;
+  --radius-*: initial;
+
+  /* Base colours */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Surfaces and text */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-panel: var(--bk-panel);
+  --color-panel-alt: var(--bk-panel-alt);
+  --color-floating: var(--bk-floating);
+  --color-overlay: var(--bk-overlay);
+  --color-text-secondary: var(--bk-text-secondary);
+  --color-text-muted: var(--bk-text-muted);
+  --color-text-faint: var(--bk-text-faint);
+  --color-border-subtle: var(--bk-border-subtle);
 
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-
-  --color-ring: var(--ring);
-  --color-input: var(--input);
+  /* shadcn colours */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--bk-primary-hover);
+  --color-primary-subtle: var(--bk-primary-subtle);
+  --color-primary-text: var(--bk-primary);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-hover: var(--bk-sidebar-hover-bg);
+
+  /* Semantic: base, foreground-on-fill, subtle tint (badge / callout bg) */
+  --color-positive: var(--bk-positive);
+  --color-positive-foreground: var(--bk-positive-fg);
+  --color-positive-subtle: var(--bk-positive-bg);
+  --color-negative: var(--bk-negative);
+  --color-negative-foreground: var(--bk-negative-fg);
+  --color-negative-subtle: var(--bk-negative-bg);
+  --color-warning: var(--bk-warning);
+  --color-warning-foreground: var(--bk-warning-fg);
+  --color-warning-subtle: var(--bk-warning-bg);
+  --color-info: var(--bk-info);
+  --color-info-foreground: var(--bk-info-fg);
+  --color-info-subtle: var(--bk-info-bg);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-subtle: var(--bk-negative-bg);
 
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
+  /* Hero */
+  --color-hero: var(--bk-hero);
+  --color-hero-fg: var(--bk-hero-fg);
+  --color-hero-muted: var(--bk-hero-muted);
 
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
+  /* Series */
+  --color-income: var(--bk-income);
+  --color-spend: var(--bk-spend);
+  --color-expense: var(--bk-expense);
+  --color-net: var(--bk-net);
 
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
+  /* Controls */
+  --color-toggle-off: var(--bk-toggle-off);
 
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
+  /* Categories (binding documented in section 1a) */
+  --color-cat-1: var(--bk-cat-1);
+  --color-cat-2: var(--bk-cat-2);
+  --color-cat-3: var(--bk-cat-3);
+  --color-cat-4: var(--bk-cat-4);
+  --color-cat-5: var(--bk-cat-5);
+  --color-cat-6: var(--bk-cat-6);
+  --color-cat-7: var(--bk-cat-7);
+  --color-cat-8: var(--bk-cat-8);
+  --color-cat-9: var(--bk-cat-9);
+  --color-cat-10: var(--bk-cat-10);
+  --color-cat-other: var(--bk-cat-other);
+  --color-cat-income: var(--bk-cat-income);
 
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
+  /* Accounts and chart chrome */
+  --color-account-1: var(--bk-account-1);
+  --color-account-2: var(--bk-account-2);
+  --color-account-total: var(--bk-account-total);
+  --color-chart-surface: var(--bk-chart-surface);
+  --color-chart-grid: var(--bk-chart-grid);
+  --color-chart-axis: var(--bk-chart-axis);
+  --color-chart-ink: var(--bk-chart-ink);
+  --color-chart-ink-secondary: var(--bk-chart-ink-secondary);
 
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
+  /* Type scale (spec 4.2, closed). Utilities: text-chart ... text-hero */
+  --text-chart: 11px;
+  --text-chart--line-height: 1.3;
+  --text-xs: 12px; /* caption */
+  --text-xs--line-height: 1.4;
+  --text-sm: 13px; /* small */
+  --text-sm--line-height: 1.4;
+  --text-base: 14px; /* body */
+  --text-base--line-height: 1.5;
+  --text-subhead: 14px;
+  --text-subhead--line-height: 1.3;
+  --text-title: 24px;
+  --text-title--line-height: 1.2;
+  --text-stat: 28px;
+  --text-stat--line-height: 1.15;
+  --text-display: 36px;
+  --text-display--line-height: 1.1;
+  --text-hero: 56px;
+  --text-hero--line-height: 1.05;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  /* Fonts (spec 4.1). DM Mono is deliberately not loaded. */
+  --font-display: var(--font-sora), sans-serif;
+  --font-body: var(--font-dm-sans), sans-serif;
+  --font-sans: var(--font-dm-sans), sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
+  /* Radius (spec 6.2): xs marker, badge small chips, sm 8, md 12, lg 16 */
+  --radius-xs: 2px;
+  --radius-badge: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Elevation (spec 3.11). shadow-panel is none in dark. */
+  --shadow-sm: var(--bk-shadow-sm);
+  --shadow-md: var(--bk-shadow-md);
+  --shadow-lg: var(--bk-shadow-lg);
+  --shadow-panel: var(--bk-shadow-panel);
+
+  /* Motion */
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-skeleton: bk-pulse 1.5s ease-in-out infinite;
 
   @keyframes accordion-down {
     from {
-      height: 0
+      height: 0;
     }
 
     to {
-      height: var(--radix-accordion-content-height)
+      height: var(--radix-accordion-content-height);
     }
   }
 
   @keyframes accordion-up {
     from {
-      height: var(--radix-accordion-content-height)
+      height: var(--radix-accordion-content-height);
     }
 
     to {
-      height: 0
+      height: 0;
+    }
+  }
+
+  @keyframes bk-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.5;
     }
   }
 }
 
-:root {
-  /* Neo-Glass Light Theme */
-  --radius: 0.75rem;
-
-  /* Modern clean base */
-  --background: oklch(0.98 0.01 240);
-  --foreground: oklch(0.15 0.04 260);
-
-  /* Glass Cards */
-  --card: oklch(1 0 0 / 0.7);
-  --card-foreground: oklch(0.15 0.04 260);
-
-  /* Popovers */
-  --popover: oklch(1 0 0 / 0.8);
-  --popover-foreground: oklch(0.15 0.04 260);
-
-  /* Vivid Primary - Electric Indigo */
-  --primary: oklch(0.55 0.25 260);
-  --primary-foreground: oklch(0.98 0 0);
-
-  /* Soft Secondary - Periwinkle Mist */
-  --secondary: oklch(0.95 0.03 260);
-  --secondary-foreground: oklch(0.35 0.1 260);
-
-  /* Muted Text - Higher contrast */
-  --muted: oklch(0.96 0.01 260);
-  --muted-foreground: oklch(0.45 0.05 260);
-
-  /* Accents */
-  --accent: oklch(0.94 0.04 260);
-  --accent-foreground: oklch(0.35 0.1 260);
-
-  /* Semantic */
-  --destructive: oklch(0.6 0.2 20);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.92 0.02 260);
-  --input: oklch(0.92 0.02 260 / 0.6);
-  --ring: oklch(0.55 0.25 260 / 0.2);
-
-  /* Charts - Vivid Gradient Feel */
-  --chart-1: oklch(0.6 0.2 260);
-  --chart-2: oklch(0.65 0.2 310);
-  --chart-3: oklch(0.7 0.18 150);
-  --chart-4: oklch(0.8 0.15 80);
-  --chart-5: oklch(0.7 0.2 340);
-
-  /* Sidebar */
-  --sidebar: oklch(0.97 0.02 260);
-  --sidebar-foreground: oklch(0.2 0.05 260);
-  --sidebar-primary: oklch(0.55 0.25 260);
-  --sidebar-primary-foreground: oklch(0.98 0 0);
-  --sidebar-accent: oklch(0.93 0.03 260);
-  --sidebar-accent-foreground: oklch(0.2 0.05 260);
-  --sidebar-border: oklch(0.9 0.02 260);
-  --sidebar-ring: oklch(0.55 0.25 260 / 0.2);
-}
-
-.dark {
-  /* Neo-Glass Dark Theme - Deep Midnight */
-  --background: oklch(0.12 0.04 260);
-  --foreground: oklch(0.95 0.02 260);
-
-  /* Dark Glass */
-  --card: oklch(0.18 0.05 260 / 0.4);
-  --card-foreground: oklch(0.95 0.02 260);
-
-  --popover: oklch(0.16 0.05 260 / 0.8);
-  --popover-foreground: oklch(0.95 0.02 260);
-
-  /* Neon Primary */
-  --primary: oklch(0.65 0.22 260);
-  --primary-foreground: oklch(0.98 0 0);
-
-  /* Dark Secondary */
-  --secondary: oklch(0.25 0.08 260);
-  --secondary-foreground: oklch(0.9 0.02 260);
-
-  /* Muted Text - Higher contrast */
-  --muted: oklch(0.2 0.05 260);
-  --muted-foreground: oklch(0.85 0.05 260);
-
-  --accent: oklch(0.25 0.08 260);
-  --accent-foreground: oklch(0.95 0.02 260);
-
-  --destructive: oklch(0.6 0.2 20);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.3 0.05 260 / 0.3);
-  --input: oklch(0.3 0.05 260 / 0.3);
-  --ring: oklch(0.65 0.22 260 / 0.3);
-
-  /* Neon Charts */
-  --chart-1: oklch(0.7 0.2 260);
-  --chart-2: oklch(0.7 0.2 310);
-  --chart-3: oklch(0.75 0.18 150);
-  --chart-4: oklch(0.85 0.15 80);
-  --chart-5: oklch(0.75 0.2 340);
-
-  --sidebar: oklch(0.15 0.05 260);
-  --sidebar-foreground: oklch(0.95 0.02 260);
-  --sidebar-primary: oklch(0.65 0.22 260);
-  --sidebar-primary-foreground: oklch(0.98 0 0);
-  --sidebar-accent: oklch(0.22 0.06 260);
-  --sidebar-accent-foreground: oklch(0.95 0.02 260);
-  --sidebar-border: oklch(0.25 0.05 260);
-  --sidebar-ring: oklch(0.65 0.22 260 / 0.3);
-}
-
+/* ------------------------------------------------------------------
+   3. Base
+   ------------------------------------------------------------------ */
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
 
   body {
-    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary;
-    background-image:
-      radial-gradient(circle at 15% 50%, oklch(var(--primary) / 0.05) 0%, transparent 25%),
-      radial-gradient(circle at 85% 30%, oklch(var(--chart-2) / 0.05) 0%, transparent 25%);
-    background-attachment: fixed;
+    @apply bg-background text-foreground font-body text-base antialiased;
   }
 
-  /* Custom Glassmorphism Scrollbar */
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
+  /* Spec 10: reduced motion disables all animation and transitions. The
+     skeleton stays visible at 0.7 opacity. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
 
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: oklch(var(--primary) / 0.15);
-    border-radius: 10px;
-    border: 2px solid transparent;
-    background-clip: content-box;
-    transition: background 0.3s;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: oklch(var(--primary) / 0.25);
-    background-clip: content-box;
+    [data-slot="skeleton"] {
+      opacity: 0.7;
+    }
   }
 }
 
 @layer utilities {
-  .glass-panel {
-    @apply bg-card/60 backdrop-blur-xl border border-white/10 shadow-lg dark:border-white/5;
+  /* Tabular lining figures for table amount columns (spec 4.1) */
+  .bk-tabnum {
+    font-variant-numeric: tabular-nums lining-nums;
   }
+}
 
-  .glass-button {
-    @apply bg-primary/90 text-primary-foreground hover:bg-primary/80 shadow-lg shadow-primary/20 backdrop-blur-sm transition-all duration-300;
-  }
-
-  .glass-card-hover {
-    @apply transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-primary/10 hover:border-primary/20;
-  }
-
-  .text-glow {
-    text-shadow: 0 0 10px oklch(var(--primary) / 0.5);
-  }
+/* ------------------------------------------------------------------
+   4. Third-party overrides (unlayered on purpose: sonner injects unlayered
+   CSS, so layered utilities cannot win)
+   ------------------------------------------------------------------ */
+.toaster [data-sonner-toast][data-styled="true"] {
+  box-shadow: var(--bk-shadow-lg);
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 14px;
 }
