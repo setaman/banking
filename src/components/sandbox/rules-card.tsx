@@ -51,8 +51,13 @@ export interface RulesCardProps {
   spanLabel: string;
 }
 
-const FIRST_CONTROL =
-  'input:not([disabled]), [role="combobox"], button:not([tabindex="-1"])';
+const FIRST_CONTROL = [
+  "input:not([disabled])",
+  '[role="combobox"]',
+  'button:not([tabindex="-1"])',
+]
+  .map((sel) => `.bk-rule-editor ${sel}`)
+  .join(", ");
 
 /**
  * The What-ifs card (spec 9.4): head with count and Add menu, the divided
@@ -90,7 +95,7 @@ export function RulesCard({
     );
     row?.scrollIntoView({ block: "nearest" });
     row
-      ?.querySelector<HTMLElement>(`.bk-rule-editor ${FIRST_CONTROL}`)
+      ?.querySelector<HTMLElement>(FIRST_CONTROL)
       ?.focus({ preventScroll: true });
   }, []);
 
