@@ -15,7 +15,16 @@ import {
   calculateEmergencyFundCoverage,
   calculateMonthlyAverages,
 } from "@/lib/stats/calculations";
-import { getTotalBalance } from "./accounts.actions";
+import { getAccountsWithBalances, getTotalBalance } from "./accounts.actions";
+import {
+  buildDashboardData,
+  type DashboardAccount,
+  type DashboardAverages,
+  type DashboardChanges,
+  type DashboardHero,
+  type SparkMonth,
+} from "@/lib/stats/dashboard";
+import type { CategoryGroups } from "@/lib/stats/category-groups";
 
 export interface MonthlyAverages {
   avgMonthlyIncome: number;
@@ -52,7 +61,24 @@ export interface DashboardStats {
   monthOverMonthTrend: number;
   emergencyFundCoverage: number;
   previousPeriod: PreviousPeriodStats | null;
-  averages: MonthlyAverages;
+  /** Old averages shape, kept until W16 removes it. */
+  legacyAverages: MonthlyAverages;
+  // --- Redesign fields (W07) ---
+  /** Six months ending with the selected period's last month. */
+  sparkMonths: SparkMonth[];
+  /** Complete-months averages (new shape; replaces the old `averages`). */
+  averages: DashboardAverages;
+  /** Change indicators for the five stat tiles. */
+  changes: DashboardChanges;
+  hero: DashboardHero;
+  /** Active accounts with current balance. */
+  accounts: DashboardAccount[];
+  /** Shared category grouping of the selected period's spending. */
+  categoryGroups: CategoryGroups;
+  /** Transactions in the selected period (internal transfers excluded). */
+  transactionCount: number;
+  /** "1 Nov 2026 to 28 Nov 2026". */
+  periodLabel: string;
 }
 
 function computePeriodStats(
@@ -87,13 +113,22 @@ export async function getDashboardStats(
     };
   }
 
-  const [transactions, totalBalance, prevTransactions] = await Promise.all([
+  const [
+    transactions,
+    totalBalance,
+    prevTransactions,
+    allTransactions,
+    accounts,
+  ] = await Promise.all([
     // Exclude internal transfers from KPI calculations by default
     getTransactions(filters, { excludeInternal: true }),
     getTotalBalance(),
     prevFilters
       ? getTransactions(prevFilters, { excludeInternal: true })
       : Promise.resolve(null),
+    // Full history (once) for month windows, averages and balance series
+    getTransactions(),
+    getAccountsWithBalances(),
   ]);
 
   const income = transactions
@@ -115,7 +150,15 @@ export async function getDashboardStats(
     previousPeriod = computePeriodStats(prevIncome, prevExpenses);
   }
 
-  const averages = calculateMonthlyAverages({
+  const built = buildDashboardData({
+    transactions: allTransactions,
+    accounts,
+    startDate: filters?.startDate,
+    endDate: filters?.endDate,
+    accountId: filters?.accountId,
+  });
+
+  const legacyAverages = calculateMonthlyAverages({
     totalIncome: income,
     totalExpenses: expenses,
     netCashFlow: income - expenses,
@@ -145,6 +188,14 @@ export async function getDashboardStats(
       transactions
     ),
     previousPeriod,
-    averages,
+    legacyAverages,
+    sparkMonths: built.sparkMonths,
+    averages: built.averages,
+    changes: built.changes,
+    hero: built.hero,
+    accounts,
+    categoryGroups: built.categoryGroups,
+    transactionCount: built.transactionCount,
+    periodLabel: built.periodLabel,
   };
 }

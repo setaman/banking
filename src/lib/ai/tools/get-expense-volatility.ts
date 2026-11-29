@@ -8,10 +8,10 @@ import { isoDateParam, round2 } from "./shared";
 
 const paramsSchema = z.object({
   startDate: isoDateParam(
-    "Inclusive start date (YYYY-MM-DD). Omit to include all history."
+    "Inclusive start date (YYYY-MM-DD). Ignored: figures always use the last complete months of the full history."
   ).optional(),
   endDate: isoDateParam(
-    "Inclusive end date (YYYY-MM-DD). Omit to include all history."
+    "Inclusive end date (YYYY-MM-DD). Ignored: figures always use the last complete months of the full history."
   ).optional(),
 });
 
@@ -29,10 +29,15 @@ export const getExpenseVolatilityTool = tool({
     startDate,
     endDate,
   }): Promise<GetExpenseVolatilityResult> => {
-    const transactions = await getTransactions(
-      { startDate, endDate },
-      { excludeInternal: true }
-    );
+    // Complete-months figures need the whole history: the calculation picks
+    // its own complete months, so a date-filtered subset would break the
+    // "which months are complete" decision. startDate/endDate are accepted
+    // for backwards compatibility but intentionally not applied.
+    void startDate;
+    void endDate;
+    const transactions = await getTransactions(undefined, {
+      excludeInternal: true,
+    });
 
     const result = calculateExpenseVolatility(transactions);
 

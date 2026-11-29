@@ -35,7 +35,7 @@ function MonthlyAverageCardsSelfFetch({
         setAverages(null);
         setError(null);
         const fetched = await getDashboardStats(filters);
-        setAverages(fetched.averages);
+        setAverages(fetched.legacyAverages);
       } catch (err) {
         console.error("Failed to fetch monthly averages:", err);
         setError(err instanceof Error ? err.message : "Failed to load data");
@@ -55,7 +55,7 @@ export function MonthlyAverageCards({
   if (statsProp !== undefined) {
     return (
       <MonthlyAverageCardsView
-        averages={statsProp ? statsProp.averages : null}
+        averages={statsProp ? statsProp.legacyAverages : null}
         error={null}
       />
     );

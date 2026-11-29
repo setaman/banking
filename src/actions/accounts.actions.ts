@@ -97,6 +97,34 @@ export async function getTotalBalance(): Promise<number> {
   return total;
 }
 
+export interface AccountWithBalance {
+  id: string;
+  name: string;
+  type: string;
+  balance: number;
+}
+
+/**
+ * Accounts with their latest balance, for the dashboard. By default only
+ * accounts that count towards the total balance (`activeOnly`) are returned,
+ * so the list always sums to `getTotalBalance()`.
+ */
+export async function getAccountsWithBalances(options?: {
+  activeOnly?: boolean;
+}): Promise<AccountWithBalance[]> {
+  const activeOnly = options?.activeOnly ?? true;
+  const db = await getDb();
+  const balances = await getLatestBalances({ activeOnly });
+  return db.data.accounts
+    .filter((a) => !activeOnly || balances.has(a.id))
+    .map((a) => ({
+      id: a.id,
+      name: a.name,
+      type: a.type,
+      balance: balances.get(a.id)?.amount ?? 0,
+    }));
+}
+
 export async function getBalanceHistory(
   accountId?: string
 ): Promise<UnifiedBalance[]> {

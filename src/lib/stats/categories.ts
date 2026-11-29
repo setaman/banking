@@ -694,7 +694,7 @@ export interface RecurringTransactionGroup {
   /** Number of transactions in the group. */
   occurrences: number;
   kind: RecurringKind;
-  /** True when the amounts of all transactions spread by less than 5 %. */
+  /** True when amounts stay within +-5 % of their mean (half-range / mean). */
   isFixed: boolean;
 }
 
@@ -787,7 +787,7 @@ export function detectRecurring(
       category: categorizeTransaction(kept[0]),
       occurrences: kept.length,
       kind,
-      isFixed: mean > 0 && (max - min) / mean < 0.05,
+      isFixed: mean > 0 && (max - min) / 2 / mean < 0.05,
     });
   }
 
