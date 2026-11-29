@@ -12,7 +12,10 @@
  * unit-checked with `npx tsx scripts/checks/assistant-engine.check.ts`.
  */
 
-import { formatDateRange, parseTransactionEvidence } from "./parse-tool-evidence";
+import {
+  formatDateRange,
+  parseTransactionEvidence,
+} from "./parse-tool-evidence";
 
 // ---------------------------------------------------------------------------
 // Message metadata
@@ -281,7 +284,10 @@ export function deriveSteps(
 
     if (part.state === "output-available") {
       steps.push(buildDoneStep(part, toolName, id, labels));
-    } else if (part.state === "output-error" || part.state === "output-denied") {
+    } else if (
+      part.state === "output-error" ||
+      part.state === "output-denied"
+    ) {
       steps.push({
         id,
         label: labels.error,
@@ -370,4 +376,46 @@ export function finishedLookups(
     }
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------
+// Outgoing-request sanitising (used by `POST /api/chat`)
+// ---------------------------------------------------------------------------
+
+function isRawRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+/** Whether a raw (unvalidated) part carries anything a model could use. */
+function isUsableRawPart(part: unknown): boolean {
+  if (!isRawRecord(part) || typeof part.type !== "string") return true;
+  if (part.type === "text" || part.type === "reasoning") {
+    return typeof part.text === "string" && part.text.trim() !== "";
+  }
+  if (part.type === "step-start") return false;
+  if (part.type.startsWith("tool-") || part.type === "dynamic-tool") {
+    // Unfinished calls are dropped by `ignoreIncompleteToolCalls` later;
+    // approval states stay "usable" so the dedicated 400 guard still sees them.
+    return part.state !== "input-streaming" && part.state !== "input-available";
+  }
+  // Unknown / disallowed part types are left for the allowlist to reject.
+  return true;
+}
+
+/**
+ * Removes assistant messages with no usable content (see the block comment
+ * above). Anything that is not recognisably an assistant message with a
+ * `parts` array is passed through untouched for normal validation.
+ */
+export function dropEmptyAssistantShells(rawMessages: unknown): unknown {
+  if (!Array.isArray(rawMessages)) return rawMessages;
+  return rawMessages.filter(
+    (m) =>
+      !(
+        isRawRecord(m) &&
+        m.role === "assistant" &&
+        Array.isArray(m.parts) &&
+        !m.parts.some(isUsableRawPart)
+      )
+  );
 }

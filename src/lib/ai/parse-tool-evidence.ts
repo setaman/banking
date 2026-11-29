@@ -295,9 +295,7 @@ function noun(label: EvidenceRowLabel, count: number): string {
 
 /** Step-list detail line: "30 found, 1 Nov to 28 Nov 2026" or, for a capped
  * lookup, "10 largest of 63 expenses, 1 Oct to 31 Oct 2026". */
-function buildDetail(
-  e: Omit<TransactionEvidence, "detail">
-): string {
+function buildDetail(e: Omit<TransactionEvidence, "detail">): string {
   if (e.total === 0) return "No matching transactions found for this search.";
   const period = evidencePeriod(e, "detail");
   const head = e.truncated

@@ -24,6 +24,7 @@ import {
   unwrapProviderError,
 } from "@/lib/ai/provider-errors";
 import { buildSystemPrompt, type DataCoverage } from "@/lib/ai/system-prompt";
+import { dropEmptyAssistantShells } from "@/lib/ai/tool-steps";
 import { financeTools } from "@/lib/ai/tools";
 
 export const maxDuration = 60;
@@ -232,7 +233,8 @@ function trimToRecentPairs(
 // `step-start`, or only an unfinished tool call): `uiMessagesSchema` requires
 // at least one part, and an empty assistant turn is meaningless to a
 // provider. `dropEmptyAssistantShells` removes those before validation
-// instead of failing the follow-up with a 400.
+// instead of failing the follow-up with a 400 (see `dropEmptyAssistantShells`
+// in `@/lib/ai/tool-steps`, a pure helper so it can be unit-checked).
 // ---------------------------------------------------------------------------
 
 /** True for an error produced by aborting (client closed / pressed Stop). */
@@ -242,46 +244,6 @@ function isAbortError(error: unknown): boolean {
   if (name === "AbortError" || name === "ResponseAborted") return true;
   const cause = (error as { cause?: unknown }).cause;
   return cause !== undefined && cause !== error && isAbortError(cause);
-}
-
-function isRawRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-/** Whether a raw (unvalidated) part carries anything a model could use. */
-function isUsableRawPart(part: unknown): boolean {
-  if (!isRawRecord(part) || typeof part.type !== "string") return true;
-  if (part.type === "text" || part.type === "reasoning") {
-    return typeof part.text === "string" && part.text.trim() !== "";
-  }
-  if (part.type === "step-start") return false;
-  if (part.type.startsWith("tool-") || part.type === "dynamic-tool") {
-    // Unfinished calls are dropped by `ignoreIncompleteToolCalls` later;
-    // approval states stay "usable" so the dedicated 400 guard still sees them.
-    return (
-      part.state !== "input-streaming" && part.state !== "input-available"
-    );
-  }
-  // Unknown / disallowed part types are left for the allowlist to reject.
-  return true;
-}
-
-/**
- * Removes assistant messages with no usable content (see the block comment
- * above). Anything that is not recognisably an assistant message with a
- * `parts` array is passed through untouched for normal validation.
- */
-function dropEmptyAssistantShells(rawMessages: unknown): unknown {
-  if (!Array.isArray(rawMessages)) return rawMessages;
-  return rawMessages.filter(
-    (m) =>
-      !(
-        isRawRecord(m) &&
-        m.role === "assistant" &&
-        Array.isArray(m.parts) &&
-        !m.parts.some(isUsableRawPart)
-      )
-  );
 }
 
 // ---------------------------------------------------------------------------
