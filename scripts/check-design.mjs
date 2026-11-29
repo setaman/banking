@@ -20,16 +20,30 @@ const root = process.cwd();
 const args = process.argv.slice(2).map((a) => resolve(root, a));
 const DESIGN_RULES = new Set(["no-restricted-syntax", "no-restricted-imports"]);
 const FONT_SIZES = new Set([
-  "11px", "12px", "13px", "13.5px", "14px", "15px", "17px", "20px", "24px",
-  "28px", "36px", "56px", "0.72em", "0.57em",
+  "11px",
+  "12px",
+  "13px",
+  "13.5px",
+  "14px",
+  "15px",
+  "17px",
+  "20px",
+  "24px",
+  "28px",
+  "36px",
+  "56px",
+  "0.72em",
+  "0.57em",
 ]);
 
 /** @type {{ file: string; line: number; column: number; rule: string; message: string }[]} */
 const findings = [];
 
 // ---- ESLint part -----------------------------------------------------------
-const isLintable = (f) => /\.(ts|tsx)$/.test(f) && f.startsWith(join(root, "src") + "/");
-const isBkCss = (f) => f.endsWith(".css") && f.startsWith(join(root, "src/styles/bk") + "/");
+const isLintable = (f) =>
+  /\.(ts|tsx)$/.test(f) && f.startsWith(join(root, "src") + "/");
+const isBkCss = (f) =>
+  f.endsWith(".css") && f.startsWith(join(root, "src/styles/bk") + "/");
 
 const lintTargets = args.length ? args.filter(isLintable) : ["src"];
 if (lintTargets.length) {
@@ -46,7 +60,10 @@ if (lintTargets.length) {
         file: relative(root, r.filePath),
         line: m.line,
         column: m.column,
-        rule: m.ruleId === "no-restricted-imports" ? "imports" : classify(m.message),
+        rule:
+          m.ruleId === "no-restricted-imports"
+            ? "imports"
+            : classify(m.message),
         message: m.message,
       });
     }
@@ -81,34 +98,63 @@ try {
 for (const file of cssFiles) {
   const text = readFileSync(file, "utf8");
   // Blank out comments but keep line numbers.
-  const clean = text.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
+  const clean = text.replace(/\/\*[\s\S]*?\*\//g, (c) =>
+    c.replace(/[^\n]/g, " ")
+  );
   clean.split("\n").forEach((line, i) => {
     const add = (rule, message, column) =>
-      findings.push({ file: relative(root, file), line: i + 1, column, rule, message });
-    for (const m of line.matchAll(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color-mix)\(/g)) {
-      add("css-colour-literal", `Colour literal "${m[0]}" in bk CSS. Use a var(--bk-*) token.`, m.index + 1);
+      findings.push({
+        file: relative(root, file),
+        line: i + 1,
+        column,
+        rule,
+        message,
+      });
+    for (const m of line.matchAll(
+      /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color-mix)\(/g
+    )) {
+      add(
+        "css-colour-literal",
+        `Colour literal "${m[0]}" in bk CSS. Use a var(--bk-*) token.`,
+        m.index + 1
+      );
     }
     for (const m of line.matchAll(/(?<![\w-])font-size\s*:\s*([^;}]+)/g)) {
       const v = m[1].trim();
-      if (v.startsWith("var(") || FONT_SIZES.has(v) || v === "inherit") continue;
-      add("css-font-size", `font-size "${v}" is not a var() or on the allowlist.`, m.index + 1);
+      if (v.startsWith("var(") || FONT_SIZES.has(v) || v === "inherit")
+        continue;
+      add(
+        "css-font-size",
+        `font-size "${v}" is not a var() or on the allowlist.`,
+        m.index + 1
+      );
     }
     // The `font:` shorthand carries a size too: weight/style? size[/line-height] family.
-    for (const m of line.matchAll(/(?<![\w-])font\s*:\s*(?:[a-z0-9.]+\s+)*?(\d+(?:\.\d+)?(?:px|em|rem))(?:\s*\/|\s)/g)) {
+    for (const m of line.matchAll(
+      /(?<![\w-])font\s*:\s*(?:[a-z0-9.]+\s+)*?(\d+(?:\.\d+)?(?:px|em|rem))(?:\s*\/|\s)/g
+    )) {
       if (!FONT_SIZES.has(m[1])) {
-        add("css-font-size", `font shorthand size "${m[1]}" is not on the allowlist.`, m.index + 1);
+        add(
+          "css-font-size",
+          `font shorthand size "${m[1]}" is not on the allowlist.`,
+          m.index + 1
+        );
       }
     }
   });
 }
 
 // ---- Report ----------------------------------------------------------------
-findings.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.column - b.column);
+findings.sort(
+  (a, b) =>
+    a.file.localeCompare(b.file) || a.line - b.line || a.column - b.column
+);
 for (const f of findings) {
   console.log(`${f.file}:${f.line}:${f.column}  ${f.rule}  ${f.message}`);
 }
 const byRule = {};
 for (const f of findings) byRule[f.rule] = (byRule[f.rule] ?? 0) + 1;
 console.log(`\nlint:design: ${findings.length} finding(s)`);
-for (const [rule, n] of Object.entries(byRule).sort()) console.log(`  ${rule}: ${n}`);
+for (const [rule, n] of Object.entries(byRule).sort())
+  console.log(`  ${rule}: ${n}`);
 process.exit(findings.length ? 1 : 0);

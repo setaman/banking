@@ -23,7 +23,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
-  const candidates = ["playwright", join(process.execPath, "../../lib/node_modules/playwright")];
+  const candidates = [
+    "playwright",
+    join(process.execPath, "../../lib/node_modules/playwright"),
+  ];
   for (const c of candidates) {
     try {
       return require(c);
@@ -31,7 +34,9 @@ function loadPlaywright() {
       /* try next */
     }
   }
-  throw new Error("playwright is not installed (do not run playwright install; use the preinstalled one)");
+  throw new Error(
+    "playwright is not installed (do not run playwright install; use the preinstalled one)"
+  );
 }
 const { chromium } = loadPlaywright();
 
@@ -47,15 +52,25 @@ const route = opt("route");
 const protoArg = opt("proto");
 const state = opt("state");
 const base = (opt("base") ?? "http://localhost:3000").replace(/\/$/, "");
-const slug = (route ?? protoArg ?? "page").replace(/\.html$/, "").replace(/^\/+|\/+$/g, "").replace(/[^\w-]+/g, "_") || "root";
+const slug =
+  (route ?? protoArg ?? "page")
+    .replace(/\.html$/, "")
+    .replace(/^\/+|\/+$/g, "")
+    .replace(/[^\w-]+/g, "_") || "root";
 const tag = opt("tag") ?? slug;
 if (!route && !protoArg) {
-  console.error("Usage: node qa/redesign/shoot.mjs --route <route> --proto <file.html> [--state <s>] [--tag <t>]");
+  console.error(
+    "Usage: node qa/redesign/shoot.mjs --route <route> --proto <file.html> [--state <s>] [--tag <t>]"
+  );
   process.exit(2);
 }
 let protoUrl = null;
 if (protoArg) {
-  const p = isAbsolute(protoArg) ? protoArg : existsSync(resolve(repo, "docs/design/redesign/prototype", protoArg)) ? resolve(repo, "docs/design/redesign/prototype", protoArg) : resolve(process.cwd(), protoArg);
+  const p = isAbsolute(protoArg)
+    ? protoArg
+    : existsSync(resolve(repo, "docs/design/redesign/prototype", protoArg))
+      ? resolve(repo, "docs/design/redesign/prototype", protoArg)
+      : resolve(process.cwd(), protoArg);
   if (!existsSync(p)) {
     console.error(`Prototype file not found: ${p}`);
     process.exit(2);
@@ -77,7 +92,9 @@ function pageChecks() {
   const problems = [];
   const de = document.documentElement;
   if (de.scrollWidth > window.innerWidth + 1) {
-    problems.push(`horizontal overflow: scrollWidth ${de.scrollWidth} > viewport ${window.innerWidth}`);
+    problems.push(
+      `horizontal overflow: scrollWidth ${de.scrollWidth} > viewport ${window.innerWidth}`
+    );
   }
   const small = new Map();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -87,7 +104,12 @@ function pageChecks() {
     if (!text || !el) continue;
     if (/^(SCRIPT|STYLE|NOSCRIPT|TITLE)$/i.test(el.tagName)) continue;
     const cs = getComputedStyle(el);
-    if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0") continue;
+    if (
+      cs.display === "none" ||
+      cs.visibility === "hidden" ||
+      cs.opacity === "0"
+    )
+      continue;
     const rect = el.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) continue;
     // Clipped away by an ancestor with zero size is rare; ignore.
@@ -102,7 +124,9 @@ function pageChecks() {
     }
   }
   for (const [key, v] of small) {
-    problems.push(`text under 11px: <${key.split("|")[0]}> ${v.px.toFixed(1)}px "${v.text}"`);
+    problems.push(
+      `text under 11px: <${key.split("|")[0]}> ${v.px.toFixed(1)}px "${v.text}"`
+    );
   }
   return problems;
 }
@@ -133,7 +157,9 @@ async function ensureDemo(page, url) {
   await page.goto(url, { waitUntil: "networkidle" });
   if (!warnedFallback) {
     warnedFallback = true;
-    console.warn("warn: no visible Demo switch, fell back to localStorage demo-mode (server state may be off)");
+    console.warn(
+      "warn: no visible Demo switch, fell back to localStorage demo-mode (server state may be off)"
+    );
   }
   return "localStorage";
 }
@@ -152,20 +178,29 @@ try {
       const label = `${w}-${theme}`;
 
       if (route) {
-        const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: theme });
-        await ctx.addInitScript(
-          (t) => {
-            localStorage.setItem("theme", t);
-          },
-          theme
-        );
+        const ctx = await browser.newContext({
+          viewport: { width: w, height: h },
+          deviceScaleFactor: 1,
+          colorScheme: theme,
+        });
+        await ctx.addInitScript((t) => {
+          localStorage.setItem("theme", t);
+        }, theme);
         const page = await ctx.newPage();
         const errs = [];
-        page.on("pageerror", (e) => errs.push(`page error: ${String(e).slice(0, 300)}`));
+        page.on("pageerror", (e) =>
+          errs.push(`page error: ${String(e).slice(0, 300)}`)
+        );
         page.on("console", (m) => {
           if (m.type() !== "error") return;
           const t = m.text();
-          if (/favicon/i.test(t) || (/Failed to load resource/.test(t) && /404/.test(t) && /favicon/i.test(m.location().url ?? ""))) return;
+          if (
+            /favicon/i.test(t) ||
+            (/Failed to load resource/.test(t) &&
+              /404/.test(t) &&
+              /favicon/i.test(m.location().url ?? ""))
+          )
+            return;
           errs.push(`console error: ${t.slice(0, 300)}`);
         });
         // Demo mode lives in server memory and can reset when the dev server
@@ -181,12 +216,18 @@ try {
       }
 
       if (protoUrl) {
-        const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: theme });
+        const ctx = await browser.newContext({
+          viewport: { width: w, height: h },
+          deviceScaleFactor: 1,
+          colorScheme: theme,
+        });
         const page = await ctx.newPage();
         const q = [];
         if (theme === "light") q.push("theme=light");
         if (state) q.push(`state=${encodeURIComponent(state)}`);
-        await page.goto(protoUrl + (q.length ? `?${q.join("&")}` : ""), { waitUntil: "load" });
+        await page.goto(protoUrl + (q.length ? `?${q.join("&")}` : ""), {
+          waitUntil: "load",
+        });
         await page.waitForTimeout(1200);
         const problems = await page.evaluate(pageChecks);
         const file = `${slug}-${label}-proto.png`;
@@ -201,11 +242,24 @@ try {
   await browser.close();
 }
 
-const report = { tag, route, proto: protoArg, state, demoVia, files, failures, warnings };
+const report = {
+  tag,
+  route,
+  proto: protoArg,
+  state,
+  demoVia,
+  files,
+  failures,
+  warnings,
+};
 writeFileSync(join(outDir, "report.json"), JSON.stringify(report, null, 2));
 console.log(`Output: ${outDir}`);
 for (const f of files) console.log(`  ${f}`);
 for (const w of warnings) console.log(`WARN ${w}`);
 for (const f of failures) console.log(`FAIL ${f}`);
-console.log(failures.length ? `\n${failures.length} hard failure(s)` : "\nAll hard checks passed");
+console.log(
+  failures.length
+    ? `\n${failures.length} hard failure(s)`
+    : "\nAll hard checks passed"
+);
 process.exit(failures.length ? 1 : 0);
