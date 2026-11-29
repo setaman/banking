@@ -295,9 +295,12 @@ function noun(label: EvidenceRowLabel, count: number): string {
 
 /** Step-list detail line: "30 found, 1 Nov to 28 Nov 2026" or, for a capped
  * lookup, "10 largest of 63 expenses, 1 Oct to 31 Oct 2026". */
-function buildDetail(e: Omit<TransactionEvidence, "detail">): string {
+function buildDetail(
+  e: Omit<TransactionEvidence, "detail">,
+  style: DateRangeStyle = "detail"
+): string {
   if (e.total === 0) return "No matching transactions found for this search.";
-  const period = evidencePeriod(e, "detail");
+  const period = evidencePeriod(e, style);
   const head = e.truncated
     ? e.rowLabel === "expenses"
       ? `${e.shown} largest of ${e.total} expenses`
@@ -410,7 +413,7 @@ export function buildEvidenceSummary(
     if (evidence.total === 0) {
       return "Searched your transactions: nothing found";
     }
-    return `Searched your transactions: ${evidence.detail}`;
+    return `Searched your transactions: ${buildDetail(evidence, "compact")}`;
   }
   return labelFor ? labelFor(only.toolName) : "1 lookup in your transactions";
 }
