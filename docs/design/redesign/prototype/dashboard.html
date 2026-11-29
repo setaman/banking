@@ -29,7 +29,7 @@
     <button class="bk-sync-btn" aria-label="Sync now"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg> Sync now</button>
     <div class="bk-sidebar-divider"></div>
     <div class="bk-toggle-row"><span>Demo data</span><button class="bk-toggle-track bk-toggle-track--on" role="switch" aria-checked="true" aria-label="Demo data is on"><span class="bk-toggle-knob"></span></button></div>
-    <div class="bk-toggle-row"><span>Dark theme</span><button class="bk-toggle-track bk-toggle-track--on" role="switch" aria-checked="true" aria-label="Dark theme is on"><span class="bk-toggle-knob"></span></button></div>
+    <div class="bk-toggle-row"><span>Dark theme</span><button class="bk-toggle-track bk-toggle-track--on" role="switch" aria-checked="true" aria-label="Dark theme" data-theme-toggle><span class="bk-toggle-knob"></span></button></div>
   </div>
 </nav>
 
@@ -48,247 +48,553 @@
 
 <!-- HERO + ACCOUNTS -->
 <div class="bk-grid">
-  <div class="bk-card bk-hero bk-span-8">
-    <div class="bk-hero-left">
-      <span class="bk-hero-label">Total balance</span>
-      <div class="bk-hero-value">24.198<span class="bk-hero-cents">,06 €</span></div>
-    </div>
-    <div class="bk-hero-right">
-      <svg width="400" height="110" viewBox="0 0 400 110" role="img" aria-label="Balance trend June to November rising from 17.500 to 24.198 euro">
-        <path class="hero-area" d="M 0,100 L 80,85 L 160,71 L 240,59 L 320,45 L 400,25 L 400,110 L 0,110 Z"/>
-        <path class="hero-line" d="M 0,100 L 80,85 L 160,71 L 240,59 L 320,45 L 400,25"/>
-        <circle cx="400" cy="25" r="4" class="hero-dot"/>
-        <text x="394" y="19" class="hero-end-label">24.198 €</text>
-      </svg>
+  <div class="bk-card bk-hero bk-span-8 bk-md-span-12">
+    <div class="bk-hero-inner">
+      <div class="bk-hero-left">
+        <span class="bk-hero-label">Total balance</span>
+        <div class="bk-hero-value">24.198<span class="bk-hero-cents">,06 €</span></div>
+        <div class="bk-hero-change"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +1.096,84 € <span class="bk-hero-change-pct">(+4,7 %)</span> <span class="bk-hero-vs">vs 31 Oct 2026</span></div>
+        <div class="bk-hero-sub">+4.718,56 € since 30 Jun 2026</div>
+      </div>
+      <div class="bk-hero-right" data-chart="hero" role="img" aria-label="Total balance at month end, June to November 2026, rising from 19.479,50 € to 24.198,06 €"></div>
     </div>
   </div>
-  <div class="bk-card bk-span-4 bk-accounts">
+  <div class="bk-card bk-span-4 bk-md-span-12 bk-accounts">
     <div class="bk-card-title">Accounts</div>
-    <div class="bk-account-row">
-      <div class="bk-account-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
-      <div><div class="bk-account-name">Girokonto</div><div class="bk-account-bal">11.698<span class="bk-account-cents">,06 €</span></div></div>
-    </div>
-    <div class="bk-account-row">
-      <div class="bk-account-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/><path d="M2 9.1C1.3 10 1 11.2 1 12.5 1 15.3 2.7 17 5 17"/></svg></div>
-      <div><div class="bk-account-name">Tagesgeldkonto</div><div class="bk-account-bal">12.500<span class="bk-account-cents">,00 €</span></div></div>
+    <div class="bk-accounts-list">
+      <div class="bk-account-row">
+        <div class="bk-account-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+        <div><div class="bk-account-name">Girokonto</div><div class="bk-account-bal">11.698<span class="bk-account-cents">,06 €</span></div></div>
+      </div>
+      <div class="bk-account-row">
+        <div class="bk-account-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/><path d="M2 9.1C1.3 10 1 11.2 1 12.5 1 15.3 2.7 17 5 17"/></svg></div>
+        <div><div class="bk-account-name">Tagesgeldkonto</div><div class="bk-account-bal">12.500<span class="bk-account-cents">,00 €</span></div></div>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- STAT TILES -->
+<!-- STAT TILES
+     Change indicator rule (DESIGN-SYSTEM §5.3): amounts show % vs the previous month,
+     unless |previous| < 100 €, the sign flipped, or |%| > 999 % — then the absolute € change.
+     Rates show percentage points (pp). No previous data: no indicator. -->
 <div class="bk-stats-row">
-  <div class="bk-card">
+  <div class="bk-card bk-stat">
     <div class="bk-stat-label">Income</div>
     <div class="bk-stat-value bk-stat-value--income">+4.263<span class="bk-frac">,89 €</span></div>
-    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +3.494,0 %</div>
-    <div class="bk-stat-visual"><svg width="170" height="48" viewBox="0 0 170 48" role="img" aria-label="Income trend"><path class="spark-area-income" d="M 0,34 L 34,25 L 68,43 L 102,20 L 136,25 L 170,5 L 170,48 L 0,48 Z"/><path class="spark-income" d="M 0,34 L 34,25 L 68,43 L 102,20 L 136,25 L 170,5"/></svg></div>
+    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +3,0 % <span class="bk-stat-vs">vs Oct</span></div>
+    <div class="bk-stat-visual" data-chart="spark" data-series="income" role="img" aria-label="Income, June to November 2026"></div>
   </div>
-  <div class="bk-card">
+  <div class="bk-card bk-stat">
     <div class="bk-stat-label">Expenses</div>
-    <div class="bk-stat-value">-3.167<span class="bk-frac">,05 €</span></div>
-    <div class="bk-stat-change bk-stat-change--bad"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +89,0 %</div>
-    <div class="bk-stat-visual"><svg width="170" height="48" viewBox="0 0 170 48" role="img" aria-label="Expense trend"><path class="spark-area-expense" d="M 0,43 L 34,22 L 68,19 L 102,5 L 136,29 L 170,13 L 170,48 L 0,48 Z"/><path class="spark-expense" d="M 0,43 L 34,22 L 68,19 L 102,5 L 136,29 L 170,13"/></svg></div>
+    <div class="bk-stat-value">−3.167<span class="bk-frac">,05 €</span></div>
+    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg> −22,4 % <span class="bk-stat-vs">vs Oct</span></div>
+    <div class="bk-stat-visual" data-chart="spark" data-series="spend" role="img" aria-label="Expenses, June to November 2026, peak of 4.078,80 € in October"></div>
   </div>
-  <div class="bk-card">
+  <div class="bk-card bk-stat">
     <div class="bk-stat-label">Net cash flow</div>
     <div class="bk-stat-value bk-stat-value--net">+1.096<span class="bk-frac">,84 €</span></div>
-    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +170,4 %</div>
-    <div class="bk-stat-visual"><svg width="170" height="48" viewBox="0 0 170 48" role="img" aria-label="Net cash flow trend"><path class="spark-area-net" d="M 0,5 L 34,26 L 68,33 L 102,43 L 136,18 L 170,31 L 170,48 L 0,48 Z"/><path class="spark-net" d="M 0,5 L 34,26 L 68,33 L 102,43 L 136,18 L 170,31"/></svg></div>
+    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +1.036 € <span class="bk-stat-vs">vs Oct</span></div>
+    <div class="bk-stat-visual" data-chart="spark" data-series="net" role="img" aria-label="Net cash flow, June to November 2026, low of 61,20 € in October"></div>
   </div>
-  <div class="bk-card">
+  <div class="bk-card bk-stat">
     <div class="bk-stat-label">Savings rate</div>
     <div class="bk-stat-value bk-stat-value--net">25,7<span class="bk-frac"> %</span></div>
-    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +102,0 %</div>
-    <div class="bk-stat-visual bk-stat-visual--ring"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Savings rate 25,7 percent"><circle cx="32" cy="32" r="26" class="ring-bg" stroke-width="5"/><circle cx="32" cy="32" r="26" class="ring-fg" stroke-width="5" stroke-dasharray="42 121.4" stroke-dashoffset="0" transform="rotate(-90, 32, 32)"/><text x="32" y="30" class="ring-val">25,7</text><text x="32" y="41" class="ring-unit">%</text></svg></div>
+    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +24,2 pp <span class="bk-stat-vs">vs Oct</span></div>
+    <div class="bk-stat-visual" data-chart="rate" role="img" aria-label="Savings rate by month, June to November 2026: 43,5 %, 30,1 %, 25,9 %, 30,1 %, 1,5 %, 25,7 %"></div>
   </div>
-  <div class="bk-card">
+  <div class="bk-card bk-stat">
     <div class="bk-stat-label">Expense-to-income</div>
     <div class="bk-stat-value">74,3<span class="bk-frac"> %</span></div>
-    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg> -94,7 %</div>
-    <div class="bk-stat-visual"><svg width="170" height="48" viewBox="0 0 170 48" role="img" aria-label="Expense-to-income ratio at 74,3 percent"><rect x="0" y="20" width="170" height="8" rx="4" class="ratio-bg"/><rect x="0" y="20" width="126" height="8" rx="4" class="ratio-fill"/><line x1="126" y1="14" x2="126" y2="34" class="ratio-mark"/></svg></div>
+    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg> −24,2 pp <span class="bk-stat-vs">vs Oct</span></div>
+    <div class="bk-stat-visual" data-chart="ratio" role="img" aria-label="Expenses are 74,3 % of income; six-month average 73,9 %"></div>
   </div>
 </div>
 
 <!-- MONTHLY AVERAGES -->
 <div class="bk-section-head">
-  <div class="bk-section-title">Monthly averages</div>
-  <div class="bk-section-meta">6 months</div>
+  <h2 class="bk-section-title">Monthly averages</h2>
+  <div class="bk-section-meta">Jun to Nov 2026</div>
 </div>
 <div class="bk-grid">
-  <div class="bk-card bk-span-4">
+  <div class="bk-card bk-span-4 bk-avg">
     <div class="bk-avg-label">Avg monthly income</div>
     <div class="bk-avg-value bk-avg-value--income">4.149<span class="bk-frac">,39 €</span></div>
-    <div class="bk-avg-chart"><svg width="340" height="48" viewBox="0 0 340 48" role="img" aria-label="Monthly income bars with average line">
-      <rect x="10" y="11" width="30" height="37" rx="3" class="avg-bar-income"/><rect x="56" y="11" width="30" height="37" rx="3" class="avg-bar-income"/><rect x="102" y="12" width="30" height="36" rx="3" class="avg-bar-income"/><rect x="148" y="11" width="30" height="37" rx="3" class="avg-bar-income"/><rect x="194" y="11" width="30" height="37" rx="3" class="avg-bar-income"/><rect x="240" y="10" width="30" height="38" rx="3" class="avg-bar-income-now"/>
-      <line x1="6" y1="11" x2="274" y2="11" class="avg-line"/><text x="282" y="15" class="avg-line-label">avg</text>
-    </svg></div>
+    <div class="bk-avg-chart" data-chart="avg" data-series="income" role="img" aria-label="Income per month, June to November 2026, against the average of 4.149,39 €"></div>
   </div>
-  <div class="bk-card bk-span-4">
+  <div class="bk-card bk-span-4 bk-avg">
     <div class="bk-avg-label">Avg monthly spending</div>
     <div class="bk-avg-value">3.066<span class="bk-frac">,38 €</span></div>
-    <div class="bk-avg-chart"><svg width="340" height="48" viewBox="0 0 340 48" role="img" aria-label="Monthly spending bars with average line">
-      <rect x="10" y="22" width="30" height="26" rx="3" class="avg-bar-expense"/><rect x="56" y="16" width="30" height="32" rx="3" class="avg-bar-expense"/><rect x="102" y="14" width="30" height="34" rx="3" class="avg-bar-expense"/><rect x="148" y="10" width="30" height="38" rx="3" class="avg-bar-expense"/><rect x="194" y="18" width="30" height="30" rx="3" class="avg-bar-expense"/><rect x="240" y="13" width="30" height="35" rx="3" class="avg-bar-expense-now"/>
-      <line x1="6" y1="14" x2="274" y2="14" class="avg-line"/><text x="282" y="18" class="avg-line-label">avg</text>
-    </svg></div>
+    <div class="bk-avg-chart" data-chart="avg" data-series="spend" role="img" aria-label="Spending per month, June to November 2026, against the average of 3.066,38 €"></div>
   </div>
-  <div class="bk-card bk-span-4">
+  <div class="bk-card bk-span-4 bk-avg">
     <div class="bk-avg-label">Avg monthly net</div>
     <div class="bk-avg-value bk-avg-value--net">1.083<span class="bk-frac">,01 €</span></div>
-    <div class="bk-avg-chart"><svg width="340" height="48" viewBox="0 0 340 48" role="img" aria-label="Monthly net bars with average line">
-      <rect x="10" y="10" width="30" height="38" rx="3" class="avg-bar-net"/><rect x="56" y="22" width="30" height="26" rx="3" class="avg-bar-net"/><rect x="102" y="26" width="30" height="22" rx="3" class="avg-bar-net"/><rect x="148" y="31" width="30" height="17" rx="3" class="avg-bar-net"/><rect x="194" y="17" width="30" height="31" rx="3" class="avg-bar-net"/><rect x="240" y="25" width="30" height="23" rx="3" class="avg-bar-net-now"/>
-      <line x1="6" y1="25" x2="274" y2="25" class="avg-line"/><text x="282" y="29" class="avg-line-label">avg</text>
-    </svg></div>
+    <div class="bk-avg-chart" data-chart="avg" data-series="net" role="img" aria-label="Net cash flow per month, June to November 2026, against the average of 1.083,01 €"></div>
   </div>
 </div>
 
-<!-- MONEY FLOW + SPENDING BY CATEGORY -->
+<!-- MONEY FLOW + SPENDING BY CATEGORY
+     Both charts take their groups from one function (groupCategories): categories below
+     2 % of the period's spending fold into Other, Other is listed last. -->
 <div class="bk-grid">
-  <div class="bk-card bk-span-8">
-    <div class="bk-card-head"><div class="bk-card-title">Money flow</div></div>
+  <div class="bk-card bk-card--fill bk-span-8 bk-md-span-12">
+    <div class="bk-card-head"><h2 class="bk-card-title">Money flow</h2></div>
     <div class="bk-card-sub">Where your income went in November 2026</div>
-    <div class="bk-chart-wrap"><svg width="700" height="300" viewBox="0 0 700 300" role="img" aria-label="Money flow from income into spending categories and savings">
-      <defs>
-        <linearGradient id="fr" x1="96" y1="0" x2="556" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" class="flow-from stop-rent"/><stop offset="100%" class="flow-to stop-rent"/></linearGradient>
-        <linearGradient id="fg" x1="96" y1="0" x2="556" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" class="flow-from stop-groceries"/><stop offset="100%" class="flow-to stop-groceries"/></linearGradient>
-        <linearGradient id="fb" x1="96" y1="0" x2="556" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" class="flow-from stop-bills"/><stop offset="100%" class="flow-to stop-bills"/></linearGradient>
-        <linearGradient id="fs" x1="96" y1="0" x2="556" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" class="flow-from stop-shopping"/><stop offset="100%" class="flow-to stop-shopping"/></linearGradient>
-        <linearGradient id="fo" x1="96" y1="0" x2="556" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" class="flow-from stop-other"/><stop offset="100%" class="flow-to stop-other"/></linearGradient>
-        <linearGradient id="ft" x1="96" y1="0" x2="556" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" class="flow-from stop-transport"/><stop offset="100%" class="flow-to stop-transport"/></linearGradient>
-        <linearGradient id="fd" x1="96" y1="0" x2="556" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" class="flow-from stop-dining"/><stop offset="100%" class="flow-to stop-dining"/></linearGradient>
-        <linearGradient id="fv" x1="96" y1="0" x2="556" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" class="flow-from stop-saved"/><stop offset="100%" class="flow-to stop-saved"/></linearGradient>
-      </defs>
-      <rect x="76" y="15" width="20" height="230" rx="4" class="flow-bar-income"/>
-      <rect x="556" y="15" width="20" height="51" rx="3" class="flow-bar-rent"/>
-      <rect x="556" y="71" width="20" height="49" rx="3" class="flow-bar-groceries"/>
-      <rect x="556" y="125" width="20" height="19" rx="3" class="flow-bar-bills"/>
-      <rect x="556" y="149" width="20" height="16" rx="3" class="flow-bar-shopping"/>
-      <rect x="556" y="170" width="20" height="16" rx="3" class="flow-bar-other"/>
-      <rect x="556" y="191" width="20" height="12" rx="3" class="flow-bar-transport"/>
-      <rect x="556" y="208" width="20" height="8" rx="2" class="flow-bar-dining"/>
-      <rect x="556" y="228" width="20" height="59" rx="3" class="flow-bar-saved"/>
-      <path d="M 96,15 C 249,15 403,15 556,15 L 556,66 C 403,66 249,66 96,66 Z" fill="url(#fr)"/>
-      <path d="M 96,66 C 249,66 403,71 556,71 L 556,120 C 403,120 249,115 96,115 Z" fill="url(#fg)"/>
-      <path d="M 96,115 C 249,115 403,125 556,125 L 556,144 C 403,144 249,134 96,134 Z" fill="url(#fb)"/>
-      <path d="M 96,134 C 249,134 403,149 556,149 L 556,165 C 403,165 249,149 96,149 Z" fill="url(#fs)"/>
-      <path d="M 96,149 C 249,149 403,170 556,170 L 556,186 C 403,186 249,163 96,163 Z" fill="url(#fo)"/>
-      <path d="M 96,163 C 249,163 403,191 556,191 L 556,203 C 403,203 249,175 96,175 Z" fill="url(#ft)"/>
-      <path d="M 96,175 C 249,175 403,208 556,208 L 556,216 C 403,216 249,183 96,183 Z" fill="url(#fd)"/>
-      <path d="M 96,183 C 249,183 403,228 556,228 L 556,287 C 403,287 249,245 96,245 Z" fill="url(#fv)"/>
-      <text x="68" y="126" class="flow-label-left" text-anchor="end">Income</text>
-      <text x="68" y="140" class="flow-label-left-amount" text-anchor="end">4.263,89 €</text>
-      <text x="584" y="44" class="flow-label flow-label-name">Rent</text><text x="696" y="44" class="flow-label flow-label-amount" text-anchor="end">950,00 €</text>
-      <text x="584" y="99" class="flow-label flow-label-name">Groceries</text><text x="696" y="99" class="flow-label flow-label-amount" text-anchor="end">916,48 €</text>
-      <text x="584" y="138" class="flow-label flow-label-name">Bills</text><text x="696" y="138" class="flow-label flow-label-amount" text-anchor="end">351,14 €</text>
-      <text x="584" y="161" class="flow-label flow-label-name">Shopping</text><text x="696" y="161" class="flow-label flow-label-amount" text-anchor="end">279,34 €</text>
-      <text x="584" y="182" class="flow-label flow-label-name">Other</text><text x="696" y="182" class="flow-label flow-label-amount" text-anchor="end">300,29 €</text>
-      <text x="584" y="201" class="flow-label flow-label-name">Transport</text><text x="696" y="201" class="flow-label flow-label-amount" text-anchor="end">223,39 €</text>
-      <text x="584" y="216" class="flow-label flow-label-name">Dining</text><text x="696" y="216" class="flow-label flow-label-amount" text-anchor="end">146,41 €</text>
-      <text x="584" y="254" class="flow-label-saved">Saved</text><text x="696" y="254" class="flow-label flow-label-amount" text-anchor="end">1.096,84 €</text>
-      <text x="696" y="268" class="flow-label" text-anchor="end">25,7 %</text>
-    </svg></div>
+    <div class="bk-chart-fill bk-flow" data-chart="flow" role="img" aria-label="Money flow, November 2026: income of 4.263,89 € split into spending categories and 1.096,84 € saved"></div>
   </div>
 
-  <div class="bk-card bk-span-4">
-    <div class="bk-card-head"><div class="bk-card-title">Spending by category</div></div>
-    <div class="bk-card-sub">3.167,05 € total</div>
-    <div style="display:flex;justify-content:center;margin-bottom:12px">
-      <svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Donut chart of spending by category">
-        <circle cx="80" cy="80" r="60" class="donut-bg" stroke-width="22"/>
-        <g transform="rotate(-90, 80, 80)">
-          <circle cx="80" cy="80" r="60" fill="none" class="donut-rent" stroke-width="22" stroke-dasharray="108 269" stroke-dashoffset="0"/>
-          <circle cx="80" cy="80" r="60" fill="none" class="donut-groceries" stroke-width="22" stroke-dasharray="104 273" stroke-dashoffset="-110"/>
-          <circle cx="80" cy="80" r="60" fill="none" class="donut-bills" stroke-width="22" stroke-dasharray="40 337" stroke-dashoffset="-216"/>
-          <circle cx="80" cy="80" r="60" fill="none" class="donut-shopping" stroke-width="22" stroke-dasharray="32 345" stroke-dashoffset="-258"/>
-          <circle cx="80" cy="80" r="60" fill="none" class="donut-other" stroke-width="22" stroke-dasharray="28 349" stroke-dashoffset="-292"/>
-          <circle cx="80" cy="80" r="60" fill="none" class="donut-transport" stroke-width="22" stroke-dasharray="26 351" stroke-dashoffset="-322"/>
-          <circle cx="80" cy="80" r="60" fill="none" class="donut-dining" stroke-width="22" stroke-dasharray="17 360" stroke-dashoffset="-350"/>
-          <circle cx="80" cy="80" r="60" fill="none" class="donut-entertain" stroke-width="22" stroke-dasharray="3 374" stroke-dashoffset="-369"/>
-          <circle cx="80" cy="80" r="60" fill="none" class="donut-health" stroke-width="22" stroke-dasharray="3 374" stroke-dashoffset="-374"/>
-        </g>
-        <text x="80" y="76" class="donut-center-amount">3.167</text>
-        <text x="80" y="92" class="donut-center-label">total €</text>
-      </svg>
-    </div>
-    <div class="bk-catlegend">
-      <div class="bk-catleg-row"><div class="bk-catleg-dot bk-catleg-dot--rent"></div><div class="bk-catleg-name">Rent</div><div class="bk-catleg-amount">950,00 €</div><div class="bk-catleg-pct">30 %</div></div>
-      <div class="bk-catleg-row"><div class="bk-catleg-dot bk-catleg-dot--groceries"></div><div class="bk-catleg-name">Groceries</div><div class="bk-catleg-amount">916,48 €</div><div class="bk-catleg-pct">29 %</div></div>
-      <div class="bk-catleg-row"><div class="bk-catleg-dot bk-catleg-dot--bills"></div><div class="bk-catleg-name">Bills</div><div class="bk-catleg-amount">351,14 €</div><div class="bk-catleg-pct">11 %</div></div>
-      <div class="bk-catleg-row"><div class="bk-catleg-dot bk-catleg-dot--shopping"></div><div class="bk-catleg-name">Shopping</div><div class="bk-catleg-amount">279,34 €</div><div class="bk-catleg-pct">9 %</div></div>
-      <div class="bk-catleg-row"><div class="bk-catleg-dot bk-catleg-dot--other"></div><div class="bk-catleg-name">Other</div><div class="bk-catleg-amount">246,32 €</div><div class="bk-catleg-pct">8 %</div></div>
-      <div class="bk-catleg-row"><div class="bk-catleg-dot bk-catleg-dot--transport"></div><div class="bk-catleg-name">Transport</div><div class="bk-catleg-amount">223,39 €</div><div class="bk-catleg-pct">7 %</div></div>
-      <div class="bk-catleg-row"><div class="bk-catleg-dot bk-catleg-dot--dining"></div><div class="bk-catleg-name">Dining</div><div class="bk-catleg-amount">146,41 €</div><div class="bk-catleg-pct">5 %</div></div>
-      <div class="bk-catleg-row"><div class="bk-catleg-dot bk-catleg-dot--entertain"></div><div class="bk-catleg-name">Entertainment</div><div class="bk-catleg-amount">29,99 €</div><div class="bk-catleg-pct">1 %</div></div>
-      <div class="bk-catleg-row"><div class="bk-catleg-dot bk-catleg-dot--health"></div><div class="bk-catleg-name">Healthcare</div><div class="bk-catleg-amount">23,98 €</div><div class="bk-catleg-pct">1 %</div></div>
+  <div class="bk-card bk-span-4 bk-md-span-12 bk-cat">
+    <div class="bk-card-head"><h2 class="bk-card-title">Spending by category</h2></div>
+    <div class="bk-card-sub">November 2026</div>
+    <div class="bk-cat-body">
+      <div class="bk-donut" data-chart="donut" role="img" aria-label="Donut chart of spending by category, total 3.167,05 €"></div>
+      <div class="bk-catlegend" data-legend="categories"></div>
     </div>
   </div>
 </div>
 
 <!-- BALANCE HISTORY + INCOME VS EXPENSES -->
 <div class="bk-grid">
-  <div class="bk-card bk-span-7">
-    <div class="bk-card-head"><div class="bk-card-title">Balance history</div><div class="bk-card-meta">2 accounts, Jun - Nov 2026</div></div>
-    <div class="bk-chart-wrap"><svg width="600" height="200" viewBox="0 0 600 200" role="img" aria-label="Balance history line chart">
-      <line x1="40" y1="10" x2="460" y2="10" class="chart-grid"/>
-      <line x1="40" y1="63" x2="460" y2="63" class="chart-grid"/>
-      <line x1="40" y1="117" x2="460" y2="117" class="chart-grid"/>
-      <line x1="40" y1="170" x2="460" y2="170" class="chart-grid"/>
-      <text x="36" y="14" class="chart-text" text-anchor="end">30k</text>
-      <text x="36" y="67" class="chart-text" text-anchor="end">20k</text>
-      <text x="36" y="121" class="chart-text" text-anchor="end">10k</text>
-      <text x="36" y="174" class="chart-text" text-anchor="end">0</text>
-      <text x="40" y="188" class="chart-text" text-anchor="middle">Jun</text>
-      <text x="124" y="188" class="chart-text" text-anchor="middle">Jul</text>
-      <text x="208" y="188" class="chart-text" text-anchor="middle">Aug</text>
-      <text x="292" y="188" class="chart-text" text-anchor="middle">Sep</text>
-      <text x="376" y="188" class="chart-text" text-anchor="middle">Oct</text>
-      <text x="460" y="188" class="chart-text" text-anchor="middle">Nov</text>
-      <defs><linearGradient id="ba" x1="0" y1="41" x2="0" y2="170" gradientUnits="userSpaceOnUse"><stop offset="0%" class="stop-total" stop-opacity="0.18"/><stop offset="100%" class="stop-total" stop-opacity="0"/></linearGradient></defs>
-      <path d="M 40,77 L 124,70 L 208,64 L 292,59 L 376,52 L 460,41 L 460,170 L 40,170 Z" fill="url(#ba)"/>
-      <polyline class="line-tages" points="40,103 124,103 208,103 292,103 376,103 460,103"/>
-      <polyline class="line-giro" points="40,143 124,136 208,131 292,125 376,119 460,108"/>
-      <polyline class="line-total" points="40,77 124,70 208,64 292,59 376,52 460,41"/>
-      <circle cx="460" cy="41" r="4" class="dot-total"/>
-      <circle cx="460" cy="108" r="3" class="dot-giro"/>
-      <circle cx="460" cy="103" r="3" class="dot-tages"/>
-      <text x="468" y="39" class="chart-text-end">Total 24.198</text>
-      <text x="468" y="99" class="chart-text-end">Tagesgeld 12.500</text>
-      <text x="468" y="114" class="chart-text-end">Girokonto 11.698</text>
-    </svg></div>
+  <div class="bk-card bk-card--fill bk-span-7">
+    <div class="bk-card-head"><h2 class="bk-card-title">Balance history</h2><div class="bk-card-meta">2 accounts, Jun to Nov 2026</div></div>
+    <div class="bk-legend" data-legend="balance" hidden>
+      <div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-account-total)"></div> Total <span class="bk-legend-value">24.198 €</span></div>
+      <div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-account-2)"></div> Tagesgeld <span class="bk-legend-value">12.500 €</span></div>
+      <div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-account-1)"></div> Girokonto <span class="bk-legend-value">11.698 €</span></div>
+    </div>
+    <div class="bk-chart-fill" data-chart="balance" role="img" aria-label="Balance history, June to November 2026. Total rises from 19.480 € to 24.198 €, Tagesgeld stays at 12.500 €, Girokonto rises from 6.980 € to 11.698 €"></div>
   </div>
 
-  <div class="bk-card bk-span-5">
-    <div class="bk-card-head"><div class="bk-card-title">Income vs expenses</div></div>
+  <div class="bk-card bk-card--fill bk-span-5">
+    <div class="bk-card-head"><h2 class="bk-card-title">Income vs expenses</h2></div>
     <div class="bk-card-sub">Click a month to view transactions</div>
     <div class="bk-legend">
       <div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-income)"></div> Income</div>
-      <div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-expense)"></div> Expenses</div>
+      <div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-spend)"></div> Expenses</div>
       <div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-net)"></div> Net</div>
     </div>
-    <div class="bk-chart-wrap"><svg width="420" height="200" viewBox="0 0 420 200" role="img" aria-label="Income versus expenses bar chart">
-      <line x1="42" y1="10" x2="410" y2="10" class="chart-grid"/>
-      <line x1="42" y1="42" x2="410" y2="42" class="chart-grid"/>
-      <line x1="42" y1="74" x2="410" y2="74" class="chart-grid"/>
-      <line x1="42" y1="106" x2="410" y2="106" class="chart-grid"/>
-      <line x1="42" y1="138" x2="410" y2="138" class="chart-grid"/>
-      <line x1="42" y1="170" x2="410" y2="170" class="chart-grid"/>
-      <text x="38" y="14" class="chart-text" text-anchor="end">5k</text><text x="38" y="46" class="chart-text" text-anchor="end">4k</text><text x="38" y="78" class="chart-text" text-anchor="end">3k</text><text x="38" y="110" class="chart-text" text-anchor="end">2k</text><text x="38" y="142" class="chart-text" text-anchor="end">1k</text><text x="38" y="174" class="chart-text" text-anchor="end">0</text>
-      <rect x="56" y="39" width="20" height="131" rx="3" class="bar-income"/><rect x="80" y="96" width="20" height="74" rx="3" class="bar-expense"/>
-      <rect x="118" y="37" width="20" height="133" rx="3" class="bar-income"/><rect x="142" y="77" width="20" height="93" rx="3" class="bar-expense"/>
-      <rect x="180" y="40" width="20" height="130" rx="3" class="bar-income"/><rect x="204" y="74" width="20" height="96" rx="3" class="bar-expense"/>
-      <rect x="242" y="36" width="20" height="134" rx="3" class="bar-income"/><rect x="266" y="61" width="20" height="109" rx="3" class="bar-expense"/>
-      <rect x="304" y="37" width="20" height="133" rx="3" class="bar-income"/><rect x="328" y="84" width="20" height="86" rx="3" class="bar-expense"/>
-      <rect x="366" y="34" width="20" height="136" rx="3" class="bar-income"/><rect x="390" y="69" width="20" height="101" rx="3" class="bar-expense"/>
-      <polyline class="net-line" points="78,112 140,130 202,136 264,145 326,124 388,135"/>
-      <circle cx="78" cy="112" r="4" class="dot-net"/><circle cx="140" cy="130" r="4" class="dot-net"/><circle cx="202" cy="136" r="4" class="dot-net"/><circle cx="264" cy="145" r="4" class="dot-net"/><circle cx="326" cy="124" r="4" class="dot-net"/><circle cx="388" cy="135" r="4" class="dot-net"/>
-      <text x="78" y="188" class="chart-text" text-anchor="middle">Jun</text><text x="140" y="188" class="chart-text" text-anchor="middle">Jul</text><text x="202" y="188" class="chart-text" text-anchor="middle">Aug</text><text x="264" y="188" class="chart-text" text-anchor="middle">Sep</text><text x="326" y="188" class="chart-text" text-anchor="middle">Oct</text><text x="388" y="188" class="chart-text" text-anchor="middle">Nov</text>
-    </svg></div>
+    <div class="bk-chart-fill" data-chart="ive" role="img" aria-label="Income and expenses per month, June to November 2026, with net cash flow line"></div>
   </div>
 </div>
 
-<footer class="bk-footer">57 transactions, 01 Nov 2026 to 30 Nov 2026</footer>
+<footer class="bk-footer">57 transactions from 1 Nov 2026 to 28 Nov 2026</footer>
 
 </div></main>
+
+<!-- PHONE BOTTOM TAB BAR (shown at <= 640px; replaces the sidebar) -->
+<nav class="bk-bottombar" aria-label="Main navigation">
+  <ul class="bk-bottombar-items">
+    <li><a href="#" class="bk-bottombar-item" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V4"/><path d="M12 20V10"/><path d="M6 20V16"/></svg>Insights</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Transactions</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 7v10l9 5 9-5V7z"/><path d="M12 22V12"/><path d="M3 7l9 5 9-5"/></svg>Sandbox</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>More</a></li>
+  </ul>
+</nav>
 </div>
 </div>
+
+<script>
+/* ==================================================================
+   Prototype data + chart drawing.
+   One data object feeds every figure on the page; charts are drawn at
+   the container's real pixel size (text stays 11px at every width).
+   ================================================================== */
+(function () {
+  "use strict";
+
+  var DATA = {
+    months: ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
+    income: [4090.00, 4155.00, 4060.00, 4187.45, 4140.00, 4263.89],
+    spend:  [2310.50, 2905.20, 3010.40, 2926.33, 4078.80, 3167.05],
+    balance: {
+      total:     [19479.50, 20729.30, 21778.90, 23040.02, 23101.22, 24198.06],
+      tagesgeld: [12500, 12500, 12500, 12500, 12500, 12500],
+      girokonto: [6979.50, 8229.30, 9278.90, 10540.02, 10601.22, 11698.06]
+    },
+    // November spending by category (raw, before grouping)
+    categories: [
+      { key: "rent",      name: "Rent",          amount: 950.00, color: "--bk-cat-2" },
+      { key: "groceries", name: "Groceries",     amount: 916.48, color: "--bk-cat-1" },
+      { key: "bills",     name: "Bills",         amount: 351.14, color: "--bk-cat-3" },
+      { key: "shopping",  name: "Shopping",      amount: 279.34, color: "--bk-cat-4" },
+      { key: "other",     name: "Other",         amount: 246.32, color: "--bk-cat-other" },
+      { key: "transport", name: "Transport",     amount: 223.39, color: "--bk-cat-6" },
+      { key: "dining",    name: "Dining",        amount: 146.41, color: "--bk-cat-5" },
+      { key: "entertain", name: "Entertainment", amount: 29.99,  color: "--bk-cat-7" },
+      { key: "health",    name: "Healthcare",    amount: 23.98,  color: "--bk-cat-8" }
+    ]
+  };
+  DATA.net = DATA.income.map(function (v, i) { return round2(v - DATA.spend[i]); });
+  DATA.rate = DATA.income.map(function (v, i) { return v > 0 ? (DATA.net[i] / v) * 100 : null; });
+  var CUR = DATA.months.length - 1;
+
+  /* ---------- formatting (de-DE) ---------- */
+  var nf2 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var nf1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var nf0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
+  function round2(n) { return Math.round(n * 100) / 100; }
+  function eur(n) { return nf2.format(n) + " €"; }
+  function eur0(n) { return nf0.format(n) + " €"; }
+  function pct(n) { return nf1.format(n) + " %"; }
+  function compact(n) { return n === 0 ? "0" : (n >= 1000 ? nf1.format(n / 1000).replace(/,0$/, "") + "k" : nf0.format(n)); }
+
+  /* ---------- one grouping rule for Sankey, donut and legend ----------
+     Categories under FOLD_SHARE of the period's spending fold into "Other".
+     At most 10 groups (smallest fold first). Sorted by amount, Other last. */
+  var FOLD_SHARE = 0.02, MAX_GROUPS = 10;
+  function groupCategories(cats) {
+    var total = cats.reduce(function (s, c) { return s + c.amount; }, 0);
+    var other = { key: "other", name: "Other", amount: 0, color: "--bk-cat-other", includes: [] };
+    var kept = [];
+    cats.forEach(function (c) {
+      if (c.key === "other") { other.amount += c.amount; }
+      else if (c.amount / total < FOLD_SHARE) { other.amount += c.amount; other.includes.push(c); }
+      else kept.push(Object.assign({}, c));
+    });
+    kept.sort(function (a, b) { return b.amount - a.amount; });
+    while (kept.length + (other.amount > 0 ? 1 : 0) > MAX_GROUPS) {
+      var c = kept.pop(); other.amount += c.amount; other.includes.push(c);
+    }
+    other.amount = round2(other.amount);
+    if (other.amount > 0) kept.push(other);
+    kept.forEach(function (g) { g.share = g.amount / total; });
+    return { groups: kept, total: round2(total) };
+  }
+  var GROUPED = groupCategories(DATA.categories);
+
+  /* ---------- svg helpers ---------- */
+  var NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) if (attrs[k] !== undefined) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function text(parent, x, y, str, cls, anchor) {
+    var t = svgEl("text", { x: x, y: y, "class": cls, "text-anchor": anchor || "start" }, parent);
+    t.textContent = str; return t;
+  }
+  function newSvg(host, w, h) {
+    host.querySelectorAll(":scope > svg").forEach(function (s) { s.remove(); });
+    return svgEl("svg", { width: w, height: h, viewBox: "0 0 " + w + " " + h, "aria-hidden": "true", focusable: "false" }, host);
+  }
+  function cssVar(name) { return "var(" + name + ")"; }
+  // column with a 3px rounded data end and a square baseline end
+  function barPath(x, yTop, w, h, r, down) {
+    r = Math.min(r, w / 2, Math.abs(h));
+    if (h <= 0) return "";
+    if (down) { // grows downward from yTop (negative values)
+      var yb = yTop + h;
+      return "M" + x + "," + yTop + "H" + (x + w) + "V" + (yb - r) + "Q" + (x + w) + "," + yb + " " + (x + w - r) + "," + yb + "H" + (x + r) + "Q" + x + "," + yb + " " + x + "," + (yb - r) + "Z";
+    }
+    var yB = yTop + h;
+    return "M" + x + "," + yB + "V" + (yTop + r) + "Q" + x + "," + yTop + " " + (x + r) + "," + yTop + "H" + (x + w - r) + "Q" + (x + w) + "," + yTop + " " + (x + w) + "," + (yTop + r) + "V" + yB + "Z";
+  }
+  function niceStep(span, target) {
+    var raw = span / target, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var steps = [1, 2, 2.5, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * mag >= raw) return steps[i] * mag;
+    return 10 * mag;
+  }
+  function seriesValues(key) { return key === "income" ? DATA.income : key === "spend" ? DATA.spend : DATA.net; }
+
+  /* ---------- hero sparkline (with month labels, no end label) ---------- */
+  function drawHero(host) {
+    var W = host.clientWidth, H = host.clientHeight, v = DATA.balance.total;
+    var svg = newSvg(host, W, H), padX = 14, top = 8, bottom = H - 22;
+    var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+    var x = function (i) { return padX + i * (W - 2 * padX) / (v.length - 1); };
+    var y = function (val) { return bottom - (val - lo) / (hi - lo) * (bottom - top); };
+    var line = v.map(function (val, i) { return (i ? "L" : "M") + x(i) + "," + y(val); }).join(" ");
+    svgEl("path", { d: line + " L" + x(v.length - 1) + "," + bottom + " L" + x(0) + "," + bottom + " Z", "class": "hero-area" }, svg);
+    svgEl("path", { d: line, "class": "hero-line" }, svg);
+    svgEl("circle", { cx: x(v.length - 1), cy: y(v[v.length - 1]), r: 4, "class": "hero-dot" }, svg);
+    DATA.months.forEach(function (m, i) { text(svg, x(i), H - 4, m, "hero-axis-label", "middle"); });
+  }
+
+  /* ---------- stat sparklines (6 months, min..max domain, end dot) ---------- */
+  function drawSpark(host) {
+    var key = host.dataset.series, v = seriesValues(key);
+    var W = host.clientWidth, H = host.clientHeight, svg = newSvg(host, W, H);
+    var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), pad = (hi - lo) * 0.1 || 1;
+    lo -= pad; hi += pad;
+    var x = function (i) { return 4 + i * (W - 8) / (v.length - 1); };
+    var y = function (val) { return H - (val - lo) / (hi - lo) * H; };
+    var line = v.map(function (val, i) { return (i ? "L" : "M") + x(i).toFixed(1) + "," + y(val).toFixed(1); }).join(" ");
+    svgEl("path", { d: line + " L" + x(v.length - 1) + "," + H + " L" + x(0) + "," + H + " Z", "class": "spark-area-" + key }, svg);
+    svgEl("path", { d: line, "class": "spark-" + key }, svg);
+    svgEl("circle", { cx: x(v.length - 1), cy: y(v[v.length - 1]), r: 3, "class": "spark-dot-" + key }, svg);
+  }
+
+  /* ---------- savings-rate columns (zero baseline) ---------- */
+  function drawRate(host) {
+    var v = DATA.rate, W = host.clientWidth, H = host.clientHeight, svg = newSvg(host, W, H);
+    var max = Math.max(10, Math.ceil(Math.max.apply(null, v) / 10) * 10);
+    var gap = 6, bw = (W - gap * (v.length - 1)) / v.length;
+    v.forEach(function (r, i) {
+      var bx = i * (bw + gap);
+      if (r === null) return;
+      if (r <= 0) { svgEl("rect", { x: bx, y: H - 2, width: bw, height: 2, "class": r < 0 ? "rate-col-neg" : "rate-col" }, svg); return; }
+      var h = Math.max(2, r / max * H);
+      var p = svgEl("path", { d: barPath(bx, H - h, bw, h, 3), "class": i === CUR ? "rate-col-now" : "rate-col" }, svg);
+      svgEl("title", {}, p).textContent = DATA.months[i] + " 2026: " + pct(r);
+    });
+  }
+
+  /* ---------- expense-to-income ratio bar with six-month average marker ---------- */
+  function drawRatio(host) {
+    var W = host.clientWidth, H = host.clientHeight, svg = newSvg(host, W, H);
+    var cur = DATA.spend[CUR] / DATA.income[CUR] * 100;
+    var sumS = DATA.spend.reduce(function (a, b) { return a + b; }, 0), sumI = DATA.income.reduce(function (a, b) { return a + b; }, 0);
+    var avg = sumS / sumI * 100;
+    var barY = 36, barH = 8, sx = function (p) { return Math.min(100, p) / 100 * W; };
+    svgEl("rect", { x: 0, y: barY, width: W, height: barH, rx: 4, "class": "ratio-bg" }, svg);
+    svgEl("rect", { x: 0, y: barY, width: sx(cur), height: barH, rx: 4, "class": cur > 100 ? "ratio-fill ratio-fill--over" : "ratio-fill" }, svg);
+    var ax = sx(avg);
+    svgEl("line", { x1: ax, y1: barY - 6, x2: ax, y2: barY + barH + 6, "class": "ratio-mark" }, svg);
+    var lbl = "6-month avg " + pct(avg);
+    var anchor = ax > W * 0.6 ? "end" : ax < W * 0.4 ? "start" : "middle";
+    text(svg, ax + (anchor === "end" ? 3 : anchor === "start" ? -3 : 0), barY - 12, lbl, "ratio-label ratio-label-strong", anchor);
+    text(svg, 0, H - 4, "0 %", "ratio-label", "start");
+    text(svg, W, H - 4, "100 % of income", "ratio-label", "end");
+  }
+
+  /* ---------- monthly-average mini bars (zero baseline, month labels, avg line) ---------- */
+  function drawAvg(host) {
+    var key = host.dataset.series, v = seriesValues(key);
+    var W = host.clientWidth, H = host.clientHeight, svg = newSvg(host, W, H);
+    var avg = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
+    var gutter = 30, plotW = W - gutter, top = 6, base = H - 20;
+    var hi = Math.max.apply(null, v.concat([avg])) * 1.06, lo = Math.min(0, Math.min.apply(null, v));
+    var y = function (val) { return base - (val - 0) / (hi - lo) * (base - top); };
+    var slot = plotW / v.length, bw = Math.min(40, slot * 0.64);
+    v.forEach(function (val, i) {
+      var bx = i * slot + (slot - bw) / 2, now = i === CUR;
+      var cls = val < 0 ? "avg-bar-neg" : "avg-bar-" + key + (now ? "-now" : "");
+      var d = val >= 0 ? barPath(bx, y(val), bw, base - y(val), 3) : barPath(bx, base, bw, y(val) - base, 3, true);
+      var p = svgEl("path", { d: d, "class": cls }, svg);
+      svgEl("title", {}, p).textContent = DATA.months[i] + " 2026: " + eur(val);
+      text(svg, bx + bw / 2, H - 4, DATA.months[i], "avg-month" + (now ? " avg-month--now" : ""), "middle");
+    });
+    svgEl("line", { x1: 0, y1: base + 0.5, x2: plotW, y2: base + 0.5, "class": "chart-axis" }, svg);
+    var ay = y(avg);
+    svgEl("line", { x1: 0, y1: ay, x2: plotW + 2, y2: ay, "class": "avg-line" }, svg);
+    text(svg, W, ay + 4, "avg", "avg-line-label", "end");
+  }
+
+  /* ---------- money flow: Sankey, or a stacked bar below 520px ---------- */
+  function flowNodes() {
+    var nodes = GROUPED.groups.map(function (g) { return { name: g.name, amount: g.amount, color: g.color, includes: g.includes }; });
+    var saved = DATA.income[CUR] - GROUPED.total;
+    if (saved > 0) nodes.push({ name: "Saved", amount: round2(saved), color: "--bk-primary", saved: true });
+    return nodes;
+  }
+  function drawFlow(host) {
+    var W = host.clientWidth;
+    if (W < 520) return drawFlowCompact(host);
+    host.classList.remove("is-compact");
+    host.querySelectorAll(":scope > .bk-flowbar-wrap").forEach(function (n) { n.remove(); });
+    var H = host.clientHeight, svg = newSvg(host, W, H);
+    var nodes = flowNodes(), income = DATA.income[CUR];
+    var leftW = 84, nodeW = 16, labelW = 136, gap = 6, top = 4, bottom = H - 4;
+    var rx = W - labelW - nodeW, lx = leftW;
+    var k = (bottom - top - gap * (nodes.length - 1)) / income;
+    var defs = svgEl("defs", {}, svg);
+    // right nodes
+    var y = top;
+    nodes.forEach(function (n, i) { n.h = Math.max(2, n.amount * k); n.y = y; y += n.h + gap; });
+    // left bar centred against the right column
+    var leftH = income * k, ly = top + ((y - gap - top) - leftH) / 2, cum = ly;
+    svgEl("rect", { x: lx, y: ly, width: nodeW, height: leftH, rx: 4, "class": "flow-bar-income" }, svg);
+    nodes.forEach(function (n, i) {
+      var id = "flow-g" + i;
+      var g = svgEl("linearGradient", { id: id, x1: lx + nodeW, y1: 0, x2: rx, y2: 0, gradientUnits: "userSpaceOnUse" }, defs);
+      svgEl("stop", { offset: "0%", style: "stop-color:" + cssVar(n.color), "class": "flow-from" }, g);
+      svgEl("stop", { offset: "100%", style: "stop-color:" + cssVar(n.color), "class": "flow-to" }, g);
+      var h0 = n.amount * k, y0 = cum, y1 = cum + h0, mx = (lx + nodeW + rx) / 2;
+      var d = "M" + (lx + nodeW) + "," + y0 + " C" + mx + "," + y0 + " " + mx + "," + n.y + " " + rx + "," + n.y +
+              " L" + rx + "," + (n.y + n.h) + " C" + mx + "," + (n.y + n.h) + " " + mx + "," + y1 + " " + (lx + nodeW) + "," + y1 + " Z";
+      svgEl("path", { d: d, fill: "url(#" + id + ")" }, svg);
+      cum = y1;
+      svgEl("rect", { x: rx, y: n.y, width: nodeW, height: n.h, rx: Math.min(3, n.h / 2), style: "fill:" + cssVar(n.color) }, svg);
+    });
+    // right labels with collision handling (min 14px between single-line labels)
+    var labels = nodes.map(function (n) { return { n: n, h: n.saved ? 28 : 13, want: n.y + n.h / 2 }; });
+    var minTop = 6, maxBottom = H - 2, prev = null;
+    labels.forEach(function (l) { l.c = l.want; if (prev) l.c = Math.max(l.c, prev.c + prev.h / 2 + l.h / 2 + 1); prev = l; });
+    var last = labels[labels.length - 1];
+    if (last.c + last.h / 2 > maxBottom) {
+      last.c = maxBottom - last.h / 2;
+      for (var i = labels.length - 2; i >= 0; i--) labels[i].c = Math.min(labels[i].c, labels[i + 1].c - labels[i + 1].h / 2 - labels[i].h / 2 - 1);
+    }
+    if (labels[0].c - labels[0].h / 2 < minTop) labels[0].c = minTop + labels[0].h / 2;
+    var tx = rx + nodeW + 8;
+    labels.forEach(function (l) {
+      if (l.n.saved) {
+        text(svg, tx, l.c - 2, "Saved", "flow-label-saved");
+        text(svg, W, l.c - 2, eur(l.n.amount), "flow-label flow-label-amount", "end");
+        text(svg, W, l.c + 12, pct(l.n.amount / income * 100) + " of income", "flow-label", "end");
+      } else {
+        text(svg, tx, l.c + 4, l.n.name, "flow-label flow-label-name");
+        text(svg, W, l.c + 4, eur(l.n.amount), "flow-label flow-label-amount", "end");
+      }
+    });
+    var mid = ly + leftH / 2;
+    text(svg, lx - 8, mid - 2, "Income", "flow-label-left", "end");
+    text(svg, lx - 8, mid + 13, eur(income), "flow-label-left-amount", "end");
+  }
+  function drawFlowCompact(host) {
+    host.querySelectorAll(":scope > svg").forEach(function (s) { s.remove(); });
+    host.classList.add("is-compact");
+    var income = DATA.income[CUR], nodes = flowNodes(), spent = GROUPED.total, saved = income - spent;
+    var wrap = host.querySelector(":scope > .bk-flowbar-wrap") || document.createElement("div");
+    wrap.className = "bk-flowbar-wrap";
+    wrap.innerHTML =
+      '<div class="bk-flowbar-total"><span>Income</span><strong>' + eur(income) + '</strong></div>' +
+      '<div class="bk-flowbar" aria-hidden="true">' + nodes.map(function (n) {
+        return '<div class="bk-flowbar-seg" title="' + n.name + ' ' + eur(n.amount) + '" style="flex:' + n.amount + ' 0 0;background:' + cssVar(n.color) + '"></div>';
+      }).join("") + '</div>' +
+      '<div class="bk-flowbar-split">' +
+        '<div><span class="bk-flowbar-k">Spent</span><span class="bk-flowbar-v">' + eur(spent) + ' (' + pct(spent / income * 100) + ')</span></div>' +
+        '<div><span class="bk-flowbar-k">Saved</span><span class="bk-flowbar-v bk-flowbar-v--saved">' + eur(saved) + ' (' + pct(saved / income * 100) + ')</span></div>' +
+      '</div>' +
+      '<div class="bk-flowbar-note">Segment colours match the category list below.</div>';
+    if (!wrap.parentNode) host.appendChild(wrap);
+  }
+
+  /* ---------- donut + legend (same groups as the Sankey) ---------- */
+  function drawDonut(host) {
+    var svg = newSvg(host, 160, 160), r = 60, C = 2 * Math.PI * r, segGap = 2, off = 0;
+    svgEl("circle", { cx: 80, cy: 80, r: r, "class": "donut-bg", "stroke-width": 22 }, svg);
+    var g = svgEl("g", { transform: "rotate(-90 80 80)" }, svg);
+    GROUPED.groups.forEach(function (grp) {
+      var len = grp.share * C, vis = Math.max(1, len - segGap);
+      var c = svgEl("circle", { cx: 80, cy: 80, r: r, "class": "donut-seg", style: "stroke:" + cssVar(grp.color), "stroke-width": 22,
+        "stroke-dasharray": vis.toFixed(2) + " " + (C - vis).toFixed(2), "stroke-dashoffset": (-off).toFixed(2) }, g);
+      svgEl("title", {}, c).textContent = grp.name + " " + eur(grp.amount);
+      off += len;
+    });
+    text(svg, 80, 80, eur0(GROUPED.total), "donut-center-amount", "middle");
+    text(svg, 80, 96, "spent", "donut-center-label", "middle");
+  }
+  function buildLegend(host) {
+    var pctInt = GROUPED.groups.map(function (g) { return Math.round(g.share * 100); });
+    host.innerHTML = GROUPED.groups.map(function (g, i) {
+      var note = g.includes && g.includes.length
+        ? '<div class="bk-catleg-note">Includes ' + g.includes.map(function (c) { return c.name + " " + eur(c.amount); }).join(", ") + '</div>' : "";
+      return '<div class="bk-catleg-item"><div class="bk-catleg-row"><div class="bk-catleg-dot" style="background:' + cssVar(g.color) + '"></div>' +
+        '<div class="bk-catleg-name">' + g.name + '</div><div class="bk-catleg-amount">' + eur(g.amount) + '</div>' +
+        '<div class="bk-catleg-pct">' + pctInt[i] + ' %</div></div>' + note + '</div>';
+    }).join("");
+  }
+
+  /* ---------- balance history: non-zero y-min, end labels with collision handling ---------- */
+  function drawBalance(host) {
+    var W = host.clientWidth, H = host.clientHeight;
+    var series = [
+      { key: "total", name: "Total", v: DATA.balance.total, cls: "line-total", dot: "dot-total", r: 4 },
+      { key: "tagesgeld", name: "Tagesgeld", v: DATA.balance.tagesgeld, cls: "line-tages", dot: "dot-tages", r: 3 },
+      { key: "girokonto", name: "Girokonto", v: DATA.balance.girokonto, cls: "line-giro", dot: "dot-giro", r: 3 }
+    ];
+    var left = 40, labelW = 118, endLabels = (W - left - labelW) >= 240;
+    var legend = host.parentNode.querySelector('[data-legend="balance"]');
+    if (legend) legend.hidden = endLabels;
+    H = host.clientHeight;
+    var svg = newSvg(host, W, H), right = endLabels ? labelW : 12, top = 10, bottom = H - 24;
+    var all = [].concat.apply([], series.map(function (s) { return s.v; }));
+    var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all);
+    var step = niceStep(mx - mn, 4);
+    var lo = Math.max(0, Math.floor((mn - (mx - mn) * 0.05) / step) * step);
+    if (mn <= step) lo = Math.min(0, Math.floor(mn / step) * step);
+    var hi = Math.ceil(mx / step) * step;
+    var x0 = left + 12, x1 = W - right - (endLabels ? 0 : 8);
+    var x = function (i) { return x0 + i * (x1 - x0) / (DATA.months.length - 1); };
+    var y = function (val) { return bottom - (val - lo) / (hi - lo) * (bottom - top); };
+    for (var t = lo; t <= hi + 1e-6; t += step) {
+      svgEl("line", { x1: left, y1: y(t), x2: W - right + (endLabels ? -8 : 0), y2: y(t), "class": "chart-grid" }, svg);
+      text(svg, left - 4, y(t) + 4, compact(t), "chart-text", "end");
+    }
+    DATA.months.forEach(function (m, i) { text(svg, x(i), H - 6, m, "chart-text", "middle"); });
+    series.slice().reverse().forEach(function (s) {
+      svgEl("polyline", { points: s.v.map(function (val, i) { return x(i) + "," + y(val); }).join(" "), "class": s.cls }, svg);
+    });
+    series.forEach(function (s) { svgEl("circle", { cx: x(CUR), cy: y(s.v[CUR]), r: s.r, "class": s.dot }, svg); });
+    if (!endLabels) return;
+    var labs = series.map(function (s) { return { s: s, want: y(s.v[CUR]) }; }).sort(function (a, b) { return a.want - b.want; });
+    var MIN = 14;
+    labs.forEach(function (l, i) { l.c = i ? Math.max(l.want, labs[i - 1].c + MIN) : l.want; });
+    var over = labs[labs.length - 1].c - (bottom - 2);
+    if (over > 0) labs.forEach(function (l) { l.c -= over; });
+    // centre the nudge: spread each cluster around its original mean
+    var shift = (labs.reduce(function (a, l) { return a + l.want; }, 0) - labs.reduce(function (a, l) { return a + l.c; }, 0)) / labs.length;
+    if (labs[1].c - labs[0].c < 40) labs.forEach(function (l) { l.c += shift; });
+    labs.forEach(function (l, i) { if (i) l.c = Math.max(l.c, labs[i - 1].c + MIN); });
+    var lx = x(CUR) + 10;
+    labs.forEach(function (l) {
+      if (Math.abs(l.c - l.want) > 3) svgEl("line", { x1: x(CUR) + 4, y1: l.want, x2: lx - 2, y2: l.c, "class": "end-leader" }, svg);
+      text(svg, lx, l.c + 4, l.s.name + " " + eur0(l.s.v[CUR]), "chart-text-end");
+    });
+  }
+
+  /* ---------- income vs expenses: grouped columns + net line ---------- */
+  function drawIvE(host) {
+    var W = host.clientWidth, H = host.clientHeight, svg = newSvg(host, W, H);
+    var left = 34, right = 6, top = 10, bottom = H - 24;
+    var mx = Math.max.apply(null, DATA.income.concat(DATA.spend)), mnNet = Math.min(0, Math.min.apply(null, DATA.net));
+    var step = niceStep(mx - mnNet, 5), lo = Math.floor(mnNet / step) * step, hi = Math.ceil(mx / step) * step;
+    var y = function (val) { return bottom - (val - lo) / (hi - lo) * (bottom - top); };
+    for (var t = lo; t <= hi + 1e-6; t += step) {
+      svgEl("line", { x1: left, y1: y(t), x2: W - right, y2: y(t), "class": t === 0 ? "chart-axis" : "chart-grid" }, svg);
+      text(svg, left - 6, y(t) + 4, compact(t), "chart-text", "end");
+    }
+    var n = DATA.months.length, slot = (W - left - right) / n, bw = Math.max(8, Math.min(20, slot * 0.3)), g = 4;
+    var pts = [];
+    DATA.months.forEach(function (m, i) {
+      var cx = left + slot * i + slot / 2;
+      var grp = svgEl("g", { "class": "ive-group" }, svg);
+      svgEl("title", {}, grp).textContent = m + " 2026: income " + eur(DATA.income[i]) + ", expenses " + eur(DATA.spend[i]) + ", net " + (DATA.net[i] >= 0 ? "+" : "−") + eur(Math.abs(DATA.net[i]));
+      svgEl("rect", { x: cx - slot / 2 + 2, y: top, width: slot - 4, height: bottom - top, rx: 6, "class": "ive-hit" }, grp);
+      svgEl("path", { d: barPath(cx - g / 2 - bw, y(DATA.income[i]), bw, y(0) - y(DATA.income[i]), 3), "class": "bar-income" }, grp);
+      svgEl("path", { d: barPath(cx + g / 2, y(DATA.spend[i]), bw, y(0) - y(DATA.spend[i]), 3), "class": "bar-spend" }, grp);
+      text(svg, cx, H - 6, m, "chart-text", "middle");
+      pts.push([cx, y(DATA.net[i])]);
+    });
+    svgEl("polyline", { points: pts.map(function (p) { return p.join(","); }).join(" "), "class": "net-line" }, svg);
+    pts.forEach(function (p) { svgEl("circle", { cx: p[0], cy: p[1], r: 4, "class": "dot-net" }, svg); });
+  }
+
+  /* ---------- wiring ---------- */
+  var DRAW = { hero: drawHero, spark: drawSpark, rate: drawRate, ratio: drawRatio, avg: drawAvg, flow: drawFlow, donut: drawDonut, balance: drawBalance, ive: drawIvE };
+  var hosts = Array.prototype.slice.call(document.querySelectorAll("[data-chart]"));
+  function drawAll() { hosts.forEach(function (h) { DRAW[h.dataset.chart](h); }); }
+  document.querySelectorAll('[data-legend="categories"]').forEach(buildLegend);
+
+  var lastW = new WeakMap(), lastH = new WeakMap(), queued = false;
+  var ro = new ResizeObserver(function (entries) {
+    entries.forEach(function (e) {
+      var h = e.target, w = Math.round(e.contentRect.width), hh = Math.round(e.contentRect.height);
+      if (lastW.get(h) === w && lastH.get(h) === hh) return;
+      lastW.set(h, w); lastH.set(h, hh);
+      DRAW[h.dataset.chart](h);
+    });
+  });
+  hosts.forEach(function (h) { ro.observe(h); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+
+  /* ---------- theme toggle (sidebar switch; ?theme=light also works) ---------- */
+  var root = document.querySelector(".bk"), sw = document.querySelector("[data-theme-toggle]");
+  function setTheme(light) {
+    if (light) root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme");
+    if (sw) {
+      sw.setAttribute("aria-checked", String(!light));
+      sw.classList.toggle("bk-toggle-track--on", !light);
+    }
+  }
+  if (/[?&]theme=light/.test(location.search)) setTheme(true);
+  if (sw) sw.addEventListener("click", function () { setTheme(!root.hasAttribute("data-theme")); });
+})();
+</script>
 </body>
 </html>

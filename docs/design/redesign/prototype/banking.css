@@ -60,6 +60,8 @@ body { margin: 0; }
   --bk-income: #34D399;
   --bk-expense: #F87171;
   --bk-net: #9B85FD;
+  /* Spending as a quantity (not a change): neutral. Red is reserved for worse-state. */
+  --bk-spend: #8891A5;
 
   /* Category palette — 10 spending + other + income */
   --bk-cat-1: #06B6D4;   /* Groceries */
@@ -208,6 +210,7 @@ body { margin: 0; }
   --bk-income: #047857;
   --bk-expense: #DC2626;
   --bk-net: #6344E0;
+  --bk-spend: #78808E;
 
   --bk-cat-1: #0891B2;
   --bk-cat-2: #DC2626;
@@ -375,7 +378,7 @@ body { margin: 0; }
 /* ----------------------------------------------------------------
    7. GRID
    ---------------------------------------------------------------- */
-.bk-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--bk-grid-gap); margin-bottom: var(--bk-grid-gap); align-items: start; }
+.bk-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--bk-grid-gap); margin-bottom: var(--bk-grid-gap); align-items: stretch; }
 .bk-span-3  { grid-column: span 3; }
 .bk-span-4  { grid-column: span 4; }
 .bk-span-5  { grid-column: span 5; }
@@ -393,67 +396,103 @@ body { margin: 0; }
 .bk-card-title { font: 600 14px/1.3 var(--bk-font-display); letter-spacing: -0.01em; }
 .bk-card-meta { font-size: 12px; color: var(--bk-text-muted); margin-left: auto; }
 .bk-card-sub { font-size: 12px; color: var(--bk-text-muted); margin-bottom: var(--bk-sp-3); }
+/* Chart card: the chart area takes whatever height the row gives it, so cards in a row end together */
+.bk-card--fill { display: flex; flex-direction: column; }
+.bk-chart-fill { position: relative; flex: 1 1 auto; min-height: 220px; width: 100%; }
+.bk-chart-fill > svg { position: absolute; inset: 0; display: block; }
 
 /* ----------------------------------------------------------------
    9. HERO TILE
    ---------------------------------------------------------------- */
-.bk-hero { background: var(--bk-hero); border-color: transparent; display: flex; align-items: stretch; gap: var(--bk-sp-4); padding: var(--bk-sp-6); border-radius: var(--bk-r-lg); }
-.bk-hero-left { flex: 0 0 40%; display: flex; flex-direction: column; justify-content: center; gap: var(--bk-sp-2); }
-.bk-hero-right { flex: 1; display: flex; align-items: flex-end; min-width: 0; }
-.bk-hero-right svg { width: 100%; height: auto; display: block; }
+.bk-hero { background: var(--bk-hero); border-color: transparent; padding: var(--bk-sp-6); border-radius: var(--bk-r-lg); container-type: inline-size; }
+.bk-hero-inner { display: flex; align-items: stretch; gap: var(--bk-sp-6); height: 100%; }
+.bk-hero-left { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; gap: var(--bk-sp-2); }
+.bk-hero-right { position: relative; flex: 1 1 auto; min-width: 200px; min-height: 112px; }
+.bk-hero-right > svg { position: absolute; inset: 0; display: block; }
 .bk-hero-label { font: 500 13px var(--bk-font-body); color: var(--bk-hero-fg); }
-.bk-hero-value { font: 700 56px/1.05 var(--bk-font-display); color: var(--bk-hero-fg); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.bk-hero-cents { font-size: 32px; font-weight: 500; color: var(--bk-hero-muted); }
+.bk-hero-value { font: 700 56px/1.05 var(--bk-font-display); color: var(--bk-hero-fg); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bk-hero-cents { font-size: 0.5714em; font-weight: 500; color: var(--bk-hero-muted); }
+.bk-hero-change { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font: 500 13px/1.4 var(--bk-font-body); color: var(--bk-hero-fg); font-variant-numeric: tabular-nums; }
+.bk-hero-change svg { flex-shrink: 0; }
+.bk-hero-change-pct { font-weight: 400; }
+.bk-hero-vs { font-weight: 400; color: var(--bk-hero-muted); }
+.bk-hero-sub { font: 400 12px/1.4 var(--bk-font-body); color: var(--bk-hero-muted); font-variant-numeric: tabular-nums; }
 .bk .hero-area { fill: rgba(255,255,255,0.12); }
 .bk .hero-line { fill: none; stroke: rgba(255,255,255,0.5); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .bk .hero-dot  { fill: #fff; }
-.bk .hero-end-label { font-family: var(--bk-font-body); font-size: 13px; fill: rgba(255,255,255,0.8); font-weight: 600; text-anchor: end; }
+.bk .hero-axis-label { font-family: var(--bk-font-body); font-size: 11px; fill: var(--bk-hero-muted); }
+@container (max-width: 560px) {
+  .bk-hero-inner { flex-direction: column; gap: var(--bk-sp-4); }
+  .bk-hero-right { min-width: 0; min-height: 96px; }
+}
+@container (max-width: 400px) {
+  .bk-hero-value { font-size: 36px; }
+}
 
 /* ----------------------------------------------------------------
    10. ACCOUNTS CARD
    ---------------------------------------------------------------- */
-.bk-accounts { display: flex; flex-direction: column; gap: var(--bk-sp-4); }
+.bk-accounts { display: flex; flex-direction: column; gap: var(--bk-sp-4); container-type: inline-size; }
+.bk-accounts-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--bk-sp-4); }
+@container (min-width: 480px) { .bk-accounts-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .bk-account-row { display: flex; align-items: center; gap: var(--bk-sp-3); }
 .bk-account-icon { width: 36px; height: 36px; border-radius: var(--bk-r-sm); background: var(--bk-panel-alt); display: flex; align-items: center; justify-content: center; color: var(--bk-text-secondary); flex-shrink: 0; }
 .bk-account-name { font: 500 13px var(--bk-font-body); color: var(--bk-text-secondary); }
-.bk-account-bal { font: 600 18px/1.2 var(--bk-font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.bk-account-bal { font: 600 18px/1.2 var(--bk-font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
 .bk-account-cents { font-size: 14px; font-weight: 400; color: var(--bk-text-secondary); }
 
 /* ----------------------------------------------------------------
    11. STAT TILES
    ---------------------------------------------------------------- */
-.bk-stats-row { display: flex; gap: var(--bk-grid-gap); margin-bottom: var(--bk-grid-gap); }
-.bk-stats-row > .bk-card { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* Grid, not flex: 5 across on desktop, 3+2 on tablet, 2 across on phone (see section 45). */
+.bk-stats-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--bk-grid-gap); margin-bottom: var(--bk-grid-gap); }
+.bk-stat { display: flex; flex-direction: column; min-width: 0; container-type: inline-size; }
 .bk-stat-label { font: 500 12px var(--bk-font-body); color: var(--bk-text-secondary); margin-bottom: var(--bk-sp-1); }
-.bk-stat-value { font: 600 28px/1.15 var(--bk-font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-bottom: var(--bk-sp-1); }
+.bk-stat-value { font: 600 28px/1.15 var(--bk-font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-bottom: var(--bk-sp-1); white-space: nowrap; }
 .bk-stat-value--income  { color: var(--bk-positive); }
 .bk-stat-value--net     { color: var(--bk-primary); }
-.bk-stat-change { display: inline-flex; align-items: center; gap: 3px; font: 500 11px var(--bk-font-body); color: var(--bk-text-muted); font-variant-numeric: tabular-nums; }
+/* Figures step down one scale size in narrow tiles instead of overflowing. */
+@container (max-width: 176px) { .bk-stat-value { font-size: 24px; } }
+.bk-stat-change { display: flex; align-items: center; gap: 3px; min-height: 16px; margin-bottom: var(--bk-sp-3); font: 500 11px/1.4 var(--bk-font-body); color: var(--bk-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bk-stat-change--good { color: var(--bk-positive); }
 .bk-stat-change--bad  { color: var(--bk-negative); }
-.bk-stat-visual { flex: 1; display: flex; align-items: flex-end; justify-content: center; min-height: 48px; margin-top: var(--bk-sp-2); }
-.bk-stat-visual svg { display: block; width: 100%; height: 100%; }
-.bk-stat-visual--ring { align-items: center; }
-.bk-stat-visual--ring svg { width: 64px; height: 64px; }
+.bk-stat-vs { font-weight: 400; color: var(--bk-text-muted); margin-left: 2px; }
+/* One graphic slot per tile: 64px tall, full tile width, pinned to the tile bottom. */
+.bk-stat-visual { position: relative; height: 64px; width: 100%; margin-top: auto; }
+.bk-stat-visual > svg { position: absolute; inset: 0; display: block; }
 
 /* Sparklines */
 .bk .spark-income  { stroke: var(--bk-income); fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
-.bk .spark-expense { stroke: var(--bk-expense); fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.bk .spark-spend   { stroke: var(--bk-spend); fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .bk .spark-net     { stroke: var(--bk-net); fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .bk .spark-area-income  { fill: var(--bk-income); opacity: 0.12; }
-.bk .spark-area-expense { fill: var(--bk-expense); opacity: 0.12; }
+.bk .spark-area-spend   { fill: var(--bk-spend); opacity: 0.12; }
 .bk .spark-area-net     { fill: var(--bk-net); opacity: 0.12; }
+.bk .spark-dot-income { fill: var(--bk-income); }
+.bk .spark-dot-spend  { fill: var(--bk-spend); }
+.bk .spark-dot-net    { fill: var(--bk-net); }
 
-/* Ring */
+/* Savings-rate columns (6 months, zero baseline) */
+.bk .rate-col     { fill: var(--bk-net); opacity: 0.6; }
+.bk .rate-col-now { fill: var(--bk-net); }
+.bk .rate-col-neg { fill: var(--bk-negative); }
+
+/* DEPRECATED: savings ring. Kept only because foundations.html still shows it;
+   the dashboard uses savings-rate columns (DESIGN-SYSTEM §7.5). Remove with foundations update. */
+.bk-stat-visual--ring { display: flex; align-items: center; justify-content: center; }
+.bk-stat-visual--ring svg { width: 64px; height: 64px; }
 .bk .ring-bg  { stroke: var(--bk-panel-alt); fill: none; }
 .bk .ring-fg  { stroke: var(--bk-primary-fill); fill: none; stroke-linecap: round; }
 .bk .ring-val { font-family: var(--bk-font-display); font-size: 14px; font-weight: 700; fill: var(--bk-text); text-anchor: middle; }
-.bk .ring-unit { font-family: var(--bk-font-body); font-size: 9px; fill: var(--bk-text-muted); text-anchor: middle; }
+.bk .ring-unit { font-family: var(--bk-font-body); font-size: 11px; fill: var(--bk-text-muted); text-anchor: middle; }
 
-/* Ratio bar */
-.bk .ratio-bg   { fill: var(--bk-panel-alt); rx: 4; }
-.bk .ratio-fill { fill: var(--bk-expense); rx: 4; }
+/* Expense-to-income ratio bar */
+.bk .ratio-bg   { fill: var(--bk-panel-alt); }
+.bk .ratio-fill { fill: var(--bk-spend); }
+.bk .ratio-fill--over { fill: var(--bk-negative); }
 .bk .ratio-mark { stroke: var(--bk-text); stroke-width: 2; }
+.bk .ratio-label { font-family: var(--bk-font-body); font-size: 11px; fill: var(--bk-chart-ink-secondary); font-variant-numeric: tabular-nums; }
+.bk .ratio-label-strong { fill: var(--bk-chart-ink); font-weight: 500; }
 
 /* ----------------------------------------------------------------
    12. SECTION HEADING
@@ -466,19 +505,24 @@ body { margin: 0; }
 /* ----------------------------------------------------------------
    13. AVERAGES
    ---------------------------------------------------------------- */
+.bk-avg { display: flex; flex-direction: column; }
 .bk-avg-label { font: 500 12px var(--bk-font-body); color: var(--bk-text-muted); margin-bottom: var(--bk-sp-1); }
-.bk-avg-value { font: 600 28px/1.15 var(--bk-font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-bottom: var(--bk-sp-3); }
+.bk-avg-value { font: 600 28px/1.15 var(--bk-font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-bottom: var(--bk-sp-3); white-space: nowrap; }
 .bk-avg-value--income { color: var(--bk-positive); }
 .bk-avg-value--net    { color: var(--bk-primary); }
-.bk-avg-chart svg { display: block; width: 100%; height: auto; }
+.bk-avg-chart { position: relative; height: 84px; width: 100%; margin-top: auto; }
+.bk-avg-chart > svg { position: absolute; inset: 0; display: block; }
 .bk .avg-bar-income     { fill: var(--bk-income); opacity: 0.60; }
-.bk .avg-bar-expense    { fill: var(--bk-expense); opacity: 0.60; }
+.bk .avg-bar-spend      { fill: var(--bk-spend); opacity: 0.60; }
 .bk .avg-bar-net        { fill: var(--bk-net); opacity: 0.60; }
 .bk .avg-bar-income-now { fill: var(--bk-income); }
-.bk .avg-bar-expense-now{ fill: var(--bk-expense); }
+.bk .avg-bar-spend-now  { fill: var(--bk-spend); }
 .bk .avg-bar-net-now    { fill: var(--bk-net); }
-.bk .avg-line { stroke: var(--bk-text-secondary); stroke-width: 1; stroke-dasharray: 4 3; }
-.bk .avg-line-label { font-family: var(--bk-font-body); font-size: 9px; fill: var(--bk-text-secondary); font-weight: 500; }
+.bk .avg-bar-neg        { fill: var(--bk-negative); }
+.bk .avg-line { stroke: var(--bk-text); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.bk .avg-line-label { font-family: var(--bk-font-body); font-size: 11px; fill: var(--bk-text); font-weight: 500; }
+.bk .avg-month { font-family: var(--bk-font-body); font-size: 11px; fill: var(--bk-chart-ink-secondary); }
+.bk .avg-month--now { fill: var(--bk-text); font-weight: 500; }
 
 /* ----------------------------------------------------------------
    14. CHARTS — shared
@@ -494,6 +538,8 @@ body { margin: 0; }
 .bk-legend { display: flex; flex-wrap: wrap; gap: var(--bk-sp-2) var(--bk-sp-4); font-size: 11px; color: var(--bk-text-secondary); margin-bottom: var(--bk-sp-3); }
 .bk-legend-item { display: flex; align-items: center; gap: 5px; }
 .bk-legend-swatch { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.bk-legend-value { color: var(--bk-text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.bk-legend[hidden] { display: none; }
 
 /* ----------------------------------------------------------------
    15. BALANCE HISTORY
@@ -505,12 +551,16 @@ body { margin: 0; }
 .bk .dot-giro   { fill: var(--bk-account-1); }
 .bk .dot-tages  { fill: var(--bk-account-2); }
 .bk .stop-total { stop-color: var(--bk-account-total); }
+.bk .end-leader { stroke: var(--bk-chart-axis); stroke-width: 1; }
 
 /* ----------------------------------------------------------------
    16. INCOME VS EXPENSES
    ---------------------------------------------------------------- */
 .bk .bar-income { fill: var(--bk-income); }
-.bk .bar-expense { fill: var(--bk-expense); }
+.bk .bar-spend { fill: var(--bk-spend); }
+.bk .ive-group { cursor: pointer; }
+.bk .ive-hit { fill: transparent; }
+.bk .ive-group:hover .ive-hit { fill: var(--bk-panel-alt); }
 .bk .dot-net    { fill: var(--bk-net); }
 .bk .net-line   { stroke: var(--bk-net); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
 
@@ -546,6 +596,20 @@ body { margin: 0; }
 .bk .flow-label-left       { font-family: var(--bk-font-display); font-weight: 600; font-size: 13px; fill: var(--bk-text); }
 .bk .flow-label-left-amount{ font-family: var(--bk-font-body); font-size: 11px; fill: var(--bk-text-secondary); font-variant-numeric: tabular-nums; }
 .bk .flow-label-saved { font-family: var(--bk-font-display); font-weight: 600; font-size: 12px; fill: var(--bk-primary); }
+.bk-chart-fill.bk-flow { min-height: 300px; }
+/* Phone: the Sankey becomes one stacked bar (income split into categories + saved). */
+.bk-chart-fill.bk-flow.is-compact { min-height: 0; flex: 0 0 auto; }
+.bk-flowbar-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--bk-text-secondary); margin-bottom: var(--bk-sp-2); }
+.bk-flowbar-total strong { font: 600 14px var(--bk-font-display); color: var(--bk-text); font-variant-numeric: tabular-nums; }
+.bk-flowbar { display: flex; gap: 2px; height: 16px; border-radius: 4px; overflow: hidden; }
+.bk-flowbar-seg { height: 100%; min-width: 2px; }
+.bk-flowbar-split { display: flex; justify-content: space-between; gap: var(--bk-sp-3); margin-top: var(--bk-sp-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.bk-flowbar-split > div { display: flex; flex-direction: column; gap: 2px; }
+.bk-flowbar-split > div:last-child { text-align: right; }
+.bk-flowbar-k { color: var(--bk-text-secondary); }
+.bk-flowbar-v { font-weight: 500; color: var(--bk-text); }
+.bk-flowbar-v--saved { color: var(--bk-primary); }
+.bk-flowbar-note { margin-top: var(--bk-sp-2); font-size: 11px; color: var(--bk-text-muted); }
 
 /* ----------------------------------------------------------------
    18. DONUT
@@ -560,14 +624,25 @@ body { margin: 0; }
 .bk .donut-entertain  { stroke: var(--bk-cat-7); }
 .bk .donut-health     { stroke: var(--bk-cat-8); }
 .bk .donut-other      { stroke: var(--bk-cat-other); }
+.bk .donut-seg { fill: none; }
 .bk .donut-center-amount { font-family: var(--bk-font-display); font-size: 20px; font-weight: 700; fill: var(--bk-text); text-anchor: middle; }
 .bk .donut-center-label  { font-family: var(--bk-font-body); font-size: 11px; fill: var(--bk-text-muted); text-anchor: middle; }
 
 /* ----------------------------------------------------------------
    19. CATEGORY LEGEND
    ---------------------------------------------------------------- */
-.bk-catlegend { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.bk-cat { container-type: inline-size; }
+.bk-cat-body { display: flex; flex-direction: column; align-items: stretch; gap: var(--bk-sp-4); }
+.bk-donut { display: flex; justify-content: center; }
+.bk-donut svg { width: 160px; height: 160px; }
+@container (min-width: 520px) {
+  .bk-cat-body { flex-direction: row; align-items: center; gap: var(--bk-sp-6); }
+  .bk-cat-body .bk-catlegend { flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--bk-sp-6); }
+}
+.bk-catlegend { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 12px; align-content: start; }
+.bk-catleg-item { min-width: 0; }
 .bk-catleg-row { display: flex; align-items: center; gap: var(--bk-sp-2); }
+.bk-catleg-note { font-size: 11px; line-height: 1.4; color: var(--bk-text-muted); padding-left: 16px; margin-top: 2px; }
 .bk-catleg-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
 .bk-catleg-dot--groceries  { background: var(--bk-cat-1); }
 .bk-catleg-dot--rent       { background: var(--bk-cat-2); }
@@ -581,8 +656,8 @@ body { margin: 0; }
 .bk-catleg-dot--subs       { background: var(--bk-cat-10); }
 .bk-catleg-dot--other      { background: var(--bk-cat-other); }
 .bk-catleg-dot--income     { background: var(--bk-cat-income); }
-.bk-catleg-name { flex: 1; font-weight: 500; color: var(--bk-text); }
-.bk-catleg-amount { font-variant-numeric: tabular-nums; color: var(--bk-text-secondary); text-align: right; }
+.bk-catleg-name { flex: 1; min-width: 0; font-weight: 500; color: var(--bk-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-catleg-amount { font-variant-numeric: tabular-nums; color: var(--bk-text-secondary); text-align: right; white-space: nowrap; }
 .bk-catleg-pct { font-variant-numeric: tabular-nums; color: var(--bk-text-muted); text-align: right; min-width: 36px; }
 
 /* ----------------------------------------------------------------
@@ -815,10 +890,44 @@ body { margin: 0; }
 
 /* ----------------------------------------------------------------
    44. MOBILE BOTTOM TAB BAR
+   In flow as the last child of .bk-shell, sticky to the viewport bottom:
+   it stays reachable while scrolling and, being in flow, never covers
+   the end of the page.
    ---------------------------------------------------------------- */
-.bk-bottombar { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--bk-panel); border-top: 1px solid var(--bk-border); padding: var(--bk-sp-2) 0 max(var(--bk-sp-2), env(safe-area-inset-bottom)); z-index: 40; }
+.bk-bottombar { display: none; position: sticky; bottom: 0; flex: 0 0 100%; align-self: flex-end; background: var(--bk-panel); border-top: 1px solid var(--bk-border); padding: var(--bk-sp-1) 0 max(var(--bk-sp-1), env(safe-area-inset-bottom)); z-index: 40; }
 .bk-bottombar-items { display: flex; justify-content: space-around; }
-.bk-bottombar-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--bk-sp-1); min-width: 56px; min-height: 44px; justify-content: center; font-size: 10px; color: var(--bk-text-muted); }
+.bk-bottombar-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--bk-sp-1); min-width: 56px; min-height: 48px; justify-content: center; font: 500 11px/1.2 var(--bk-font-body); color: var(--bk-text-muted); }
 .bk-bottombar-item[aria-current="page"] { color: var(--bk-primary); }
 .bk-bottombar-item svg { width: 20px; height: 20px; }
-@media (max-width: 640px) { .bk-sidebar { display: none; } .bk-bottombar { display: block; } .bk-main { padding-bottom: 72px; } }
+
+/* ----------------------------------------------------------------
+   45. RESPONSIVE
+   Desktop  >= 1280px : 12-col grid as authored.
+   Tablet   641-1279px: stat row 3+2, hero/accounts/money flow/category
+                        full width (.bk-md-span-12), averages 3 across.
+   Phone    <= 640px  : one column, bottom tab bar, stat tiles 2 across.
+   ---------------------------------------------------------------- */
+@media (max-width: 1279px) {
+  .bk-md-span-12 { grid-column: span 12; }
+  .bk-stats-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .bk-stats-row > .bk-stat:nth-child(-n+3) { grid-column: span 2; }
+  .bk-stats-row > .bk-stat:nth-child(n+4) { grid-column: span 3; }
+}
+@media (max-width: 640px) {
+  .bk { --bk-grid-gap: 12px; }
+  .bk-sidebar { display: none; }
+  .bk-bottombar { display: block; }
+  .bk-main { padding: var(--bk-sp-4) var(--bk-sp-4) var(--bk-sp-4); }
+  .bk-header { gap: var(--bk-sp-3); margin-bottom: var(--bk-sp-4); }
+  .bk-page-title { flex: 1 0 100%; }
+  .bk-period { margin-left: auto; }
+  .bk-period-label { min-width: 112px; }
+  .bk-grid > [class*="bk-span-"] { grid-column: span 12; }
+  .bk-card { padding: var(--bk-sp-4); }
+  .bk-hero { padding: var(--bk-sp-5); }
+  .bk-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bk-stats-row > .bk-stat:nth-child(n) { grid-column: span 1; }
+  .bk-stats-row > .bk-stat:nth-child(5) { grid-column: span 2; }
+  .bk-chart-fill { min-height: 200px; }
+  .bk-footer { padding-bottom: 0; }
+}

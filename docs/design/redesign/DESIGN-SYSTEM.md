@@ -1,6 +1,6 @@
 # BanKing Design System — Vivid
 
-Version 2.0 — November 2026
+Version 2.1 — November 2026
 
 Direction B, refined. Dark-first. Confident colour tied to meaning.
 
@@ -10,7 +10,7 @@ Direction B, refined. Dark-first. Confident colour tied to meaning.
 
 1. **Numbers first.** The person opens this to read money. Every layout starts there.
 2. **Colour has jobs.** One brand violet for the hero and primary actions. Semantic green for income, coral for negative changes. Category colours for identity. Neutral surfaces everywhere else.
-3. **Data graphics inside the tile.** A stat value paired with a sparkline, ring, or bar tells more than a number alone. The graphic sits inside the tile, not in a separate chart panel.
+3. **Data graphics inside the tile.** A stat value paired with a sparkline, small columns, or a bar tells more than a number alone. The graphic sits inside the tile, not in a separate chart panel.
 4. **Both themes are designed, not derived.** Dark is the default and the daily theme. Light is an equal product, not an afterthought.
 5. **States are part of the system.** Empty, loading, error each have one pattern, applied everywhere.
 6. **No decoration.** Hierarchy comes from size, weight, colour, and position. Never from effects.
@@ -97,8 +97,11 @@ These patterns are forbidden in every screen. A PR reviewer holds this list agai
 | Token | Dark | Light | Use |
 |---|---|---|---|
 | `--bk-income` | `#34D399` | `#047857` | Income bars, sparklines |
-| `--bk-expense` | `#F87171` | `#DC2626` | Expense bars, sparklines |
+| `--bk-expense` | `#F87171` | `#DC2626` | Legacy alias of `--bk-negative`. Not used for spending marks (see below) |
+| `--bk-spend` | `#8891A5` | `#78808E` | Spending as a quantity: expense sparkline, spending average bars, expense columns, expense-to-income fill |
 | `--bk-net` | `#9B85FD` | `#6344E0` | Net cash flow, saved |
+
+**Red means worse, nothing else.** Spending is not bad in itself, so spending marks use the neutral `--bk-spend` (same values as chart ink). `--bk-negative` appears only on a change for the worse (a "bad" change indicator) or a worse state (spending above income, a negative month in net bars, a negative savings rate). Category colours (Rent is red) are identity, not judgement, and are unaffected.
 
 ### 3.8 Category palette
 
@@ -242,9 +245,26 @@ In tables, omit `.bk-frac` and render cents at full size.
 
 ### 5.3 Number formatting rules
 
-- **Percentages**: de-DE with space before `%`: `25,7 %`, `+3.494,0 %`.
+- **Percentages**: de-DE with space before `%`: `25,7 %`, `+3,0 %`. Changes follow §5.4.
 - **Date format**: `28 Nov 2026` everywhere (day month-name year). No US month-first format.
-- **Delta text**: show comparison context ("vs last month") once per stat band, not on each cell.
+- **Delta text**: every change indicator ends with a short comparison context in muted text, "vs Oct". (A band-level caption gets separated from the tiles when the row reflows to 3+2 or 2 columns, so the context stays on each tile.)
+
+### 5.4 Change indicators (period deltas)
+
+One rule for every "vs previous period" figure (stat tiles, hero):
+
+| Figure | Shown as | Example |
+|---|---|---|
+| Amount, normal case | Signed % change, 1 decimal | `+3,0 % vs Oct` |
+| Amount, previous value under 100 € (absolute), or the sign flipped, or the % beyond ±999 % | Signed absolute change in €, no cents | `+1.036 € vs Oct` |
+| Rate (savings rate, expense-to-income) | Signed percentage points, 1 decimal, `pp` | `+24,2 pp vs Oct` |
+| No previous data (first month, new account) | No indicator; the 16px line stays reserved so tiles keep one rhythm | – |
+| Change under 0,05 (absolute) | `±0,0 %` in muted text, no arrow | `±0,0 % vs Oct` |
+
+- Colour follows meaning, not the sign: income, net, savings rate up = good (`--bk-positive`); expenses, expense-to-income up = bad (`--bk-negative`). Down reverses this.
+- An arrow (up/down chevron) and the sign always accompany the colour.
+- The previous period has the same length as the selected period (Nov compares with Oct).
+- The hero states its comparison point as a date: `+1.096,84 € (+4,7 %) vs 31 Oct 2026`.
 
 ---
 
@@ -291,10 +311,11 @@ Key uses:
 - Hover: background `--bk-sidebar-hover-bg`, text `--bk-text`.
 - Footer: sync status (green dot + text), "Sync now" button (bordered), divider, demo toggle, theme toggle. Each toggle row: label + switch.
 
-**Mobile bottom tab bar** (shown below 640px):
+**Mobile bottom tab bar** (shown at 640px and below; replaces the sidebar):
 - 5 tabs: Dashboard, Insights, Transactions, Sandbox, More.
-- Each tab: icon 20px + label 10px. Active uses `--bk-primary`. Min touch target 44px.
-- Background: `--bk-panel`, border-top 1px `--bk-border`.
+- Each tab: icon 20px + label DM Sans 500 11px (never smaller). Active uses `--bk-primary`. Touch target min 48px tall, 56px wide.
+- Background: `--bk-panel`, border-top 1px `--bk-border`, bottom padding includes `env(safe-area-inset-bottom)`.
+- Placement: in flow as the last child of the app shell with `position: sticky; bottom: 0`. It stays reachable while scrolling, and because it takes its own space at the end of the page it never covers the last content (no fixed bar with guessed padding).
 
 ### 7.2 Page header
 
@@ -307,28 +328,48 @@ Key uses:
 - Background: `--bk-panel`. Border: 1px `--bk-border`. Radius: 12px (`--bk-r-md`). Padding: 20px.
 - Light theme adds sm shadow.
 - Card head: flex row with title (Sora 600 14px) and optional right-aligned meta (12px muted).
+- **Row alignment:** cards in one grid row always end at the same height (`align-items: stretch`). A chart card (`.bk-card--fill`) is a flex column whose chart area (`.bk-chart-fill`, min 220px, 200px on phone) takes the remaining height, and the chart is drawn at that measured size. No card in a row has dead space below its content.
 - No hover-scale. No backdrop-blur. No gradient overlay.
 
 ### 7.4 Hero tile
 
 - One per page. Background: `--bk-hero`. Radius: 16px (`--bk-r-lg`).
-- Left 40%: label (DM Sans 500 13px white), value (Sora 700 56px white), cents de-emphasised.
-- Right 60%: inline SVG sparkline showing 6-month trend.
+- Left (content width): label (DM Sans 500 13px white), value (Sora 700 56px white, cents at 0.57em in `--bk-hero-muted`), then two lines of context:
+  - Change vs the previous month end, amount and % (rule §5.4), with the comparison date: `+1.096,84 € (+4,7 %) vs 31 Oct 2026` (DM Sans 500 13px white; "vs …" in hero-muted).
+  - Change over the sparkline span: `+4.718,56 € since 30 Jun 2026` (12px hero-muted).
+- Right (remaining width, min 200px): month-end balance sparkline, 6 months, with month labels below (11px hero-muted) and an end dot. **No end-value label**: the figure on the left already states it.
+- Below 560px hero width the sparkline moves under the figures (96px tall); below 400px the value steps down to the display size (36px).
 - Border: none (transparent border-color to maintain box model).
 
 ### 7.5 Stat tile
 
-- Inside a flex row of 5 equal cards.
+- Inside `.bk-stats-row`, a CSS grid: 5 equal columns on desktop, 3+2 on tablet (6-column grid, tiles 1-3 span 2, tiles 4-5 span 3), 2 columns on phone (tile 5 spans both).
 - Label: DM Sans 500 12px `--bk-text-secondary`.
-- Value: Sora 600 28px, tabular-nums. Income in `--bk-positive`, net/saved in `--bk-primary`. Expenses in `--bk-text`.
-- Change: 11px, arrow icon + signed percentage. `--bk-stat-change--good` (green) or `--bk-stat-change--bad` (red).
-- Visual: bottom area, min 48px height. Contains sparkline, ring, or ratio bar.
+- Value: Sora 600 28px, tabular-nums, `white-space: nowrap`. Income in `--bk-positive`, net/saved in `--bk-primary`. Expenses in `--bk-text` with `−` (U+2212). Each tile is a size container; below 176px of content width the value steps down to 24px (next size in the closed scale), so figures never overflow or clip.
+- Change: 11px, arrow + signed value + muted "vs Oct", following §5.4.
+- **Graphic slot:** exactly 64px tall, full tile width, pinned to the tile bottom; same slot in all five tiles so the row reads as one rhythm. Graphics never repeat the tile's figure.
+
+| Tile | Graphic in the slot |
+|---|---|
+| Income | 6-month sparkline, `--bk-income` |
+| Expenses | 6-month sparkline, `--bk-spend` (neutral) |
+| Net cash flow | 6-month sparkline, `--bk-net` |
+| Savings rate | 6 monthly columns, zero baseline, `--bk-net` (previous months 60 %, current 100 %). No ring, no centre number |
+| Expense-to-income | Ratio bar (bottom-aligned in the slot) + six-month average marker and label, axis labels "0 %" / "100 % of income" |
 
 ### 7.6 Section heading
 
 Plain text only. Never a rule, never a badge.
 - Title: Sora 600 14px.
-- Meta: DM Sans 400 12px `--bk-text-muted`, beside the title.
+- Meta: DM Sans 400 12px `--bk-text-muted`, beside the title. States the span in words ("Jun to Nov 2026"), not a count.
+
+### 7.6a Monthly average card
+
+- Label (12px muted), value (stat size, cents de-emphasised), then a mini column chart 84px tall at full card width.
+- Columns: one per month, zero baseline drawn as a 1px axis line, scale 0 to the larger of max value and average (+6 % headroom). Near-equal heights are an honest result when months are similar; never crop the baseline to exaggerate.
+- Month labels under every column ("Jun" … "Nov", 11px chart ink; current month in `--bk-text` 500).
+- Average: dashed 1.5px line in `--bk-text` across the columns, labelled "avg" in DM Sans 500 11px in a 30px right gutter reserved for it (never clipped, never over a column).
+- Colours: income `--bk-income`, spending `--bk-spend`, net `--bk-net`; previous months 60 %, current month 100 %. A negative net month drops below the baseline in `--bk-negative`.
 
 ### 7.7 Buttons
 
@@ -506,16 +547,22 @@ Rule: a page never shows a stack of panel-level empties. When no panels have dat
 
 **Balance history** (line chart):
 - 3 lines: total (violet 2.5px), account-1 (green 1.5px), account-2 (sky 1.5px).
-- Area fill under total: brand gradient at 18% opacity fading to 0.
-- End dots on each line. Direct end labels (name + value) replace a legend.
+- **Y-axis domain:** step = nice step for (max − min) / 4 (1, 2, 2,5 or 5 × 10ⁿ). Min = largest step multiple at or below (min − 5 % of range); max = smallest step multiple at or above the max. Zero is included only when the lowest balance is within one step of zero or negative. (Demo: 5k to 25k, not 0 to 30k.)
+- **No area fill** when the axis does not start at zero (an area implies a zero baseline).
+- End dots on each line. Direct end labels (name + rounded value, `Total 24.198 €`) to the right of the plot, 118px reserved.
+- **Label collision:** end labels keep at least 14px between baselines; overlapping labels are pushed apart around their mean, and a 1px `--bk-chart-axis` leader joins a label moved more than 3px from its dot.
+- When the plot would be narrower than 240px with labels reserved (phone, narrow cards), end labels are dropped and a legend with values (`Total 24.198 €`) sits under the card head instead.
 
 **Spending by category** (donut + legend):
-- Donut: 22px stroke width, r=60. Segments sorted by amount descending. 2px gap between segments. Categories below 1% are present but thin.
-- Centre text: total amount in Sora 700 20px + "total €" label below.
-- Legend: vertical list with dot marker, name, amount (tabular-nums), percentage.
+- Groups come from the shared grouping rule (§8.6a), identical to the Sankey.
+- Donut: 22px stroke width, r=60, 160px. Segments in group order. 2px gap between segments.
+- Centre text: total in Sora 700 20px (`3.167 €`) + "spent" below. The total appears **only** in the centre; the card subtitle states the period ("November 2026").
+- Legend: dot marker, name, amount (tabular-nums), integer percentage. The Other row carries a muted 11px line listing what it includes ("Includes Entertainment 29,99 €, Healthcare 23,98 €"), so folding loses no information.
+- Card at 520px or wider (tablet): donut left, legend right in 2 columns. Narrower: donut above, legend in 1 column.
 
 **Income vs expenses** (grouped bars):
-- Paired bars per month: income (green) + expense (red). 20px wide, 4px gap.
+- Paired bars per month: income (`--bk-income`) + expenses (`--bk-spend`, neutral). Max 20px wide (30 % of the month slot, min 8px), 4px gap. Rounded data end, square baseline.
+- Y-axis from 0 (bars need a zero baseline); goes below 0 only if a net value is negative.
 - Net: solid 2px line + 8px dots connecting centres of bar groups, in `--bk-net`.
 - Legend: 3 items (income, expenses, net).
 - Clicking a month navigates to that month's transactions.
@@ -523,28 +570,35 @@ Rule: a page never shows a stack of panel-level empties. When no panels have dat
 **Money flow** (Sankey):
 - ECharts Sankey series. Income node left, category nodes + "Saved" node right.
 - Link opacity: from 35% to 85% (dark), from 20% to 70% (light).
-- Category nodes use category colours. "Saved" uses `--bk-primary`.
-- Categories below 2% of income fold into "Other" for the Sankey; they remain individually listed in the category legend.
-- Labels: left side has "Income" + amount in Sora 600 13px. Right side: category name + amount in DM Sans 11px.
+- Category nodes use category colours. "Saved" uses `--bk-primary`. Nodes come from the shared grouping rule (§8.6a), so every amount equals the legend amount (Other 300,29 € in both).
+- Drawn at the card's measured size (fills the card height in its row); text stays 11px at every width, never scaled with the SVG.
+- Labels: left "Income" in Sora 600 13px + amount 11px. Right: name + amount in DM Sans 11px (136px reserved). Right labels keep 14px between baselines; crowded small nodes push their labels down/up (collision pass), never overlap. "Saved" label: amount + "25,7 % of income".
+- **Phone / cards narrower than 520px:** the Sankey is replaced by one stacked bar (16px, full width): "Income 4.263,89 €" above, segments in group order and category colours, then "Spent 3.167,05 € (74,3 %)" left and "Saved 1.096,84 € (25,7 %)" right. Category amounts are read from the category legend directly below; a note says the colours match it.
 
-**Monthly average bars:**
-- 6 bars per card (Jun-Nov). Bar width 30px, 20px gap. 3px rounded data-end.
-- Previous months at 60% opacity, current month at 100%.
-- Dashed average line across all bars with "avg" label.
+**Monthly average bars:** see §7.6a (zero baseline, month labels, labelled average line, bars across the full card width minus the 30px label gutter).
 
 **Stat sparklines:**
-- Area fill at 12% opacity + 1.5px line. 6 data points (Jun-Nov).
-- No labels, no axis. The card's value and change indicator provide context.
+- 64px slot, full width. Area fill at 12% opacity + 1.5px line + 3px end dot. 6 data points (Jun-Nov).
+- Domain min..max with 10 % padding (no axis, so no baseline is implied). No labels.
 
-**Savings rate ring:**
-- Background track: `--bk-panel-alt` 5px stroke.
-- Foreground arc: `--bk-primary-fill` 5px stroke, round cap. Starts at 12 o'clock.
-- Centre: value in Sora 700 14px, "%" in DM Sans 9px muted.
+**Savings-rate columns** (replaces the ring, which repeated the figure):
+- 6 columns filling the 64px slot, 6px gaps, zero baseline, top = max rounded up to 10 %.
+- `--bk-net`, previous months 60 %, current 100 %. A rate of 0 or below shows a 2px stub (negative in `--bk-negative`).
 
 **Expense-to-income ratio bar:**
-- Background: 8px height, 4px radius, `--bk-panel-alt`.
-- Fill: `--bk-expense` colour, same height and radius.
-- Marker line: 2px stroke `--bk-text` at fill endpoint, extending 6px above and below.
+- Track: 8px height, 4px radius, `--bk-panel-alt`, full slot width, bottom-aligned with axis labels "0 %" and "100 % of income" (11px).
+- Fill: `--bk-spend` (neutral) to the current ratio. Above 100 % (spending exceeds income) the fill turns `--bk-negative`: that is the worse state.
+- Marker: 2px `--bk-text` line at the six-month average, 6px beyond the track, labelled "6-month avg 73,9 %" (11px, 500) above it.
+
+#### 8.6a Shared category grouping (Sankey, donut, legend, phone stacked bar)
+
+One function produces the groups for every category graphic on a page:
+1. Start from the period's spending by category.
+2. Every category below **2 % of the period's total spending** folds into **Other** (together with the real "Other" category).
+3. If more than 10 groups remain, fold the smallest into Other until 10 remain.
+4. Sort by amount descending; **Other is always last**.
+5. Percentages are of total spending, rounded to integers in the legend.
+The Other group keeps the list of what it includes for the legend note. No chart may group differently.
 
 **Dashed projection line** (Insights only):
 - `stroke-dasharray: 6 4`, same colour and weight as a solid line. Always accompanied by a confidence range band (semi-transparent polygon).
@@ -553,11 +607,17 @@ Rule: a page never shows a stack of panel-level empties. When no panels have dat
 
 | Case | Behaviour |
 |---|---|
-| Spending > income (net is negative) | "Saved" band in Sankey disappears. Net value and sparkline show negative in `--bk-text` (not red). Savings rate shows 0,0 %. |
+| Spending > income (net is negative) | "Saved" band in Sankey disappears. Net value and sparkline show negative in `--bk-text` with `−`. Savings rate shows its (negative) value; its column is a `--bk-negative` stub. Expense-to-income fill turns `--bk-negative` (worse state). |
+| Previous period tiny, zero, sign-flipped or missing | Change indicator follows §5.4: absolute € change when the previous value is under 100 €, the sign flipped or the % is beyond ±999 %; pp for rates; no indicator without previous data. Never print "+3.494,0 %". |
+| Previous period value very close to current | `±0,0 %` muted, no arrow, no colour. |
+| Small categories | Shared grouping rule §8.6a: below 2 % of spending folds into Other in every category graphic, listed in the legend note. |
+| Balance lines far from zero | Non-zero y-min per §8.6 balance rules; no area fill. |
+| Colliding end labels / Sankey labels | Collision pass (min 14px between baselines) with leader lines; legend fallback when the plot is under 240px. |
+| Narrow container | Charts redraw at their measured width; text never drops below 11px. Sankey → stacked bar below 520px card width. |
 | No income in a period | Expense-to-income shows "---". Savings rate shows "---". Sankey shows only the expense side. |
 | Multi-month selection | Stats show totals for the range. Averages follow the selected period when it spans two or more calendar months; when the selection is a single month or shorter, averages are computed over the six months ending with that month. The heading always states the span in plain text beside the title (for example "Jun to Nov 2026"). The mini bar charts show the months of that span, capped at the most recent 12. |
 | Stat sparklines | Always show the six months ending with the selected period's last month. The tile's figure and change indicator are for the selected period itself. |
-| More categories than 10 | Fold smallest into "Other" until at most 10 segments remain. |
+| More categories than 10 | Covered by §8.6a step 3. |
 | Single account | Account filter shows only that account. Balance history shows one line. No legend needed. |
 | No data at all | Page-level empty state. No stack of empty panels. |
 
@@ -569,6 +629,9 @@ Rule: a page never shows a stack of panel-level empties. When no panels have dat
 - Dashed gridlines (solid hairlines only).
 - A number on every data point.
 - Chart container that clips x-axis labels.
+- Scaling a whole SVG (viewBox) to fit a narrow card so its text shrinks below 11px. Redraw at the measured size instead.
+- Repeating a figure inside its own graphic (number in a ring that sits under the same number, end label on a sparkline next to the hero value, total in both subtitle and donut centre).
+- Red on anything that did not get worse.
 - Donut or pie chart for anything other than the spending-by-category panel.
 
 ---
@@ -577,31 +640,78 @@ Rule: a page never shows a stack of panel-level empties. When no panels have dat
 
 ### 9.1 Dashboard
 
+Desktop (viewport 1280px and wider; content max 1120px):
+
 ```
 +----------+----------------------------------------------------------+
 | sidebar  |  Dashboard              [All accounts v] [< Nov 2026 >]  |
 |          +--------------------------------------+-------------------+
-|          |  Total balance           sparkline   | Accounts          |
-|          |  24.198,06 €  (hero tile)            | Girokonto 11.698  |
-|          |                                      | Tagesgeld 12.500  |
+|          | Total balance        spark Jun..Nov  | Accounts          |
+|          | 24.198,06 €                          | Girokonto 11.698  |
+|          | +1.096,84 € (+4,7 %) vs 31 Oct 2026  | Tagesgeld 12.500  |
+|          | +4.718,56 € since 30 Jun 2026        |                   |
 |          +--------------------------------------+-------------------+
-|          | Income  | Expenses | Net    | Savings | Exp/Inc          |
-|          | +4.263  | -3.167   | +1.096 | 25,7%   | 74,3%            |
-|          | spark   | spark    | spark  | ring    | ratio bar        |
+|          | Income  | Expenses | Net     | Savings  | Exp/Inc        |
+|          | +4.263  | -3.167   | +1.096  | 25,7 %   | 74,3 %         |
+|          | +3,0 %  | -22,4 %  | +1.036 €| +24,2 pp | -24,2 pp       |
+|          | [spark] | [spark]  | [spark] | [cols]   | [ratio bar]    |  <- 64px slots
 |          +----------------------------------------------------------+
-|          | Monthly averages  6 months                               |
+|          | Monthly averages  Jun to Nov 2026                        |
 |          | Avg income 4.149 | Avg spend 3.066 | Avg net 1.083      |
-|          | [bars]           | [bars]          | [bars]             |
+|          | [bars+months+avg]| [bars+months]   | [bars+months]      |
 |          +--------------------------------------+-------------------+
-|          | Money flow                           | Spending by cat   |
-|          | (Sankey: income -> categories)       | (donut + legend)  |
+|          | Money flow (8/12)                    | Spending by cat   |
+|          | Sankey fills the row height          | (4/12) donut +    |
+|          |                                      | legend + Other    |
 |          +---------------------------+------------------------------+
-|          | Balance history           | Income vs expenses           |
-|          | (3-line chart)            | (grouped bars + net)         |
+|          | Balance history (7/12)    | Income vs expenses (5/12)    |
+|          | 5k..25k, end labels       | grouped columns + net        |
 |          +---------------------------+------------------------------+
-|          |          57 transactions, 01 Nov - 30 Nov 2026           |
+|          |       57 transactions from 1 Nov 2026 to 28 Nov 2026     |
 +----------+----------------------------------------------------------+
 ```
+
+Every row's cards end at the same height (§7.3).
+
+Tablet (641-1279px): sidebar stays. Hero and Accounts each full width (accounts in 2 columns). Stat row 3+2. Averages stay 3 across. Money flow full width, Spending by category full width (donut left, 2-column legend). Balance history 7/12 + Income vs expenses 5/12. Use `.bk-md-span-12` on cards that go full width.
+
+### 9.1a Dashboard on phone (640px and below)
+
+```
++------------------------------+
+| Dashboard                    |
+| [All accounts v] [< Nov 26 >]|
+| +--------------------------+ |
+| | Total balance            | |
+| | 24.198,06 €              | |
+| | +1.096,84 € (+4,7 %) ... | |
+| | [sparkline, full width]  | |
+| +--------------------------+ |
+| | Accounts (stacked)       | |
+| +------------+-------------+ |
+| | Income     | Expenses    | |
+| | Net        | Savings     | |
+| | Expense-to-income (2 col)| |
+| +--------------------------+ |
+| Monthly averages             |
+| | Avg income  (full width) | |
+| | Avg spending             | |
+| | Avg net                  | |
+| | Money flow: stacked bar  | |
+| | Spending by category     | |
+| | Balance history (legend) | |
+| | Income vs expenses       | |
+|  57 transactions ...         |
++------------------------------+
+| Dash | Ins | Tx | Sand | More|  <- sticky, in flow
++------------------------------+
+```
+
+- One column, 16px page gutter, 12px gaps, 16px card padding (hero 20px). No horizontal scroll.
+- Sidebar hidden; bottom tab bar per §7.1 (sticky, in flow, never covering content).
+- Stat tiles 2 across, values step to 24px where needed; the expense-to-income tile spans both columns.
+- All charts full width at their real size with 11px text. Sankey replaced by the stacked bar (§8.6). Balance history uses the value legend instead of end labels.
+- Nothing is dropped: every figure from the desktop page is present.
 
 ### 9.2 Insights
 
@@ -704,7 +814,7 @@ If not configured: single page-level empty state.
 
 ### 9.8 Phone layout
 
-All pages stack vertically. Sidebar is hidden, replaced by bottom tab bar (5 tabs). "More" tab opens a sheet with Assistant, Settings, Sync history, plus sync/demo/theme controls.
+All pages stack vertically (see §9.1a for the dashboard as the reference). Sidebar is hidden, replaced by the bottom tab bar (5 tabs, §7.1). "More" tab opens a sheet with Assistant, Settings, Sync history, plus sync/demo/theme controls.
 
 ---
 
@@ -756,7 +866,14 @@ All pages stack vertically. Sidebar is hidden, replaced by bottom tab bar (5 tab
 ### Do
 
 - Use the money format consistently: explicit `+`/`−`, de-emphasised cents in stats/hero.
-- Let expenses use default text colour; reserve red for negative deltas.
+- Let expenses use default text colour with `−`; spending marks use neutral `--bk-spend`; reserve red for a change for the worse or a worse state.
+- Follow the change-indicator rule (§5.4): % normally, absolute € when the previous value is under 100 €, the sign flipped or the % exceeds 999 %, pp for rates, nothing without previous data; "vs Oct" on each indicator.
+- Group categories with the one shared rule (§8.6a) so Sankey, donut and legend show the same amounts.
+- Give every stat tile the same 64px full-width graphic slot.
+- Start column charts at zero; give balance line charts a clean non-zero minimum and no area fill.
+- Align card bottoms within each row; let chart areas fill the row height.
+- Draw charts at their measured size; keep all text at 11px or larger at every breakpoint.
+- Check desktop 1440, tablet 1024 and phone 390 in both themes: no horizontal scroll, no clipped figures, no overlapping labels.
 - Use the closed type scale (11, 12, 13, 14, 24, 28, 36, 56).
 - Keep spacing on the 4px grid.
 - Use sentence case for all labels and headings.
@@ -785,7 +902,10 @@ All pages stack vertically. Sidebar is hidden, replaced by bottom tab bar (5 tab
 - Don't use more than one saturated tile per screen (the hero is the one).
 - Don't nest panels inside panels.
 - Don't use monospace for data labels.
-- Don't paint expenses red.
+- Don't paint expenses red, and don't use red for anything that did not get worse.
+- Don't repeat a figure inside its own graphic (ring centre, sparkline end label, total in subtitle and donut centre).
+- Don't print percentage changes above 999 % or against a near-zero previous value.
+- Don't scale an SVG down so its text shrinks; don't let a fixed bar cover content.
 - Don't show a stack of empty panels.
 - Don't use dual-axis charts.
 - Don't use colour as the only signal for direction.
