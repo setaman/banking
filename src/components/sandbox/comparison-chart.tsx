@@ -214,9 +214,7 @@ export function ComparisonChart({
 
       if (endLabels) {
         const labels = [
-          ...(hasRules
-            ? [{ name: "Scenario", value: end.scenario }]
-            : []),
+          ...(hasRules ? [{ name: "Scenario", value: end.scenario }] : []),
           { name: "Baseline", value: end.baseline },
         ];
         const resolved = resolveCollisions(
@@ -231,7 +229,12 @@ export function ComparisonChart({
             graphic.push({
               type: "line",
               silent: true,
-              shape: { x1: dotX + 4, y1: p.target, x2: dotX + 8, y2: p.position },
+              shape: {
+                x1: dotX + 4,
+                y1: p.target,
+                x2: dotX + 8,
+                y2: p.position,
+              },
               style: { stroke: palette.chrome.axis, lineWidth: 1 },
             });
           }
@@ -256,10 +259,10 @@ export function ComparisonChart({
         emphasis: { disabled: true },
       } as const;
       const bandColor = hasRules ? palette.net : palette.spend;
-      const endDot = (radius: number) => (
-        _value: unknown,
-        params: { dataIndex: number }
-      ): number => (params.dataIndex === HORIZON ? radius * 2 : 0);
+      const endDot =
+        (radius: number) =>
+        (_value: unknown, params: { dataIndex: number }): number =>
+          params.dataIndex === HORIZON ? radius * 2 : 0;
 
       const option: EChartsOption = {
         ...baseOption(palette),

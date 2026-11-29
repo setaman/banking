@@ -26,6 +26,19 @@ const PARTS: readonly { key: Part; label: string; guide: string }[] = [
   { key: "saved", label: "Saved", guide: "Saved" },
 ];
 
+const NBSP = "\u00a0";
+const MINUS = "\u2212";
+
+/** Prose keeps "%", "pp" and "€" with the number before them (spec 7.48). */
+const bindUnits = (text: string): string =>
+  text.replace(/ (%|pp|€)/g, `${NBSP}$1`);
+
+/** "+4 pp vs 50 % guideline": whole pp, as the spec shows them. */
+function vsText(f: BudgetSplitFigure, kind: string): string {
+  const sign = f.diffPp > 0 ? "+" : f.diffPp < 0 ? MINUS : "";
+  return `${sign}${Math.abs(f.diffPp)}${NBSP}pp vs ${f.guideline}${NBSP}% ${kind}`;
+}
+
 /** Value with its unit in `.bk-frac`, e.g. "54 %". */
 function Percent({ n }: { n: number }): React.JSX.Element {
   return (
@@ -115,7 +128,9 @@ export function BudgetSplitCard({
               <div className="bk-ins-split-amount">
                 {formatCurrency(f.amount)}
               </div>
-              <div className="bk-ins-split-vs">{f.vsText}</div>
+              <div className="bk-ins-split-vs">
+                {vsText(f, key === "saved" ? "target" : "guideline")}
+              </div>
             </div>
           );
         })}
@@ -156,7 +171,9 @@ export function BudgetSplitCard({
         </div>
       </div>
 
-      <p className="bk-ins-sentence bk-ins-split-sentence">{d.sentence}</p>
+      <p className="bk-ins-sentence bk-ins-split-sentence">
+        {bindUnits(d.sentence)}
+      </p>
     </Panel>
   );
 }

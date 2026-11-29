@@ -156,7 +156,7 @@ export default function SandboxPage(): React.JSX.Element {
     () => listCompleteMonths(transactions, today),
     [transactions, today]
   );
-  const window = useMemo(
+  const complete = useMemo(
     () => getCompleteMonths(transactions, { today }),
     [transactions, today]
   );
@@ -169,7 +169,7 @@ export default function SandboxPage(): React.JSX.Element {
   // Fixed regular payments over the complete months only, one per payee,
   // largest first. Variable groups (groceries, dining) cannot be cancelled.
   const recurringOptions = useMemo((): RecurringOption[] => {
-    const months = new Set(window.months);
+    const months = new Set(complete.months);
     const subset = transactions.filter((tx) =>
       months.has(monthOf(tx.bookingDate))
     );
@@ -181,7 +181,7 @@ export default function SandboxPage(): React.JSX.Element {
           monthlyAmount: Math.abs(group.monthlyAmount),
         }))
     );
-  }, [transactions, window.months]);
+  }, [transactions, complete.months]);
 
   const rules = useMemo(
     (): ScenarioRule[] => scenarios[activeScenarioId]?.rules ?? [],
@@ -326,7 +326,7 @@ export default function SandboxPage(): React.JSX.Element {
             onRemove={onRemove}
             onAdd={onAdd}
             recurringOptions={recurringOptions}
-            spanLabel={window.spanLabel}
+            spanLabel={complete.spanLabel}
           />
         </div>
         <div className="bk-sbx-results">
@@ -336,15 +336,19 @@ export default function SandboxPage(): React.JSX.Element {
             enabledCount={enabledCount}
             balance={totalBalance}
             meanMonthlyNet={meanMonthlyNet}
-            spanLabel={window.spanLabel}
+            spanLabel={complete.spanLabel}
           />
-          <ComparisonChart points={points} events={events} hasRules={hasRules} />
+          <ComparisonChart
+            points={points}
+            events={events}
+            hasRules={hasRules}
+          />
           <SafetyCompare
             todayMonths={cover(totalBalance)}
             baselineMonths={cover(end.baseline)}
             scenarioMonths={hasRules ? cover(end.scenario) : null}
             averageSpending={avgSpending}
-            spanLabel={window.spanLabel}
+            spanLabel={complete.spanLabel}
           />
         </div>
       </div>

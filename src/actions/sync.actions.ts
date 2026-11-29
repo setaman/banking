@@ -81,6 +81,7 @@ export async function triggerSync(
   revalidatePath("/");
   revalidatePath("/transactions");
   revalidatePath("/insights");
+  revalidatePath("/sync-history");
 
   return result;
 }
@@ -102,6 +103,14 @@ export async function getSyncStatus(): Promise<{
     syncHistory: db.data.syncHistory.slice(-10), // Last 10 syncs
     hasCredentials: !!config,
   };
+}
+
+/** Every stored sync run, newest first (the Sync history page). */
+export async function getSyncHistory(): Promise<SyncMetadata[]> {
+  const db = await getDb();
+  return [...db.data.syncHistory].sort((a, b) =>
+    b.lastSyncAt.localeCompare(a.lastSyncAt)
+  );
 }
 
 export async function restoreFromBackup(): Promise<OperationResult> {

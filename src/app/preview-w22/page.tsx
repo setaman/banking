@@ -46,9 +46,10 @@ export default function Preview() {
   );
   const flow = useMemo(() => calculateMonthlyFlow(txs), [txs]);
   const impacts = computeRuleImpacts(balance, flow, rules);
-  const seed =
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("seed") === "1";
+  const [seed, setSeed] = useState(false);
+  useEffect(() => {
+    setSeed(new URLSearchParams(window.location.search).get("seed") === "1");
+  }, []);
   useEffect(() => {
     if (!seed || options.length === 0 || rules.length > 0) return;
     (["recurring", "onetime", "subscription", "investment"] as RuleType[]).forEach(

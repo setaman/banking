@@ -39,8 +39,9 @@ export type TestConnectionResult =
 // --- Actions ---
 
 /**
- * Returns masked credential status for all institutions.
- * Safe to expose to the client — never returns raw cookie values.
+ * Returns the credential status for all institutions: configured flag, saved
+ * date and the last 4 characters of the cookie. Safe to expose to the client;
+ * it never returns the cookie itself or its first characters.
  */
 export async function getCredentialStatusAction(): Promise<CredentialStatusResult> {
   return getCredentialStatus();

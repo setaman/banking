@@ -21,7 +21,12 @@ import { SyncErrorDetails } from "@/components/sync-error-details";
  * Sidebar "Sync now" button (spec 7.1): bordered, with a loading ring while it
  * runs. A failed sync turns it into "Sync failed" and opens the error dialog.
  */
-export function SyncButton() {
+export function SyncButton({
+  placement = "sidebar",
+}: {
+  /** `header`: secondary small button for a page header (Sync history). */
+  placement?: "sidebar" | "header";
+}) {
   const {
     isSyncing,
     syncStatus,
@@ -33,6 +38,7 @@ export function SyncButton() {
   const { isDemoMode } = useDemoMode();
   const router = useRouter();
   const [isOpen, setIsOpen] = React.useState(false);
+  const header = placement === "header";
 
   // Auto-open the details dialog on error
   React.useEffect(() => {
@@ -45,15 +51,16 @@ export function SyncButton() {
     if (isSyncing || isDemoMode) return;
     setIsOpen(false);
     await triggerManualSync();
+    router.refresh();
   };
 
   // No credentials and not in an error state: go to Settings instead of syncing
   if (!hasCredentials && syncStatus !== "error") {
     return (
       <Button
-        variant="outline"
+        variant={header ? "secondary" : "outline"}
         size="sm"
-        className="text-text-secondary w-full"
+        className={cn(!header && "text-text-secondary w-full")}
         onClick={() => router.push("/settings")}
       >
         <CloudOff aria-hidden="true" />
@@ -80,10 +87,10 @@ export function SyncButton() {
   return (
     <>
       <Button
-        variant="outline"
+        variant={header ? "secondary" : "outline"}
         size="sm"
         className={cn(
-          "text-text-secondary w-full",
+          !header && "text-text-secondary w-full",
           hasError && "text-negative"
         )}
         onClick={hasError ? () => setIsOpen(true) : handleSync}

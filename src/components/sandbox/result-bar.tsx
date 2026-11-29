@@ -46,6 +46,19 @@ export function ResultBar({
     return () => observer.disconnect();
   }, [targetId]);
 
+  // Sit directly above the phone tab bar (sticky, in flow) when it shows.
+  const [offset, setOffset] = useState(0);
+  useEffect(() => {
+    const measure = (): void => {
+      const bar = document.querySelector<HTMLElement>(".bk-bottombar");
+      const shown = bar && getComputedStyle(bar).display !== "none";
+      setOffset(shown ? bar.offsetHeight : 0);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
   if (heroVisible) return null;
 
   const label = compare
@@ -67,11 +80,16 @@ export function ResultBar({
     <button
       type="button"
       className="bk-resultbar"
-      onClick={() =>
-        document
-          .getElementById(targetId)
-          ?.scrollIntoView({ behavior: "smooth", block: "start" })
-      }
+      style={{ "--bk-resultbar-offset": `${offset}px` } as React.CSSProperties}
+      onClick={() => {
+        const reduce = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        document.getElementById(targetId)?.scrollIntoView({
+          behavior: reduce ? "auto" : "smooth",
+          block: "start",
+        });
+      }}
     >
       <span className="bk-resultbar-body">
         <span className="bk-resultbar-k">{label}</span>

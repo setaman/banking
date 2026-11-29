@@ -142,8 +142,16 @@ export function ResultHero({
           </div>
         </div>
         <div className="bk-sbx-hero-right">
-          <Milestone label="After 1 year" point={points[12]} compare={compare} />
-          <Milestone label="After 5 years" point={points[60]} compare={compare} />
+          <Milestone
+            label="After 1 year"
+            point={points[12]}
+            compare={compare}
+          />
+          <Milestone
+            label="After 5 years"
+            point={points[60]}
+            compare={compare}
+          />
         </div>
       </div>
     </section>
