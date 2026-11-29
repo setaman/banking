@@ -288,7 +288,7 @@ export function ComparisonChart({
           trigger: "axis",
           axisPointer: {
             type: "line",
-            lineStyle: { color: palette.chrome.axis, width: 1 },
+            lineStyle: { color: palette.chrome.axis, width: 1, type: "solid" },
           },
           formatter: (params: unknown): string => {
             const list = Array.isArray(params) ? params : [params];
