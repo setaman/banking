@@ -94,7 +94,7 @@
   </div>
   <div class="bk-card bk-sh-figure">
     <div class="bk-stat-label">New transactions</div>
-    <div class="bk-sh-value">57</div>
+    <div class="bk-sh-value">59</div>
     <div class="bk-sh-sub">Last 30 days. Bookings already stored are skipped.</div>
   </div>
 </div>
@@ -208,21 +208,21 @@
   /* Run records, newest first (one page of 12). Shape follows SyncMetadata,
      plus durationMs, which the app does not record yet (see report). */
   var RUNS = [
-    { at: "28 Nov 2026, 14:32", ago: "1 min ago",    status: "success", dur: "4,1 s",  acc: 2, fetched: 312, fresh: 12 },
-    { at: "28 Nov 2026, 09:15", ago: "5 hours ago",  status: "success", dur: "3,8 s",  acc: 2, fetched: 300, fresh: 3 },
+    { at: "28 Nov 2026, 14:32", ago: "1 min ago",    status: "success", dur: "4,1 s",  acc: 2, fetched: 298, fresh: 12 },
+    { at: "28 Nov 2026, 09:15", ago: "5 hours ago",  status: "success", dur: "3,8 s",  acc: 2, fetched: 286, fresh: 3 },
     { at: "27 Nov 2026, 18:40", ago: "20 hours ago", status: "error",   dur: "1,2 s",  acc: 0, fetched: 0, fresh: 0,
       kind: "auth", raw: "DKB API error 401 Unauthorized: session token invalid or expired (GET /api/accounts/v2)" },
-    { at: "27 Nov 2026, 08:02", ago: "yesterday",    status: "success", dur: "4,4 s",  acc: 2, fetched: 297, fresh: 5 },
-    { at: "26 Nov 2026, 19:21", ago: "2 days ago",   status: "partial", dur: "31,6 s", acc: 1, fetched: 154, fresh: 2,
+    { at: "27 Nov 2026, 08:02", ago: "yesterday",    status: "success", dur: "4,4 s",  acc: 2, fetched: 283, fresh: 5 },
+    { at: "26 Nov 2026, 19:21", ago: "2 days ago",   status: "partial", dur: "31,6 s", acc: 1, fetched: 278, fresh: 2,
       kind: "partial", raw: "Tagesgeldkonto: request timed out after 30 s (GET /api/accounts/4f2a/transactions)" },
-    { at: "26 Nov 2026, 07:58", ago: "2 days ago",   status: "success", dur: "3,9 s",  acc: 2, fetched: 295, fresh: 4 },
-    { at: "25 Nov 2026, 20:11", ago: "3 days ago",   status: "success", dur: "4,0 s",  acc: 2, fetched: 291, fresh: 1 },
-    { at: "25 Nov 2026, 08:30", ago: "3 days ago",   status: "success", dur: "3,6 s",  acc: 2, fetched: 290, fresh: 6 },
+    { at: "26 Nov 2026, 07:58", ago: "2 days ago",   status: "success", dur: "3,9 s",  acc: 2, fetched: 276, fresh: 4 },
+    { at: "25 Nov 2026, 20:11", ago: "3 days ago",   status: "success", dur: "4,0 s",  acc: 2, fetched: 272, fresh: 1 },
+    { at: "25 Nov 2026, 08:30", ago: "3 days ago",   status: "success", dur: "3,6 s",  acc: 2, fetched: 271, fresh: 6 },
     { at: "24 Nov 2026, 12:47", ago: "4 days ago",   status: "error",   dur: "0,8 s",  acc: 0, fetched: 0, fresh: 0,
       kind: "network", raw: "fetch failed: getaddrinfo ENOTFOUND banking.dkb.de" },
-    { at: "24 Nov 2026, 07:55", ago: "4 days ago",   status: "success", dur: "4,2 s",  acc: 2, fetched: 284, fresh: 3 },
-    { at: "23 Nov 2026, 19:03", ago: "5 days ago",   status: "success", dur: "3,7 s",  acc: 2, fetched: 281, fresh: 0 },
-    { at: "23 Nov 2026, 09:12", ago: "5 days ago",   status: "success", dur: "4,5 s",  acc: 2, fetched: 281, fresh: 7 }
+    { at: "24 Nov 2026, 07:55", ago: "4 days ago",   status: "success", dur: "4,2 s",  acc: 2, fetched: 265, fresh: 3 },
+    { at: "23 Nov 2026, 19:03", ago: "5 days ago",   status: "success", dur: "3,7 s",  acc: 2, fetched: 262, fresh: 0 },
+    { at: "23 Nov 2026, 09:12", ago: "5 days ago",   status: "success", dur: "4,5 s",  acc: 2, fetched: 262, fresh: 7 }
   ];
   /* Friendly wording per error kind (same mapping as SyncErrorDetails) */
   var ERR = {

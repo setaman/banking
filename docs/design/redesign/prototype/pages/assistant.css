@@ -15,9 +15,12 @@
 .as-shell .bk-sidebar { overflow-y: auto; }
 .as-shell .bk-main.as-main { flex: 1 1 0; min-width: 0; min-height: 0; padding: 0; display: flex; flex-direction: column; }
 
-/* One column width for header, thread and dock: the dashboard's content
-   box (max 1120px, left-aligned) plus its 32px side padding. */
-.as-col { width: 100%; max-width: calc(var(--bk-content-max) + 2 * var(--bk-sp-8)); padding-left: var(--bk-sp-8); padding-right: var(--bk-sp-8); }
+/* One column for header, thread and dock: a reading-width chat column
+   (max 920px of content, left-aligned like the dashboard content box)
+   plus 32px side padding. Answers, user bubbles and the composer share
+   the same left and right edges. */
+.as-shell { --as-chat-max: 920px; }
+.as-col { width: 100%; max-width: calc(var(--as-chat-max) + 2 * var(--bk-sp-8)); padding-left: var(--bk-sp-8); padding-right: var(--bk-sp-8); }
 
 /* ----------------------------------------------------------------
    2. HEADER  (title, profile switcher, clear)
@@ -47,6 +50,10 @@
    ---------------------------------------------------------------- */
 .as-thread { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .as-thread-inner { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--bk-sp-6); padding-top: var(--bk-sp-2); padding-bottom: var(--bk-sp-6); min-height: 100%; }
+/* The thread's scrollbar gutter (--as-sbw, measured in the page script) is
+   taken off the right padding, so the thread's right edge lines up with the
+   header and composer at every width. */
+.as-thread-inner.as-col { padding-right: calc(var(--bk-sp-8) - var(--as-sbw, 0px)); max-width: calc(var(--as-chat-max) + 2 * var(--bk-sp-8) - var(--as-sbw, 0px)); }
 /* Short thread: messages sit at the bottom, next to the composer (flex-end) */
 
 /* ----------------------------------------------------------------
@@ -61,7 +68,7 @@
 .as-bubble--assistant { max-width: 720px; padding: var(--bk-sp-4) var(--bk-sp-5); background: var(--bk-panel); color: var(--bk-text); border: 1px solid var(--bk-border); border-radius: var(--bk-r-md) var(--bk-r-md) var(--bk-r-md) 4px; }
 .bk[data-theme="light"] .as-bubble--assistant { box-shadow: var(--bk-shadow-sm); }
 /* An answer carrying a chart or evidence uses the full answer width */
-.as-bubble--wide { width: 100%; container-type: inline-size; }
+.as-bubble--wide { width: 100%; max-width: 100%; container-type: inline-size; }
 
 .as-msg-meta { display: flex; align-items: center; gap: var(--bk-sp-1); min-height: 28px; margin-top: var(--bk-sp-1); font: 400 12px/1.4 var(--bk-font-body); color: var(--bk-text-muted); font-variant-numeric: tabular-nums; }
 .as-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--bk-r-sm); color: var(--bk-text-muted); transition: background 0.15s, color 0.15s; }
@@ -249,6 +256,7 @@
   .bk-shell.as-shell { flex-direction: column; }
   .as-shell .bk-bottombar { position: static; flex: none; align-self: stretch; }
   .as-col { padding-left: var(--bk-sp-4); padding-right: var(--bk-sp-4); }
+  .as-thread-inner.as-col { padding-right: max(0px, calc(var(--bk-sp-4) - var(--as-sbw, 0px))); }
   .as-header { padding-top: var(--bk-sp-4); padding-bottom: var(--bk-sp-3); min-height: 68px; gap: var(--bk-sp-2); }
   .as-header .bk-page-title { flex: none; }
   .as-switcher { min-width: 0; position: static; }

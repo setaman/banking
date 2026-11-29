@@ -108,7 +108,7 @@
       <div class="bk-card-head sbx-safety-head"><h2 class="bk-card-title">Safety net</h2><span data-bind="safety-badge"></span></div>
       <div class="bk-card-sub">Months of average spending your balance covers, today and in 10 years</div>
       <div class="sbx-safety-rows" data-bind="safety-rows"></div>
-      <p class="sbx-safety-note">Average spending is 2.628 € a month, from your history.</p>
+      <p class="sbx-safety-note">Average spending is 3.016,66 € a month, Jun to Nov 2026.</p>
     </div>
   </div>
 </div>
@@ -169,24 +169,27 @@
 
   /* ---------- inputs (from data/db-demo.json, as the app computes them) ---------- */
   var BALANCE = 24198.06;                       // total balance, 28 Nov 2026
-  var NETS = [-298.30, 1406.44, 972.06, 824.67, 1469.69, 1026.66]; // complete months May..Oct 2026
-  var MEAN = NETS.reduce(function (a, b) { return a + b; }, 0) / NETS.length;               // +900,20 € / month
+  // Complete months only, as on Insights: May 2026 holds just 4 days and Nov 2026 is the
+  // current month, so the baseline uses Jun..Oct 2026 (calculateBalancePrediction).
+  var NETS = [1406.44, 972.06, 824.67, 1469.69, 1026.66]; // complete months Jun..Oct 2026
+  var MEAN = NETS.reduce(function (a, b) { return a + b; }, 0) / NETS.length;               // +1.139,90 € / month
   var SD = Math.sqrt(NETS.reduce(function (a, v) { return a + (v - MEAN) * (v - MEAN); }, 0) / NETS.length);
-  var AVG_SPEND = 18398.25 / 7;                 // calculateEmergencyFund: average monthly expenses
+  var AVG_SPEND = 18099.95 / 6;                 // calculateEmergencyFund, Jun..Nov 2026: 3.016,66 € (as on Insights)
   var HORIZON = 120;
   var START = { y: 2026, m: 10 };               // "now" = Nov 2026 (0-based month)
-  // Detected regular payments (detectRecurring, merged by counterparty), smallest first
+  // Detected fixed regular payments (detectRecurring, Jun..Nov 2026), largest first.
+  // Variable groups (groceries, dining) are left out: they cannot be cancelled.
   var PAYMENTS = [
-    { name: "Spotify AB", amount: 10.99 }, { name: "Netflix International", amount: 12.99 },
-    { name: "McFit GmbH", amount: 29.99 }, { name: "Deutsche Telekom AG", amount: 45.00 },
-    { name: "BVG Abo", amount: 86.00 }, { name: "Vattenfall Europe", amount: 88.65 },
-    { name: "TK Techniker Krankenkasse", amount: 220.00 }, { name: "Hausverwaltung Mueller", amount: 950.00 }
+    { name: "Hausverwaltung Mueller", amount: 950.00 }, { name: "TK Techniker Krankenkasse", amount: 220.00 },
+    { name: "Vattenfall Europe", amount: 88.65 }, { name: "BVG Abo", amount: 86.00 },
+    { name: "Deutsche Telekom AG", amount: 45.00 }, { name: "McFit GmbH", amount: 29.99 },
+    { name: "Netflix International", amount: 12.99 }, { name: "Spotify AB", amount: 10.99 }
   ];
 
   var TYPES = {
     recurring:    { title: "Monthly change",   desc: "A raise, a new cost, higher rent", icon: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>' },
     onetime:      { title: "One-time payment", desc: "A car, a bonus, a holiday", icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>' },
-    subscription: { title: "Cancel a payment", desc: PAYMENTS.length + " regular payments found, like Netflix", icon: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88"/><path d="M14.47 14.48L20 20"/><path d="M8.12 8.12L12 12"/>' },
+    subscription: { title: "Cancel a payment", desc: PAYMENTS.length + " fixed payments found, like Netflix", icon: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88"/><path d="M14.47 14.48L20 20"/><path d="M8.12 8.12L12 12"/>' },
     investment:   { title: "Invest monthly",   desc: "A savings plan with a yearly return", icon: '<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>' }
   };
 
@@ -209,11 +212,12 @@
         { id: id(), type: "recurring", name: "Four-day week", enabled: true, amount: -650, startMonthOffset: 4 }
       ] }
     },
-    expanded: {}
+    expanded: null   // accordion: id of the one open rule editor (null = all collapsed)
   };
-  STATE.scenarios.car.rules.forEach(function (r) { if (r.enabled) STATE.expanded[r.id] = true; });
+  function expandFirst() { var l = rules(); STATE.expanded = l.length ? l[0].id : null; }
   function scenario() { return STATE.scenarios[STATE.active]; }
   function rules() { return scenario().rules; }
+  expandFirst();
 
   /* ---------- projection model ----------
      Mirrors calculateSandboxPrediction (baseline = balance + mean net x month,
@@ -303,7 +307,7 @@
       return '<div class="sbx-field sbx-span-all"><label class="sbx-field-label" for="' + r.id + '-sub">Payment to cancel</label>' +
         '<select class="bk-select" id="' + r.id + '-sub" data-rule="' + r.id + '" data-key="subscriptionName">' +
         PAYMENTS.map(function (p) { return '<option value="' + esc(p.name) + '"' + (p.name === r.subscriptionName ? " selected" : "") + '>' + esc(p.name) + ', ' + eur2(p.amount) + ' a month</option>'; }).join("") +
-        '</select><span class="sbx-field-help">Regular payments found in your last 6 months.</span></div>';
+        '</select><span class="sbx-field-help">Fixed monthly payments found from Jun to Nov 2026, largest first.</span></div>';
     }
     return rangeField(r, "amount", "Per month", eur0(r.amount), 0, 5000, 50, ["0 €", "5.000 €"], r.amount) +
       rangeField(r, "annualRate", "Yearly return", nf1.format(r.annualRate * 100) + " %", 0, 12, 0.5, ["0 %", "12 %"], r.annualRate * 100) +
@@ -321,7 +325,7 @@
     bind("rules-count", list.length ? on + " of " + list.length + " on" : "");
     var host = document.getElementById("sbx-rule-list");
     host.innerHTML = list.map(function (r) {
-      var open = !!STATE.expanded[r.id];
+      var open = STATE.expanded === r.id;
       return '<div class="sbx-rule' + (r.enabled ? "" : " is-off") + '" data-id="' + r.id + '">' +
         '<div class="sbx-rule-row">' +
           '<button class="bk-switch" role="switch" aria-checked="' + r.enabled + '" aria-label="' + esc(r.name) + '" data-toggle="' + r.id + '"></button>' +
@@ -377,7 +381,7 @@
     } else {
       bind("hero-label", "Projected balance in 10 years");
       bind("hero-value", eur0(end.b).replace(" €", '<span class="bk-hero-cents"> €</span>'));
-      bind("hero-change", eur0(BALANCE) + ' <span class="bk-hero-vs">today, plus your average of ' + signed0(MEAN) + ' a month</span>');
+      bind("hero-change", eur0(BALANCE) + ' <span class="bk-hero-vs">today, plus your average of +' + eur2(MEAN) + ' a month</span>');
       bind("hero-sub", "Your baseline. Add a what-if to compare.");
       bind("dock-label", "Projected balance in 10 years");
       bind("dock-value", eur0(end.b));
@@ -543,13 +547,14 @@
   function patch(rid, p) { var list = rules(); for (var i = 0; i < list.length; i++) if (list[i].id === rid) list[i] = Object.assign({}, list[i], p); }
   function addRule(type) {
     var used = rules().map(function (r) { return r.subscriptionName; });
-    var pay = PAYMENTS.filter(function (p) { return used.indexOf(p.name) < 0; })[0] || PAYMENTS[0];
+    var free = PAYMENTS.filter(function (p) { return used.indexOf(p.name) < 0; });   // default: smallest not yet cancelled
+    var pay = free[free.length - 1] || PAYMENTS[PAYMENTS.length - 1];
     var r = type === "recurring" ? { type: type, name: "Monthly change", amount: 200, startMonthOffset: 0 }
       : type === "onetime" ? { type: type, name: "One-time payment", amount: -5000, targetYear: 2 }
       : type === "subscription" ? { type: type, name: "Cancel " + pay.name, amount: pay.amount, subscriptionName: pay.name }
       : { type: type, name: "ETF investment", amount: 300, annualRate: 0.07 };
     r.id = id(); r.enabled = true; r.startMonthOffset = r.startMonthOffset || 0;
-    rules().push(r); STATE.expanded[r.id] = true;
+    rules().push(r); STATE.expanded = r.id;
     closeMenus(); renderAll();
     var el = document.querySelector('.sbx-rule[data-id="' + r.id + '"]');
     if (el) { el.scrollIntoView({ block: "nearest" }); var f = el.querySelector(".sbx-editor input, .sbx-editor select"); if (f) f.focus({ preventScroll: true }); }
@@ -558,6 +563,7 @@
   function removeRule(rid) {
     var list = rules(), idx = list.findIndex(function (r) { return r.id === rid; }), r = list[idx];
     list.splice(idx, 1); undo = { scn: STATE.active, rule: r, idx: idx };
+    if (STATE.expanded === rid) expandFirst();
     renderAll();
     document.getElementById("sbx-toast-text").textContent = "Removed " + r.name;
     var toast = document.getElementById("sbx-toast"); toast.hidden = false;
@@ -572,11 +578,11 @@
     var t = e.target.closest("[data-toggle],[data-expand],[data-remove],[data-add],[data-dir],[data-scenario],[data-action]");
     if (!t) { if (!e.target.closest(".sbx-menu, #sbx-add-btn, #sbx-scenario-btn")) closeMenus(); return; }
     if (t.dataset.toggle) { var r = findRule(t.dataset.toggle); patch(r.id, { enabled: !r.enabled }); renderRules(); renderResults(); focusAfter('[data-toggle="' + r.id + '"]'); }
-    else if (t.dataset.expand) { STATE.expanded[t.dataset.expand] = !STATE.expanded[t.dataset.expand]; renderRules(); focusAfter('[data-expand="' + t.dataset.expand + '"]'); }
+    else if (t.dataset.expand) { STATE.expanded = STATE.expanded === t.dataset.expand ? null : t.dataset.expand; renderRules(); focusAfter('[data-expand="' + t.dataset.expand + '"]'); }
     else if (t.dataset.remove) removeRule(t.dataset.remove);
     else if (t.dataset.add) addRule(t.dataset.add);
     else if (t.dataset.dir) { var r2 = findRule(t.dataset.rule), a = Math.abs(r2.amount); patch(r2.id, { amount: t.dataset.dir === "out" ? -a : a }); renderRules(); renderResults(); focusAfter('[data-rule="' + r2.id + '"][data-dir="' + t.dataset.dir + '"]'); }
-    else if (t.dataset.scenario) { STATE.active = t.dataset.scenario; closeMenus(); renderAll(); }
+    else if (t.dataset.scenario) { STATE.active = t.dataset.scenario; expandFirst(); closeMenus(); renderAll(); }
     else if (t.dataset.action) { closeMenus(); openDialog(t.dataset.action); }
   });
   function focusAfter(sel) { var n = document.querySelector(sel); if (n) n.focus(); }
@@ -641,6 +647,7 @@
     else if (dlgAction === "rename" && name) scenario().name = name;
     else if (dlgAction === "delete") { delete STATE.scenarios[STATE.active]; STATE.active = "default"; }
     else return;
+    if (dlgAction !== "rename") expandFirst();
     closeDialog(); renderAll();
   });
   dlgInput.addEventListener("keydown", function (e) { if (e.key === "Enter") dlg.querySelector('[data-dialog="ok"]').click(); });

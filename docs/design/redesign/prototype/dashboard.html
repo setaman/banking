@@ -54,9 +54,9 @@
         <span class="bk-hero-label">Total balance</span>
         <div class="bk-hero-value">24.198<span class="bk-hero-cents">,06 €</span></div>
         <div class="bk-hero-change"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +1.096,84 € <span class="bk-hero-change-pct">(+4,7 %)</span> <span class="bk-hero-vs">vs 31 Oct 2026</span></div>
-        <div class="bk-hero-sub">+4.718,56 € since 30 Jun 2026</div>
+        <div class="bk-hero-sub">+5.389,92 € since 30 Jun 2026</div>
       </div>
-      <div class="bk-hero-right" data-chart="hero" role="img" aria-label="Total balance at month end, June to November 2026, rising from 19.479,50 € to 24.198,06 €"></div>
+      <div class="bk-hero-right" data-chart="hero" role="img" aria-label="Total balance at month end, June to November 2026, rising from 18.808,14 € to 24.198,06 €"></div>
     </div>
   </div>
   <div class="bk-card bk-span-4 bk-md-span-12 bk-accounts">
@@ -77,37 +77,39 @@
 <!-- STAT TILES
      Change indicator rule (DESIGN-SYSTEM §5.3): amounts show % vs the previous month,
      unless |previous| < 100 €, the sign flipped, or |%| > 999 % — then the absolute € change.
-     Rates show percentage points (pp). No previous data: no indicator. -->
+     Rates show percentage points (pp). No previous data: no indicator.
+     Figures come from data/db-demo.json; in November no tile meets the absolute-€ case
+     (October net was 1.026,66 €), so every amount shows a % change. -->
 <div class="bk-stats-row">
   <div class="bk-card bk-stat">
     <div class="bk-stat-label">Income</div>
     <div class="bk-stat-value bk-stat-value--income">+4.263<span class="bk-frac">,89 €</span></div>
-    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +3,0 % <span class="bk-stat-vs">vs Oct</span></div>
+    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +1,3 % <span class="bk-stat-vs">vs Oct</span></div>
     <div class="bk-stat-visual" data-chart="spark" data-series="income" role="img" aria-label="Income, June to November 2026"></div>
   </div>
   <div class="bk-card bk-stat">
     <div class="bk-stat-label">Expenses</div>
     <div class="bk-stat-value">−3.167<span class="bk-frac">,05 €</span></div>
-    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg> −22,4 % <span class="bk-stat-vs">vs Oct</span></div>
-    <div class="bk-stat-visual" data-chart="spark" data-series="spend" role="img" aria-label="Expenses, June to November 2026, peak of 4.078,80 € in October"></div>
+    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg> −0,5 % <span class="bk-stat-vs">vs Oct</span></div>
+    <div class="bk-stat-visual" data-chart="spark" data-series="spend" role="img" aria-label="Expenses, June to November 2026, peak of 3.420,56 € in August"></div>
   </div>
   <div class="bk-card bk-stat">
     <div class="bk-stat-label">Net cash flow</div>
     <div class="bk-stat-value bk-stat-value--net">+1.096<span class="bk-frac">,84 €</span></div>
-    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +1.036 € <span class="bk-stat-vs">vs Oct</span></div>
-    <div class="bk-stat-visual" data-chart="spark" data-series="net" role="img" aria-label="Net cash flow, June to November 2026, low of 61,20 € in October"></div>
+    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +6,8 % <span class="bk-stat-vs">vs Oct</span></div>
+    <div class="bk-stat-visual" data-chart="spark" data-series="net" role="img" aria-label="Net cash flow, June to November 2026, low of 824,67 € in August"></div>
   </div>
   <div class="bk-card bk-stat">
     <div class="bk-stat-label">Savings rate</div>
     <div class="bk-stat-value bk-stat-value--net">25,7<span class="bk-frac"> %</span></div>
-    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +24,2 pp <span class="bk-stat-vs">vs Oct</span></div>
-    <div class="bk-stat-visual" data-chart="rate" role="img" aria-label="Savings rate by month, June to November 2026: 43,5 %, 30,1 %, 25,9 %, 30,1 %, 1,5 %, 25,7 %"></div>
+    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg> +1,3 pp <span class="bk-stat-vs">vs Oct</span></div>
+    <div class="bk-stat-visual" data-chart="rate" role="img" aria-label="Savings rate by month, June to November 2026: 33,7 %, 25,1 %, 19,4 %, 35,6 %, 24,4 %, 25,7 %"></div>
   </div>
   <div class="bk-card bk-stat">
     <div class="bk-stat-label">Expense-to-income</div>
     <div class="bk-stat-value">74,3<span class="bk-frac"> %</span></div>
-    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg> −24,2 pp <span class="bk-stat-vs">vs Oct</span></div>
-    <div class="bk-stat-visual" data-chart="ratio" role="img" aria-label="Expenses are 74,3 % of income; six-month average 73,9 %"></div>
+    <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg> −1,3 pp <span class="bk-stat-vs">vs Oct</span></div>
+    <div class="bk-stat-visual" data-chart="ratio" role="img" aria-label="Expenses are 74,3 % of income; six-month average 72,7 %"></div>
   </div>
 </div>
 
@@ -124,13 +126,13 @@
   </div>
   <div class="bk-card bk-span-4 bk-avg">
     <div class="bk-avg-label">Avg monthly spending</div>
-    <div class="bk-avg-value">3.066<span class="bk-frac">,38 €</span></div>
-    <div class="bk-avg-chart" data-chart="avg" data-series="spend" role="img" aria-label="Spending per month, June to November 2026, against the average of 3.066,38 €"></div>
+    <div class="bk-avg-value">3.016<span class="bk-frac">,66 €</span></div>
+    <div class="bk-avg-chart" data-chart="avg" data-series="spend" role="img" aria-label="Spending per month, June to November 2026, against the average of 3.016,66 €"></div>
   </div>
   <div class="bk-card bk-span-4 bk-avg">
     <div class="bk-avg-label">Avg monthly net</div>
-    <div class="bk-avg-value bk-avg-value--net">1.083<span class="bk-frac">,01 €</span></div>
-    <div class="bk-avg-chart" data-chart="avg" data-series="net" role="img" aria-label="Net cash flow per month, June to November 2026, against the average of 1.083,01 €"></div>
+    <div class="bk-avg-value bk-avg-value--net">1.132<span class="bk-frac">,73 €</span></div>
+    <div class="bk-avg-chart" data-chart="avg" data-series="net" role="img" aria-label="Net cash flow per month, June to November 2026, against the average of 1.132,73 €"></div>
   </div>
 </div>
 
@@ -163,7 +165,7 @@
       <div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-account-2)"></div> Tagesgeld <span class="bk-legend-value">12.500 €</span></div>
       <div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-account-1)"></div> Girokonto <span class="bk-legend-value">11.698 €</span></div>
     </div>
-    <div class="bk-chart-fill" data-chart="balance" role="img" aria-label="Balance history, June to November 2026. Total rises from 19.480 € to 24.198 €, Tagesgeld stays at 12.500 €, Girokonto rises from 6.980 € to 11.698 €"></div>
+    <div class="bk-chart-fill" data-chart="balance" role="img" aria-label="Balance history, June to November 2026. Total rises from 18.808 € to 24.198 €, Tagesgeld stays at 12.500 €, Girokonto rises from 6.308 € to 11.698 €"></div>
   </div>
 
   <div class="bk-card bk-card--fill bk-span-5">
@@ -206,12 +208,12 @@
 
   var DATA = {
     months: ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
-    income: [4090.00, 4155.00, 4060.00, 4187.45, 4140.00, 4263.89],
-    spend:  [2310.50, 2905.20, 3010.40, 2926.33, 4078.80, 3167.05],
+    income: [4177.68, 3866.46, 4245.23, 4132.19, 4210.86, 4263.89],
+    spend:  [2771.24, 2894.40, 3420.56, 2662.50, 3184.20, 3167.05],
     balance: {
-      total:     [19479.50, 20729.30, 21778.90, 23040.02, 23101.22, 24198.06],
+      total:     [18808.14, 19780.20, 20604.87, 22074.56, 23101.22, 24198.06],
       tagesgeld: [12500, 12500, 12500, 12500, 12500, 12500],
-      girokonto: [6979.50, 8229.30, 9278.90, 10540.02, 10601.22, 11698.06]
+      girokonto: [6308.14, 7280.20, 8104.87, 9574.56, 10601.22, 11698.06]
     },
     // November spending by category (raw, before grouping)
     categories: [
@@ -222,8 +224,8 @@
       { key: "other",     name: "Other",         amount: 246.32, color: "--bk-cat-other" },
       { key: "transport", name: "Transport",     amount: 223.39, color: "--bk-cat-6" },
       { key: "dining",    name: "Dining",        amount: 146.41, color: "--bk-cat-5" },
-      { key: "entertain", name: "Entertainment", amount: 29.99,  color: "--bk-cat-7" },
-      { key: "health",    name: "Healthcare",    amount: 23.98,  color: "--bk-cat-8" }
+      { key: "entertain", name: "Entertainment", amount: 23.98,  color: "--bk-cat-7" },
+      { key: "health",    name: "Healthcare",    amount: 29.99,  color: "--bk-cat-8" }
     ]
   };
   DATA.net = DATA.income.map(function (v, i) { return round2(v - DATA.spend[i]); });
