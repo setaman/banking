@@ -34,7 +34,9 @@ export interface BalanceHistoryCardProps {
 const LEFT = 40;
 const TOP = 10;
 const BOTTOM = 24;
-const LABEL_W = 118;
+/** End-label slot: sized to the longest "Name amount" label, within these bounds. */
+const LABEL_W_MIN = 118;
+const LABEL_W_MAX = 176;
 const NO_LABEL_RIGHT = 12;
 const END_LABEL_FONT = "500 11px DM Sans, sans-serif";
 /** Plot narrower than this (with labels reserved) drops the end labels. */
@@ -135,18 +137,31 @@ function textWidth(text: string): number {
  * "Name 12.500 €" that fits the label slot: the name is shortened with an
  * ellipsis, the amount never is.
  */
-function endLabelText(name: string, value: number): string {
+function endLabelText(name: string, value: number, labelW: number): string {
   const amount = formatCurrencyWhole(value);
   const fits = (n: string): boolean =>
-    textWidth(`${n} ${amount}`) <= LABEL_W - 10;
+    textWidth(`${n} ${amount}`) <= labelW - 10;
   if (fits(name)) return `${name} ${amount}`;
   let shown = name;
   while (shown.length > 1 && !fits(`${shown}…`)) shown = shown.slice(0, -1);
   return `${shown}… ${amount}`;
 }
 
-function hasEndLabels(seriesCount: number, width: number): boolean {
-  return seriesCount > 1 && width - LEFT - LABEL_W >= MIN_PLOT_FOR_LABELS;
+/** Reserved right-hand width so the full account name plus value fits. */
+function labelSlotWidth(series: readonly SeriesDef[]): number {
+  const widest = series.reduce((max, s) => {
+    const last = s.values[s.values.length - 1] ?? 0;
+    return Math.max(max, textWidth(`${s.name} ${formatCurrencyWhole(last)}`));
+  }, 0);
+  return Math.min(LABEL_W_MAX, Math.max(LABEL_W_MIN, Math.ceil(widest) + 14));
+}
+
+function hasEndLabels(
+  seriesCount: number,
+  width: number,
+  labelW: number
+): boolean {
+  return seriesCount > 1 && width - LEFT - labelW >= MIN_PLOT_FOR_LABELS;
 }
 
 /**
@@ -170,8 +185,9 @@ export function BalanceHistoryCard({
   const buildOption = useCallback(
     (palette: ChartPalette, size: { width: number; height: number }) => {
       const n = monthEnds.length;
-      const endLabels = hasEndLabels(series.length, size.width);
-      const right = endLabels ? LABEL_W : NO_LABEL_RIGHT;
+      const labelW = labelSlotWidth(series);
+      const endLabels = hasEndLabels(series.length, size.width, labelW);
+      const right = endLabels ? labelW : NO_LABEL_RIGHT;
       const plotW = Math.max(size.width - LEFT - right, 1);
       const plotH = size.height - TOP - BOTTOM;
       const domain = balanceDomain(series.flatMap((s) => s.values));
@@ -215,7 +231,7 @@ export function BalanceHistoryCard({
             x: textX,
             y: p.position,
             style: {
-              text: endLabelText(s.name, s.values[lastIndex]),
+              text: endLabelText(s.name, s.values[lastIndex], labelW),
               fill: palette.chrome.ink,
               font: END_LABEL_FONT,
               textVerticalAlign: "middle",
@@ -318,7 +334,7 @@ export function BalanceHistoryCard({
   const showLegend =
     series.length > 1 &&
     bodySize !== null &&
-    !hasEndLabels(series.length, bodySize.width);
+    !hasEndLabels(series.length, bodySize.width, labelSlotWidth(series));
   const meta =
     selectedAccountId && series.length === 1
       ? `${series[0].name}, ${formatMonthSpan(months)}`

@@ -115,17 +115,22 @@ export function IncomeExpensesCard({
             );
           },
         },
-        xAxis: {
-          ...axisStyle(palette, "x"),
-          type: "category",
-          data: labels,
-          axisLabel: {
-            color: palette.chrome.inkSecondary,
-            fontSize: 11,
-            margin: 8,
-            interval: 0,
+        xAxis: [
+          {
+            ...axisStyle(palette, "x"),
+            type: "category",
+            data: labels,
+            axisLabel: {
+              color: palette.chrome.inkSecondary,
+              fontSize: 11,
+              margin: 8,
+              interval: 0,
+            },
           },
-        },
+          // Hidden twin axis: the transparent hit-area bars lay out here so
+          // each one fills its whole month slot.
+          { type: "category", data: labels, show: false },
+        ],
         yAxis: {
           ...axisStyle(palette, "y"),
           type: "value",
@@ -141,6 +146,22 @@ export function IncomeExpensesCard({
           },
         },
         series: [
+          // Full-height, full-slot transparent bars: a click anywhere in a
+          // month's column opens that month (positive and negative halves).
+          ...(["hitUp", "hitDown"] as const).map((name) => ({
+            name,
+            type: "bar" as const,
+            xAxisIndex: 1,
+            stack: "hit",
+            data: months.map(() => (name === "hitUp" ? domain.hi : domain.lo)),
+            barWidth: Math.max(1, Math.floor(slot)),
+            barCategoryGap: 0,
+            itemStyle: { color: "transparent" },
+            emphasis: { disabled: true },
+            silent: false,
+            tooltip: { show: false },
+            z: 0,
+          })),
           {
             name: "Income",
             type: "bar",
