@@ -33,8 +33,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="de" suppressHydrationWarning>
-      <body className={`${sora.variable} ${dmSans.variable} antialiased`}>
+    <html
+      lang="de"
+      className={`${sora.variable} ${dmSans.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
