@@ -44,6 +44,7 @@ export function MoreSheet({
             { "--bk-sheet-bottom": `${offsetBottom}px` } as React.CSSProperties
           }
           aria-describedby={undefined}
+          aria-modal="true"
         >
           <DialogPrimitive.Title className="bk-sr-only">
             More
