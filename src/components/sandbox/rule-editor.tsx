@@ -150,7 +150,9 @@ function OneTimeAmount({
           value={magnitude}
           aria-labelledby={labelId}
           error={
-            invalid && magnitude !== null ? "Enter an amount above 0" : undefined
+            invalid && magnitude !== null
+              ? "Enter an amount above 0"
+              : undefined
           }
           onValueChange={(value) => {
             setMagnitude(value);
@@ -190,7 +192,9 @@ export function RuleEditor({
 
   if (rule.type === "recurring") {
     const startLabel =
-      rule.startMonthOffset > 0 ? monthLabel(rule.startMonthOffset, now) : "Now";
+      rule.startMonthOffset > 0
+        ? monthLabel(rule.startMonthOffset, now)
+        : "Now";
     return (
       <>
         <RangeField
@@ -211,9 +215,7 @@ export function RuleEditor({
           label="Starts"
           valueLabel={startLabel}
           valueText={
-            rule.startMonthOffset > 0
-              ? `Starts in ${startLabel}`
-              : "Starts now"
+            rule.startMonthOffset > 0 ? `Starts in ${startLabel}` : "Starts now"
           }
           min={0}
           max={12}

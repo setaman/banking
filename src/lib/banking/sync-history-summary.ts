@@ -25,8 +25,8 @@ export interface SyncHistorySummary {
   readonly successRate: number | null;
   /** New transactions over the window (failed runs add nothing). */
   readonly newTransactions: number;
-  /** Statuses of the last 24 runs in the window, oldest first. */
-  readonly strip: readonly RunStatus[];
+  /** The last 24 runs in the window, oldest first. */
+  readonly strip: readonly { status: RunStatus; at: string }[];
   /** ISO time of the first and last strip mark. */
   readonly stripFrom: string | null;
   readonly stripTo: string | null;
@@ -63,7 +63,7 @@ export function summarizeSyncHistory(
       (sum, r) => sum + (r.status === "error" ? 0 : r.newTransactions),
       0
     ),
-    strip: stripRuns.map((r) => r.status),
+    strip: stripRuns.map((r) => ({ status: r.status, at: r.lastSyncAt })),
     stripFrom: stripRuns[0]?.lastSyncAt ?? null,
     stripTo: stripRuns[stripRuns.length - 1]?.lastSyncAt ?? null,
     windowStart: start.toISOString(),

@@ -1,13 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  AlertTriangle,
-  Check,
-  ChevronsUpDown,
-  Loader2,
-  RefreshCw,
-} from "lucide-react";
+import { Check, ChevronsUpDown, RefreshCw, TriangleAlert } from "lucide-react";
 
 import {
   Command,
@@ -17,12 +11,15 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { LoadingRing } from "@/components/shared/loading-ring";
+import { PROVIDER_LABELS } from "@/components/settings/ai-provider-constants";
 import { cn } from "@/lib/utils";
 import { listAvailableModels } from "@/actions/ai.actions";
 import { FALLBACK_MODELS } from "@/lib/ai/model-catalog";
@@ -52,6 +49,8 @@ interface AiModelComboboxProps {
   placeholder?: string;
   disabled?: boolean;
   "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
+  "aria-required"?: boolean;
 }
 
 export function AiModelCombobox({
@@ -66,6 +65,8 @@ export function AiModelCombobox({
   placeholder,
   disabled,
   "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
+  "aria-required": ariaRequired,
 }: AiModelComboboxProps): React.JSX.Element {
   const [open, setOpen] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
@@ -96,13 +97,13 @@ export function AiModelCombobox({
       } else {
         setModels(result.fallback);
         setFallbackNote(
-          "Couldn't fetch models from provider — showing suggestions."
+          `Couldn't load models from ${PROVIDER_LABELS[provider]}. Showing suggestions; you can also type any model name.`
         );
       }
     } catch {
       setModels([...FALLBACK_MODELS[provider]]);
       setFallbackNote(
-        "Couldn't fetch models from provider — showing suggestions."
+        `Couldn't load models from ${PROVIDER_LABELS[provider]}. Showing suggestions; you can also type any model name.`
       );
     } finally {
       setLoading(false);
@@ -129,15 +130,24 @@ export function AiModelCombobox({
     void runFetch();
   };
 
+  const listId = React.useId();
+  const providerLabel = PROVIDER_LABELS[provider];
+
   return (
-    <div className="flex gap-1.5">
+    <div className="bk-combo">
       <Input
         id={id}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-haspopup="listbox"
+        aria-describedby={ariaDescribedBy}
+        aria-required={ariaRequired}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}
         placeholder={placeholder}
-        className="border-border bg-card/30 focus:border-primary/40 flex-1 font-mono text-sm"
         autoComplete="off"
         spellCheck={false}
         disabled={disabled}
@@ -145,63 +155,62 @@ export function AiModelCombobox({
       />
       <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
-          <button
+          <Button
             type="button"
+            variant="secondary"
             disabled={disabled}
-            className="border-border bg-card/30 hover:bg-accent hover:text-accent-foreground flex h-9 w-9 shrink-0 items-center justify-center rounded-md border transition-colors disabled:pointer-events-none disabled:opacity-50"
-            aria-label={`Browse available ${provider} models`}
+            className="bk-combo-btn"
+            aria-label={`Browse ${providerLabel} models`}
+            aria-haspopup="listbox"
           >
-            <ChevronsUpDown className="text-muted-foreground h-4 w-4" />
-          </button>
+            <ChevronsUpDown aria-hidden="true" />
+          </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[320px] p-0" align="end">
+        <PopoverContent className="bk-picker" align="end">
           <Command>
-            <div className="flex items-center border-b">
+            <div className="bk-picker-search">
               <CommandInput
-                placeholder="Search models…"
+                placeholder="Search models"
                 aria-label="Search models"
-                className="flex-1"
               />
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-sm"
                 onClick={handleRefresh}
                 disabled={loading}
-                className="text-muted-foreground hover:text-foreground mr-2 shrink-0 rounded p-1 transition-colors disabled:opacity-50"
-                aria-label="Refresh model list"
+                aria-label="Reload model list"
               >
-                <RefreshCw
-                  className={cn("h-3.5 w-3.5", loading && "animate-spin")}
-                />
-              </button>
+                <RefreshCw aria-hidden="true" />
+              </Button>
             </div>
-            <CommandList>
+            <CommandList id={listId} aria-label={`${providerLabel} models`}>
               {loading ? (
-                <div className="text-muted-foreground flex items-center justify-center gap-2 py-6 text-xs">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Loading models…
+                <div className="bk-picker-status" role="status">
+                  <LoadingRing />
+                  Loading models
                 </div>
               ) : (
                 <>
-                  <CommandEmpty>
-                    No matching models. Type a custom value in the field.
+                  <CommandEmpty className="bk-picker-status">
+                    No matching model. Type the name in the field.
                   </CommandEmpty>
                   <CommandGroup>
                     {models.map((m) => (
                       <CommandItem
                         key={m}
                         value={m}
+                        data-chosen={m === value ? "true" : undefined}
                         onSelect={() => {
                           onChange(m);
                           setOpen(false);
                         }}
                       >
                         <Check
-                          className={cn(
-                            "h-3.5 w-3.5",
-                            m === value ? "opacity-100" : "opacity-0"
-                          )}
+                          aria-hidden="true"
+                          className={cn(m !== value && "invisible")}
                         />
-                        <span className="truncate font-mono text-xs">{m}</span>
+                        {m}
                       </CommandItem>
                     ))}
                   </CommandGroup>
@@ -209,8 +218,8 @@ export function AiModelCombobox({
               )}
             </CommandList>
             {fallbackNote && !loading && (
-              <div className="border-border flex items-start gap-1.5 border-t px-3 py-2 text-[11px] text-amber-600 dark:text-amber-400">
-                <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+              <div className="bk-picker-note" role="status">
+                <TriangleAlert aria-hidden="true" />
                 <span>{fallbackNote}</span>
               </div>
             )}

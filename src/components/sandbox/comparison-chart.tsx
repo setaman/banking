@@ -75,7 +75,7 @@ function tooltipHtml(
   events: readonly SandboxChartEvent[]
 ): string {
   const money = (n: number): string =>
-    point.month === 0 ? formatWholeEuro(n) : `${formatApproxEuro(n)} €`;
+    point.month === 0 ? formatWholeEuro(n) : `${formatApproxEuro(n)}`;
   const row = (label: string, value: string, color?: string): string =>
     `<div style="display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums"><span style="color:var(--bk-text-secondary)">${label}</span><span${color ? ` style="color:${color}"` : ""}>${value}</span></div>`;
   const title = point.month === 0 ? "Today" : monthLabelAt(point.month);
@@ -241,7 +241,7 @@ export function ComparisonChart({
           text(
             dotX + 10,
             p.position,
-            `${l.name} ${formatApproxEuro(l.value)} €`,
+            `${l.name} ${formatApproxEuro(l.value)}`,
             palette.chrome.ink,
             "left",
             500
@@ -408,14 +408,14 @@ export function ComparisonChart({
         label: "Scenario",
         color: "var(--bk-net)",
         value: showValueLegend
-          ? `${formatApproxEuro(end.scenario)} €`
+          ? `${formatApproxEuro(end.scenario)}`
           : undefined,
       },
       {
         label: "Baseline",
         color: "var(--bk-spend)",
         value: showValueLegend
-          ? `${formatApproxEuro(end.baseline)} €`
+          ? `${formatApproxEuro(end.baseline)}`
           : undefined,
       },
       {

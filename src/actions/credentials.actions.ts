@@ -3,10 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import {
-  getCredentialStatus,
-  saveCredentials,
-} from "@/config/credentials";
+import { getCredentialStatus, saveCredentials } from "@/config/credentials";
 import {
   fetchDkbAccounts,
   DkbAuthError,
@@ -112,7 +109,8 @@ export async function testConnectionAction(input: {
     if (error instanceof DkbAuthError) {
       return {
         success: false,
-        error: "Session is invalid or expired. Please paste a fresh cookie from DKB.",
+        error:
+          "Session is invalid or expired. Please paste a fresh cookie from DKB.",
       };
     }
     if (error instanceof DkbNetworkError) {

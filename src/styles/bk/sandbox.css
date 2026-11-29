@@ -125,8 +125,10 @@
   flex-direction: column;
   min-height: 0;
 }
+/* A definite height: the chart fills it by percentage. */
 .bk-sbx-chart .bk-chart-fill {
-  min-height: 260px;
+  flex: 0 0 auto;
+  height: 260px;
 }
 
 /* ---- Safety net ---- */
@@ -200,6 +202,6 @@
 /* ---- Phone ---- */
 @media (max-width: 640px) {
   .bk-sbx-chart .bk-chart-fill {
-    min-height: 220px;
+    height: 220px;
   }
 }

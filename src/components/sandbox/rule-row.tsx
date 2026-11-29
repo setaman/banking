@@ -44,7 +44,10 @@ export function RuleRow({
     rounded > 0 ? "bk-rule-pos" : rounded < 0 ? "bk-rule-neg" : "bk-rule-flat";
 
   return (
-    <li className={cn("bk-rule", !rule.enabled && "is-off")} data-rule-id={rule.id}>
+    <li
+      className={cn("bk-rule", !rule.enabled && "is-off")}
+      data-rule-id={rule.id}
+    >
       <div className="bk-rule-row">
         <Switch
           size="default"

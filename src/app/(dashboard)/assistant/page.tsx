@@ -257,10 +257,15 @@ export default function AssistantPage(): React.JSX.Element {
   // any restored conversation is applied imperatively here via
   // `setMessages` — a normal post-hydration client update, not part of the
   // initial render, so it can never cause a hydration mismatch.
+  //
+  // Applied once only: the stored snapshot is refreshed by every later write
+  // (the persist effect below), and re-applying it would overwrite newer
+  // state and loop.
+  const restoreAppliedRef = useRef(false);
   useEffect(() => {
-    if (!hasHydrated) return;
+    if (!hasHydrated || restoreAppliedRef.current) return;
+    restoreAppliedRef.current = true;
     if (restoredMessages && restoredMessages.length > 0) {
-      console.log('DBG restore');
       setMessages(restoredMessages);
     }
   }, [hasHydrated, restoredMessages, setMessages]);
@@ -383,7 +388,6 @@ export default function AssistantPage(): React.JSX.Element {
   // and a later follow-up.
   useEffect(() => {
     if (!error || isBusy) return;
-    console.log('DBG interrupted');
     patchLastAssistantMetadata({ interrupted: true });
   }, [error, isBusy, patchLastAssistantMetadata]);
 
@@ -392,7 +396,6 @@ export default function AssistantPage(): React.JSX.Element {
     if (isBusy || error) return;
     const { id, seen } = seenRef.current;
     if (id === null || seen === EMPTY_SEEN) return;
-    console.log('DBG settle');
     seenRef.current = { id: null, seen: EMPTY_SEEN };
     setMessages((prev) => {
       const index = prev.findIndex((m) => m.id === id);

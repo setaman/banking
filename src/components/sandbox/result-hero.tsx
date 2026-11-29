@@ -57,14 +57,14 @@ function Milestone({
           text={
             compare
               ? formatSignedWhole(point.scenario - point.baseline)
-              : formatApproxEuro(point.baseline) + " €"
+              : formatApproxEuro(point.baseline)
           }
         />
       </span>
       {compare ? (
         <span className="bk-sbx-mile-sub">
-          {formatApproxEuro(point.scenario)}&nbsp;&euro; instead of{" "}
-          {formatApproxEuro(point.baseline)}&nbsp;&euro;
+          {formatApproxEuro(point.scenario)} instead of{" "}
+          {formatApproxEuro(point.baseline)}
         </span>
       ) : null}
     </div>
@@ -112,17 +112,16 @@ export function ResultHero({
               text={
                 compare
                   ? formatSignedWhole(difference)
-                  : formatApproxEuro(end.baseline) + " €"
+                  : formatApproxEuro(end.baseline)
               }
             />
           </div>
           <div className="bk-hero-change">
             {compare ? (
               <>
-                <span>{formatApproxEuro(end.scenario)}&nbsp;&euro;</span>
+                <span>{formatApproxEuro(end.scenario)}</span>
                 <span className="bk-hero-vs">
                   projected, instead of {formatApproxEuro(end.baseline)}
-                  &nbsp;&euro;
                 </span>
               </>
             ) : (

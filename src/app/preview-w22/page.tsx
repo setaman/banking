@@ -21,6 +21,7 @@ import type { UnifiedTransaction } from "@/lib/banking/types";
 export default function Preview() {
   const [txs, setTxs] = useState<UnifiedTransaction[]>([]);
   const [balance, setBalance] = useState(0);
+  const [ready, setReady] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const s = useScenarios();
   useEffect(() => {
@@ -30,6 +31,7 @@ export default function Preview() {
     ]).then(([t, b]) => {
       setTxs(t);
       setBalance(b);
+      setReady(true);
     });
   }, []);
   const cm = useMemo(() => getCompleteMonths(txs), [txs]);
@@ -62,6 +64,7 @@ export default function Preview() {
     const id = s.addRule(buildRuleDefaults(type, options, rules));
     setExpandedId(id);
   };
+  if (!ready) return null;
   return (
     <main className="bk p-6" style={{ maxWidth: 520 }}>
       <ScenarioMenu

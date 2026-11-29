@@ -66,8 +66,8 @@ export function ResultBar({
     : "Projected balance in 10 years";
   const value = compare
     ? formatSignedWhole(difference)
-    : `${formatApproxEuro(projected)} €`;
-  const of = compare ? `${formatApproxEuro(projected)} € projected` : "";
+    : `${formatApproxEuro(projected)}`;
+  const of = compare ? `${formatApproxEuro(projected)} projected` : "";
   const tone = !compare
     ? ""
     : Math.round(difference) > 0
