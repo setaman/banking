@@ -1,1 +1,123 @@
-/* bk feedback styles. Owner: W10. */
+/* bk feedback styles. Owner: W10. Callout (7.36), disclosure (7.37), log box (7.38), loading ring (10). */
+
+/* Tinted callout: the whole box is tinted, never a side bar. */
+.bk-callout {
+  display: flex;
+  gap: var(--bk-sp-3);
+  padding: var(--bk-sp-3) var(--bk-sp-4);
+  border-radius: var(--bk-r-sm);
+  background: var(--bk-negative-bg);
+}
+.bk-callout--warning {
+  background: var(--bk-warning-bg);
+}
+.bk-callout--info {
+  background: var(--bk-panel-alt);
+}
+.bk-callout-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--bk-negative);
+}
+.bk-callout--warning .bk-callout-icon {
+  color: var(--bk-warning);
+}
+.bk-callout--info .bk-callout-icon {
+  color: var(--bk-info);
+}
+.bk-callout-body {
+  flex: 1;
+  min-width: 0;
+}
+.bk-callout-title {
+  font: 500 14px/1.4 var(--bk-font-body);
+  color: var(--bk-text);
+}
+.bk-callout-desc {
+  margin-top: 2px;
+  font: 400 13px/1.45 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-callout--info .bk-callout-desc {
+  margin-top: 0;
+}
+.bk-callout .bk-disclosure {
+  margin-top: var(--bk-sp-2);
+}
+/* Actions wrap to their own row under the text on phone. */
+.bk-callout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bk-sp-2);
+  margin-top: var(--bk-sp-3);
+}
+.bk-callout-dismiss {
+  flex-shrink: 0;
+  margin: calc(-1 * var(--bk-sp-1)) calc(-1 * var(--bk-sp-2)) 0 0;
+}
+
+/* Disclosure: native details/summary. */
+.bk-disclosure > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-sp-1);
+  list-style: none;
+  cursor: pointer;
+  font: 500 13px/1.4 var(--bk-font-body);
+  color: var(--bk-primary);
+  border-radius: 4px;
+}
+.bk-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.bk-disclosure > summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.bk-disclosure-chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 150ms;
+}
+.bk-disclosure[open] > summary .bk-disclosure-chevron {
+  transform: rotate(90deg);
+}
+.bk-disclosure-body {
+  margin-top: var(--bk-sp-3);
+}
+
+/* Log box: raw technical value, monospace for the value only. */
+.bk-log {
+  position: relative;
+  padding: var(--bk-sp-2) 40px var(--bk-sp-2) var(--bk-sp-3);
+  border: 1px solid var(--bk-border);
+  border-radius: var(--bk-r-sm);
+  background: var(--bk-panel);
+  font: 400 12px/1.5 var(--bk-font-mono);
+  color: var(--bk-text-secondary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Loading ring: the one looping motion. Static under reduced motion (also
+   enforced globally in globals.css). */
+.bk-loading-ring {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--bk-primary);
+  animation: bk-ring-turn 900ms linear infinite;
+}
+@keyframes bk-ring-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bk-loading-ring {
+    animation: none;
+  }
+}
