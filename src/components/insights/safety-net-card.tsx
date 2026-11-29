@@ -1,116 +1,180 @@
 "use client";
 
-import { useMemo } from "react";
-import { Zap } from "lucide-react";
-
+import { MeasuredSvg } from "@/components/charts/svg";
+import { InsightCard } from "@/components/shared/insight-card";
 import { Badge } from "@/components/ui/badge";
-import { CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import type { EmergencyFund } from "@/lib/stats/calculations";
 import { formatCurrency } from "@/lib/format";
+import type { InsightGate, SafetyNetInsight } from "@/lib/stats/insights";
+import { cn } from "@/lib/utils";
 
-import {
-  MotionCard,
-  getOklchBadgeStyle,
-  useChartTheme,
-} from "@/components/insights/shared";
+const QUESTION = "How long would your money last without income?";
+const MAX = 12;
+const TRACK_Y = 20;
+const TRACK_H = 8;
+const GAP = 2;
+
+const ZONES = [
+  { from: 0, to: 3, name: "Building up" },
+  { from: 3, to: 6, name: "Good" },
+  { from: 6, to: 12, name: "Excellent" },
+] as const;
 
 interface SafetyNetCardProps {
-  emergencyFund: EmergencyFund;
+  /** `safetyNet` from `getInsights()`; omit while loading. */
+  gate?: InsightGate<SafetyNetInsight>;
+  loading?: boolean;
+  className?: string;
 }
 
-/** Emergency fund coverage gauge. */
-export function SafetyNetCard({ emergencyFund }: SafetyNetCardProps) {
-  const { isDark } = useChartTheme();
-
-  // Safety Net Gauge
-  const safetyNetBaseColor = useMemo(() => {
-    if (emergencyFund.months >= 6) return "0.7 0.18 150"; // Green
-    if (emergencyFund.months >= 3) return "0.8 0.15 80"; // Orange
-    return "0.7 0.2 340"; // Pink/Red
-  }, [emergencyFund.months]);
-
-  const safetyNetColor = `oklch(${safetyNetBaseColor})`;
-
+/**
+ * Zone meter (spec 7.49): 0 to 12 months in three zones with the fill in the
+ * status colour. The value itself is not printed; the card's number states it.
+ */
+function ZoneMeter({ data }: { data: SafetyNetInsight }): React.JSX.Element {
+  const v = data.months;
+  const valueText = `${data.monthsText} months, ${data.statusLabel.toLowerCase()}`;
   return (
-    <MotionCard
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.2 }}
-      className="border-primary/10 relative overflow-hidden"
+    <div
+      className="bk-zone-meter"
+      role="meter"
+      aria-label="Months of cover"
+      aria-valuemin={0}
+      aria-valuemax={MAX}
+      aria-valuenow={Math.min(Math.round(v * 10) / 10, MAX)}
+      aria-valuetext={valueText}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-teal-500/5 opacity-50" />
-      <CardHeader className="relative z-10 flex flex-row items-center justify-between pb-4">
-        <div>
-          <CardTitle className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-emerald-400" />
-            Safety Net
-          </CardTitle>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Emergency fund coverage
-          </p>
-        </div>
-      </CardHeader>
-      <CardContent className="relative z-10">
-        <div className="flex flex-col items-center justify-center py-8">
-          <div className="relative">
-            <svg className="h-48 w-48 -rotate-90">
-              <circle
-                cx="96"
-                cy="96"
-                r="80"
-                fill="none"
-                stroke={
-                  isDark
-                    ? "oklch(0.3 0.05 260 / 0.2)"
-                    : "oklch(0.92 0.02 260 / 0.4)"
-                }
-                strokeWidth="16"
-              />
-              <circle
-                cx="96"
-                cy="96"
-                r="80"
-                fill="none"
-                stroke={safetyNetColor}
-                strokeWidth="16"
-                strokeDasharray={`${(emergencyFund.months / 12) * 502.65} 502.65`}
-                strokeLinecap="round"
-                style={{
-                  filter: `drop-shadow(0 0 8px ${safetyNetColor})`,
-                }}
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <p
-                className="text-5xl font-bold"
-                style={{ color: safetyNetColor }}
+      <MeasuredSvg>
+        {({ width: W, height: H }) => {
+          const sx = (m: number): number => (Math.min(m, MAX) / MAX) * W;
+          return (
+            <>
+              {ZONES.map((z, i) => {
+                const first = i === 0;
+                const lastZone = i === ZONES.length - 1;
+                const zx = sx(z.from) + (first ? 0 : GAP / 2);
+                const zw =
+                  sx(z.to) -
+                  sx(z.from) -
+                  (first ? 0 : GAP / 2) -
+                  (lastZone ? 0 : GAP / 2);
+                const fw = Math.max(0, Math.min(sx(v), zx + zw) - zx);
+                const on = v >= z.from && (v < z.to || lastZone);
+                return (
+                  <g key={z.name}>
+                    <rect
+                      className="bk-zone"
+                      x={zx}
+                      y={TRACK_Y}
+                      width={zw}
+                      height={TRACK_H}
+                      rx={4}
+                    />
+                    {fw > 0 ? (
+                      <rect
+                        className={`bk-zone-fill--${data.statusTone}`}
+                        x={zx}
+                        y={TRACK_Y}
+                        width={fw}
+                        height={TRACK_H}
+                        rx={Math.min(4, fw / 2)}
+                      />
+                    ) : null}
+                    <text
+                      className={cn("bk-chart-text", on && "bk-zone-label--on")}
+                      x={zx}
+                      y={12}
+                    >
+                      {z.name}
+                    </text>
+                  </g>
+                );
+              })}
+              <text className="bk-chart-text" x={0} y={H - 4}>
+                0
+              </text>
+              <text
+                className="bk-chart-text"
+                x={sx(3)}
+                y={H - 4}
+                textAnchor="middle"
               >
-                {emergencyFund.months.toFixed(1)}
-              </p>
-              <p className="text-muted-foreground text-sm">months</p>
-            </div>
-          </div>
-          <div className="mt-6 text-center">
-            <p className="text-muted-foreground text-sm">
-              Current Balance: {formatCurrency(emergencyFund.balance)}
-            </p>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Avg Monthly Expenses:{" "}
-              {formatCurrency(emergencyFund.avgMonthlyExpenses)}
-            </p>
-            <Badge
-              className="mt-4 px-3 py-1 font-semibold"
-              style={getOklchBadgeStyle(safetyNetBaseColor, isDark)}
-            >
-              {emergencyFund.months >= 6
-                ? "Excellent Coverage"
-                : emergencyFund.months >= 3
-                  ? "Good Coverage"
-                  : "Building Funds"}
-            </Badge>
-          </div>
-        </div>
-      </CardContent>
-    </MotionCard>
+                3
+              </text>
+              <text
+                className="bk-chart-text"
+                x={sx(6)}
+                y={H - 4}
+                textAnchor="middle"
+              >
+                6
+              </text>
+              <text className="bk-chart-text" x={W} y={H - 4} textAnchor="end">
+                12 months
+              </text>
+            </>
+          );
+        }}
+      </MeasuredSvg>
+    </div>
+  );
+}
+
+/**
+ * "How long would your money last without income?" (spec 9.2 card 3): months
+ * of cover, status badge, zone meter, and the two inputs as facts.
+ */
+export function SafetyNetCard({
+  gate,
+  loading = false,
+  className,
+}: SafetyNetCardProps): React.JSX.Element {
+  if (loading || !gate) {
+    return (
+      <InsightCard
+        id="insight-safety"
+        question={QUESTION}
+        loading
+        className={className}
+      />
+    );
+  }
+  if (gate.status === "insufficient") {
+    return (
+      <InsightCard
+        id="insight-safety"
+        question={QUESTION}
+        insufficient={gate}
+        className={className}
+      />
+    );
+  }
+  const d = gate.data;
+  return (
+    <InsightCard
+      id="insight-safety"
+      question={QUESTION}
+      className={className}
+      value={
+        <>
+          {d.monthsText}
+          <span className="bk-frac">&nbsp;months</span>
+        </>
+      }
+      badge={<Badge variant={d.statusTone}>{d.statusLabel}</Badge>}
+      sentence={d.sentence}
+      chart={<ZoneMeter data={d} />}
+      facts={[
+        {
+          id: "balance",
+          label: "Total balance today",
+          value: formatCurrency(d.balance),
+        },
+        {
+          id: "spending",
+          label: `Average monthly spending, ${d.spanLabel}`,
+          value: formatCurrency(d.avgMonthlySpending),
+        },
+      ]}
+    />
   );
 }

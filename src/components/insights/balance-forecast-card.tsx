@@ -1,325 +1,300 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useMemo } from "react";
-import ReactECharts from "echarts-for-react";
+import { useCallback } from "react";
 import type { EChartsOption } from "echarts";
-import { Target } from "lucide-react";
 
-import { CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import type { BalancePredictionResult } from "@/lib/stats/calculations";
-import { formatCurrency } from "@/lib/format";
+import { ThemedChart } from "@/components/charts/themed-chart";
+import { InsightCard } from "@/components/shared/insight-card";
+import { KeyValueList } from "@/components/shared/key-value-list";
+import { Panel } from "@/components/shared/panel";
+import {
+  axisStyle,
+  baseOption,
+  gridStyle,
+  tooltipStyle,
+  type ChartPalette,
+} from "@/lib/chart-theme";
+import { balanceDomain, compactEuro, niceStep } from "@/lib/charts/scales";
+import { cn } from "@/lib/utils";
+import { formatCurrencyWhole } from "@/lib/format";
+import type { InsightGate, ProjectionInsight } from "@/lib/stats/insights";
 
-import { MotionCard, useChartTheme } from "@/components/insights/shared";
+const QUESTION = "Where is your balance heading?";
+const BASIS = "A rough estimate, not a guarantee";
+const LEFT = 40;
+const RIGHT = 18;
+const TOP = 10;
+const BOTTOM = 24;
+/** Smallest distance between two x labels, in px. */
+const LABEL_GAP = 44;
 
 interface BalanceForecastCardProps {
-  balancePrediction: BalancePredictionResult;
-  /** Current total balance, used as the "Now" anchor of the projection. */
-  balance: number;
+  /** `projection` from `getInsights()`; omit while loading. */
+  gate?: InsightGate<ProjectionInsight>;
+  loading?: boolean;
+  className?: string;
 }
 
-/** Flagship forward-looking balance projection (or its unavailable state). */
+/** Splits "160.987 €" style whole-euro text into number and unit. */
+function splitApprox(text: string): { integer: string; unit: string } {
+  const i = text.search(/[\s ]/);
+  return i < 0
+    ? { integer: text, unit: "" }
+    : { integer: text.slice(0, i), unit: text.slice(i) };
+}
+
+const AMOUNT = /([+\u2212-]?\d[\d.]*(?:,\d+)?[\s\u00a0]\u20ac)/;
+
+/** Wraps the euro amounts of a sentence in `<strong>` (key figures, spec 7.48). */
+function emphasizeAmounts(sentence: string): React.ReactNode[] {
+  return sentence
+    .split(AMOUNT)
+    .map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part));
+}
+
+/** x label indices: every k-th year, the last year always, "Today" first. */
+function visibleLabels(count: number, slot: number): Set<number> {
+  const last = count - 1;
+  const k = Math.max(1, Math.ceil(LABEL_GAP / Math.max(slot, 1)));
+  const out = new Set<number>();
+  for (let i = last; i > 0; i -= k) out.add(i);
+  // "Today" only when it keeps its distance from the first year label.
+  const firstShown = Math.min(...out);
+  if (firstShown * slot >= LABEL_GAP) out.add(0);
+  return out;
+}
+
+/**
+ * "Where is your balance heading?" (spec 9.2 card 1, chart 8.6): the 10-year
+ * projection as a dashed line with its likely range, summary column left.
+ */
 export function BalanceForecastCard({
-  balancePrediction,
-  balance,
-}: BalanceForecastCardProps) {
-  const { isDark, textColor, gridColor } = useChartTheme();
+  gate,
+  loading = false,
+  className,
+}: BalanceForecastCardProps): React.JSX.Element {
+  const data = gate?.status === "ready" ? gate.data : null;
 
-  // Balance Forecast Chart — self-contained, never shares state with other charts
-  const forecastChartOption = useMemo((): EChartsOption | null => {
-    if (!balancePrediction.available) return null;
+  const buildOption = useCallback(
+    (palette: ChartPalette, size: { width: number; height: number }) => {
+      if (!data) return {} as EChartsOption;
+      const pts = data.points;
+      const labels = ["Today", ...pts.map((p) => p.label)];
+      const projected = [data.balance, ...pts.map((p) => p.projected)];
+      const lower = [data.balance, ...pts.map((p) => p.lower)];
+      const upper = [data.balance, ...pts.map((p) => p.upper)];
 
-    const { points } = balancePrediction.prediction;
-    const projLineColor = isDark
-      ? "rgba(139, 92, 246, 0.9)"
-      : "rgba(124, 58, 237, 0.9)";
-    const bandTopAlpha = isDark ? 0.12 : 0.08;
-    const bandBotAlpha = isDark ? 0.03 : 0.02;
+      // Balance rule (8.6): zero is shown when the balance is within a step of it.
+      const base = balanceDomain([...lower, ...upper]);
+      const maxV = Math.max(...upper);
+      const step =
+        base.lo === 0 ? niceStep(maxV, size.height >= 260 ? 7 : 4) : base.step;
+      const lo = base.lo;
+      const hi = Math.max(Math.ceil(maxV / step) * step, lo + step);
 
-    // x-axis labels: "Now" + one label per projected year (e.g. "2027", "2028", …)
-    const xLabels = ["Now", ...points.map((p) => p.label)];
+      const plotW = size.width - LEFT - RIGHT;
+      const slot = plotW / (labels.length - 1);
+      const shown = visibleLabels(labels.length, slot);
+      const accent = palette.net;
 
-    // Projected line: anchor at current balance (index 0) then N yearly points
-    const projectedValues = [balance, ...points.map((p) => p.projected)];
-
-    // Confidence band lower series (transparent base, stacked)
-    const bandBaseValues = [balance, ...points.map((p) => p.lowerBound)];
-
-    // Confidence band fill series: height = upper - lower (stacked on base)
-    const bandFillValues = [
-      0,
-      ...points.map((p) => p.upperBound - p.lowerBound),
-    ];
-
-    return {
-      animation: true,
-      backgroundColor: "transparent",
-      grid: {
-        left: "5%",
-        right: "4%",
-        bottom: "10%",
-        top: "15%",
-        containLabel: true,
-      },
-      legend: {
-        show: true,
-        top: 0,
-        right: 0,
-        textStyle: { color: textColor, fontSize: 12 },
-        // Only show the projected balance series; exclude underscore-named helpers
-        data: [
+      const option: EChartsOption = {
+        ...baseOption(palette),
+        grid: gridStyle({ left: LEFT, right: RIGHT, top: TOP, bottom: BOTTOM }),
+        tooltip: {
+          ...tooltipStyle(palette),
+          trigger: "axis",
+          axisPointer: {
+            type: "shadow",
+            shadowStyle: { color: palette.panelAlt, opacity: 0.5 },
+          },
+          formatter: (params: unknown): string => {
+            const list = (Array.isArray(params) ? params : [params]) as {
+              dataIndex?: number;
+            }[];
+            const i = list[0]?.dataIndex ?? 0;
+            return i === 0
+              ? `Today: ${formatCurrencyWhole(data.balance)}`
+              : pts[i - 1].tooltip;
+          },
+        },
+        xAxis: {
+          ...axisStyle(palette, "x"),
+          type: "category",
+          data: labels,
+          boundaryGap: false,
+          axisLabel: {
+            color: palette.chrome.inkSecondary,
+            fontSize: 11,
+            margin: 8,
+            interval: (index: number): boolean => shown.has(index),
+          },
+        },
+        yAxis: {
+          ...axisStyle(palette, "y"),
+          type: "value",
+          min: lo,
+          max: hi,
+          interval: step,
+          axisLabel: {
+            color: palette.chrome.inkSecondary,
+            fontSize: 11,
+            margin: 6,
+            align: "right",
+            formatter: (v: number): string => compactEuro(v),
+          },
+        },
+        series: [
           {
-            name: "Projected Balance",
-            icon: "path://M0,5 L4,5 M8,5 L12,5 M16,5 L20,5",
-            itemStyle: { color: projLineColor },
-            lineStyle: { color: projLineColor, type: "dashed", width: 2 },
+            name: "band-base",
+            type: "line",
+            data: lower,
+            stack: "range",
+            symbol: "none",
+            lineStyle: { opacity: 0 },
+            silent: true,
+            tooltip: { show: false },
+          },
+          {
+            name: "Likely range",
+            type: "line",
+            data: upper.map((u, i) => u - lower[i]),
+            stack: "range",
+            symbol: "none",
+            lineStyle: { opacity: 0 },
+            areaStyle: { color: accent, opacity: 0.14 },
+            silent: true,
+          },
+          {
+            name: "Projected balance",
+            type: "line",
+            data: projected.map((value, i) => {
+              if (i === 0) {
+                return {
+                  value,
+                  symbol: "circle",
+                  symbolSize: 8,
+                  itemStyle: {
+                    color: palette.chrome.surface,
+                    borderColor: accent,
+                    borderWidth: 2,
+                  },
+                };
+              }
+              if (i === projected.length - 1) {
+                return {
+                  value,
+                  symbol: "circle",
+                  symbolSize: 8,
+                  itemStyle: { color: accent },
+                };
+              }
+              return { value, symbol: "none" };
+            }),
+            smooth: false,
+            lineStyle: {
+              width: 2,
+              color: accent,
+              type: [6, 4],
+              cap: "round",
+              join: "round",
+            },
+            itemStyle: { color: accent },
+            emphasis: { disabled: true },
+            z: 10,
           },
         ],
-      },
-      tooltip: {
-        trigger: "axis",
-        backgroundColor: isDark
-          ? "rgba(30, 41, 59, 0.95)"
-          : "rgba(255, 255, 255, 0.95)",
-        borderColor: isDark
-          ? "rgba(255, 255, 255, 0.15)"
-          : "rgba(0, 0, 0, 0.1)",
-        borderWidth: 1,
-        textStyle: {
-          color: isDark ? "rgba(241, 245, 249, 1)" : "rgba(30, 41, 59, 1)",
-          fontSize: 12,
-        },
-        padding: [8, 12],
-        formatter: (params: any) => {
-          if (!Array.isArray(params) || params.length === 0) return "";
-          const idx = params[0].dataIndex as number;
-          const label = xLabels[idx];
+      };
+      return option;
+    },
+    [data]
+  );
 
-          // Index 0 is "Now" (current balance anchor) — show actual balance
-          if (idx === 0) {
-            return `<div style="padding: 4px 0;">
-              <div style="font-weight: 600; margin-bottom: 6px;">Now</div>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="display: inline-block; width: 10px; height: 2px; border-top: 2px dashed ${projLineColor}; flex-shrink: 0;"></span>
-                <span style="flex: 1;">Current Balance:</span>
-                <span style="font-weight: 600;">${formatCurrency(balance)}</span>
-              </div>
-            </div>`;
-          }
+  if (loading || !gate) {
+    return (
+      <InsightCard
+        id="insight-projection"
+        question={QUESTION}
+        basis={BASIS}
+        loading
+        fill
+        className={cn("bk-ins-proj", className)}
+      />
+    );
+  }
 
-          const pt = points[idx - 1];
-          return `<div style="padding: 4px 0;">
-            <div style="font-weight: 600; margin-bottom: 6px;">${label}</div>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="display: inline-block; width: 10px; height: 2px; border-top: 2px dashed ${projLineColor}; flex-shrink: 0;"></span>
-              <span style="flex: 1;">Projected:</span>
-              <span style="font-weight: 600;">~${formatCurrency(pt.projected)}</span>
-            </div>
-            <div style="margin-top: 4px; font-size: 11px; color: ${isDark ? "rgba(148, 163, 184, 0.8)" : "rgba(100, 116, 139, 0.8)"};">
-              Range: ${formatCurrency(pt.lowerBound)} — ${formatCurrency(pt.upperBound)}
-            </div>
-            <div style="margin-top: 2px; font-size: 11px; font-style: italic; color: ${isDark ? "rgba(148, 163, 184, 0.6)" : "rgba(100, 116, 139, 0.6)"};">(estimated)</div>
-          </div>`;
-        },
-      },
-      xAxis: {
-        type: "category",
-        data: xLabels,
-        boundaryGap: false,
-        axisLine: { lineStyle: { color: gridColor } },
-        axisLabel: {
-          color: textColor,
-          fontSize: 11,
-          // With 11 labels (Now + 10 years) rotate slightly so they never overlap,
-          // and show every label (interval: 0).
-          interval: 0,
-          rotate: 30,
-        },
-        splitLine: { show: false },
-      },
-      yAxis: {
-        type: "value",
-        axisLine: { show: false },
-        axisLabel: {
-          color: textColor,
-          fontSize: 11,
-          formatter: (value: number) => {
-            if (Math.abs(value) >= 1000) {
-              return `€${(value / 1000).toFixed(1)}k`;
-            }
-            return `€${value.toFixed(0)}`;
-          },
-        },
-        splitLine: { lineStyle: { color: gridColor, type: "dashed" } },
-      },
-      series: [
-        // Band base — transparent floor at lowerBound (stacked, no visible area)
-        {
-          name: "_bandBase",
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          stack: "forecastBand",
-          lineStyle: { width: 0, color: "transparent" },
-          areaStyle: { color: "transparent", opacity: 0 },
-          itemStyle: { color: "transparent", opacity: 0 },
-          legendHoverLink: false,
-          silent: true,
-          data: bandBaseValues,
-        },
-        // Band fill — stacked height of upper - lower, violet gradient
-        {
-          name: "_bandFill",
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          stack: "forecastBand",
-          lineStyle: { width: 0, color: "transparent" },
-          areaStyle: {
-            color: {
-              type: "linear",
-              x: 0,
-              y: 0,
-              x2: 0,
-              y2: 1,
-              colorStops: [
-                { offset: 0, color: `rgba(139, 92, 246, ${bandTopAlpha})` },
-                { offset: 1, color: `rgba(139, 92, 246, ${bandBotAlpha})` },
-              ],
-            },
-          },
-          itemStyle: { color: "transparent", opacity: 0 },
-          legendHoverLink: false,
-          silent: true,
-          data: bandFillValues,
-        },
-        // Projected balance dashed violet line
-        {
-          name: "Projected Balance",
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          z: 8,
-          lineStyle: {
-            width: 2.5,
-            color: projLineColor,
-            type: "dashed",
-          },
-          itemStyle: { color: projLineColor },
-          emphasis: {
-            focus: "series",
-            lineStyle: { width: 3 },
-          },
-          data: projectedValues,
-        },
-      ],
-    };
-  }, [balancePrediction, balance, isDark, textColor, gridColor]);
+  if (gate.status === "insufficient") {
+    return (
+      <InsightCard
+        id="insight-projection"
+        question={QUESTION}
+        basis={BASIS}
+        insufficient={gate}
+        className={cn("bk-ins-proj", className)}
+      />
+    );
+  }
 
-  return balancePrediction.available ? (
-    <MotionCard
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.05 }}
-      className="border-primary/10 relative overflow-hidden md:col-span-2"
+  const d = gate.data;
+  const end = splitApprox(d.endText);
+  const last = d.points[d.points.length - 1];
+  const aria = `Projected total balance from today, ${formatCurrencyWhole(d.balance)}, to about ${formatCurrencyWhole(d.endValue)} in ${last.monthLabel}, likely range ${formatCurrencyWhole(d.rangeLow)} to ${formatCurrencyWhole(d.rangeHigh)}`;
+
+  return (
+    <Panel
+      id="insight-projection"
+      aria-labelledby="insight-projection-q"
+      fill
+      className={cn("bk-ins bk-ins-proj", className)}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent to-indigo-500/5 opacity-50" />
-
-      <CardHeader className="relative z-10 flex flex-row items-start justify-between gap-4 pb-4">
-        <div className="flex-1">
-          <CardTitle className="flex items-center gap-2">
-            <Target className="h-5 w-5 text-violet-400" />
-            Balance Projection
-          </CardTitle>
-          <p className="text-muted-foreground mt-1 text-sm">
-            A rough estimate of where your total balance is heading, based on
-            your recent monthly income vs spending. Not a guarantee.
-          </p>
-          <p className="text-muted-foreground/70 mt-1 text-xs">
-            Based on your last {balancePrediction.prediction.monthsUsed} month
-            {balancePrediction.prediction.monthsUsed === 1 ? "" : "s"} of
-            history.
-          </p>
-        </div>
-        {/* Summary stat — final projected year */}
-        <div className="shrink-0 text-right">
-          <p className="bg-gradient-to-r from-violet-400 to-indigo-400 bg-clip-text text-2xl font-bold text-transparent">
-            ~
-            {formatCurrency(
-              balancePrediction.prediction.points[
-                balancePrediction.prediction.points.length - 1
-              ].projected
-            )}
-          </p>
-          <p className="text-muted-foreground/80 text-xs">
-            expected by{" "}
-            {
-              balancePrediction.prediction.points[
-                balancePrediction.prediction.points.length - 1
-              ].label
-            }
-          </p>
-          <p className="text-muted-foreground/70 mt-0.5 text-xs">
-            between{" "}
-            {formatCurrency(
-              balancePrediction.prediction.points[
-                balancePrediction.prediction.points.length - 1
-              ].lowerBound
-            )}{" "}
-            and{" "}
-            {formatCurrency(
-              balancePrediction.prediction.points[
-                balancePrediction.prediction.points.length - 1
-              ].upperBound
-            )}
-          </p>
-        </div>
-      </CardHeader>
-
-      <CardContent className="relative z-10">
-        {/* Confidence notes */}
-        {balancePrediction.prediction.confidence === "volatile" && (
-          <p className="text-muted-foreground/70 mb-3 text-xs">
-            Your monthly cash flow varies a lot, so treat this as a rough guide.
-          </p>
-        )}
-        {balancePrediction.prediction.confidence === "low" && (
-          <p className="text-muted-foreground/70 mb-3 text-xs">
-            Based on limited history — this will sharpen over time.
-          </p>
-        )}
-
-        {/* Self-contained forecast chart */}
-        {forecastChartOption && (
-          <div className="h-[280px]">
-            <ReactECharts
-              option={forecastChartOption}
-              style={{ height: "100%", width: "100%" }}
-              notMerge={true}
-            />
+      <div className="bk-ins-head">
+        <h2 id="insight-projection-q" className="bk-ins-q">
+          {QUESTION}
+        </h2>
+        <span className="bk-ins-basis">{BASIS}</span>
+      </div>
+      <div className="bk-ins-proj-body">
+        <div className="bk-ins-proj-summary">
+          <div className="bk-ins-answer">
+            <span className="bk-ins-value bk-ins-value--net">
+              {end.integer}
+              <span className="bk-frac">{end.unit}</span>
+            </span>
+            <span className="bk-ins-value-label">{d.endLabel}</span>
           </div>
-        )}
-      </CardContent>
-    </MotionCard>
-  ) : (
-    /* Unavailable state */
-    <MotionCard
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.05 }}
-      className="relative overflow-hidden border-violet-500/20"
-    >
-      <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent to-indigo-500/5 opacity-50" />
-      <CardContent className="relative z-10 flex items-center justify-between gap-6 p-6">
-        <div>
-          <p className="text-3xl font-bold text-violet-400/60">—</p>
-          <p className="text-muted-foreground mt-2 text-sm">
-            Not enough history yet — we need at least 3 months to forecast your
-            balance. Keep tracking and check back soon.
-          </p>
+          <p className="bk-ins-sentence">{emphasizeAmounts(d.sentence)}</p>
+          <KeyValueList
+            facts
+            className="bk-ins-milestones"
+            items={d.milestones.map((m) => ({
+              id: String(m.year),
+              label: m.label,
+              value: m.text,
+            }))}
+          />
+          {d.caveat ? (
+            <p className="bk-ins-note bk-ins-proj-caveat">{d.caveat}</p>
+          ) : null}
         </div>
-        <Target className="h-10 w-10 shrink-0 text-violet-400/30" />
-      </CardContent>
-    </MotionCard>
+        <div className="bk-ins-proj-chart">
+          <ul className="bk-legend">
+            <li className="bk-legend-item">
+              <span
+                className="bk-legend-swatch bk-legend-swatch--dash"
+                aria-hidden="true"
+              />
+              <span>Projected balance</span>
+            </li>
+            <li className="bk-legend-item">
+              <span
+                className="bk-legend-swatch bk-legend-swatch--band"
+                aria-hidden="true"
+              />
+              <span>Likely range</span>
+            </li>
+          </ul>
+          <ThemedChart buildOption={buildOption} ariaLabel={aria} />
+        </div>
+      </div>
+    </Panel>
   );
 }

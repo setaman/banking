@@ -83,6 +83,28 @@ export function ruleTypeDescription(
   }
 }
 
+/**
+ * Cancel list from detected recurring groups: fixed payments only (variable
+ * groups such as groceries cannot be cancelled), one per payee, largest first.
+ * Feed `detectRecurring` the complete-months subset.
+ */
+export function toRecurringOptions(
+  groups: readonly {
+    readonly counterparty: string;
+    readonly monthlyAmount: number;
+    readonly isFixed: boolean;
+  }[]
+): RecurringOption[] {
+  const seen = new Set<string>();
+  const options: RecurringOption[] = [];
+  for (const g of groups) {
+    if (!g.isFixed || seen.has(g.counterparty)) continue;
+    seen.add(g.counterparty);
+    options.push({ name: g.counterparty, monthlyAmount: g.monthlyAmount });
+  }
+  return sortRecurringOptions(options);
+}
+
 /** Cancel list order: largest monthly amount first. */
 export function sortRecurringOptions(
   options: readonly RecurringOption[]

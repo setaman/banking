@@ -1,367 +1,454 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useTheme } from "next-themes";
-import ReactECharts from "echarts-for-react";
+import { useCallback, useMemo } from "react";
 import type { EChartsOption } from "echarts";
 
+import { ChartLegend } from "@/components/charts/chart-legend";
+import { ThemedChart } from "@/components/charts/themed-chart";
+import { useMeasuredSize } from "@/components/charts/use-measured-size";
+import { Panel } from "@/components/shared/panel";
+import {
+  axisStyle,
+  baseOption,
+  gridStyle,
+  tooltipStyle,
+  type ChartPalette,
+} from "@/lib/chart-theme";
+import { resolveCollisions } from "@/lib/charts/label-collision";
+import { balanceDomain, compactEuro } from "@/lib/charts/scales";
+import { formatApproxEuro } from "@/lib/format";
 import type { SandboxPoint } from "@/lib/stats/sandbox-projector";
-import { formatCurrencyWhole } from "@/lib/format";
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+import {
+  differenceTone,
+  formatSignedWhole,
+  formatWholeEuro,
+  monthLabelAt,
+} from "./sandbox-format";
 
-// ---------------------------------------------------------------------------
-// Props
-// ---------------------------------------------------------------------------
-
-interface ComparisonChartProps {
-  readonly points: SandboxPoint[];
+/** A one-time what-if drawn as an event hairline (spec 7.55). */
+export interface SandboxChartEvent {
+  /** Projection month the payment lands in (`targetYear * 12`). */
+  readonly month: number;
+  readonly name: string;
+  /** Signed amount. */
+  readonly amount: number;
 }
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
+interface ComparisonChartProps {
+  /** 121 monthly points, month 0 to 120. */
+  readonly points: readonly SandboxPoint[];
+  /** Switched-on one-time what-ifs. */
+  readonly events: readonly SandboxChartEvent[];
+  /** The scenario has at least one what-if; otherwise only the baseline shows. */
+  readonly hasRules: boolean;
+}
 
+const HORIZON = 120;
+const LEFT = 44;
+const BOTTOM = 24;
+const LABEL_W = 124;
+const NO_LABEL_RIGHT = 14;
+const MIN_PLOT_FOR_LABELS = 240;
+const ROW_GAP = 14;
+/** Rough 11px DM Sans 500 glyph width, deliberately generous. */
+const GLYPH_PX = 6;
+/** Series order matters: the visual map targets the scenario line by index. */
+const SCENARIO_SERIES_INDEX = 3;
+
+function hasEndLabels(width: number): boolean {
+  return width - LEFT - LABEL_W >= MIN_PLOT_FOR_LABELS;
+}
+
+function eventText(e: SandboxChartEvent): string {
+  return `${e.name} ${formatSignedWhole(e.amount)}`;
+}
+
+/** Year labels shown: every year from 58px per year, every 2nd from 22px, else every 5th. */
+function yearStride(slotPx: number): number {
+  return slotPx >= 58 ? 1 : slotPx >= 22 ? 2 : 5;
+}
+
+function tooltipHtml(
+  point: SandboxPoint,
+  hasRules: boolean,
+  events: readonly SandboxChartEvent[]
+): string {
+  const money = (n: number): string =>
+    point.month === 0 ? formatWholeEuro(n) : `${formatApproxEuro(n)} €`;
+  const row = (label: string, value: string, color?: string): string =>
+    `<div style="display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums"><span style="color:var(--bk-text-secondary)">${label}</span><span${color ? ` style="color:${color}"` : ""}>${value}</span></div>`;
+  const title = point.month === 0 ? "Today" : monthLabelAt(point.month);
+  let html = `<div style="font-weight:600;margin-bottom:4px">${title}</div>`;
+  if (hasRules) {
+    const diff = point.scenario - point.baseline;
+    const tone = differenceTone(diff);
+    html += row("Scenario", money(point.scenario));
+    html += row("Baseline", money(point.baseline));
+    html += row(
+      "Difference",
+      formatSignedWhole(diff),
+      tone === "positive"
+        ? "var(--bk-positive)"
+        : tone === "negative"
+          ? "var(--bk-negative)"
+          : undefined
+    );
+  } else {
+    html += row("Baseline", money(point.baseline));
+  }
+  for (const e of events.filter((x) => x.month === point.month)) {
+    html += `<div style="margin-top:4px;font-weight:500">${eventText(e)}</div>`;
+  }
+  return html;
+}
+
+/**
+ * 10-year projection (spec 9.4, 8.6): scenario and baseline lines over 121
+ * monthly points with the likely range (plus/minus one sigma times the square
+ * root of the month), the balance-history y domain, event hairlines for
+ * one-time what-ifs, collision-managed end labels (or a value legend on
+ * narrow cards) and a crosshair tooltip with the signed difference.
+ */
 export function ComparisonChart({
   points,
+  events,
+  hasRules,
 }: ComparisonChartProps): React.JSX.Element {
-  const { resolvedTheme } = useTheme();
-  const chartRef = useRef<ReactECharts | null>(null);
+  const [bodyRef, bodySize] = useMeasuredSize<HTMLDivElement>();
+  const end = points[points.length - 1];
 
-  const isDark = resolvedTheme === "dark";
-  const textColor = isDark ? "rgba(241,245,249,0.9)" : "rgba(30,41,59,0.8)";
-  const gridColor = isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)";
-  const bandTopAlpha = isDark ? 0.14 : 0.08;
-  const bandBotAlpha = isDark ? 0.03 : 0.02;
+  const buildOption = useCallback(
+    (palette: ChartPalette, size: { width: number; height: number }) => {
+      const endLabels = hasEndLabels(size.width);
+      const right = endLabels ? LABEL_W : NO_LABEL_RIGHT;
+      const plotW = size.width - LEFT - right;
 
-  const option = useMemo((): EChartsOption => {
-    // Build x-axis labels: year marks at 0, 1, 2, … 10
-    const lastPoint = points[points.length - 1];
-    const maxYear = lastPoint ? Math.ceil(lastPoint.month / 12) : 10;
-    const xLabels: string[] = [];
-    for (let y = 0; y <= maxYear; y++) {
-      xLabels.push(y === 0 ? "Now" : `Year ${y}`);
-    }
+      // Event labels stack upward when they would overlap (spec 7.55).
+      const placed = events
+        .map((e) => ({
+          event: e,
+          text: eventText(e),
+          x: LEFT + (e.month / HORIZON) * plotW,
+        }))
+        .sort((a, b) => a.x - b.x)
+        .map((item) => {
+          const width = item.text.length * GLYPH_PX;
+          const flip = item.x + 4 + width > LEFT + plotW;
+          const from = flip ? item.x - 4 - width : item.x + 4;
+          return { ...item, from, to: from + width, flip, row: 0 };
+        });
+      const rowEnds: number[] = [];
+      for (const item of placed) {
+        let row = rowEnds.findIndex((limit) => item.from >= limit + 6);
+        if (row < 0) row = rowEnds.length;
+        rowEnds[row] = item.to;
+        item.row = row;
+      }
+      const top = placed.length > 0 ? 12 + rowEnds.length * ROW_GAP : 10;
+      const plotH = size.height - top - BOTTOM;
 
-    // For each point map month → yearly index for chart x-position (0-based index)
-    // We need data as [xIndex, value] pairs — use scatter/line with numeric x instead.
-    // Simpler: use yearly category x-axis, sample points at yearly marks + month 0 anchor.
+      const values = points.flatMap((p) =>
+        hasRules
+          ? [p.baselineLower, p.baselineUpper, p.scenarioLower, p.scenarioUpper]
+          : [p.baselineLower, p.baselineUpper]
+      );
+      const domain = balanceDomain(values);
+      // Inset month 0 by 8px from the y axis, like the prototype.
+      const inset = (8 * HORIZON) / Math.max(plotW - 8, 1);
+      const px = (m: number): number =>
+        LEFT + ((m + inset) / (HORIZON + inset)) * plotW;
+      const py = (v: number): number =>
+        top + ((domain.hi - v) / (domain.hi - domain.lo)) * plotH;
 
-    // Collect yearly marks (month 0 = now, month 12 = Yr 1, …)
-    const yearlyIndices = [
-      0,
-      ...Array.from({ length: maxYear }, (_, i) => i + 1),
-    ];
+      const graphic: Record<string, unknown>[] = [];
+      const text = (
+        x: number,
+        y: number,
+        label: string,
+        fill: string,
+        align: "left" | "center" | "right",
+        weight = 400
+      ): void => {
+        graphic.push({
+          type: "text",
+          silent: true,
+          x,
+          y,
+          style: {
+            text: label,
+            fill,
+            font: `${weight} 11px DM Sans, sans-serif`,
+            textAlign: align,
+            textVerticalAlign: "middle",
+          },
+        });
+      };
 
-    // Build arrays anchored at month=0 (current balance = points[0].baseline - meanNet)
-    // We use points directly for years 1..N (month 12, 24, …)
-    const yearlyPoints = yearlyIndices.slice(1).map((yr) => {
-      const targetMonth = yr * 12;
-      return points.find((p) => p.month === targetMonth) ?? null;
-    });
+      // X labels: "Now", then "Year N" at the stride the year slot allows.
+      const slot = plotW / (10 + inset / 12);
+      const stride = yearStride(slot);
+      const labelY = size.height - 8;
+      text(px(0), labelY, "Now", palette.chrome.inkSecondary, "left");
+      for (let year = stride; year <= 10; year += stride) {
+        const label = `Year ${year}`;
+        const cx = px(year * 12);
+        const half = (label.length * GLYPH_PX) / 2;
+        if (cx + half > size.width) {
+          text(size.width, labelY, label, palette.chrome.inkSecondary, "right");
+        } else {
+          text(cx, labelY, label, palette.chrome.inkSecondary, "center");
+        }
+      }
 
-    // Projected line (scenario): anchor at first point baseline as "now"
-    const scenarioLine = [
-      points[0]?.baseline ?? 0, // "now" anchor = baseline month 0
-      ...yearlyPoints.map((p) => p?.scenario ?? null),
-    ];
+      for (const item of placed) {
+        text(
+          item.flip ? item.x - 4 : item.x + 4,
+          top - 8 - item.row * ROW_GAP,
+          item.text,
+          palette.chrome.ink,
+          item.flip ? "right" : "left",
+          500
+        );
+      }
 
-    // Split scenario into violet (≥0) and crimson (<0) segments to avoid
-    // ECharts visualMap getVisualGradient crash (coord undefined during
-    // animation-frame updates). Each array keeps the real value where the
-    // condition holds and null elsewhere; ECharts connects adjacent non-null
-    // points so the two series together look like one coloured line.
-    const scenarioViolet = scenarioLine.map((v, i) => {
-      if (v === null) return null;
-      // Always show the "now" anchor (index 0) in violet
-      if (i === 0) return v;
-      // Show in violet when ≥0, or as a bridge point when transitioning
-      const prev = scenarioLine[i - 1];
-      const next = scenarioLine[i + 1] ?? null;
-      if (v >= 0) return v;
-      // Keep the last positive point and first negative point visible so the
-      // crossing is drawn — use null to break the line in the negative region.
-      if ((prev !== null && prev >= 0) || (next !== null && next >= 0))
-        return v;
-      return null;
-    });
-    const scenarioCrimson = scenarioLine.map((v, i) => {
-      if (v === null) return null;
-      if (i === 0) return null; // anchor always in violet
-      if (v < 0) return v;
-      // Bridge: include the last positive-to-negative crossover point
-      const next = scenarioLine[i + 1] ?? null;
-      if (next !== null && next < 0) return v;
-      return null;
-    });
+      if (endLabels) {
+        const labels = [
+          ...(hasRules
+            ? [{ name: "Scenario", value: end.scenario }]
+            : []),
+          { name: "Baseline", value: end.baseline },
+        ];
+        const resolved = resolveCollisions(
+          labels.map((l) => ({ target: py(l.value) })),
+          ROW_GAP,
+          { min: top, max: size.height - BOTTOM - 2 }
+        );
+        const dotX = px(HORIZON);
+        labels.forEach((l, i) => {
+          const p = resolved[i];
+          if (p.leader) {
+            graphic.push({
+              type: "line",
+              silent: true,
+              shape: { x1: dotX + 4, y1: p.target, x2: dotX + 8, y2: p.position },
+              style: { stroke: palette.chrome.axis, lineWidth: 1 },
+            });
+          }
+          text(
+            dotX + 10,
+            p.position,
+            `${l.name} ${formatApproxEuro(l.value)} €`,
+            palette.chrome.ink,
+            "left",
+            500
+          );
+        });
+      }
 
-    // Baseline dotted line
-    const baselineLine = [
-      points[0]?.baseline ?? 0,
-      ...yearlyPoints.map((p) => p?.baseline ?? null),
-    ];
+      const belowZero = hasRules && points.some((p) => p.scenario < 0);
+      const lineData = (pick: (p: SandboxPoint) => number): number[][] =>
+        points.map((p) => [p.month, pick(p)]);
+      const hidden = {
+        showSymbol: false,
+        silent: true,
+        tooltip: { show: false },
+        emphasis: { disabled: true },
+      } as const;
+      const bandColor = hasRules ? palette.net : palette.spend;
+      const endDot = (radius: number) => (
+        _value: unknown,
+        params: { dataIndex: number }
+      ): number => (params.dataIndex === HORIZON ? radius * 2 : 0);
 
-    // Scenario confidence band (stacked area)
-    const bandBaseValues = [
-      points[0]?.baseline ?? 0,
-      ...yearlyPoints.map((p) => (p ? p.scenarioLower : null)),
-    ];
-    const bandFillValues = [
-      0,
-      ...yearlyPoints.map((p) =>
-        p ? p.scenarioUpper - p.scenarioLower : null
-      ),
-    ];
-
-    return {
-      animation: true,
-      backgroundColor: "transparent",
-      grid: {
-        left: "5%",
-        right: "4%",
-        bottom: "10%",
-        top: "15%",
-        containLabel: true,
-      },
-      legend: {
-        show: true,
-        top: 0,
-        right: 0,
-        textStyle: { color: textColor, fontSize: 12 },
-        data: [
+      const option: EChartsOption = {
+        ...baseOption(palette),
+        grid: gridStyle({ left: LEFT, right, top, bottom: BOTTOM }),
+        tooltip: {
+          ...tooltipStyle(palette),
+          trigger: "axis",
+          axisPointer: {
+            type: "line",
+            lineStyle: { color: palette.chrome.axis, width: 1 },
+          },
+          formatter: (params: unknown): string => {
+            const list = Array.isArray(params) ? params : [params];
+            const first = list[0] as { value?: unknown } | undefined;
+            const month = Array.isArray(first?.value)
+              ? Number(first.value[0])
+              : -1;
+            const point = points[month];
+            return point ? tooltipHtml(point, hasRules, events) : "";
+          },
+        },
+        xAxis: {
+          ...axisStyle(palette, "x"),
+          type: "value",
+          min: -inset,
+          max: HORIZON,
+          interval: 12,
+          axisLabel: { show: false },
+        },
+        yAxis: {
+          ...axisStyle(palette, "y"),
+          type: "value",
+          min: domain.lo,
+          max: domain.hi,
+          interval: domain.step,
+          axisLabel: {
+            color: palette.chrome.inkSecondary,
+            fontSize: 11,
+            margin: 6,
+            align: "right",
+            formatter: (v: number): string => compactEuro(v),
+          },
+        },
+        ...(belowZero
+          ? {
+              visualMap: {
+                type: "piecewise",
+                show: false,
+                dimension: 1,
+                seriesIndex: SCENARIO_SERIES_INDEX,
+                pieces: [
+                  { gt: 0, color: palette.net },
+                  { lte: 0, color: palette.negative },
+                ],
+              },
+            }
+          : {}),
+        series: [
+          {
+            ...hidden,
+            name: "range-base",
+            type: "line",
+            stack: "range",
+            lineStyle: { opacity: 0 },
+            data: lineData((p) =>
+              hasRules ? p.scenarioLower : p.baselineLower
+            ),
+          },
+          {
+            ...hidden,
+            name: "range",
+            type: "line",
+            stack: "range",
+            lineStyle: { opacity: 0 },
+            areaStyle: { color: bandColor, opacity: 0.12 },
+            data: lineData((p) =>
+              hasRules
+                ? p.scenarioUpper - p.scenarioLower
+                : p.baselineUpper - p.baselineLower
+            ),
+          },
           {
             name: "Baseline",
-            icon: "path://M0,5 L4,5 M8,5 L12,5 M16,5 L20,5",
-            itemStyle: { color: "rgba(156,163,175,0.7)" },
+            type: "line",
+            data: lineData((p) => p.baseline),
+            showSymbol: true,
+            symbol: "circle",
+            symbolSize: endDot(3),
             lineStyle: {
-              color: "rgba(156,163,175,0.5)",
-              type: "dotted",
               width: 2,
+              color: palette.spend,
+              cap: "round",
+              join: "round",
             },
+            itemStyle: { color: palette.spend },
+            emphasis: { disabled: true },
+            z: 2,
+            markLine:
+              events.length > 0
+                ? {
+                    silent: true,
+                    symbol: "none",
+                    animation: false,
+                    label: { show: false },
+                    lineStyle: {
+                      color: palette.chrome.axis,
+                      width: 1,
+                      type: "solid",
+                    },
+                    data: events.map((e) => ({ xAxis: e.month })),
+                  }
+                : undefined,
           },
           {
             name: "Scenario",
-            icon: "roundRect",
-            itemStyle: { color: "rgba(139,92,246,1)" },
+            type: "line",
+            data: hasRules ? lineData((p) => p.scenario) : [],
+            showSymbol: true,
+            symbol: "circle",
+            symbolSize: endDot(4),
+            lineStyle: {
+              width: 2.5,
+              color: palette.net,
+              cap: "round",
+              join: "round",
+            },
+            itemStyle: { color: palette.net },
+            emphasis: { disabled: true },
+            z: 3,
           },
         ],
-      },
-      tooltip: {
-        trigger: "axis",
-        backgroundColor: isDark
-          ? "rgba(30,41,59,0.95)"
-          : "rgba(255,255,255,0.95)",
-        borderColor: isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.1)",
-        borderWidth: 1,
-        textStyle: {
-          color: isDark ? "rgba(241,245,249,1)" : "rgba(30,41,59,1)",
-          fontSize: 12,
-        },
-        padding: [8, 12],
-        formatter: (params: any) => {
-          if (!Array.isArray(params) || params.length === 0) return "";
-          const idx = params[0].dataIndex as number;
-          const label = xLabels[idx];
+        graphic,
+      };
+      return option;
+    },
+    [points, events, hasRules, end]
+  );
 
-          // find the visible series values (skip underscore helpers)
-          const baselineParam = params.find(
-            (p: any) => p.seriesName === "Baseline"
-          );
-          const scenarioParam = params.find(
-            (p: any) => p.seriesName === "Scenario"
-          );
-
-          return `<div style="padding:4px 0;">
-            <div style="font-weight:600;margin-bottom:6px;">${label}</div>
-            ${
-              baselineParam
-                ? `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
-                <span style="display:inline-block;width:20px;height:2px;border-top:2px dotted rgba(156,163,175,0.7);flex-shrink:0;"></span>
-                <span style="flex:1;">Baseline:</span>
-                <span style="font-weight:600;">${formatCurrencyWhole(baselineParam.value as number)}</span>
-              </div>`
-                : ""
-            }
-            ${
-              scenarioParam
-                ? `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
-                <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:rgba(139,92,246,1);flex-shrink:0;"></span>
-                <span style="flex:1;">Scenario:</span>
-                <span style="font-weight:600;">${formatCurrencyWhole(scenarioParam.value as number)}</span>
-              </div>`
-                : ""
-            }
-          </div>`;
-        },
+  const showValueLegend = bodySize !== null && !hasEndLabels(bodySize.width);
+  const legendItems = useMemo(
+    () => [
+      {
+        label: "Scenario",
+        color: "var(--bk-net)",
+        value: showValueLegend
+          ? `${formatApproxEuro(end.scenario)} €`
+          : undefined,
       },
-      // No visualMap — coloring is handled by split violet/crimson series
-      // to avoid ECharts' getVisualGradient crash (coord undefined) during
-      // animation-frame updates when the coordinate system is being rebuilt.
-      xAxis: {
-        type: "category",
-        data: xLabels,
-        boundaryGap: false,
-        axisLine: { lineStyle: { color: gridColor } },
-        axisLabel: { color: textColor, fontSize: 11 },
-        splitLine: { show: false },
+      {
+        label: "Baseline",
+        color: "var(--bk-spend)",
+        value: showValueLegend
+          ? `${formatApproxEuro(end.baseline)} €`
+          : undefined,
       },
-      yAxis: {
-        type: "value",
-        axisLine: { show: false },
-        axisLabel: {
-          color: textColor,
-          fontSize: 11,
-          formatter: (value: number) => {
-            if (Math.abs(value) >= 1000) {
-              return `€${(value / 1000).toFixed(0)}k`;
-            }
-            return `€${value.toFixed(0)}`;
-          },
-        },
-        splitLine: { lineStyle: { color: gridColor, type: "dashed" } },
+      {
+        label: "Likely range",
+        color: "color-mix(in srgb, var(--bk-net) 30%, transparent)",
       },
-      series: [
-        // 0: Scenario band base (transparent floor at scenarioLower)
-        {
-          name: "_bandBase",
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          stack: "sandboxBand",
-          lineStyle: { width: 0, color: "transparent" },
-          areaStyle: { color: "transparent", opacity: 0 },
-          itemStyle: { color: "transparent", opacity: 0 },
-          legendHoverLink: false,
-          silent: true,
-          data: bandBaseValues,
-        },
-        // 1: Scenario band fill (stacked height = upper - lower)
-        {
-          name: "_bandFill",
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          stack: "sandboxBand",
-          lineStyle: { width: 0, color: "transparent" },
-          areaStyle: {
-            color: {
-              type: "linear",
-              x: 0,
-              y: 0,
-              x2: 0,
-              y2: 1,
-              colorStops: [
-                { offset: 0, color: `rgba(139,92,246,${bandTopAlpha})` },
-                { offset: 1, color: `rgba(139,92,246,${bandBotAlpha})` },
-              ],
-            },
-          },
-          itemStyle: { color: "transparent", opacity: 0 },
-          legendHoverLink: false,
-          silent: true,
-          data: bandFillValues,
-        },
-        // 2: Baseline — dotted grey
-        {
-          name: "Baseline",
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          z: 6,
-          lineStyle: {
-            type: "dotted",
-            color: "rgba(156,163,175,0.5)",
-            width: 2,
-          },
-          itemStyle: { color: "rgba(156,163,175,0.7)" },
-          emphasis: { focus: "series" },
-          data: baselineLine,
-        },
-        // 3: Scenario (violet) — above-zero segments
-        {
-          name: "Scenario",
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          z: 8,
-          connectNulls: false,
-          lineStyle: {
-            width: 3,
-            color: "rgba(139,92,246,1)",
-            shadowBlur: 8,
-            shadowColor: "rgba(139,92,246,0.4)",
-          },
-          itemStyle: { color: "rgba(139,92,246,1)" },
-          emphasis: { focus: "series", lineStyle: { width: 4 } },
-          data: scenarioViolet,
-        },
-        // 4: Scenario (crimson) — below-zero segments; excluded from legend
-        {
-          name: "_scenarioCrimson",
-          type: "line",
-          smooth: true,
-          showSymbol: false,
-          z: 8,
-          connectNulls: false,
-          legendHoverLink: false,
-          silent: true,
-          lineStyle: {
-            width: 3,
-            color: "rgba(239,68,68,1)",
-            shadowBlur: 8,
-            shadowColor: "rgba(239,68,68,0.4)",
-          },
-          itemStyle: { color: "rgba(239,68,68,1)" },
-          data: scenarioCrimson,
-        },
-      ],
-    };
-  }, [points, isDark, textColor, gridColor, bandTopAlpha, bandBotAlpha]);
+    ],
+    [showValueLegend, end]
+  );
 
-  // Debounce the option passed to ReactECharts by one tick so that any
-  // pending ECharts internal mouse/tooltip events (which hold a reference to
-  // the old coordinate system) finish processing before the chart receives a
-  // new option. Without this, rapid state updates (e.g. slider drags) cause
-  // "Cannot read properties of undefined (reading 'coord')" inside ECharts.
-  const [debouncedOption, setDebouncedOption] = useState<EChartsOption>(option);
-  useEffect(() => {
-    const id = setTimeout(() => setDebouncedOption(option), 0);
-    return () => clearTimeout(id);
-  }, [option]);
-
-  // Dispose ECharts instance on unmount to prevent memory leaks.
-  // Capture chartRef.current into a local variable at effect-setup time so
-  // the cleanup closure always references the same stable value — avoids the
-  // react-hooks/exhaustive-deps warning that ref.current may have changed by
-  // the time the cleanup runs. Wrap getEchartsInstance() in try/catch because
-  // it can throw when the underlying echarts instance was already disposed
-  // (e.g. React 18 Strict Mode double-invoke).
-  useEffect(() => {
-    const chartNode = chartRef.current;
-    return () => {
-      try {
-        const echartsInstance = chartNode?.getEchartsInstance();
-        if (echartsInstance && !echartsInstance.isDisposed()) {
-          echartsInstance.dispose();
-        }
-      } catch {
-        // Silently ignore — instance already cleaned up.
-      }
-    };
-  }, []);
+  const eventSummary =
+    events.length > 0
+      ? ` Events: ${events
+          .map((e) => `${eventText(e)} in ${monthLabelAt(e.month)}`)
+          .join(", ")}.`
+      : "";
+  const ariaLabel = hasRules
+    ? `Projected balance over 10 years. Scenario reaches ${formatApproxEuro(end.scenario)} euros, baseline reaches ${formatApproxEuro(end.baseline)} euros.${eventSummary}`
+    : `Projected balance over 10 years, from ${formatWholeEuro(points[0].baseline)} today to ${formatApproxEuro(end.baseline)} euros.`;
 
   return (
-    <div className="h-[320px] w-full">
-      <ReactECharts
-        ref={chartRef}
-        option={debouncedOption}
-        style={{ height: "100%", width: "100%" }}
-        notMerge={false}
-        lazyUpdate={true}
-      />
-    </div>
+    <Panel
+      fill
+      className="bk-sbx-chart"
+      title="10-year projection"
+      meta={`${monthLabelAt(0)} to ${monthLabelAt(HORIZON)}`}
+      description={
+        hasRules
+          ? "Shaded: likely range of the scenario, from how much your monthly net varies"
+          : "Shaded: likely range, from how much your monthly net varies"
+      }
+    >
+      <div ref={bodyRef} className="bk-sbx-chart-body">
+        {hasRules ? <ChartLegend items={legendItems} /> : null}
+        <ThemedChart buildOption={buildOption} ariaLabel={ariaLabel} />
+      </div>
+    </Panel>
   );
 }

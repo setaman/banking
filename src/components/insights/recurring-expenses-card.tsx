@@ -14,12 +14,7 @@ import type {
   RecurringRow,
 } from "@/lib/stats/insights";
 
-import {
-  currentMonthBasis,
-  emphasize,
-  joinWithAnd,
-  wholeInteger,
-} from "./lower-card-utils";
+import { currentMonthBasis, emphasize, MoneyValue } from "./lower-card-utils";
 
 interface RecurringExpensesCardProps {
   /** `InsightsData.recurring`: the card renders the insufficient state itself. */
@@ -94,17 +89,7 @@ export function RecurringExpensesCard({
       id="ins-recurring"
       question={question}
       basis={d.basisText}
-      value={
-        <>
-          {wholeInteger(d.monthlyTotal)}
-          <span className="bk-frac">
-            ,{(Math.round(d.monthlyTotal * 100) % 100)
-              .toString()
-              .padStart(2, "0")}
-            {" €"}
-          </span>
-        </>
-      }
+      value={<MoneyValue amount={d.monthlyTotal} />}
       unitLabel="a month"
       sentence={emphasize(d.sentence, [`${d.incomeSharePercent} %`])}
       fill
@@ -112,7 +97,9 @@ export function RecurringExpensesCard({
       chart={
         <div className="bk-ins-rec-body">
           <CategoryBar groups={d.composition} hideNote />
-          {d.otherNote ? <p className="bk-ins-rec-note">{d.otherNote}</p> : null}
+          {d.otherNote ? (
+            <p className="bk-ins-rec-note">{d.otherNote}</p>
+          ) : null}
           <CompactTable
             columns={COLUMNS}
             rows={d.rows}
@@ -126,15 +113,13 @@ export function RecurringExpensesCard({
       {d.income.length > 0 ? (
         <p className="bk-ins-rec-income">
           Also regular: income from{" "}
-          {joinWithAnd(d.income.map((i) => i.payee)).length > 0
-            ? d.income.map((i, idx) => (
-                <span key={i.payee}>
-                  {idx > 0 ? (idx === d.income.length - 1 ? " and " : ", ") : ""}
-                  {i.payee}, <strong>{formatCurrencySigned(i.amount)}</strong>{" "}
-                  every {i.everyDays} days, seen {i.seen} times
-                </span>
-              ))
-            : null}
+          {d.income.map((i, idx) => (
+            <span key={i.payee}>
+              {idx === 0 ? "" : idx === d.income.length - 1 ? " and " : ", "}
+              {i.payee}, <strong>{formatCurrencySigned(i.amount)}</strong> every{" "}
+              {i.everyDays} days, seen {i.seen} times
+            </span>
+          ))}
           .
         </p>
       ) : null}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { formatDayMonth } from "@/lib/format";
+import { formatDayMonth, splitMoney } from "@/lib/format";
 
 const wholeFormat = new Intl.NumberFormat("de-DE", {
   maximumFractionDigits: 0,
@@ -23,7 +23,7 @@ export function emphasize(
   sentence: string,
   parts: readonly string[]
 ): ReactNode {
-  let nodes: ReactNode[] = [sentence];
+  let nodes: (string | React.JSX.Element)[] = [sentence];
   parts.forEach((part, p) => {
     nodes = nodes.flatMap((node, n) => {
       if (typeof node !== "string") return [node];
@@ -47,8 +47,19 @@ export function currentMonthBasis(): string {
   }).format(new Date());
 }
 
-/** Joins items as "a, b and c". */
-export function joinWithAnd(items: readonly string[]): string {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+/** Insight value with the cents and euro sign in `.bk-frac` ("1.582,98 €"). */
+export function MoneyValue({
+  amount,
+  sign = false,
+}: {
+  amount: number;
+  sign?: boolean;
+}): React.JSX.Element {
+  const { integer, fraction } = splitMoney(amount, { sign });
+  return (
+    <>
+      {integer}
+      <span className="bk-frac">{fraction}</span>
+    </>
+  );
 }

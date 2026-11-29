@@ -1,1 +1,129 @@
-/* bk insights-charts styles. Owner: W19. */
+/* bk insights-charts styles. Owner: W19. Lower Insights cards (spec 7.47, 7.50-7.52). */
+
+/* Chart cards: the chart block (legend + SVG) takes the row's remaining height. */
+.bk-ins-chart:has(> .bk-legend) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+/* ---- Recurring payments ---- */
+.bk-ins-rec-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-sp-2);
+}
+.bk-ins-rec-body .bk-catbar {
+  margin-bottom: 0;
+}
+.bk-ins-rec-note {
+  margin: 0 0 var(--bk-sp-3);
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+.bk-ins-payee-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+.bk-ins-payee-extra {
+  display: none;
+}
+@container (max-width: 500px) {
+  .bk-ins-payee-extra {
+    display: inline;
+  }
+}
+.bk-ins-rec-income {
+  margin: auto 0 0;
+  padding-top: var(--bk-sp-3);
+  border-top: 1px solid var(--bk-border-subtle);
+  font: 400 12px/1.5 var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+.bk-ins-rec-income strong {
+  font-weight: 500;
+  color: var(--bk-positive);
+  white-space: nowrap;
+}
+
+/* ---- Deviation from average (7.50) ---- */
+.bk-dev-band {
+  fill: var(--bk-spend);
+  opacity: 0.12;
+}
+.bk-dev-bar {
+  fill: var(--bk-spend);
+  opacity: 0.6;
+}
+.bk-dev-bar--out {
+  opacity: 1;
+}
+.bk-dev-avg {
+  stroke: var(--bk-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.bk-dev-avg-label {
+  font-family: var(--bk-font-body);
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--bk-text);
+}
+.bk-legend-swatch--dev-bar,
+.bk-legend-swatch--dev-band,
+.bk-legend-swatch--wk-day,
+.bk-legend-swatch--wk-end,
+.bk-legend-swatch--pulse-col {
+  border-radius: 2px;
+  background: var(--bk-spend);
+}
+.bk-legend-swatch--dev-band {
+  width: 14px;
+  opacity: 0.3;
+}
+.bk-legend-swatch--wk-day {
+  opacity: 0.45;
+}
+.bk-legend-swatch--pulse-income {
+  background: var(--bk-income);
+}
+
+/* ---- Weekday profile ---- */
+.bk-wk-col {
+  fill: var(--bk-spend);
+  opacity: 0.45;
+}
+.bk-wk-col--weekend {
+  opacity: 1;
+}
+.bk-wk-label--weekend {
+  fill: var(--bk-text);
+  font-weight: 500;
+}
+
+/* ---- Last 30 days (7.51, 7.52) ---- */
+.bk-pulse-col {
+  fill: var(--bk-spend);
+}
+.bk-pulse-break {
+  stroke: var(--bk-panel);
+  stroke-width: 3;
+}
+.bk-pulse-income {
+  fill: var(--bk-income);
+}
+.bk-pulse-lane {
+  stroke: var(--bk-chart-grid);
+  stroke-width: 1;
+}
+.bk-pulse-income-label {
+  font-family: var(--bk-font-body);
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--bk-positive);
+  font-variant-numeric: tabular-nums;
+}

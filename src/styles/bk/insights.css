@@ -209,14 +209,6 @@
    both rows; row 2 takes the remaining height. Then weekdays (4) + last 30
    days (8). Tablet: safety full width; volatility 6 + weekdays 6; recurring
    and last 30 days full width. Phone: one column in source order. */
-.bk-ins-cell {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.bk-ins-cell > .bk-card {
-  flex: 1 1 auto;
-}
 .bk-ins-block {
   grid-template-rows: auto 1fr auto;
 }
@@ -267,7 +259,7 @@
   }
 }
 @media (max-width: 640px) {
-  .bk-ins-block > .bk-ins-cell {
+  .bk-ins-block > .bk-ins {
     grid-column: 1 / -1;
     grid-row: auto;
   }

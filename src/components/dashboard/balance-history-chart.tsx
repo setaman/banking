@@ -172,12 +172,12 @@ export function BalanceHistoryCard({
       const n = monthEnds.length;
       const endLabels = hasEndLabels(series.length, size.width);
       const right = endLabels ? LABEL_W : NO_LABEL_RIGHT;
-      const plotW = size.width - LEFT - right;
+      const plotW = Math.max(size.width - LEFT - right, 1);
       const plotH = size.height - TOP - BOTTOM;
       const domain = balanceDomain(series.flatMap((s) => s.values));
       // Inset the first point 12px from the y axis, like the prototype.
       const inset = n > 1 ? (12 * (n - 1)) / Math.max(plotW - 12, 1) : 0;
-      const span = n - 1 + inset;
+      const span = Math.max(n - 1 + inset, 1);
       const px = (i: number): number => LEFT + ((i + inset) / span) * plotW;
       const py = (v: number): number =>
         TOP + ((domain.hi - v) / (domain.hi - domain.lo)) * plotH;
@@ -257,7 +257,7 @@ export function BalanceHistoryCard({
           ...axisStyle(palette, "x"),
           type: "value",
           min: -inset,
-          max: n - 1,
+          max: Math.max(n - 1, 1),
           interval: 1,
           axisLabel: {
             color: palette.chrome.inkSecondary,
