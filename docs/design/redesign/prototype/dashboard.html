@@ -109,30 +109,30 @@
     <div class="bk-stat-label">Expense-to-income</div>
     <div class="bk-stat-value">74,3<span class="bk-frac"> %</span></div>
     <div class="bk-stat-change bk-stat-change--good"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg> −1,3 pp <span class="bk-stat-vs">vs Oct</span></div>
-    <div class="bk-stat-visual" data-chart="ratio" role="img" aria-label="Expenses are 74,3 % of income; six-month average 72,7 %"></div>
+    <div class="bk-stat-visual" data-chart="ratio" role="img" aria-label="Expenses are 74,3 % of income; five-month average (June to October) 72,4 %"></div>
   </div>
 </div>
 
 <!-- MONTHLY AVERAGES -->
 <div class="bk-section-head">
   <h2 class="bk-section-title">Monthly averages</h2>
-  <div class="bk-section-meta">Jun to Nov 2026</div>
+  <div class="bk-section-meta">Jun to Oct 2026 average, Nov so far</div>
 </div>
 <div class="bk-grid">
   <div class="bk-card bk-span-4 bk-avg">
     <div class="bk-avg-label">Avg monthly income</div>
-    <div class="bk-avg-value bk-avg-value--income">4.149<span class="bk-frac">,39 €</span></div>
-    <div class="bk-avg-chart" data-chart="avg" data-series="income" role="img" aria-label="Income per month, June to November 2026, against the average of 4.149,39 €"></div>
+    <div class="bk-avg-value bk-avg-value--income">4.126<span class="bk-frac">,48 €</span></div>
+    <div class="bk-avg-chart" data-chart="avg" data-series="income" role="img" aria-label="Income per month, June to November 2026 (November so far), against the June to October average of 4.126,48 €"></div>
   </div>
   <div class="bk-card bk-span-4 bk-avg">
     <div class="bk-avg-label">Avg monthly spending</div>
-    <div class="bk-avg-value">3.016<span class="bk-frac">,66 €</span></div>
-    <div class="bk-avg-chart" data-chart="avg" data-series="spend" role="img" aria-label="Spending per month, June to November 2026, against the average of 3.016,66 €"></div>
+    <div class="bk-avg-value">2.986<span class="bk-frac">,58 €</span></div>
+    <div class="bk-avg-chart" data-chart="avg" data-series="spend" role="img" aria-label="Spending per month, June to November 2026 (November so far), against the June to October average of 2.986,58 €"></div>
   </div>
   <div class="bk-card bk-span-4 bk-avg">
     <div class="bk-avg-label">Avg monthly net</div>
-    <div class="bk-avg-value bk-avg-value--net">1.132<span class="bk-frac">,73 €</span></div>
-    <div class="bk-avg-chart" data-chart="avg" data-series="net" role="img" aria-label="Net cash flow per month, June to November 2026, against the average of 1.132,73 €"></div>
+    <div class="bk-avg-value bk-avg-value--net">1.139<span class="bk-frac">,90 €</span></div>
+    <div class="bk-avg-chart" data-chart="avg" data-series="net" role="img" aria-label="Net cash flow per month, June to November 2026 (November so far), against the June to October average of 1.139,90 €"></div>
   </div>
 </div>
 
@@ -231,6 +231,11 @@
   DATA.net = DATA.income.map(function (v, i) { return round2(v - DATA.spend[i]); });
   DATA.rate = DATA.income.map(function (v, i) { return v > 0 ? (DATA.net[i] / v) * 100 : null; });
   var CUR = DATA.months.length - 1;
+  // Complete-months rule (DESIGN-SYSTEM §5.5): November is incomplete (data to 28 Nov),
+  // so averages and the ratio marker use Jun..Oct only; Nov keeps its column, drawn as "so far".
+  var CURRENT_INCOMPLETE = true;
+  var NAVG = CURRENT_INCOMPLETE ? CUR : CUR + 1;   // months averaged: Jun..Oct = 5
+  function completeAvg(arr) { return arr.slice(0, NAVG).reduce(function (a, b) { return a + b; }, 0) / NAVG; }
 
   /* ---------- formatting (de-DE) ---------- */
   var nf2 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -349,14 +354,14 @@
   function drawRatio(host) {
     var W = host.clientWidth, H = host.clientHeight, svg = newSvg(host, W, H);
     var cur = DATA.spend[CUR] / DATA.income[CUR] * 100;
-    var sumS = DATA.spend.reduce(function (a, b) { return a + b; }, 0), sumI = DATA.income.reduce(function (a, b) { return a + b; }, 0);
-    var avg = sumS / sumI * 100;
+    var sumS = completeAvg(DATA.spend), sumI = completeAvg(DATA.income);
+    var avg = sumS / sumI * 100;   // complete months only (§5.5)
     var barY = 36, barH = 8, sx = function (p) { return Math.min(100, p) / 100 * W; };
     svgEl("rect", { x: 0, y: barY, width: W, height: barH, rx: 4, "class": "ratio-bg" }, svg);
     svgEl("rect", { x: 0, y: barY, width: sx(cur), height: barH, rx: 4, "class": cur > 100 ? "ratio-fill ratio-fill--over" : "ratio-fill" }, svg);
     var ax = sx(avg);
     svgEl("line", { x1: ax, y1: barY - 6, x2: ax, y2: barY + barH + 6, "class": "ratio-mark" }, svg);
-    var lbl = "6-month avg " + pct(avg);
+    var lbl = NAVG + "-month avg " + pct(avg);
     var anchor = ax > W * 0.6 ? "end" : ax < W * 0.4 ? "start" : "middle";
     text(svg, ax + (anchor === "end" ? 3 : anchor === "start" ? -3 : 0), barY - 12, lbl, "ratio-label ratio-label-strong", anchor);
     text(svg, 0, H - 4, "0 %", "ratio-label", "start");
@@ -367,7 +372,7 @@
   function drawAvg(host) {
     var key = host.dataset.series, v = seriesValues(key);
     var W = host.clientWidth, H = host.clientHeight, svg = newSvg(host, W, H);
-    var avg = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
+    var avg = completeAvg(v);   // complete months only; the incomplete current month is not averaged in
     var gutter = 30, plotW = W - gutter, top = 6, base = H - 20;
     var hi = Math.max.apply(null, v.concat([avg])) * 1.06, lo = Math.min(0, Math.min.apply(null, v));
     var y = function (val) { return base - (val - 0) / (hi - lo) * (base - top); };
@@ -375,9 +380,16 @@
     v.forEach(function (val, i) {
       var bx = i * slot + (slot - bw) / 2, now = i === CUR;
       var cls = val < 0 ? "avg-bar-neg" : "avg-bar-" + key + (now ? "-now" : "");
-      var d = val >= 0 ? barPath(bx, y(val), bw, base - y(val), 3) : barPath(bx, base, bw, y(val) - base, 3, true);
-      var p = svgEl("path", { d: d, "class": cls }, svg);
-      svgEl("title", {}, p).textContent = DATA.months[i] + " 2026: " + eur(val);
+      var part = now && CURRENT_INCOMPLETE, p;
+      if (part && val >= 0) { // incomplete month: outlined, lightly filled, not part of the average
+        var ink = key === "income" ? "--bk-income" : key === "spend" ? "--bk-spend" : "--bk-net";
+        p = svgEl("path", { d: barPath(bx + 0.75, y(val) + 0.75, bw - 1.5, base - y(val) - 0.75, 3), "class": "avg-bar-part",
+          style: "fill:" + cssVar(ink) + ";fill-opacity:0.16;stroke:" + cssVar(ink) + ";stroke-width:1.5;stroke-dasharray:3 2" }, svg);
+      } else {
+        var d = val >= 0 ? barPath(bx, y(val), bw, base - y(val), 3) : barPath(bx, base, bw, y(val) - base, 3, true);
+        p = svgEl("path", { d: d, "class": cls }, svg);
+      }
+      svgEl("title", {}, p).textContent = DATA.months[i] + " 2026" + (part ? " so far (to 28 Nov), not in the average" : "") + ": " + eur(val);
       text(svg, bx + bw / 2, H - 4, DATA.months[i], "avg-month" + (now ? " avg-month--now" : ""), "middle");
     });
     svgEl("line", { x1: 0, y1: base + 0.5, x2: plotW, y2: base + 0.5, "class": "chart-axis" }, svg);

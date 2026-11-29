@@ -108,7 +108,7 @@
       <div class="bk-card-head sbx-safety-head"><h2 class="bk-card-title">Safety net</h2><span data-bind="safety-badge"></span></div>
       <div class="bk-card-sub">Months of average spending your balance covers, today and in 10 years</div>
       <div class="sbx-safety-rows" data-bind="safety-rows"></div>
-      <p class="sbx-safety-note">Average spending is 3.016,66 € a month, Jun to Nov 2026.</p>
+      <p class="sbx-safety-note">Average spending is 2.986,58 € a month, Jun to Oct 2026.</p>
     </div>
   </div>
 </div>
@@ -174,14 +174,14 @@
   var NETS = [1406.44, 972.06, 824.67, 1469.69, 1026.66]; // complete months Jun..Oct 2026
   var MEAN = NETS.reduce(function (a, b) { return a + b; }, 0) / NETS.length;               // +1.139,90 € / month
   var SD = Math.sqrt(NETS.reduce(function (a, v) { return a + (v - MEAN) * (v - MEAN); }, 0) / NETS.length);
-  var AVG_SPEND = 18099.95 / 6;                 // calculateEmergencyFund, Jun..Nov 2026: 3.016,66 € (as on Insights)
+  var AVG_SPEND = 14932.90 / 5;                 // calculateEmergencyFund, complete months Jun..Oct 2026: 2.986,58 € (as on Insights)
   var HORIZON = 120;
   var START = { y: 2026, m: 10 };               // "now" = Nov 2026 (0-based month)
-  // Detected fixed regular payments (detectRecurring, Jun..Nov 2026), largest first.
+  // Detected fixed regular payments (detectRecurring, complete months Jun..Oct 2026), largest first.
   // Variable groups (groceries, dining) are left out: they cannot be cancelled.
   var PAYMENTS = [
     { name: "Hausverwaltung Mueller", amount: 950.00 }, { name: "TK Techniker Krankenkasse", amount: 220.00 },
-    { name: "Vattenfall Europe", amount: 88.65 }, { name: "BVG Abo", amount: 86.00 },
+    { name: "Vattenfall Europe", amount: 89.15 }, { name: "BVG Abo", amount: 86.00 },
     { name: "Deutsche Telekom AG", amount: 45.00 }, { name: "McFit GmbH", amount: 29.99 },
     { name: "Netflix International", amount: 12.99 }, { name: "Spotify AB", amount: 10.99 }
   ];
@@ -259,6 +259,7 @@
   var nf2 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   var MINUS = "−";
   function eur0(n) { return (n < -0.5 ? MINUS : "") + nf0.format(Math.abs(Math.round(n))) + " €"; }
+  function proj0(n) { return "~" + eur0(n); }   // projected amounts: whole euros with ~ (§5.5)
   function eur2(n) { return nf2.format(n) + " €"; }
   function signed0(n) { var r = Math.round(n); return r === 0 ? "±0 €" : (r > 0 ? "+" : MINUS) + nf0.format(Math.abs(r)) + " €"; }
   function months(n) { return nf1.format(Math.max(0, n)) + " months"; }
@@ -307,7 +308,7 @@
       return '<div class="sbx-field sbx-span-all"><label class="sbx-field-label" for="' + r.id + '-sub">Payment to cancel</label>' +
         '<select class="bk-select" id="' + r.id + '-sub" data-rule="' + r.id + '" data-key="subscriptionName">' +
         PAYMENTS.map(function (p) { return '<option value="' + esc(p.name) + '"' + (p.name === r.subscriptionName ? " selected" : "") + '>' + esc(p.name) + ', ' + eur2(p.amount) + ' a month</option>'; }).join("") +
-        '</select><span class="sbx-field-help">Fixed monthly payments found from Jun to Nov 2026, largest first.</span></div>';
+        '</select><span class="sbx-field-help">Fixed monthly payments found from Jun to Oct 2026, largest first.</span></div>';
     }
     return rangeField(r, "amount", "Per month", eur0(r.amount), 0, 5000, 50, ["0 €", "5.000 €"], r.amount) +
       rangeField(r, "annualRate", "Yearly return", nf1.format(r.annualRate * 100) + " %", 0, 12, 0.5, ["0 %", "12 %"], r.annualRate * 100) +
@@ -366,25 +367,25 @@
     var mile = function (m, k) {
       var p = P[m], d = p.s - p.b;
       return list.length
-        ? '<div class="sbx-mile"><span class="sbx-mile-k">' + k + '</span><span class="sbx-mile-v">' + signed0(d).replace(" €", '<span class="bk-hero-cents"> €</span>') + '</span><span class="sbx-mile-sub">' + eur0(p.s) + ' instead of ' + eur0(p.b) + '</span></div>'
-        : '<div class="sbx-mile"><span class="sbx-mile-k">' + k + '</span><span class="sbx-mile-v">' + eur0(p.b).replace(" €", '<span class="bk-hero-cents"> €</span>') + '</span></div>';
+        ? '<div class="sbx-mile"><span class="sbx-mile-k">' + k + '</span><span class="sbx-mile-v">' + signed0(d).replace(" €", '<span class="bk-hero-cents"> €</span>') + '</span><span class="sbx-mile-sub">' + proj0(p.s) + ' instead of ' + proj0(p.b) + '</span></div>'
+        : '<div class="sbx-mile"><span class="sbx-mile-k">' + k + '</span><span class="sbx-mile-v">' + proj0(p.b).replace(" €", '<span class="bk-hero-cents"> €</span>') + '</span></div>';
     };
     bind("hero-date", monthLabel(HORIZON));
     if (list.length) {
       var d = end.s - end.b;
       bind("hero-label", "Scenario vs baseline in 10 years");
       bind("hero-value", signed0(d).replace(" €", '<span class="bk-hero-cents"> €</span>'));
-      bind("hero-change", eur0(end.s) + ' <span class="bk-hero-vs">projected, instead of ' + eur0(end.b) + '</span>');
+      bind("hero-change", proj0(end.s) + ' <span class="bk-hero-vs">projected, instead of ' + proj0(end.b) + '</span>');
       bind("hero-sub", on + " of " + list.length + " what-ifs on");
       bind("dock-label", "Scenario vs baseline in 10 years");
-      bind("dock-value", '<span class="' + tone(d) + '">' + signed0(d) + '</span> <span class="sbx-dock-of">' + eur0(end.s) + ' projected</span>');
+      bind("dock-value", '<span class="' + tone(d) + '">' + signed0(d) + '</span> <span class="sbx-dock-of">' + proj0(end.s) + ' projected</span>');
     } else {
       bind("hero-label", "Projected balance in 10 years");
-      bind("hero-value", eur0(end.b).replace(" €", '<span class="bk-hero-cents"> €</span>'));
+      bind("hero-value", proj0(end.b).replace(" €", '<span class="bk-hero-cents"> €</span>'));
       bind("hero-change", eur0(BALANCE) + ' <span class="bk-hero-vs">today, plus your average of +' + eur2(MEAN) + ' a month</span>');
       bind("hero-sub", "Your baseline. Add a what-if to compare.");
       bind("dock-label", "Projected balance in 10 years");
-      bind("dock-value", eur0(end.b));
+      bind("dock-value", proj0(end.b));
     }
     bind("hero-miles", mile(12, "After 1 year") + mile(60, "After 5 years"));
   }
@@ -420,8 +421,8 @@
     legend.hidden = !has;
     var host = document.getElementById("sbx-chart"), end = P[HORIZON];
     host.setAttribute("aria-label", has
-      ? "Projected balance over 10 years. Scenario reaches " + eur0(end.s) + ", baseline reaches " + eur0(end.b) + "."
-      : "Projected balance over 10 years, from " + eur0(BALANCE) + " today to " + eur0(end.b) + ".");
+      ? "Projected balance over 10 years. Scenario reaches " + proj0(end.s) + ", baseline reaches " + proj0(end.b) + "."
+      : "Projected balance over 10 years, from " + eur0(BALANCE) + " today to " + proj0(end.b) + ".");
   }
   function drawChart(host, P) {
     host.querySelectorAll(":scope > svg").forEach(function (s) { s.remove(); });
@@ -431,7 +432,7 @@
     if (W < 120 || H < 120) return;
     var left = 44, labelW = 124, endLabels = (W - left - labelW) >= 240;
     var legend = document.querySelector('[data-bind="chart-legend"]');
-    var lv = function (v) { return endLabels ? "" : ' <span class="bk-legend-value">' + eur0(v) + '</span>'; };
+    var lv = function (v) { return endLabels ? "" : ' <span class="bk-legend-value">' + proj0(v) + '</span>'; };
     if (has) {
       legend.innerHTML = '<div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-net)"></div> Scenario' + lv(end.s) + '</div>' +
         '<div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-spend)"></div> Baseline' + lv(end.b) + '</div>' +
@@ -496,7 +497,7 @@
       var over = labs[labs.length - 1].c - (bottom - 2); if (over > 0) labs.forEach(function (l) { l.c -= over; });
       labs.forEach(function (l) {
         if (Math.abs(l.c - l.want) > 3) svgEl("line", { x1: x(HORIZON) + 4, y1: l.want, x2: x(HORIZON) + 8, y2: l.c, "class": "end-leader" }, svg);
-        text(svg, x(HORIZON) + 10, l.c + 4, l.name + " " + eur0(l.v), "chart-text-end");
+        text(svg, x(HORIZON) + 10, l.c + 4, l.name + " " + proj0(l.v), "chart-text-end");
       });
     }
     // hover: crosshair + tooltip with both values and the difference
@@ -505,9 +506,10 @@
     hit.addEventListener("mousemove", function (e) {
       var r = svg.getBoundingClientRect(), m = Math.max(0, Math.min(HORIZON, Math.round((e.clientX - r.left - x0) / (x1 - x0) * HORIZON))), p = P[m];
       cross.setAttribute("x1", x(m)); cross.setAttribute("x2", x(m)); cross.setAttribute("visibility", "visible");
+      var pf = m ? proj0 : eur0;
       tip.innerHTML = '<div class="sbx-tip-title">' + (m ? monthLabel(m) : "Today") + '</div>' +
-        (has ? '<div class="sbx-tip-row"><span>Scenario</span><span>' + eur0(p.s) + '</span></div><div class="sbx-tip-row"><span>Baseline</span><span>' + eur0(p.b) + '</span></div><div class="sbx-tip-row"><span>Difference</span><span class="' + tone(p.s - p.b) + '">' + signed0(p.s - p.b) + '</span></div>'
-             : '<div class="sbx-tip-row"><span>Baseline</span><span>' + eur0(p.b) + '</span></div>');
+        (has ? '<div class="sbx-tip-row"><span>Scenario</span><span>' + pf(p.s) + '</span></div><div class="sbx-tip-row"><span>Baseline</span><span>' + pf(p.b) + '</span></div><div class="sbx-tip-row"><span>Difference</span><span class="' + tone(p.s - p.b) + '">' + signed0(p.s - p.b) + '</span></div>'
+             : '<div class="sbx-tip-row"><span>Baseline</span><span>' + pf(p.b) + '</span></div>');
       tip.hidden = false;
       var tx = x(m) + 12; if (tx + tip.offsetWidth > W) tx = x(m) - 12 - tip.offsetWidth;
       tip.style.left = Math.max(0, tx) + "px"; tip.style.top = top + "px";
