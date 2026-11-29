@@ -39,8 +39,7 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>): React.ReactElement {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
-  const isEnabled = (i: number): boolean =>
-    !disabled && !options[i]?.disabled;
+  const isEnabled = (i: number): boolean => !disabled && !options[i]?.disabled;
   const enabledIndexes = options.map((_, i) => i).filter(isEnabled);
   const selectedIndex = options.findIndex((o) => o.value === value);
   const tabStop =
@@ -52,7 +51,8 @@ export function SegmentedControl<T extends string>({
     if (enabledIndexes.length === 0) return;
     let target: number;
     if (step === "first") target = enabledIndexes[0];
-    else if (step === "last") target = enabledIndexes[enabledIndexes.length - 1];
+    else if (step === "last")
+      target = enabledIndexes[enabledIndexes.length - 1];
     else {
       const pos = enabledIndexes.indexOf(from);
       const nextPos =
