@@ -116,6 +116,21 @@ function buildSeries(
   ];
 }
 
+/** Rough 11px DM Sans (weight 500) glyph width, deliberately generous. */
+const GLYPH_PX = 6;
+
+/**
+ * "Name 12.500 €" that fits the 108px label slot: the name is shortened with
+ * an ellipsis, the amount never is.
+ */
+function endLabelText(name: string, value: number): string {
+  const amount = formatCurrencyWhole(value);
+  const room = Math.floor((LABEL_W - 10 - 4) / GLYPH_PX) - amount.length - 1;
+  const shown =
+    name.length <= room ? name : `${name.slice(0, Math.max(room - 1, 1))}…`;
+  return `${shown} ${amount}`;
+}
+
 function hasEndLabels(seriesCount: number, width: number): boolean {
   return seriesCount > 1 && width - LEFT - LABEL_W >= MIN_PLOT_FOR_LABELS;
 }
@@ -186,12 +201,10 @@ export function BalanceHistoryCard({
             x: textX,
             y: p.position,
             style: {
-              text: `${s.name} ${formatCurrencyWhole(s.values[lastIndex])}`,
+              text: endLabelText(s.name, s.values[lastIndex]),
               fill: palette.chrome.ink,
               font: "500 11px DM Sans, sans-serif",
               textVerticalAlign: "middle",
-              width: LABEL_W - 14,
-              overflow: "truncate",
             },
           });
         });
@@ -236,8 +249,8 @@ export function BalanceHistoryCard({
             color: palette.chrome.inkSecondary,
             fontSize: 11,
             margin: 8,
-            formatter: (v: number): string =>
-              Number.isInteger(v) ? labelOf(v) : "",
+            customValues: monthEnds.map((_, i) => i),
+            formatter: (v: number): string => labelOf(v),
           },
         },
         yAxis: {
