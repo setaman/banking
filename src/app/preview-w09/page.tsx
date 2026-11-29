@@ -26,7 +26,7 @@ export default function Page(): React.JSX.Element {
       <Panel title="Money" className="mb-4">
         <div className="flex flex-col gap-2">
           <div className="text-stat font-display font-semibold"><Money value={4263.89} format="signed" frac tone="income" /> <Money value={-3167.05} format="signed" frac /> <Money value={1096.84} frac tone="net" /></div>
-          <div className="bg-hero p-4 text-hero font-display font-bold"><Money value={24198.4} frac tone="hero" /></div>
+          <div className="bg-hero p-4 text-hero font-display font-bold leading-none"><Money value={24198.4} frac tone="hero" /></div>
           <div className="text-sm"><Money value={-12.5} /> | <Money value={1234.5} format="signed" /> | <Money value={37877.3} format="whole" /> | <Money value={37877.3} format="approx" /> | <Money value={5} tone="muted" /></div>
           <p className="text-base">You spent <ProseMoney value={-3167.05} /> and kept <ProseMoney value={1096.84} whole />.</p>
         </div>

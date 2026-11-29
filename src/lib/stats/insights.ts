@@ -50,9 +50,7 @@ import { groupCategories, type CategoryGroup } from "./category-groups";
 // --- Shared types ---
 
 /** Result of a card builder: data, or the reason there is not enough history. */
-export type InsightGate<T> =
-  | { status: "ready"; data: T }
-  | InsightInsufficient;
+export type InsightGate<T> = { status: "ready"; data: T } | InsightInsufficient;
 
 export interface InsightInsufficient {
   status: "insufficient";
@@ -419,10 +417,7 @@ function budgetSentence(
         ? `while wants run above the ${GUIDELINE.wants} % guideline`
         : `while wants are close to ${GUIDELINE.wants} %`;
   if (saved >= GUIDELINE.saved) {
-    const target =
-      saved === GUIDELINE.saved
-        ? "right at"
-        : `above`;
+    const target = saved === GUIDELINE.saved ? "right at" : `above`;
     return `You save ${saved} % of your income, ${target} the ${GUIDELINE.saved} % target. Needs such as rent, bills and groceries take ${needs} %, ${needsPhrase}, ${wantsClause}.`;
   }
   // Target missed: name the largest gap.
@@ -443,22 +438,32 @@ export function buildBudgetSplit(
 ): InsightGate<BudgetSplitInsight> {
   const r = calculateBudgetSplit(transactions, today);
   if (r.monthCount < 1) {
-    return gate(
-      r.monthsUsed,
-      monthOf(today),
-      1,
-      (_have, from) => [
-        "Not enough history yet",
-        `The split needs 1 complete month. It appears in ${from}.`,
-      ]
-    );
+    return gate(r.monthsUsed, monthOf(today), 1, (_have, from) => [
+      "Not enough history yet",
+      `The split needs 1 complete month. It appears in ${from}.`,
+    ]);
   }
   const spanLabel = formatMonthSpan(r.monthsUsed);
   const deficitMode = r.deficit < 0;
   const income = round2(r.needs + r.wants + r.saved + r.deficit);
-  const needs = splitFigure(r.needsPercentage, r.needs, GUIDELINE.needs, "guideline");
-  const wants = splitFigure(r.wantsPercentage, r.wants, GUIDELINE.wants, "guideline");
-  const saved = splitFigure(r.savedPercentage, r.saved, GUIDELINE.saved, "target");
+  const needs = splitFigure(
+    r.needsPercentage,
+    r.needs,
+    GUIDELINE.needs,
+    "guideline"
+  );
+  const wants = splitFigure(
+    r.wantsPercentage,
+    r.wants,
+    GUIDELINE.wants,
+    "guideline"
+  );
+  const saved = splitFigure(
+    r.savedPercentage,
+    r.saved,
+    GUIDELINE.saved,
+    "target"
+  );
   return {
     status: "ready",
     data: {
@@ -639,10 +644,15 @@ export function buildRecurring(
 ): InsightGate<RecurringInsight> {
   const cm = getCompleteMonths(transactions, { today });
   if (cm.count < MIN_COMPLETE_MONTHS) {
-    return gate(cm.months, monthOf(today), MIN_COMPLETE_MONTHS, (have, from) => [
-      "Not enough history yet",
-      `Regular payments need ${MIN_COMPLETE_MONTHS} complete months to detect. You have ${have} so far, so they appear in ${from}.`,
-    ]);
+    return gate(
+      cm.months,
+      monthOf(today),
+      MIN_COMPLETE_MONTHS,
+      (have, from) => [
+        "Not enough history yet",
+        `Regular payments need ${MIN_COMPLETE_MONTHS} complete months to detect. You have ${have} so far, so they appear in ${from}.`,
+      ]
+    );
   }
   const { expense, income } = detectRegularGroups(transactions, cm.months);
   if (expense.length === 0) {
@@ -663,12 +673,15 @@ export function buildRecurring(
     sum(monthTxs.filter((t) => t.amount > 0).map((t) => t.amount)) / cm.count
   );
   const incomeSharePercent =
-    avgMonthlyIncome > 0 ? Math.round((monthlyTotal / avgMonthlyIncome) * 100) : 0;
+    avgMonthlyIncome > 0
+      ? Math.round((monthlyTotal / avgMonthlyIncome) * 100)
+      : 0;
   const top = rows[0];
   const largest = {
     payee: top.payee,
     category: top.category,
-    sharePercent: monthlyTotal > 0 ? Math.round((top.amount / monthlyTotal) * 100) : 0,
+    sharePercent:
+      monthlyTotal > 0 ? Math.round((top.amount / monthlyTotal) * 100) : 0,
   };
 
   const byCategory: Record<string, number> = {};
@@ -701,7 +714,8 @@ export function buildRecurring(
         )}.`;
 
   const spanLabel = cm.spanLabel;
-  const noun = rows.length === 1 ? "regular payment takes" : "regular payments take";
+  const noun =
+    rows.length === 1 ? "regular payment takes" : "regular payments take";
   const sentence =
     `${rows.length} ${noun} ${incomeSharePercent} % of your average monthly income of ${formatCurrency(avgMonthlyIncome)}. ` +
     `${largest.category} is ${largest.sharePercent} % of them.`;
@@ -780,10 +794,16 @@ export function buildVolatility(
       `You have ${have} so far. Steadiness shows once there are a few months to compare.`,
     ]);
   }
-  const spend = inMonths(transactions, v.monthsUsed).filter((t) => t.amount < 0);
+  const spend = inMonths(transactions, v.monthsUsed).filter(
+    (t) => t.amount < 0
+  );
   const months: VolatilityMonth[] = v.monthsUsed.map((m) => {
     const spending = round2(
-      Math.abs(sum(spend.filter((t) => monthOf(t.bookingDate) === m).map((t) => t.amount)))
+      Math.abs(
+        sum(
+          spend.filter((t) => monthOf(t.bookingDate) === m).map((t) => t.amount)
+        )
+      )
     );
     const deviation = spending - v.mean;
     return {
@@ -798,7 +818,8 @@ export function buildVolatility(
     };
   });
   const outsideMonths = months.filter((m) => m.outside);
-  const variationPercent = v.mean > 0 ? (v.standardDeviation / v.mean) * 100 : 0;
+  const variationPercent =
+    v.mean > 0 ? (v.standardDeviation / v.mean) * 100 : 0;
   const outsideText =
     outsideMonths.length === 0
       ? "No month fell outside that range."
@@ -867,7 +888,15 @@ export interface WeekdayInsight {
   ariaLabel: string;
 }
 
-const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+const WEEKDAY_LABELS = [
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thu",
+  "Fri",
+  "Sat",
+  "Sun",
+] as const;
 
 function groupStats(
   txs: readonly UnifiedTransaction[]
@@ -879,10 +908,17 @@ function groupStats(
     dates.add(tx.bookingDate);
   }
   const days = dates.size;
-  return { total: round2(total), days, average: days > 0 ? total / days : 0, dates };
+  return {
+    total: round2(total),
+    days,
+    average: days > 0 ? total / days : 0,
+    dates,
+  };
 }
 
-function strip(s: WeekdayGroupStats & { dates: Set<string> }): WeekdayGroupStats {
+function strip(
+  s: WeekdayGroupStats & { dates: Set<string> }
+): WeekdayGroupStats {
   return { total: s.total, days: s.days, average: s.average };
 }
 
@@ -901,13 +937,17 @@ export function buildWeekday(
       `The weekday profile needs 1 complete month. It appears in ${from}.`,
     ]);
   }
-  const expenses = inMonths(transactions, cm.months).filter((t) => t.amount < 0);
+  const expenses = inMonths(transactions, cm.months).filter(
+    (t) => t.amount < 0
+  );
   const { expense: regular } = detectRegularGroups(transactions, cm.months);
   // "Regular" here means fixed payments (rent, bills, subscriptions: amounts
   // within +-5 %), the ones that land on a set day. Variable regulars such as
   // groceries stay in, otherwise the profile would drop everyday spending.
   const regularIds = new Set(
-    regular.filter((g) => g.isFixed).flatMap((g) => g.transactions.map((t) => t.id))
+    regular
+      .filter((g) => g.isFixed)
+      .flatMap((g) => g.transactions.map((t) => t.id))
   );
   const variable = expenses.filter((t) => !regularIds.has(t.id));
 
@@ -919,7 +959,9 @@ export function buildWeekday(
   const columns: WeekdayColumn[] = WEEKDAY_LABELS.map((label, i) => {
     const isoDay = i + 1;
     const dow = isoDay % 7; // Mon=1 … Sat=6, Sun=0
-    const s = groupStats(expenses.filter((t) => weekdayOf(t.bookingDate) === dow));
+    const s = groupStats(
+      expenses.filter((t) => weekdayOf(t.bookingDate) === dow)
+    );
     const weekend = isoDay >= 6;
     return {
       isoDay,
@@ -1049,7 +1091,9 @@ export function buildLastThirtyDays(
     const day = inWindow.filter((t) => t.bookingDate === date);
     days.push({
       date,
-      spend: round2(Math.abs(sum(day.filter((t) => t.amount < 0).map((t) => t.amount)))),
+      spend: round2(
+        Math.abs(sum(day.filter((t) => t.amount < 0).map((t) => t.amount)))
+      ),
       income: round2(sum(day.filter((t) => t.amount > 0).map((t) => t.amount))),
     });
   }
@@ -1068,7 +1112,8 @@ export function buildLastThirtyDays(
       }))
       .sort((a, b) => b.amount - a.amount);
     const byCat = new Map<string, number>();
-    for (const b of bookings) byCat.set(b.category, (byCat.get(b.category) ?? 0) + b.amount);
+    for (const b of bookings)
+      byCat.set(b.category, (byCat.get(b.category) ?? 0) + b.amount);
     const categories = [...byCat.entries()]
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3)
@@ -1122,7 +1167,9 @@ export function buildLastThirtyDays(
       incomes,
       sentence,
       ariaLabel: `Spending per day from ${formatDayMonth(from)} to ${formatDate(today)}.${
-        biggest ? ` Highest ${formatCurrency(biggest.amount)} on ${formatDayMonth(biggest.date)}` : ""
+        biggest
+          ? ` Highest ${formatCurrency(biggest.amount)} on ${formatDayMonth(biggest.date)}`
+          : ""
       }${
         incomes.length > 0
           ? `; income on ${listWithAnd(incomes.map((i) => formatDayMonth(i.date)))}`
@@ -1151,7 +1198,9 @@ export function buildBasis(
     if (first > monthStart(m) && monthEnd(m) < today) {
       const lastDay = Number(monthEnd(m).substring(8, 10));
       const days = lastDay - Number(first.substring(8, 10)) + 1;
-      leftOut.push(`${monthYearLabel(m)} (${plural(days, "day", "days")} of data)`);
+      leftOut.push(
+        `${monthYearLabel(m)} (${plural(days, "day", "days")} of data)`
+      );
     }
   }
   if (cm.current) leftOut.push(`${monthLong(cm.current.month)} so far`);

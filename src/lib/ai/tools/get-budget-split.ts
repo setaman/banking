@@ -7,6 +7,7 @@ import {
   NEEDS_CATEGORIES,
   WANTS_CATEGORIES,
 } from "@/lib/stats/calculations";
+import { formatMonthSpan } from "@/lib/stats/complete-months";
 
 import { isoDateParam, round2 } from "./shared";
 
@@ -41,6 +42,10 @@ export interface GetBudgetSplitResult {
   readonly wantsPercentage: number;
   readonly savedPercentage: number;
   readonly deficit: number;
+  /** Complete months used (`YYYY-MM`). */
+  readonly monthsUsed: readonly string[];
+  /** "Jun to Oct 2026". */
+  readonly span: string;
 }
 
 export const getBudgetSplitTool = tool({
@@ -73,6 +78,8 @@ export const getBudgetSplitTool = tool({
       wantsPercentage: round2(result.wantsPercentage),
       savedPercentage: round2(result.savedPercentage),
       deficit: round2(result.deficit),
+      monthsUsed: result.monthsUsed,
+      span: formatMonthSpan(result.monthsUsed),
     };
   },
 });

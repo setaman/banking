@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getTotalBalance } from "@/actions/accounts.actions";
 import { getTransactions } from "@/actions/transactions.actions";
 import { calculateEmergencyFund } from "@/lib/stats/calculations";
+import { formatMonthSpan } from "@/lib/stats/complete-months";
 
 import { round2 } from "./shared";
 
@@ -13,6 +14,10 @@ export interface GetEmergencyFundResult {
   readonly months: number;
   readonly totalBalance: number;
   readonly avgMonthlyExpenses: number;
+  /** Complete months the average spending is based on (`YYYY-MM`). */
+  readonly monthsUsed: readonly string[];
+  /** "Jun to Oct 2026". */
+  readonly span: string;
 }
 
 export const getEmergencyFundTool = tool({
@@ -31,6 +36,8 @@ export const getEmergencyFundTool = tool({
       months: round2(result.months),
       totalBalance: round2(result.balance),
       avgMonthlyExpenses: round2(result.avgMonthlyExpenses),
+      monthsUsed: result.monthsUsed,
+      span: formatMonthSpan(result.monthsUsed),
     };
   },
 });

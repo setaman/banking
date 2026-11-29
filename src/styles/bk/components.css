@@ -2,6 +2,15 @@
    Display primitives: page header, panel, money, delta, empty state,
    category marker/icon, meter, comparison rows. Ported from banking.css. */
 
+/* The next/font variables (--font-sora, --font-dm-sans) are declared on <body>,
+   but the --bk-font-* tokens are declared on :root, where they resolve to an
+   invalid value. Re-declare them on body so every `font:` shorthand using
+   them works. Remove once layout.tsx moves the font classes to <html>. */
+body {
+  --bk-font-display: var(--font-sora), sans-serif;
+  --bk-font-body: var(--font-dm-sans), sans-serif;
+}
+
 /* ---- Money (spec 5.1-5.2) ---- */
 .bk-frac {
   font-size: 0.72em;

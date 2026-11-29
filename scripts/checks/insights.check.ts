@@ -39,7 +39,11 @@ const whole = (n: number): number => Math.round(n);
 
 // Basis
 expectEqual("basis span", d.basis.spanLabel, "Jun to Oct 2026");
-expectEqual("basis header", d.basis.headerText, "Based on Jun to Oct 2026, all accounts");
+expectEqual(
+  "basis header",
+  d.basis.headerText,
+  "Based on Jun to Oct 2026, all accounts"
+);
 expectEqual(
   "basis footer",
   d.basis.footer,
@@ -50,7 +54,11 @@ expectEqual(
 const safety = ready("safety", d.safetyNet);
 expectEqual("safety months", safety.monthsText, "8,1");
 expectEqual("safety status", safety.statusLabel, "Excellent coverage");
-expectEqual("safety avg spending", eur(safety.avgMonthlySpending), eur(2986.58));
+expectEqual(
+  "safety avg spending",
+  eur(safety.avgMonthlySpending),
+  eur(2986.58)
+);
 
 // Volatility
 const vol = ready("volatility", d.volatility);
@@ -71,7 +79,10 @@ expectEqual("weekday avg", eur(wk.weekday.average), eur(133.57));
 expectEqual("weekday days", [wk.weekday.days, wk.weekend.days], [85, 34]);
 expectEqual(
   "without regular",
-  [eur(wk.weekdayWithoutRegular.average), eur(wk.weekendWithoutRegular.average)],
+  [
+    eur(wk.weekdayWithoutRegular.average),
+    eur(wk.weekendWithoutRegular.average),
+  ],
   [eur(65.59), eur(64.76)]
 );
 
@@ -88,7 +99,11 @@ expectEqual(
   [eur(11174.95), eur(3757.95), eur(5699.52)]
 );
 expectEqual("split income", eur(split.income), eur(20632.42));
-expectEqual("split deltas", [split.needs.diffPp, split.wants.diffPp, split.saved.diffPp], [4, -12, 8]);
+expectEqual(
+  "split deltas",
+  [split.needs.diffPp, split.wants.diffPp, split.saved.diffPp],
+  [4, -12, 8]
+);
 
 // Projection
 const proj = ready("projection", d.projection);
@@ -97,7 +112,11 @@ expectEqual(
   [1, 3, 5, 10].map((y) => formatApproxEuro(proj.points[y - 1].projected)),
   ["~37.877 €", "~65.235 €", "~92.592 €", "~160.987 €"].map((s) => s)
 );
-expectEqual("range", [whole(proj.rangeLow), whole(proj.rangeHigh)], [158215, 163759]);
+expectEqual(
+  "range",
+  [whole(proj.rangeLow), whole(proj.rangeHigh)],
+  [158215, 163759]
+);
 expectEqual("monthly saving", eur(proj.monthlySaving), eur(1139.9));
 expectEqual("projection caveat", proj.caveat !== null && proj.lowHistory, true);
 
@@ -133,7 +152,10 @@ expectEqual(
 expectEqual(
   "pulse income",
   pulse.incomes.map((i) => [eur(i.amount), i.date]),
-  [[eur(4164.25), "2026-11-01"], [eur(99.64), "2026-11-04"]]
+  [
+    [eur(4164.25), "2026-11-01"],
+    [eur(99.64), "2026-11-04"],
+  ]
 );
 
 // Insufficient history: only 1 complete month

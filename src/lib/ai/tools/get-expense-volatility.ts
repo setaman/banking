@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { getTransactions } from "@/actions/transactions.actions";
 import { calculateExpenseVolatility } from "@/lib/stats/calculations";
+import { formatMonthSpan } from "@/lib/stats/complete-months";
 
 import { isoDateParam, round2 } from "./shared";
 
@@ -19,6 +20,10 @@ export interface GetExpenseVolatilityResult {
   readonly standardDeviation: number;
   readonly mean: number;
   readonly coefficient: number;
+  /** Complete months used (`YYYY-MM`). */
+  readonly monthsUsed: readonly string[];
+  /** "Jun to Oct 2026". */
+  readonly span: string;
 }
 
 export const getExpenseVolatilityTool = tool({
@@ -45,6 +50,8 @@ export const getExpenseVolatilityTool = tool({
       standardDeviation: round2(result.standardDeviation),
       mean: round2(result.mean),
       coefficient: round2(result.coefficient),
+      monthsUsed: result.monthsUsed,
+      span: formatMonthSpan(result.monthsUsed),
     };
   },
 });
