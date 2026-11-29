@@ -108,25 +108,36 @@ function pageChecks() {
 }
 
 // ---- demo mode -------------------------------------------------------------
-async function enableDemo(page) {
-  await page.goto(base + "/", { waitUntil: "networkidle" });
+async function ensureDemo(page, url) {
+  await page.goto(url, { waitUntil: "networkidle" });
+  // Locate the switch by role and accessible name, not by position or test id.
   const sw = page.getByRole("switch", { name: /demo/i }).first();
+  await sw.waitFor({ state: "visible", timeout: 4000 }).catch(() => {});
   if (await sw.count()) {
-    if ((await sw.getAttribute("aria-checked")) === "false") {
-      await sw.click();
-      const dlg = page.getByRole("alertdialog");
-      await dlg.waitFor({ timeout: 5000 });
-      // Confirm button is the last one (Cancel, then the action).
-      await dlg.getByRole("button").last().click();
-      await page.waitForTimeout(3500);
+    // The switch is hidden on some viewports; open nothing, just try it.
+    if (await sw.isVisible()) {
+      if ((await sw.getAttribute("aria-checked")) === "false") {
+        await sw.click();
+        const dlg = page.getByRole("alertdialog");
+        await dlg.waitFor({ timeout: 5000 });
+        // Confirm button is the last one (Cancel, then the action).
+        await dlg.getByRole("button").last().click();
+        await page.waitForTimeout(3500);
+        await page.goto(url, { waitUntil: "networkidle" });
+      }
+      return "switch";
     }
-    return "switch";
   }
-  // Fallback: no labelled switch found. Set the flag and hope the app honours it.
+  // Fallback: no usable switch (e.g. collapsed shell). Set the flag and reload.
   await page.evaluate(() => localStorage.setItem("demo-mode", "true"));
-  console.warn("warn: no Demo switch found, fell back to localStorage demo-mode");
+  await page.goto(url, { waitUntil: "networkidle" });
+  if (!warnedFallback) {
+    warnedFallback = true;
+    console.warn("warn: no visible Demo switch, fell back to localStorage demo-mode (server state may be off)");
+  }
   return "localStorage";
 }
+let warnedFallback = false;
 
 // ---- run -------------------------------------------------------------------
 const browser = await chromium.launch();
@@ -136,17 +147,6 @@ const files = [];
 let demoVia = "n/a";
 
 try {
-  if (route) {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-    await ctx.addInitScript(() => {
-      localStorage.setItem("theme", "dark");
-      localStorage.setItem("demo-mode", "true");
-    });
-    const page = await ctx.newPage();
-    demoVia = await enableDemo(page);
-    await ctx.close();
-  }
-
   for (const theme of THEMES) {
     for (const { w, h } of SIZES) {
       const label = `${w}-${theme}`;
@@ -156,7 +156,6 @@ try {
         await ctx.addInitScript(
           (t) => {
             localStorage.setItem("theme", t);
-            localStorage.setItem("demo-mode", "true");
           },
           theme
         );
@@ -169,7 +168,9 @@ try {
           if (/favicon/i.test(t) || (/Failed to load resource/.test(t) && /404/.test(t) && /favicon/i.test(m.location().url ?? ""))) return;
           errs.push(`console error: ${t.slice(0, 300)}`);
         });
-        await page.goto(base + route, { waitUntil: "networkidle" });
+        // Demo mode lives in server memory and can reset when the dev server
+        // reloads modules, so make sure it is on for every context.
+        demoVia = await ensureDemo(page, base + route);
         await page.waitForTimeout(2500);
         const problems = [...(await page.evaluate(pageChecks)), ...errs];
         const file = `${slug}-${label}-app.png`;

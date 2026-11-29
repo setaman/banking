@@ -18,6 +18,7 @@ import {
   formatMonthCount,
   formatMonthSpan,
   getCompleteMonths,
+  getCompleteMonthsInRange,
   listCompleteMonths,
   monthEnd,
   monthOf,
@@ -245,20 +246,27 @@ export function buildAverages(
   endDate: string | undefined,
   today: string
 ): DashboardAverages {
+  // A range over several months with fewer than 2 complete months inside it
+  // (e.g. "last 30 days") falls back to the single-month rule.
+  const rangeSpans =
+    startDate !== undefined &&
+    endDate !== undefined &&
+    monthOf(startDate) !== monthOf(endDate);
+  const spansMonths =
+    rangeSpans &&
+    getCompleteMonthsInRange(flowTxs, startDate, endDate, today).length >= 2;
+  const effStart = spansMonths ? startDate : endDate;
+
   const result = calculateMonthlyAverages({
     totalIncome: 0,
     totalExpenses: 0,
     netCashFlow: 0,
-    startDate,
+    startDate: effStart,
     endDate,
     transactions: flowTxs,
     today,
   });
   const months = result.monthsUsed;
-  const spansMonths =
-    startDate !== undefined &&
-    endDate !== undefined &&
-    monthOf(startDate) !== monthOf(endDate);
 
   // Incomplete month shown as its own column, never averaged.
   let current: CompleteMonths["current"] = null;

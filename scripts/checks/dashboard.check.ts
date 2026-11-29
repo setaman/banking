@@ -201,4 +201,15 @@ expectEqual("range averages months", range.averages.months, [
 expectEqual("range label", range.changes.income?.vsLabel, "vs previous period");
 expectEqual("range spark ends Sep", range.sparkMonths.at(-1)?.month, "2026-09");
 
+const rolling = buildDashboardData({
+  transactions: db.transactions,
+  accounts,
+  startDate: "2026-10-30",
+  endDate: "2026-11-28",
+  today: TODAY,
+});
+expectEqual("rolling span", rolling.averages.spanLabel, "Jun to Oct 2026");
+expectEqual("rolling income", rolling.averages.income, 4126.48);
+expectEqual("rolling current", rolling.averages.currentLabel, "Nov so far");
+
 finish("dashboard.check");
