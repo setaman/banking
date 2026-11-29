@@ -9,7 +9,7 @@
 
 /* ---------- header ---------- */
 .sbx-header { align-items: flex-start; }
-.sbx-titleblock { margin-right: auto; display: flex; flex-direction: column; gap: var(--bk-sp-1); min-width: 0; }
+.sbx-titleblock { flex: 1 1 320px; margin-right: auto; display: flex; flex-direction: column; gap: var(--bk-sp-1); min-width: 0; }
 .sbx-titleblock .bk-page-title { margin-right: 0; }
 .sbx-intro { font: 400 13px/1.4 var(--bk-font-body); color: var(--bk-text-secondary); max-width: 560px; }
 

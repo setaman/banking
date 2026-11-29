@@ -126,7 +126,8 @@
   </section>
 </div>
 
-<!-- 3-5. SAFETY NET, RECURRING PAYMENTS, VOLATILITY -->
+<!-- 3-7. SAFETY NET, RECURRING PAYMENTS, VOLATILITY, WEEKDAYS, LAST 30 DAYS
+     One grid; placement per breakpoint lives in pages/insights.css. -->
 <div class="bk-grid bk-ins-block">
   <section class="bk-card bk-ins bk-ins-safety" aria-labelledby="q-safety" data-card="safety">
     <div class="bk-ins-head">
@@ -195,10 +196,8 @@
       <p class="bk-empty-panel-desc">You have 1 so far. Steadiness shows once there are a few months to compare.</p>
     </div>
   </section>
-</div>
 
-<!-- 6-7. WEEKDAY PROFILE, LAST 30 DAYS -->
-<div class="bk-grid">
+  <!-- 6-7. WEEKDAY PROFILE, LAST 30 DAYS -->
   <section class="bk-card bk-card--fill bk-ins bk-ins-week" aria-labelledby="q-week" data-card="week">
     <div class="bk-ins-head">
       <h2 class="bk-ins-q" id="q-week">Do you spend more at weekends?</h2>
@@ -514,6 +513,7 @@
     // income amounts beside their dots: right of the dot, else left; dropped when neither fits
     // (the facts list under the chart always carries them)
     var placed = [];
+    incomes.sort(function (a, b) { return b.v - a.v; }); // the largest amount gets a label first
     incomes.forEach(function (inc) {
       var lbl = text(svg, inc.cx + 8, laneH / 2 + 4, "+" + eur0(inc.v), "pulse-income-label", "start");
       var w = lbl.getComputedTextLength();

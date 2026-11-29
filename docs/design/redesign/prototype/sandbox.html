@@ -106,7 +106,7 @@
 
     <div class="bk-card sbx-safety">
       <div class="bk-card-head sbx-safety-head"><h2 class="bk-card-title">Safety net</h2><span data-bind="safety-badge"></span></div>
-      <div class="bk-card-sub">Months of average spending your balance covers</div>
+      <div class="bk-card-sub">Months of average spending your balance covers, today and in 10 years</div>
       <div class="sbx-safety-rows" data-bind="safety-rows"></div>
       <p class="sbx-safety-note">Average spending is 2.628 € a month, from your history.</p>
     </div>
@@ -452,9 +452,12 @@
     }
     svgEl("line", { x1: left, y1: bottom + 0.5, x2: x1, y2: bottom + 0.5, "class": "chart-axis" }, svg);
     // x labels: "Year N" every year when there is room, else every 2nd or 5th year
-    var slot = (x1 - x0) / 10, every = slot >= 52 ? 1 : slot >= 26 ? 2 : 5;
+    var slot = (x1 - x0) / 10, every = slot >= 58 ? 1 : slot >= 22 ? 2 : 5;
     text(svg, x(0), H - 6, "Now", "chart-text", "start");
-    for (var yr = every; yr <= 10; yr += every) text(svg, x(yr * 12), H - 6, "Year " + yr, "chart-text", yr === 10 ? "end" : "middle");
+    for (var yr = every; yr <= 10; yr += every) {
+      var xl = text(svg, x(yr * 12), H - 6, "Year " + yr, "chart-text", "middle");
+      if (x(yr * 12) + xl.getComputedTextLength() / 2 > W) { xl.setAttribute("x", W); xl.setAttribute("text-anchor", "end"); }
+    }
     var path = function (key) { return P.map(function (p, i) { return (i ? "L" : "M") + x(p.m).toFixed(1) + "," + y(p[key]).toFixed(1); }).join(""); };
     var band = function (loK, hiK) { return path(hiK) + P.slice().reverse().map(function (p) { return "L" + x(p.m).toFixed(1) + "," + y(p[loK]).toFixed(1); }).join("") + "Z"; };
     // one-time events: a hairline at the month it happens, labelled with name and amount

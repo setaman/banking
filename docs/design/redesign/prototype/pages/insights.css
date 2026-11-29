@@ -13,6 +13,8 @@
 
 /* ---------- states: a hidden state block never renders ---------- */
 .bk-ins [data-state][hidden] { display: none !important; }
+/* an insufficient-data panel centres in whatever height its row gives the card */
+.bk-ins.bk-card--fill > .bk-empty-panel { flex: 1 1 auto; justify-content: center; }
 
 /* ---------- page header meta ---------- */
 .bk-ins-pagemeta { font: 400 12px/1.4 var(--bk-font-body); color: var(--bk-text-muted); }
@@ -39,7 +41,6 @@
 .bk-ins-facts .bk-kv-val--positive { color: var(--bk-positive); }
 .bk-ins-sub { display: block; font-size: 12px; font-weight: 400; color: var(--bk-text-muted); white-space: normal; }
 .bk-ins-facts .bk-kv-row--wrap { align-items: flex-start; }
-.bk-ins-facts .bk-kv-row--wrap .bk-kv-val { white-space: normal; }
 
 /* charts inside insight cards: measured size, never scaled */
 .bk-ins-chart { position: relative; width: 100%; }
@@ -159,26 +160,29 @@
 
 /* ---------- grid placement ----------
    Row A: projection (12)          Row B: budget split (12)
-   Block C (desktop): safety (5) over volatility (5), recurring (7) spans both;
-                      the safety row hugs its content, volatility takes the rest.
-   Row D: weekday profile (4) + last 30 days (8)                         */
-.bk-ins-block { grid-template-rows: auto 1fr; }
+   Block (one grid, explicit placement):
+     desktop  safety (5) over volatility (5), recurring (7) spans both rows;
+              the safety row hugs its content and volatility takes the rest.
+              Then weekdays (4) + last 30 days (8).
+     tablet   safety full width; volatility (6) + weekdays (6), both fill
+              charts so they end together; recurring and last 30 days full width.
+     phone    one column in source order.                                   */
+.bk-ins-block { grid-template-rows: auto 1fr auto; }
 .bk-ins-safety  { grid-column: 1 / span 5; grid-row: 1; }
 .bk-ins-rec     { grid-column: 6 / span 7; grid-row: 1 / span 2; }
 .bk-ins-vol     { grid-column: 1 / span 5; grid-row: 2; }
-.bk-ins-week    { grid-column: span 4; }
-.bk-ins-pulse   { grid-column: span 8; }
+.bk-ins-week    { grid-column: 1 / span 4; grid-row: 3; }
+.bk-ins-pulse   { grid-column: 5 / span 8; grid-row: 3; }
 
 @media (max-width: 1279px) {
-  /* Tablet: safety + volatility side by side, recurring full width below. */
-  .bk-ins-block { grid-template-rows: auto; }
-  .bk-ins-safety { grid-column: 1 / span 6; grid-row: 1; }
-  .bk-ins-vol    { grid-column: 7 / span 6; grid-row: 1; }
-  .bk-ins-rec    { grid-column: 1 / span 12; grid-row: 2; }
-  .bk-ins-week   { grid-column: span 5; }
-  .bk-ins-pulse  { grid-column: span 7; }
+  .bk-ins-block { grid-template-rows: none; }
+  .bk-ins-safety { grid-column: 1 / -1; grid-row: 1; }
+  .bk-ins-vol    { grid-column: 1 / span 6; grid-row: 2; }
+  .bk-ins-week   { grid-column: 7 / span 6; grid-row: 2; }
+  .bk-ins-rec    { grid-column: 1 / -1; grid-row: 3; }
+  .bk-ins-pulse  { grid-column: 1 / -1; grid-row: 4; }
 }
 @media (max-width: 640px) {
-  .bk-ins-block > .bk-ins, .bk-grid > .bk-ins { grid-column: 1 / -1; grid-row: auto; }
+  .bk-ins-block > .bk-ins { grid-column: 1 / -1; grid-row: auto; }
   .bk-ins-basis { margin-left: 0; flex-basis: 100%; }
 }

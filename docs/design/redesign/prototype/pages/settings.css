@@ -294,5 +294,6 @@
   .bk-sh-card .bk-set-head { padding: var(--bk-sp-3) var(--bk-sp-4); }
   .bk-sh-table { display: none; }
   .bk-sh-list { display: block; }
-  .bk-sh-card .bk-table-pagination { padding-left: var(--bk-sp-4); padding-right: var(--bk-sp-4); }
+  .bk-sh-card .bk-table-pagination { flex-direction: column; gap: var(--bk-sp-2); padding-left: var(--bk-sp-4); padding-right: var(--bk-sp-4); }
+  .bk-sh-card .bk-table-pagination-nav { white-space: nowrap; }
 }

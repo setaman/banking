@@ -251,13 +251,13 @@
   .as-col { padding-left: var(--bk-sp-4); padding-right: var(--bk-sp-4); }
   .as-header { padding-top: var(--bk-sp-4); padding-bottom: var(--bk-sp-3); min-height: 68px; gap: var(--bk-sp-2); }
   .as-header .bk-page-title { flex: none; }
-  .as-switcher { min-width: 0; }
+  .as-switcher { min-width: 0; position: static; }
   .as-switcher-btn { padding: 6px 10px; }
   .as-switcher-model { display: none; }
   .as-switcher-single { display: none; }
   .as-clear-label { display: none; }
   .as-clear { width: 40px; height: 40px; padding: 0; }
-  .as-menu { left: auto; right: 0; }
+  .as-menu { top: 56px; left: var(--bk-sp-4); right: var(--bk-sp-4); width: auto; }
   .as-thread { scrollbar-gutter: auto; }
   .as-thread-inner { gap: var(--bk-sp-5); padding-bottom: var(--bk-sp-4); }
   .as-bubble--user { max-width: 85%; }
