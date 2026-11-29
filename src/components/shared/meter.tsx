@@ -59,6 +59,8 @@ export interface CompareRow {
   valueText: string;
   /** `focus` = the value in focus (primary); `reference` = neutral. */
   emphasis?: "focus" | "reference";
+  /** Fill colour override, for example `neutral` for the spending colour. */
+  tone?: MeterTone;
 }
 
 interface CompareRowsProps {
@@ -91,7 +93,7 @@ export function CompareRows({
               valueText={row.valueText}
               value={row.value}
               max={scale}
-              tone={focus ? "primary" : "muted"}
+              tone={row.tone ?? (focus ? "primary" : "muted")}
             />
             <span className="bk-compare-value">{row.valueText}</span>
           </div>

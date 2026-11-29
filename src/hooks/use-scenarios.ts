@@ -42,8 +42,18 @@ export interface UseScenariosReturn {
   readonly activeScenarioId: string;
   /** Switch the active scenario. */
   setActiveScenarioId: (id: string) => void;
-  /** Add a rule to the active scenario. Generates a fresh UUID for the rule. */
-  addRule: (rule: Omit<ScenarioRule, "id">) => void;
+  /**
+   * Add a rule to the active scenario. Generates a fresh UUID for the rule and
+   * returns it, so the caller can open its editor. Type defaults live in
+   * `buildRuleDefaults` (`@/components/sandbox/rule-types`).
+   */
+  addRule: (rule: Omit<ScenarioRule, "id">) => string;
+  /**
+   * Put a removed rule back at its old position (Undo). The rule keeps its
+   * id; the index is clamped to the current list length. A rule that is
+   * already present is not added twice.
+   */
+  restoreRule: (rule: ScenarioRule, index: number) => void;
   /** Patch one or more fields of an existing rule in the active scenario. */
   updateRule: (id: string, patch: Partial<Omit<ScenarioRule, "id">>) => void;
   /** Remove a rule by id from the active scenario. */
@@ -157,7 +167,7 @@ export function useScenarios(): UseScenariosReturn {
   }, []);
 
   const addRule = useCallback(
-    (rule: Omit<ScenarioRule, "id">): void => {
+    (rule: Omit<ScenarioRule, "id">): string => {
       const id = crypto.randomUUID();
       const newRule: ScenarioRule = { ...rule, id } as ScenarioRule;
       setScenarios((prev) => {
@@ -170,6 +180,21 @@ export function useScenarios(): UseScenariosReturn {
             rules: [...active.rules, newRule],
           },
         };
+      });
+      return id;
+    },
+    [activeScenarioId]
+  );
+
+  const restoreRule = useCallback(
+    (rule: ScenarioRule, index: number): void => {
+      setScenarios((prev) => {
+        const active = prev[activeScenarioId];
+        if (!active || active.rules.some((r) => r.id === rule.id)) return prev;
+        const at = Math.max(0, Math.min(index, active.rules.length));
+        const rules = [...active.rules];
+        rules.splice(at, 0, rule);
+        return { ...prev, [activeScenarioId]: { ...active, rules } };
       });
     },
     [activeScenarioId]
@@ -257,6 +282,7 @@ export function useScenarios(): UseScenariosReturn {
     activeScenarioId,
     setActiveScenarioId,
     addRule,
+    restoreRule,
     updateRule,
     removeRule,
     saveAsNew,

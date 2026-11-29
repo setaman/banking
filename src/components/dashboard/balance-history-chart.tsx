@@ -36,6 +36,7 @@ const TOP = 10;
 const BOTTOM = 24;
 const LABEL_W = 118;
 const NO_LABEL_RIGHT = 12;
+const END_LABEL_FONT = "500 11px DM Sans, sans-serif";
 /** Plot narrower than this (with labels reserved) drops the end labels. */
 const MIN_PLOT_FOR_LABELS = 240;
 /** Extra categories beyond the two account hues use the categorical slots. */
@@ -116,19 +117,32 @@ function buildSeries(
   ];
 }
 
-/** Rough 11px DM Sans (weight 500) glyph width, deliberately generous. */
-const GLYPH_PX = 6;
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+
+/** Text width in px at the label font; a generous estimate without a canvas. */
+function textWidth(text: string): number {
+  if (measureCtx === undefined) {
+    measureCtx =
+      typeof document === "undefined"
+        ? null
+        : document.createElement("canvas").getContext("2d");
+    if (measureCtx) measureCtx.font = END_LABEL_FONT;
+  }
+  return measureCtx ? measureCtx.measureText(text).width : text.length * 6;
+}
 
 /**
- * "Name 12.500 €" that fits the 108px label slot: the name is shortened with
- * an ellipsis, the amount never is.
+ * "Name 12.500 €" that fits the label slot: the name is shortened with an
+ * ellipsis, the amount never is.
  */
 function endLabelText(name: string, value: number): string {
   const amount = formatCurrencyWhole(value);
-  const room = Math.floor((LABEL_W - 10 - 4) / GLYPH_PX) - amount.length - 1;
-  const shown =
-    name.length <= room ? name : `${name.slice(0, Math.max(room - 1, 1))}…`;
-  return `${shown} ${amount}`;
+  const fits = (n: string): boolean =>
+    textWidth(`${n} ${amount}`) <= LABEL_W - 10;
+  if (fits(name)) return `${name} ${amount}`;
+  let shown = name;
+  while (shown.length > 1 && !fits(`${shown}…`)) shown = shown.slice(0, -1);
+  return `${shown}… ${amount}`;
 }
 
 function hasEndLabels(seriesCount: number, width: number): boolean {
@@ -203,7 +217,7 @@ export function BalanceHistoryCard({
             style: {
               text: endLabelText(s.name, s.values[lastIndex]),
               fill: palette.chrome.ink,
-              font: "500 11px DM Sans, sans-serif",
+              font: END_LABEL_FONT,
               textVerticalAlign: "middle",
             },
           });
