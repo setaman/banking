@@ -24,8 +24,8 @@
 .bk-sh-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--bk-grid-gap);
-  margin-bottom: var(--bk-grid-gap);
+  gap: var(--bk-sp-4);
+  margin-bottom: var(--bk-sp-4);
 }
 
 /* Run strip (7.54): height differs by status, so colour is never the only signal. */

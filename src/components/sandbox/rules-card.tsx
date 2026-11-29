@@ -76,17 +76,15 @@ export function RulesCard({
   const listRef = React.useRef<HTMLUListElement>(null);
   const knownIds = React.useRef<Set<string>>(new Set(rules.map((r) => r.id)));
   const pendingFocus = React.useRef<string | null>(null);
-  const keepMenuFocus = React.useRef(false);
+  const menuOpen = React.useRef(false);
+  const expandedIdRef = React.useRef<string | null>(expandedId);
 
-  // A rule that just appeared and is open gets focus on its first control.
-  React.useEffect(() => {
-    const added = rules.find((r) => !knownIds.current.has(r.id));
-    knownIds.current = new Set(rules.map((r) => r.id));
-    if (added) pendingFocus.current = added.id;
+  // Focus the first control of the rule that was just added and opened.
+  const focusPending = React.useCallback((): void => {
     const target = pendingFocus.current;
-    if (!target) return;
+    if (!target || menuOpen.current) return;
     pendingFocus.current = null;
-    if (expandedId !== target) return;
+    if (expandedIdRef.current !== target) return;
     const row = listRef.current?.querySelector<HTMLElement>(
       `[data-rule-id="${CSS.escape(target)}"]`
     );
@@ -94,7 +92,15 @@ export function RulesCard({
     row
       ?.querySelector<HTMLElement>(`.bk-rule-editor ${FIRST_CONTROL}`)
       ?.focus({ preventScroll: true });
-  }, [rules, expandedId]);
+  }, []);
+
+  React.useEffect(() => {
+    expandedIdRef.current = expandedId;
+    const added = rules.find((r) => !knownIds.current.has(r.id));
+    knownIds.current = new Set(rules.map((r) => r.id));
+    if (added) pendingFocus.current = added.id;
+    focusPending();
+  }, [rules, expandedId, focusPending]);
 
   const onCount = rules.filter((r) => r.enabled).length;
   const hasRules = rules.length > 0;
@@ -118,7 +124,11 @@ export function RulesCard({
           </span>
         ) : null}
         {hasRules ? (
-          <DropdownMenu>
+          <DropdownMenu
+            onOpenChange={(open) => {
+              menuOpen.current = open;
+            }}
+          >
             <DropdownMenuTrigger asChild>
               <Button
                 type="button"
@@ -136,9 +146,11 @@ export function RulesCard({
               aria-label="Add a what-if"
               className="w-72 max-w-(--radix-dropdown-menu-content-available-width) min-w-66 rounded-md p-0 py-1"
               onCloseAutoFocus={(e) => {
-                if (keepMenuFocus.current) {
-                  keepMenuFocus.current = false;
+                // A rule was added from the menu: its editor takes the focus,
+                // not the menu button.
+                if (pendingFocus.current) {
                   e.preventDefault();
+                  focusPending();
                 }
               }}
             >
@@ -149,7 +161,6 @@ export function RulesCard({
                     key={item.id}
                     className="bk-menu-item"
                     onSelect={() => {
-                      keepMenuFocus.current = true;
                       onAdd(item.id as RuleType);
                     }}
                   >
