@@ -110,6 +110,7 @@
 
   /* Sidebar */
   --bk-sidebar-w: 220px;
+  --bk-content-max: 1120px;
   --bk-sidebar-bg: #ffffff;
   --bk-sidebar-text: #565e75;
   --bk-sidebar-active-bg: rgba(99, 68, 224, 0.07);
