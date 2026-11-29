@@ -491,31 +491,12 @@ export default function SandboxPage(): React.JSX.Element {
     [transactions]
   );
 
-  // Dedupe recurring groups by counterparty — detectRecurring() can emit
-  // multiple clusters for the same merchant (different amount tiers). Merge
-  // them into one entry whose averageAmount is the SUM of all clusters so
-  // that cancelling a merchant reflects its full recurring monthly cost.
-  // The merged counterparty name comes from the first (highest-frequency)
-  // cluster, preserving original casing.
-  const recurringGroups = useMemo((): RecurringTransactionGroup[] => {
-    const raw = detectRecurring(transactions);
-    const merged = new Map<string, RecurringTransactionGroup>();
-    for (const group of raw) {
-      const key = group.counterparty.trim().toLowerCase();
-      const existing = merged.get(key);
-      if (existing) {
-        // Merge: sum averageAmount, concatenate transactions list.
-        merged.set(key, {
-          ...existing,
-          averageAmount: existing.averageAmount + group.averageAmount,
-          transactions: [...existing.transactions, ...group.transactions],
-        });
-      } else {
-        merged.set(key, group);
-      }
-    }
-    return Array.from(merged.values());
-  }, [transactions]);
+  // detectRecurring() already merges amount clusters per payee (expenses
+  // only, largest monthly amount first).
+  const recurringGroups = useMemo(
+    (): RecurringTransactionGroup[] => detectRecurring(transactions),
+    [transactions]
+  );
 
   // Active scenario rules
   const rules = useMemo(

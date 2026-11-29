@@ -102,5 +102,17 @@ export const SyncMetadataSchema = z.object({
   newTransactions: z.number(),
   status: z.enum(["success", "error", "partial"]),
   error: z.string().optional(),
+  /** Wall-clock duration of the run in ms (absent on older records). */
+  durationMs: z.number().optional(),
+  /** Per-account failures of a `partial` (or fully failed) run. */
+  accountErrors: z
+    .array(
+      z.object({
+        accountId: z.string(),
+        accountName: z.string(),
+        message: z.string(),
+      })
+    )
+    .optional(),
 });
 export type SyncMetadata = z.infer<typeof SyncMetadataSchema>;

@@ -14,6 +14,7 @@
  */
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "../styles/bk/index.css" layer(components);
 
 @custom-variant dark (&:is(.dark *));
 
@@ -124,6 +125,21 @@
   --bk-r-sm: 8px;
   --bk-r-md: 12px;
   --bk-r-lg: 16px;
+
+  /* Spacing scale (spec 6.1) and fonts for the bk layer, shared by both themes */
+  --bk-sp-1: 4px;
+  --bk-sp-2: 8px;
+  --bk-sp-3: 12px;
+  --bk-sp-4: 16px;
+  --bk-sp-5: 20px;
+  --bk-sp-6: 24px;
+  --bk-sp-8: 32px;
+  --bk-sp-10: 40px;
+  --bk-sp-12: 48px;
+  --bk-sp-16: 64px;
+  --bk-font-display: var(--font-sora), sans-serif;
+  --bk-font-body: var(--font-dm-sans), sans-serif;
+  --bk-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --radius: 12px;
 
   /* shadcn mapping (spec 3.12) */

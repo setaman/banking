@@ -34,6 +34,8 @@ export async function syncBank(
     const accounts = await adapter.fetchAccounts(credentials);
     let totalNewTransactions = 0;
     let totalFetched = 0;
+    let syncedAccounts = 0;
+    const accountErrors: NonNullable<SyncMetadata["accountErrors"]> = [];
 
     // Build lookup maps for owned account identifiers (IBAN and accountNr)
     const ownAccountIdsByIban = new Map<string, string>();
@@ -81,136 +83,170 @@ export async function syncBank(
     }
 
     for (const account of accounts) {
-      // Upsert account
-      const existingIdx = db.data.accounts.findIndex(
-        (a) => a.id === account.id
-      );
-      const syncTimestamp = startTime.toISOString();
-      if (existingIdx >= 0) {
-        db.data.accounts[existingIdx] = {
-          ...account,
-          lastSyncedAt: syncTimestamp,
-          lastSeenAt: syncTimestamp,
-        };
-      } else {
-        db.data.accounts.push({
-          ...account,
-          lastSyncedAt: syncTimestamp,
-          lastSeenAt: syncTimestamp,
-        });
-      }
-
-      // Fetch and store balance
-      const balance = await adapter.fetchBalances(account.id, credentials);
-      db.data.balances.push(balance);
-
-      // Fetch transactions (since last sync or all)
-      const lastSync = db.data.syncHistory
-        .filter(
-          (s) =>
-            s.institutionId === adapter.institutionId && s.status === "success"
-        )
-        .sort((a, b) => b.lastSyncAt.localeCompare(a.lastSyncAt))[0];
-
-      const since = lastSync ? new Date(lastSync.lastSyncAt) : undefined;
-      const transactions = await adapter.fetchTransactions(
-        account.id,
-        credentials,
-        since
-      );
-
-      totalFetched += transactions.length;
-
-      // Fetch succeeded for this account: reconcile previously-stored pending
-      // transactions before dedup/insert. This prevents permanent duplicates
-      // when a pending transaction later books under a rewritten
-      // description/date (see docs/PROJECT-STATE.md for details). Only runs
-      // after a successful fetch so a failed fetch never deletes data.
-      const { kept, removedCount } = reconcilePendingTransactions(
-        db.data.transactions,
-        { accountId: account.id, since }
-      );
-      if (removedCount > 0) {
-        db.data.transactions = kept;
-        console.log(
-          `[Sync] Removed ${removedCount} superseded/stale pending transactions for account ${account.id}`
+      try {
+        // Upsert account
+        const existingIdx = db.data.accounts.findIndex(
+          (a) => a.id === account.id
         );
-      }
+        const syncTimestamp = startTime.toISOString();
+        if (existingIdx >= 0) {
+          db.data.accounts[existingIdx] = {
+            ...account,
+            lastSyncedAt: syncTimestamp,
+            lastSeenAt: syncTimestamp,
+          };
+        } else {
+          db.data.accounts.push({
+            ...account,
+            lastSyncedAt: syncTimestamp,
+            lastSeenAt: syncTimestamp,
+          });
+        }
 
-      // Map and tag internal transfers before dedup
-      const mappedTransactions = transactions.map((t) => t);
+        // Fetch and store balance
+        const balance = await adapter.fetchBalances(account.id, credentials);
+        db.data.balances.push(balance);
 
-      // Helper: detect and tag internal transfers using raw attributes from DKB
-      function detectAndTagInternalTransfer(
-        tx: UnifiedTransaction,
-        currentAccount: UnifiedAccount
-      ): boolean {
-        try {
-          if (!TAG_INTERNAL_TRANSFERS) return false;
+        // Fetch transactions (since last sync or all)
+        const lastSync = db.data.syncHistory
+          .filter(
+            (s) =>
+              s.institutionId === adapter.institutionId &&
+              s.status === "success"
+          )
+          .sort((a, b) => b.lastSyncAt.localeCompare(a.lastSyncAt))[0];
 
-          const raw = tx.raw as any;
-          const attrs = raw?.attributes;
-          if (!attrs) return false;
+        const since = lastSync ? new Date(lastSync.lastSyncAt) : undefined;
+        const transactions = await adapter.fetchTransactions(
+          account.id,
+          credentials,
+          since
+        );
 
-          // Simplified logic: consider it an internal transfer if both creditor and debtor names
-          // exactly match the current account's holder name (or account.name) after normalization.
-          const credName = attrs.creditor?.name;
-          const debName = attrs.debtor?.name;
-          if (!credName || !debName) return false;
+        totalFetched += transactions.length;
 
-          const normalize = (s: string) =>
-            String(s).replace(/\s+/g, " ").trim().toLowerCase();
+        // Fetch succeeded for this account: reconcile previously-stored pending
+        // transactions before dedup/insert. This prevents permanent duplicates
+        // when a pending transaction later books under a rewritten
+        // description/date (see docs/PROJECT-STATE.md for details). Only runs
+        // after a successful fetch so a failed fetch never deletes data.
+        const { kept, removedCount } = reconcilePendingTransactions(
+          db.data.transactions,
+          { accountId: account.id, since }
+        );
+        if (removedCount > 0) {
+          db.data.transactions = kept;
+          console.log(
+            `[Sync] Removed ${removedCount} superseded/stale pending transactions for account ${account.id}`
+          );
+        }
 
-          const acctHolder =
-            (currentAccount as any).holderName || currentAccount.name || "";
-          const nAcct = normalize(acctHolder);
-          const nCred = normalize(credName);
-          const nDeb = normalize(debName);
+        // Map and tag internal transfers before dedup
+        const mappedTransactions = transactions.map((t) => t);
 
-          if (nCred === nAcct && nDeb === nAcct) {
-            tx.category = tx.category || "internal-transfer";
-            tx.raw = { ...tx.raw, __internalTransfer: true } as Record<
-              string,
-              unknown
-            >;
-            return true;
+        // Helper: detect and tag internal transfers using raw attributes from DKB
+        function detectAndTagInternalTransfer(
+          tx: UnifiedTransaction,
+          currentAccount: UnifiedAccount
+        ): boolean {
+          try {
+            if (!TAG_INTERNAL_TRANSFERS) return false;
+
+            const raw = tx.raw as any;
+            const attrs = raw?.attributes;
+            if (!attrs) return false;
+
+            // Simplified logic: consider it an internal transfer if both creditor and debtor names
+            // exactly match the current account's holder name (or account.name) after normalization.
+            const credName = attrs.creditor?.name;
+            const debName = attrs.debtor?.name;
+            if (!credName || !debName) return false;
+
+            const normalize = (s: string) =>
+              String(s).replace(/\s+/g, " ").trim().toLowerCase();
+
+            const acctHolder =
+              (currentAccount as any).holderName || currentAccount.name || "";
+            const nAcct = normalize(acctHolder);
+            const nCred = normalize(credName);
+            const nDeb = normalize(debName);
+
+            if (nCred === nAcct && nDeb === nAcct) {
+              tx.category = tx.category || "internal-transfer";
+              tx.raw = { ...tx.raw, __internalTransfer: true } as Record<
+                string,
+                unknown
+              >;
+              return true;
+            }
+
+            return false;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        // Deduplicate and insert
+        const existingIds = new Set(db.data.transactions.map((t) => t.id));
+        const newTransactions = mappedTransactions.filter((t) => {
+          const id = t.id || createTransactionId(t);
+          return !existingIds.has(id);
+        });
+
+        // Tag internal transfers for each new transaction
+        for (const tx of newTransactions) {
+          if (!tx.id) {
+            tx.id = createTransactionId(tx);
           }
 
-          return false;
-        } catch (e) {
-          return false;
-        }
-      }
+          // Detect and tag internal transfers using raw attributes
+          detectAndTagInternalTransfer(tx, account);
 
-      // Deduplicate and insert
-      const existingIds = new Set(db.data.transactions.map((t) => t.id));
-      const newTransactions = mappedTransactions.filter((t) => {
-        const id = t.id || createTransactionId(t);
-        return !existingIds.has(id);
-      });
-
-      // Tag internal transfers for each new transaction
-      for (const tx of newTransactions) {
-        if (!tx.id) {
-          tx.id = createTransactionId(tx);
+          db.data.transactions.push(tx);
         }
 
-        // Detect and tag internal transfers using raw attributes
-        detectAndTagInternalTransfer(tx, account);
-
-        db.data.transactions.push(tx);
+        totalNewTransactions += newTransactions.length;
+        syncedAccounts++;
+      } catch (accountError) {
+        // One failing account must not abort the others. The `since` lookup
+        // only considers `success` runs, so this account is refetched next
+        // time (dedup makes that safe).
+        const message =
+          accountError instanceof Error
+            ? accountError.message
+            : String(accountError);
+        console.error(`[Sync] Account ${account.id} failed:`, message);
+        accountErrors.push({
+          accountId: account.id,
+          accountName: account.name,
+          message,
+        });
       }
-
-      totalNewTransactions += newTransactions.length;
     }
+
+    const failed = accountErrors.length > 0;
+    const status: SyncMetadata["status"] = !failed
+      ? "success"
+      : syncedAccounts > 0
+        ? "partial"
+        : "error";
 
     const metadata: SyncMetadata = {
       institutionId: adapter.institutionId,
       lastSyncAt: startTime.toISOString(),
-      accountsSynced: accounts.length,
+      accountsSynced: syncedAccounts,
       transactionsFetched: totalFetched,
       newTransactions: totalNewTransactions,
-      status: "success",
+      status,
+      ...(failed
+        ? {
+            error: accountErrors
+              .map((e) => `${e.accountName}: ${e.message}`)
+              .join("; "),
+            accountErrors,
+          }
+        : {}),
+      durationMs: Date.now() - startTime.getTime(),
     };
 
     db.data.syncHistory.push(metadata);
@@ -228,6 +264,7 @@ export async function syncBank(
       newTransactions: 0,
       status: "error",
       error: error instanceof Error ? error.message : String(error),
+      durationMs: Date.now() - startTime.getTime(),
     };
 
     db.data.syncHistory.push(metadata);
