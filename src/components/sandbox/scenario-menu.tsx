@@ -106,7 +106,7 @@ function NameDialog({
         }}
       >
         <form onSubmit={submit} className="bk-scenario-form" noValidate>
-          <DialogHeader>
+          <DialogHeader className="text-left">
             <DialogTitle className="bk-dialog-title">{title}</DialogTitle>
           </DialogHeader>
           <FormField label="Name" error={touched ? error : undefined}>
