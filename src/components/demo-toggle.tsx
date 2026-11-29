@@ -43,7 +43,14 @@ export function DemoSwitch({
   }, []);
 
   if (!mounted) {
-    return <Switch id={id} disabled aria-label={ariaLabel ?? "Demo data"} />;
+    return (
+      <Switch
+        id={id}
+        checked={false}
+        disabled
+        aria-label={ariaLabel ?? "Demo data"}
+      />
+    );
   }
 
   const handleToggleRequest = (checked: boolean) => {
