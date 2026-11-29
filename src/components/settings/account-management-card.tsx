@@ -85,7 +85,7 @@ function institutionName(account: UnifiedAccount): string {
   return id.length > 0 && id.length <= 5 ? id.toUpperCase() : "Your bank";
 }
 
-/** Id of the row's first control, the one focus returns to. */
+/** The row's first control (the one focus returns to). */
 function findRowTrigger(id: string): HTMLElement | null {
   const rows = document.querySelectorAll<HTMLElement>("[data-entity-row]");
   for (const row of rows) {

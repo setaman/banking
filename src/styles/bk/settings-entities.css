@@ -94,3 +94,11 @@
   margin-top: 1px;
   color: var(--bk-warning);
 }
+
+/* Button icons inside a panel empty state stay button-sized. */
+.bk-set-panel .bk-empty-panel .bk-empty-action svg {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  color: inherit;
+}

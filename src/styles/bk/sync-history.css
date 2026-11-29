@@ -187,6 +187,8 @@
     padding: var(--bk-sp-3) var(--bk-sp-4);
   }
   .bk-sh-pagination {
+    flex-direction: column;
+    align-items: flex-start;
     padding: var(--bk-sp-3) var(--bk-sp-4);
   }
 }

@@ -30,7 +30,8 @@ export function PreferencesPanel(): React.JSX.Element {
     setMounted(true);
   }, []);
 
-  const current: ThemeChoice = resolvedTheme === "light" ? "light" : "dark";
+  const current: ThemeChoice =
+    mounted && resolvedTheme === "light" ? "light" : "dark";
 
   return (
     <SettingsPanel aria-label="Preferences">

@@ -303,3 +303,23 @@
     padding-right: 0;
   }
 }
+
+/* Error callout in the dock: actions at the right on tablet and desktop
+   (they wrap under the text on phone, the callout default). */
+@media (min-width: 641px) {
+  .bk-as-banner .bk-callout-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--bk-sp-3);
+    align-items: center;
+  }
+  .bk-as-banner .bk-callout-title,
+  .bk-as-banner .bk-callout-desc {
+    grid-column: 1;
+  }
+  .bk-as-banner .bk-callout-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+}
