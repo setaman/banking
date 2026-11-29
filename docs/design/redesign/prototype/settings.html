@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BanKing Settings</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="banking.css">
+<link rel="stylesheet" href="pages/settings.css">
+</head>
+<body>
+<div class="bk">
+
+<!-- Icon sprite (lucide paths) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></symbol>
+  <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></symbol>
+  <symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="i-piggy" viewBox="0 0 24 24"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/><path d="M2 9.1C1.3 10 1 11.2 1 12.5 1 15.3 2.7 17 5 17"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-updown" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+  <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+  <symbol id="i-drive" viewBox="0 0 24 24"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01"/><path d="M10 16h.01"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"/><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7 7 0 0 0 9.12 5.14"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+</svg>
+
+<div class="bk-shell">
+
+<!-- SIDEBAR (same as dashboard.html; Settings is the current page) -->
+<nav class="bk-sidebar" aria-label="Main navigation">
+  <div class="bk-logo"><div class="bk-logo-mark">B</div><div class="bk-logo-text">BanKing</div></div>
+  <ul class="bk-nav">
+    <li><a href="dashboard.html" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> Dashboard</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V4"/><path d="M12 20V10"/><path d="M6 20V16"/></svg> Insights</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg> Transactions</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 7v10l9 5 9-5V7z"/><path d="M12 22V12"/><path d="M3 7l9 5 9-5"/></svg> Sandbox</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg> Assistant</a></li>
+    <li><a href="settings.html" class="bk-nav-item" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</a></li>
+    <li><a href="sync-history.html" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Sync history</a></li>
+  </ul>
+  <div class="bk-sidebar-spacer"></div>
+  <div class="bk-sidebar-foot">
+    <div class="bk-sync-row"><span class="bk-sync-dot"></span> Synced 1 min ago</div>
+    <button class="bk-sync-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg> Sync now</button>
+    <div class="bk-sidebar-divider"></div>
+    <div class="bk-toggle-row"><span>Demo data</span><button class="bk-toggle-track" role="switch" aria-checked="false" aria-label="Demo data" data-demo-toggle><span class="bk-toggle-knob"></span></button></div>
+    <div class="bk-toggle-row"><span>Dark theme</span><button class="bk-toggle-track bk-toggle-track--on" role="switch" aria-checked="true" aria-label="Dark theme" data-theme-toggle><span class="bk-toggle-knob"></span></button></div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="bk-main"><div class="bk-content">
+
+<header class="bk-header">
+  <div class="bk-header-text">
+    <h1 class="bk-page-title">Settings</h1>
+    <p class="bk-header-desc">Bank connection, accounts and the AI assistant. Everything here is stored on this computer.</p>
+  </div>
+</header>
+
+<div class="bk-set">
+
+  <!-- ============ 1. BANK CONNECTION (connected) ============ -->
+  <section class="bk-set-section" aria-labelledby="sec-bank">
+    <div class="bk-set-intro">
+      <h2 class="bk-section-title" id="sec-bank">Bank connection</h2>
+      <p class="bk-set-intro-desc">BanKing reads your accounts and transactions from DKB, using the session cookie of a browser where you are logged in.</p>
+    </div>
+    <div class="bk-card bk-set-panel">
+      <div class="bk-set-row bk-set-row--stack">
+        <div>
+          <div class="bk-conn-head">
+            <div class="bk-account-icon"><svg class="bk-i" aria-hidden="true"><use href="#i-bank"/></svg></div>
+            <div>
+              <div class="bk-conn-name">DKB</div>
+              <div class="bk-conn-sub">Deutsche Kreditbank</div>
+            </div>
+            <span class="bk-badge bk-badge--positive"><svg class="bk-i bk-i--xs" aria-hidden="true"><use href="#i-check"/></svg>Connected</span>
+          </div>
+          <div class="bk-conn-facts">
+            <div><div class="bk-fact-k">Last sync</div><div class="bk-fact-v">28 Nov 2026, 14:32 <span class="bk-fact-sub">1 min ago</span></div></div>
+            <div><div class="bk-fact-k">Result</div><div class="bk-fact-v">2 accounts, 12 new transactions</div></div>
+            <div><div class="bk-fact-k">Session cookie</div><div class="bk-fact-v">Saved 28 Nov 2026, <span class="bk-nowrap">ends in …8f2a</span></div></div>
+          </div>
+          <div class="bk-conn-actions">
+            <button class="bk-btn bk-btn--primary bk-btn--sm"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-sync"/></svg>Sync now</button>
+            <a class="bk-link" href="sync-history.html">View sync history</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="bk-set-row bk-set-row--stack">
+        <div class="bk-set-row-text">
+          <label class="bk-set-label" for="cookie">Replace session cookie</label>
+          <p class="bk-set-desc" id="cookie-desc">A cookie usually stays valid for a few hours. When a sync fails with “Session expired”, paste a fresh one here.</p>
+        </div>
+        <div class="bk-field">
+          <div class="bk-input-wrap">
+            <textarea class="bk-textarea bk-textarea--mono" id="cookie" rows="3" placeholder="Paste your DKB session cookie" spellcheck="false" autocomplete="off" aria-describedby="cookie-desc cookie-help" data-cookie></textarea>
+            <button type="button" class="bk-btn bk-btn--ghost bk-btn--icon bk-btn--sm" aria-label="Hide cookie" aria-pressed="false" data-reveal="cookie"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-eye-off"/></svg></button>
+          </div>
+          <p class="bk-field-help" id="cookie-help">Write-only: this field stays empty even when a cookie is saved.</p>
+        </div>
+        <details class="bk-disclosure">
+          <summary><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-chev-right"/></svg>How do I get my session cookie?</summary>
+          <div class="bk-disclosure-body">
+            <ol class="bk-steps">
+              <li><strong>Log in to DKB.</strong> Open banking.dkb.de in Chrome, Firefox or Edge and log in as usual.</li>
+              <li><strong>Open the developer tools.</strong> Press <span class="bk-kbd">F12</span> (or right-click and choose Inspect), then open the Network tab.</li>
+              <li><strong>Load a page in DKB.</strong> Open your account overview so requests appear in the list.</li>
+              <li><strong>Copy the cookie.</strong> Select a request such as “accounts”, find Request Headers, and copy the whole value after “Cookie:”.</li>
+              <li><strong>Paste it here</strong> and choose Save cookie.</li>
+            </ol>
+          </div>
+        </details>
+        <div class="bk-set-actions bk-set-actions--end">
+          <button class="bk-btn bk-btn--secondary bk-btn--sm" disabled data-needs-cookie>Test connection</button>
+          <button class="bk-btn bk-btn--primary bk-btn--sm" disabled data-needs-cookie>Save cookie</button>
+        </div>
+      </div>
+      <p class="bk-set-note"><svg class="bk-i bk-i--xs" aria-hidden="true"><use href="#i-lock"/></svg>Stored on this computer. The cookie is only ever sent to DKB.</p>
+    </div>
+  </section>
+
+  <!-- ============ 2. ACCOUNTS ============ -->
+  <section class="bk-set-section" aria-labelledby="sec-accounts">
+    <div class="bk-set-intro">
+      <h2 class="bk-section-title" id="sec-accounts">Accounts</h2>
+      <p class="bk-set-intro-desc">Accounts found at your bank. Closing one hides it from your total balance and charts. Its history is always kept, and you can reactivate it.</p>
+    </div>
+    <div class="bk-card bk-set-panel">
+      <ul aria-label="Bank accounts">
+        <li class="bk-item">
+          <div class="bk-item-main">
+            <div class="bk-account-icon"><svg class="bk-i" aria-hidden="true"><use href="#i-bank"/></svg></div>
+            <div class="bk-item-text">
+              <div class="bk-item-title">Girokonto</div>
+              <div class="bk-item-meta">Checking, DE89 •••• •••• 4400</div>
+            </div>
+          </div>
+          <div class="bk-item-side bk-item-side--end">
+            <button class="bk-btn bk-btn--ghost bk-btn--icon bk-btn--sm" aria-label="Options for Girokonto" aria-haspopup="menu"><svg class="bk-i" aria-hidden="true"><use href="#i-more"/></svg></button>
+          </div>
+        </li>
+        <li class="bk-item">
+          <div class="bk-item-main">
+            <div class="bk-account-icon"><svg class="bk-i" aria-hidden="true"><use href="#i-piggy"/></svg></div>
+            <div class="bk-item-text">
+              <div class="bk-item-title">Tagesgeldkonto</div>
+              <div class="bk-item-meta">Savings, DE27 •••• •••• 1032</div>
+            </div>
+          </div>
+          <div class="bk-item-side bk-item-side--end">
+            <button class="bk-btn bk-btn--ghost bk-btn--icon bk-btn--sm" aria-label="Options for Tagesgeldkonto" aria-haspopup="menu"><svg class="bk-i" aria-hidden="true"><use href="#i-more"/></svg></button>
+          </div>
+        </li>
+        <li class="bk-item">
+          <div class="bk-item-main">
+            <div class="bk-account-icon"><svg class="bk-i" aria-hidden="true"><use href="#i-card"/></svg></div>
+            <div class="bk-item-text">
+              <div class="bk-item-title">Visa Kreditkarte <span class="bk-badge bk-badge--warning"><svg class="bk-i bk-i--xs" aria-hidden="true"><use href="#i-alert"/></svg>Not seen since 12 Nov 2026</span></div>
+              <div class="bk-item-meta">Credit, DE12 •••• •••• 7781</div>
+            </div>
+          </div>
+          <div class="bk-item-decision">
+            <p>DKB stopped returning this account. Has it been closed?</p>
+            <div class="bk-set-actions">
+              <button class="bk-btn bk-btn--secondary bk-btn--sm">Mark as closed</button>
+              <button class="bk-btn bk-btn--ghost bk-btn--sm">Keep active</button>
+            </div>
+          </div>
+        </li>
+        <li class="bk-item bk-item--muted">
+          <div class="bk-item-main">
+            <div class="bk-account-icon"><svg class="bk-i" aria-hidden="true"><use href="#i-piggy"/></svg></div>
+            <div class="bk-item-text">
+              <div class="bk-item-title">Altes Sparkonto <span class="bk-badge bk-badge--muted">Closed</span></div>
+              <div class="bk-item-meta">Savings, DE55 •••• •••• 2210, closed 3 Mar 2026</div>
+            </div>
+          </div>
+          <div class="bk-item-side">
+            <button class="bk-btn bk-btn--secondary bk-btn--sm">Reactivate</button>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 3. AI ASSISTANT ============ -->
+  <section class="bk-set-section" aria-labelledby="sec-ai">
+    <div class="bk-set-intro">
+      <h2 class="bk-section-title" id="sec-ai">AI assistant</h2>
+      <p class="bk-set-intro-desc">Connect one or more AI providers with your own API key, or run a model on this computer with Ollama. The active profile answers in Assistant.</p>
+    </div>
+    <div class="bk-card bk-set-panel">
+      <div class="bk-set-head">
+        <h3 class="bk-card-title">Profiles</h3>
+        <button class="bk-btn bk-btn--secondary bk-btn--sm" aria-expanded="true" aria-controls="new-profile"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-plus"/></svg>Add profile</button>
+      </div>
+      <ul aria-label="AI profiles">
+        <li class="bk-item">
+          <div class="bk-item-main">
+            <div class="bk-account-icon"><svg class="bk-i" aria-hidden="true"><use href="#i-bot"/></svg></div>
+            <div class="bk-item-text">
+              <div class="bk-item-title">Claude Sonnet <span class="bk-badge bk-badge--positive"><svg class="bk-i bk-i--xs" aria-hidden="true"><use href="#i-check"/></svg>Active</span></div>
+              <div class="bk-item-meta">Anthropic, claude-sonnet-4-5, <span class="bk-nowrap">key ends in …x7Qa</span></div>
+            </div>
+          </div>
+          <div class="bk-item-side">
+            <button class="bk-btn bk-btn--ghost bk-btn--sm"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-zap"/></svg>Test</button>
+            <button class="bk-btn bk-btn--ghost bk-btn--sm"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-pencil"/></svg>Edit</button>
+          </div>
+        </li>
+        <li class="bk-item">
+          <div class="bk-item-main">
+            <div class="bk-account-icon"><svg class="bk-i" aria-hidden="true"><use href="#i-drive"/></svg></div>
+            <div class="bk-item-text">
+              <div class="bk-item-title">Local Llama</div>
+              <div class="bk-item-meta">Ollama, llama3.2, localhost:11434</div>
+            </div>
+          </div>
+          <div class="bk-item-side">
+            <button class="bk-btn bk-btn--secondary bk-btn--sm">Set active</button>
+            <button class="bk-btn bk-btn--ghost bk-btn--sm"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-zap"/></svg>Test</button>
+            <button class="bk-btn bk-btn--ghost bk-btn--sm"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-pencil"/></svg>Edit</button>
+          </div>
+        </li>
+      </ul>
+
+      <!-- New profile form, opened in place by "Add profile" -->
+      <div class="bk-set-row bk-set-row--stack" id="new-profile">
+        <form class="bk-set-form" aria-labelledby="np-title" onsubmit="return false">
+          <h3 class="bk-set-form-title" id="np-title">New profile</h3>
+          <div class="bk-field-grid">
+            <div class="bk-field">
+              <label class="bk-field-label" for="np-provider">Provider</label>
+              <select class="bk-select bk-select--block" id="np-provider">
+                <option>OpenAI</option><option>Anthropic</option><option>Google (Gemini)</option><option>Ollama (local)</option>
+              </select>
+            </div>
+            <div class="bk-field">
+              <label class="bk-field-label" for="np-model">Model</label>
+              <div class="bk-combo">
+                <input class="bk-input" id="np-model" value="gpt-4o" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="np-model-help">
+                <button type="button" class="bk-btn bk-btn--secondary" aria-label="Browse OpenAI models" aria-haspopup="listbox"><svg class="bk-i" aria-hidden="true"><use href="#i-updown"/></svg></button>
+              </div>
+              <p class="bk-field-help" id="np-model-help">Type a model name or pick one from the list.</p>
+            </div>
+            <div class="bk-field">
+              <label class="bk-field-label" for="np-key">API key</label>
+              <div class="bk-input-wrap">
+                <input class="bk-input" id="np-key" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="np-key-help">
+                <button type="button" class="bk-btn bk-btn--ghost bk-btn--icon bk-btn--sm" aria-label="Show API key" aria-pressed="false" data-reveal="np-key"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-eye"/></svg></button>
+              </div>
+              <p class="bk-field-help" id="np-key-help">Write-only: never shown again once saved.</p>
+            </div>
+            <div class="bk-field">
+              <label class="bk-field-label" for="np-name">Name <span class="bk-set-label-opt">(optional)</span></label>
+              <input class="bk-input" id="np-name" placeholder="OpenAI, gpt-4o" autocomplete="off" aria-describedby="np-name-help">
+              <p class="bk-field-help" id="np-name-help">Left blank, the name is made from provider and model.</p>
+            </div>
+          </div>
+          <details class="bk-disclosure">
+            <summary><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-chev-right"/></svg>Use a custom endpoint (Groq, OpenRouter and others)</summary>
+            <div class="bk-disclosure-body bk-field">
+              <label class="bk-field-label" for="np-url">Base URL <span class="bk-set-label-opt">(optional)</span></label>
+              <input class="bk-input" id="np-url" placeholder="https://api.openai.com/v1" autocomplete="off" spellcheck="false">
+              <p class="bk-field-help">Leave blank to use OpenAI directly. For a compatible provider, use its API root, for example https://api.groq.com/openai/v1.</p>
+            </div>
+          </details>
+          <div class="bk-form-sep"></div>
+          <div class="bk-form-foot">
+            <p class="bk-form-foot-help">Save the profile to test its connection.</p>
+            <div class="bk-set-actions">
+              <button type="button" class="bk-btn bk-btn--ghost bk-btn--sm">Cancel</button>
+              <button type="button" class="bk-btn bk-btn--secondary bk-btn--sm" disabled>Test connection</button>
+              <button type="submit" class="bk-btn bk-btn--primary bk-btn--sm">Save profile</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <p class="bk-set-note"><svg class="bk-i bk-i--xs" aria-hidden="true"><use href="#i-lock"/></svg>Keys are stored on this computer and only sent to the provider you choose.</p>
+    </div>
+  </section>
+
+  <!-- ============ 4. PREFERENCES ============ -->
+  <section class="bk-set-section" aria-labelledby="sec-prefs">
+    <div class="bk-set-intro">
+      <h2 class="bk-section-title" id="sec-prefs">Preferences</h2>
+      <p class="bk-set-intro-desc">How BanKing looks and which data it shows. The same switches sit at the bottom of the sidebar.</p>
+    </div>
+    <div class="bk-card bk-set-panel">
+      <div class="bk-set-row">
+        <div class="bk-set-row-text">
+          <div class="bk-set-label" id="pref-theme">Theme</div>
+          <p class="bk-set-desc">Dark is made for everyday use. Light suits bright rooms.</p>
+        </div>
+        <div class="bk-set-control">
+          <div class="bk-segmented" role="group" aria-labelledby="pref-theme">
+            <button class="bk-segmented-btn" aria-pressed="true" data-theme-set="dark">Dark</button>
+            <button class="bk-segmented-btn" aria-pressed="false" data-theme-set="light">Light</button>
+          </div>
+        </div>
+      </div>
+      <div class="bk-set-row">
+        <div class="bk-set-row-text">
+          <div class="bk-set-label" id="pref-demo">Demo data</div>
+          <p class="bk-set-desc" id="pref-demo-desc">Show sample accounts and transactions instead of your bank data. Syncing pauses while demo data is on.</p>
+        </div>
+        <div class="bk-set-control">
+          <button class="bk-switch" role="switch" aria-checked="false" aria-labelledby="pref-demo" aria-describedby="pref-demo-desc" data-demo-toggle></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================================================================
+     PROTOTYPE ONLY: other states of the panels above.
+     Not part of the product page.
+     ================================================================ -->
+<section class="bk-proto" aria-labelledby="proto-title">
+  <div class="bk-proto-head">
+    <h2 class="bk-section-title" id="proto-title">State reference</h2>
+    <p class="bk-proto-desc">Prototype only. The same panels in their other states, plus the dialogs and the model picker.</p>
+  </div>
+  <div class="bk-proto-grid">
+
+    <!-- Syncing -->
+    <div class="bk-proto-item">
+      <div class="bk-proto-label">Bank connection: syncing</div>
+      <div class="bk-card bk-set-panel">
+        <div class="bk-set-row bk-set-row--stack">
+          <div>
+            <div class="bk-conn-head">
+              <div class="bk-account-icon"><svg class="bk-i" aria-hidden="true"><use href="#i-bank"/></svg></div>
+              <div><div class="bk-conn-name">DKB</div><div class="bk-conn-sub">Deutsche Kreditbank</div></div>
+              <span class="bk-badge bk-badge--info"><svg class="bk-i bk-i--xs bk-spin" aria-hidden="true"><use href="#i-loader"/></svg>Syncing</span>
+            </div>
+            <div class="bk-conn-progress" role="status">
+              <div class="bk-conn-progress-text"><span>Fetching transactions for Tagesgeldkonto</span><span>Account 2 of 2</span></div>
+              <div class="bk-meter" role="progressbar" aria-label="Sync progress" aria-valuemin="0" aria-valuemax="2" aria-valuenow="1" aria-valuetext="Account 2 of 2"><div class="bk-meter-fill bk-meter-fill--primary" style="width:50%"></div></div>
+            </div>
+            <div class="bk-conn-actions">
+              <button class="bk-btn bk-btn--primary bk-btn--sm" disabled><svg class="bk-i bk-i--sm bk-spin" aria-hidden="true"><use href="#i-loader"/></svg>Syncing…</button>
+              <a class="bk-link" href="sync-history.html">View sync history</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="bk-proto-item">
+      <div class="bk-proto-label">Bank connection: sync failed, with details</div>
+      <div class="bk-card bk-set-panel">
+        <div class="bk-set-row bk-set-row--stack">
+          <div>
+            <div class="bk-conn-head">
+              <div class="bk-account-icon"><svg class="bk-i" aria-hidden="true"><use href="#i-bank"/></svg></div>
+              <div><div class="bk-conn-name">DKB</div><div class="bk-conn-sub">Deutsche Kreditbank</div></div>
+              <span class="bk-badge bk-badge--negative"><svg class="bk-i bk-i--xs" aria-hidden="true"><use href="#i-x-circle"/></svg>Sync failed</span>
+            </div>
+            <div class="bk-callout" role="alert">
+              <svg class="bk-i bk-i--lg" aria-hidden="true"><use href="#i-alert"/></svg>
+              <div class="bk-callout-body">
+                <div class="bk-callout-title">Session expired</div>
+                <p class="bk-callout-desc">DKB no longer accepts the saved session cookie. Paste a fresh cookie below, then sync again. Your data from the last successful sync on 28 Nov 2026, 09:15 is still shown.</p>
+                <details class="bk-disclosure" open>
+                  <summary><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-chev-right"/></svg>Technical details</summary>
+                  <div class="bk-log">DKB API error 401 Unauthorized: session token invalid or expired (GET /api/accounts/v2, 28 Nov 2026 14:32:07)
+                    <button class="bk-btn bk-btn--ghost bk-btn--icon bk-btn--sm" aria-label="Copy error message"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-copy"/></svg></button>
+                  </div>
+                </details>
+                <div class="bk-callout-actions">
+                  <button class="bk-btn bk-btn--primary bk-btn--sm">Paste new cookie</button>
+                  <button class="bk-btn bk-btn--secondary bk-btn--sm"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-sync"/></svg>Retry sync</button>
+                </div>
+              </div>
+            </div>
+            <div class="bk-conn-facts">
+              <div><div class="bk-fact-k">Last attempt</div><div class="bk-fact-v">28 Nov 2026, 14:32</div></div>
+              <div><div class="bk-fact-k">Last successful sync</div><div class="bk-fact-v">28 Nov 2026, 09:15</div></div>
+              <div><div class="bk-fact-k">Session cookie</div><div class="bk-fact-v">Saved 27 Nov 2026, ends in …41c0</div></div>
+            </div>
+            <div class="bk-conn-actions"><a class="bk-link" href="sync-history.html">View sync history</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Not connected + help open -->
+    <div class="bk-proto-item">
+      <div class="bk-proto-label">Bank connection: not connected yet, help opened</div>
+      <div class="bk-card bk-set-panel">
+        <div class="bk-set-row">
+          <div class="bk-conn-head" style="flex:1">
+            <div class="bk-account-icon"><svg class="bk-i" aria-hidden="true"><use href="#i-bank"/></svg></div>
+            <div><div class="bk-conn-name">DKB</div><div class="bk-conn-sub">Paste a session cookie to connect.</div></div>
+            <span class="bk-badge bk-badge--muted"><svg class="bk-i bk-i--xs" aria-hidden="true"><use href="#i-cloud-off"/></svg>Not connected</span>
+          </div>
+        </div>
+        <div class="bk-set-row bk-set-row--stack">
+          <div class="bk-field">
+            <label class="bk-field-label" for="cookie2">Session cookie</label>
+            <textarea class="bk-textarea bk-textarea--mono" id="cookie2" rows="3" placeholder="Paste your DKB session cookie" aria-required="true" aria-invalid="true" aria-describedby="cookie2-err"></textarea>
+            <p class="bk-field-error" id="cookie2-err">Paste a session cookie to connect.</p>
+          </div>
+          <details class="bk-disclosure" open>
+            <summary><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-chev-right"/></svg>How do I get my session cookie?</summary>
+            <div class="bk-disclosure-body">
+              <ol class="bk-steps">
+                <li><strong>Log in to DKB.</strong> Open banking.dkb.de in Chrome, Firefox or Edge and log in as usual.</li>
+                <li><strong>Open the developer tools.</strong> Press <span class="bk-kbd">F12</span> (or right-click and choose Inspect), then open the Network tab.</li>
+                <li><strong>Load a page in DKB.</strong> Open your account overview so requests appear in the list.</li>
+                <li><strong>Copy the cookie.</strong> Select a request such as “accounts”, find Request Headers, and copy the whole value after “Cookie:”.</li>
+                <li><strong>Paste it here</strong> and choose Save cookie.</li>
+              </ol>
+              <p class="bk-steps-foot">A cookie usually stays valid for a few hours. When it expires, repeat these steps.</p>
+            </div>
+          </details>
+          <div class="bk-set-actions bk-set-actions--end">
+            <button class="bk-btn bk-btn--secondary bk-btn--sm" disabled>Test connection</button>
+            <button class="bk-btn bk-btn--primary bk-btn--sm" disabled>Save cookie</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit profile (Ollama) with separated delete -->
+    <div class="bk-proto-item">
+      <div class="bk-proto-label">AI profile: editing an Ollama profile (delete kept apart from save)</div>
+      <div class="bk-card bk-set-panel">
+        <div class="bk-item">
+          <div class="bk-item-main">
+            <div class="bk-account-icon"><svg class="bk-i" aria-hidden="true"><use href="#i-drive"/></svg></div>
+            <div class="bk-item-text">
+              <div class="bk-item-title">Local Llama</div>
+              <div class="bk-item-meta">Ollama, llama3.2, localhost:11434</div>
+            </div>
+          </div>
+          <div class="bk-item-edit">
+            <form class="bk-set-form" aria-label="Edit Local Llama" onsubmit="return false">
+              <div class="bk-field-grid">
+                <div class="bk-field">
+                  <label class="bk-field-label" for="ep-provider">Provider</label>
+                  <select class="bk-select bk-select--block" id="ep-provider"><option>Ollama (local)</option></select>
+                </div>
+                <div class="bk-field">
+                  <label class="bk-field-label" for="ep-model">Model</label>
+                  <div class="bk-combo">
+                    <input class="bk-input" id="ep-model" value="llama3.2" autocomplete="off" spellcheck="false">
+                    <button type="button" class="bk-btn bk-btn--secondary" aria-label="Browse Ollama models"><svg class="bk-i" aria-hidden="true"><use href="#i-updown"/></svg></button>
+                  </div>
+                </div>
+                <div class="bk-field">
+                  <label class="bk-field-label" for="ep-url">Base URL <span class="bk-set-label-opt">(optional)</span></label>
+                  <input class="bk-input" id="ep-url" placeholder="http://localhost:11434" autocomplete="off" spellcheck="false">
+                  <p class="bk-field-help">Uses http://localhost:11434 when left blank.</p>
+                </div>
+                <div class="bk-field">
+                  <label class="bk-field-label" for="ep-name">Name <span class="bk-set-label-opt">(optional)</span></label>
+                  <input class="bk-input" id="ep-name" value="Local Llama" autocomplete="off">
+                </div>
+              </div>
+              <div class="bk-callout bk-callout--info">
+                <svg class="bk-i" aria-hidden="true"><use href="#i-shield"/></svg>
+                <p class="bk-callout-desc">Nothing leaves this computer while the URL points at your own machine.</p>
+              </div>
+              <div class="bk-form-sep"></div>
+              <div class="bk-form-foot">
+                <button type="button" class="bk-btn bk-btn--danger-text bk-btn--sm"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-trash"/></svg>Delete profile</button>
+                <div class="bk-set-actions">
+                  <button type="button" class="bk-btn bk-btn--ghost bk-btn--sm">Close</button>
+                  <button type="button" class="bk-btn bk-btn--secondary bk-btn--sm"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-zap"/></svg>Test connection</button>
+                  <button type="submit" class="bk-btn bk-btn--primary bk-btn--sm">Save changes</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI: no profiles yet -->
+    <div class="bk-proto-item">
+      <div class="bk-proto-label">AI assistant: no profile yet (the whole section is empty, so one action is shown)</div>
+      <div class="bk-card bk-set-panel">
+        <div class="bk-empty-panel bk-empty-panel--action">
+          <svg class="bk-i" aria-hidden="true"><use href="#i-bot"/></svg>
+          <div class="bk-empty-panel-title">No AI provider yet</div>
+          <p class="bk-empty-panel-desc">Add a profile to turn on the assistant. Use your own API key, or a model running on this computer with Ollama.</p>
+          <button class="bk-btn bk-btn--primary bk-btn--sm"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-plus"/></svg>Add profile</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bk-proto-grid bk-proto-grid--2">
+      <!-- Close account dialog -->
+      <div class="bk-proto-item">
+        <div class="bk-proto-label">Dialog: mark an account as closed</div>
+        <div class="bk-proto-stage">
+          <div class="bk-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg1-t" aria-describedby="dlg1-d">
+            <h3 class="bk-dialog-title" id="dlg1-t">Mark Visa Kreditkarte as closed?</h3>
+            <p class="bk-dialog-desc" id="dlg1-d">It disappears from your total balance and charts. Its transactions are kept, and you can reactivate it here at any time.</p>
+            <div class="bk-dialog-actions">
+              <button class="bk-btn bk-btn--secondary">Cancel</button>
+              <button class="bk-btn bk-btn--primary">Mark as closed</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Delete profile dialog -->
+      <div class="bk-proto-item">
+        <div class="bk-proto-label">Dialog: delete an AI profile (cannot be undone)</div>
+        <div class="bk-proto-stage">
+          <div class="bk-dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg2-t" aria-describedby="dlg2-d">
+            <h3 class="bk-dialog-title" id="dlg2-t">Delete “Local Llama”?</h3>
+            <p class="bk-dialog-desc" id="dlg2-d">The profile and its settings are removed from this computer. This cannot be undone.</p>
+            <div class="bk-dialog-actions">
+              <button class="bk-btn bk-btn--secondary">Cancel</button>
+              <button class="bk-btn bk-btn--destructive">Delete profile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Account menu -->
+      <div class="bk-proto-item">
+        <div class="bk-proto-label">Account options menu (active account)</div>
+        <div class="bk-proto-stage">
+          <div class="bk-popover" role="menu" aria-label="Options for Girokonto" style="max-width:240px">
+            <button class="bk-menu-item" role="menuitem" style="width:100%"><svg class="bk-i" aria-hidden="true"><use href="#i-archive"/></svg>Mark as closed</button>
+          </div>
+        </div>
+      </div>
+      <!-- Model picker -->
+      <div class="bk-proto-item">
+        <div class="bk-proto-label">Model picker, list could not be fetched</div>
+        <div class="bk-proto-stage">
+          <div class="bk-popover" style="padding:0">
+            <div class="bk-picker-search">
+              <svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-search"/></svg>
+              <input class="bk-input" placeholder="Search models" aria-label="Search models">
+              <button class="bk-btn bk-btn--ghost bk-btn--icon bk-btn--sm" aria-label="Reload model list"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-sync"/></svg></button>
+            </div>
+            <div class="bk-picker-list" role="listbox" aria-label="OpenAI models">
+              <div class="bk-menu-item" role="option" aria-selected="true"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-check"/></svg>gpt-4o</div>
+              <div class="bk-menu-item" role="option" aria-selected="false"><svg class="bk-i bk-i--sm bk-i--hidden" aria-hidden="true"><use href="#i-check"/></svg>gpt-4o-mini</div>
+              <div class="bk-menu-item" role="option" aria-selected="false"><svg class="bk-i bk-i--sm bk-i--hidden" aria-hidden="true"><use href="#i-check"/></svg>gpt-4.1</div>
+              <div class="bk-menu-item" role="option" aria-selected="false"><svg class="bk-i bk-i--sm bk-i--hidden" aria-hidden="true"><use href="#i-check"/></svg>o4-mini</div>
+            </div>
+            <div class="bk-picker-note"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-alert"/></svg><span>Couldn’t load models from OpenAI. Showing suggestions; you can also type any model name.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div></main>
+
+<!-- PHONE BOTTOM TAB BAR: Settings lives under More -->
+<nav class="bk-bottombar" aria-label="Main navigation">
+  <ul class="bk-bottombar-items">
+    <li><a href="dashboard.html" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V4"/><path d="M12 20V10"/><path d="M6 20V16"/></svg>Insights</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Transactions</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 7v10l9 5 9-5V7z"/><path d="M12 22V12"/><path d="M3 7l9 5 9-5"/></svg>Sandbox</a></li>
+    <li><a href="#" class="bk-bottombar-item" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>More</a></li>
+  </ul>
+</nav>
+</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.querySelector(".bk");
+
+  /* Theme: sidebar switch, Preferences segmented control, ?theme=light */
+  function setTheme(light) {
+    if (light) root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme");
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (sw) {
+      sw.setAttribute("aria-checked", String(!light));
+      sw.classList.toggle("bk-toggle-track--on", !light);
+    });
+    document.querySelectorAll("[data-theme-set]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String((b.dataset.themeSet === "light") === light));
+    });
+  }
+  if (/[?&]theme=light/.test(location.search)) setTheme(true);
+  document.querySelectorAll("[data-theme-toggle]").forEach(function (sw) {
+    sw.addEventListener("click", function () { setTheme(!root.hasAttribute("data-theme")); });
+  });
+  document.querySelectorAll("[data-theme-set]").forEach(function (b) {
+    b.addEventListener("click", function () { setTheme(b.dataset.themeSet === "light"); });
+  });
+
+  /* Demo data: sidebar and Preferences switches stay in step */
+  document.querySelectorAll("[data-demo-toggle]").forEach(function (sw) {
+    sw.addEventListener("click", function () {
+      var on = sw.getAttribute("aria-checked") !== "true";
+      document.querySelectorAll("[data-demo-toggle]").forEach(function (s) {
+        s.setAttribute("aria-checked", String(on));
+        s.classList.toggle("bk-toggle-track--on", on && s.classList.contains("bk-toggle-track"));
+      });
+    });
+  });
+
+  /* Show / hide secret fields */
+  document.querySelectorAll("[data-reveal]").forEach(function (btn) {
+    var field = document.getElementById(btn.dataset.reveal);
+    btn.addEventListener("click", function () {
+      var hidden;
+      if (field.tagName === "INPUT") { hidden = field.type === "text"; field.type = hidden ? "password" : "text"; }
+      else { hidden = !field.style.webkitTextSecurity; field.style.webkitTextSecurity = hidden ? "disc" : ""; }
+      btn.setAttribute("aria-label", (hidden ? "Show " : "Hide ") + (field.tagName === "INPUT" ? "API key" : "cookie"));
+      btn.querySelector("use").setAttribute("href", hidden ? "#i-eye" : "#i-eye-off");
+    });
+  });
+
+  /* Cookie buttons enable once something is pasted */
+  var cookie = document.querySelector("[data-cookie]");
+  if (cookie) cookie.addEventListener("input", function () {
+    document.querySelectorAll("[data-needs-cookie]").forEach(function (b) { b.disabled = !cookie.value.trim(); });
+  });
+})();
+</script>
+</body>
+</html>

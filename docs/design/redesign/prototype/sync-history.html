@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BanKing Sync History</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="banking.css">
+<link rel="stylesheet" href="pages/settings.css">
+</head>
+<body>
+<div class="bk">
+
+<!-- Icon sprite (lucide paths) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></symbol>
+  <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></symbol>
+  <symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M12 2 20 7H4z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="i-piggy" viewBox="0 0 24 24"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/><path d="M2 9.1C1.3 10 1 11.2 1 12.5 1 15.3 2.7 17 5 17"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-updown" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></symbol>
+  <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+  <symbol id="i-drive" viewBox="0 0 24 24"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01"/><path d="M10 16h.01"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"/><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7 7 0 0 0 9.12 5.14"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+</svg>
+
+<div class="bk-shell">
+
+<!-- SIDEBAR (same as dashboard.html; Settings is the current page) -->
+<nav class="bk-sidebar" aria-label="Main navigation">
+  <div class="bk-logo"><div class="bk-logo-mark">B</div><div class="bk-logo-text">BanKing</div></div>
+  <ul class="bk-nav">
+    <li><a href="dashboard.html" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> Dashboard</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V4"/><path d="M12 20V10"/><path d="M6 20V16"/></svg> Insights</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg> Transactions</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 7v10l9 5 9-5V7z"/><path d="M12 22V12"/><path d="M3 7l9 5 9-5"/></svg> Sandbox</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg> Assistant</a></li>
+    <li><a href="settings.html" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</a></li>
+    <li><a href="sync-history.html" class="bk-nav-item" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Sync history</a></li>
+  </ul>
+  <div class="bk-sidebar-spacer"></div>
+  <div class="bk-sidebar-foot">
+    <div class="bk-sync-row"><span class="bk-sync-dot"></span> Synced 1 min ago</div>
+    <button class="bk-sync-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg> Sync now</button>
+    <div class="bk-sidebar-divider"></div>
+    <div class="bk-toggle-row"><span>Demo data</span><button class="bk-toggle-track" role="switch" aria-checked="false" aria-label="Demo data" data-demo-toggle><span class="bk-toggle-knob"></span></button></div>
+    <div class="bk-toggle-row"><span>Dark theme</span><button class="bk-toggle-track bk-toggle-track--on" role="switch" aria-checked="true" aria-label="Dark theme" data-theme-toggle><span class="bk-toggle-knob"></span></button></div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="bk-main"><div class="bk-content">
+
+<header class="bk-header">
+  <div class="bk-header-text">
+    <h1 class="bk-page-title">Sync history</h1>
+    <p class="bk-header-desc">Every sync with DKB, newest first. Failed runs keep their error so you can see what went wrong.</p>
+  </div>
+  <button class="bk-btn bk-btn--secondary bk-btn--sm"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-sync"/></svg>Sync now</button>
+</header>
+
+<!-- SUMMARY: figures for the last 30 days, derived from the run records -->
+<div class="bk-sh-stats">
+  <div class="bk-card bk-sh-figure">
+    <div class="bk-stat-label">Last successful sync</div>
+    <div class="bk-sh-value">1 min ago</div>
+    <div class="bk-sh-sub">28 Nov 2026, 14:32, DKB connected</div>
+  </div>
+  <div class="bk-card bk-sh-figure">
+    <div class="bk-stat-label">Successful runs</div>
+    <div class="bk-sh-value">87,5<span class="bk-frac"> %</span></div>
+    <div class="bk-sh-sub">Last 30 days: 21 of 24 succeeded, 1 partial, 2 failed</div>
+    <div class="bk-runstrip" data-runstrip role="img" aria-label="Last 24 runs, oldest first: 21 succeeded, 1 partial, 2 failed. Failures on 24 Nov and 27 Nov, partial on 26 Nov."></div>
+    <div class="bk-runstrip-axis" aria-hidden="true"><span>30 Oct</span><span>28 Nov</span></div>
+  </div>
+  <div class="bk-card bk-sh-figure">
+    <div class="bk-stat-label">New transactions</div>
+    <div class="bk-sh-value">57</div>
+    <div class="bk-sh-sub">Last 30 days. Bookings already stored are skipped.</div>
+  </div>
+</div>
+
+<!-- RUNS -->
+<section class="bk-card bk-sh-card" aria-labelledby="runs-title">
+  <div class="bk-set-head">
+    <h2 class="bk-card-title" id="runs-title">Runs</h2>
+    <span class="bk-card-meta">30 Oct to 28 Nov 2026</span>
+    <div class="bk-segmented" role="group" aria-label="Show runs">
+      <button class="bk-segmented-btn" aria-pressed="true" data-filter="all">All runs</button>
+      <button class="bk-segmented-btn" aria-pressed="false" data-filter="issues">With errors (3)</button>
+    </div>
+  </div>
+
+  <table class="bk-table bk-sh-table">
+    <caption class="bk-sr">Sync runs, newest first</caption>
+    <thead>
+      <tr>
+        <th scope="col">Started</th>
+        <th scope="col">Status</th>
+        <th scope="col" class="bk-num">Duration</th>
+        <th scope="col" class="bk-num">Accounts</th>
+        <th scope="col" class="bk-num">Fetched</th>
+        <th scope="col" class="bk-num">New</th>
+      </tr>
+    </thead>
+    <tbody data-rows></tbody>
+  </table>
+  <ul class="bk-sh-list" data-list aria-label="Sync runs, newest first"></ul>
+  <div class="bk-empty-panel" data-filter-empty hidden>
+    <svg class="bk-i" aria-hidden="true"><use href="#i-check-circle"/></svg>
+    <div class="bk-empty-panel-title">No runs with errors</div>
+    <p class="bk-empty-panel-desc">Every sync between 30 Oct and 28 Nov 2026 went through.</p>
+  </div>
+
+  <div class="bk-table-pagination">
+    <span>Showing 12 of 24 runs</span>
+    <div class="bk-table-pagination-nav">
+      <button class="bk-btn bk-btn--ghost bk-btn--sm" disabled>Previous</button>
+      <span>Page 1 of 2</span>
+      <button class="bk-btn bk-btn--ghost bk-btn--sm">Next</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     PROTOTYPE ONLY: other states. Not part of the product page.
+     ================================================================ -->
+<section class="bk-proto" aria-labelledby="proto-title">
+  <div class="bk-proto-head">
+    <h2 class="bk-section-title" id="proto-title">State reference</h2>
+    <p class="bk-proto-desc">Prototype only. The page before the first sync, and the run list when a filter finds nothing.</p>
+  </div>
+  <div class="bk-proto-grid">
+    <div class="bk-proto-item">
+      <div class="bk-proto-label">Page-level empty: no sync has run yet (replaces summary and table)</div>
+      <div class="bk-card">
+        <div class="bk-empty-page">
+          <svg class="bk-i" aria-hidden="true"><use href="#i-clock"/></svg>
+          <div class="bk-empty-page-title">No syncs yet</div>
+          <p class="bk-empty-page-desc">Connect your bank in Settings, then run your first sync. Each run will be listed here with its result.</p>
+          <div class="bk-empty-page-actions">
+            <a class="bk-btn bk-btn--primary" href="settings.html">Connect your bank</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bk-proto-item">
+      <div class="bk-proto-label">Panel-level empty: “With errors” selected, nothing failed</div>
+      <div class="bk-card bk-sh-card">
+        <div class="bk-set-head">
+          <h2 class="bk-card-title">Runs</h2>
+          <span class="bk-card-meta">30 Oct to 28 Nov 2026</span>
+          <div class="bk-segmented" role="group" aria-label="Show runs">
+            <button class="bk-segmented-btn" aria-pressed="false">All runs</button>
+            <button class="bk-segmented-btn" aria-pressed="true">With errors (0)</button>
+          </div>
+        </div>
+        <div class="bk-empty-panel">
+          <svg class="bk-i" aria-hidden="true"><use href="#i-check-circle"/></svg>
+          <div class="bk-empty-panel-title">No runs with errors</div>
+          <p class="bk-empty-panel-desc">Every sync between 30 Oct and 28 Nov 2026 went through.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div></main>
+
+
+<!-- PHONE BOTTOM TAB BAR: Settings lives under More -->
+<nav class="bk-bottombar" aria-label="Main navigation">
+  <ul class="bk-bottombar-items">
+    <li><a href="dashboard.html" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V4"/><path d="M12 20V10"/><path d="M6 20V16"/></svg>Insights</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Transactions</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 7v10l9 5 9-5V7z"/><path d="M12 22V12"/><path d="M3 7l9 5 9-5"/></svg>Sandbox</a></li>
+    <li><a href="#" class="bk-bottombar-item" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>More</a></li>
+  </ul>
+</nav>
+</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.querySelector(".bk");
+
+  /* Run records, newest first (one page of 12). Shape follows SyncMetadata,
+     plus durationMs, which the app does not record yet (see report). */
+  var RUNS = [
+    { at: "28 Nov 2026, 14:32", ago: "1 min ago",    status: "success", dur: "4,1 s",  acc: 2, fetched: 312, fresh: 12 },
+    { at: "28 Nov 2026, 09:15", ago: "5 hours ago",  status: "success", dur: "3,8 s",  acc: 2, fetched: 300, fresh: 3 },
+    { at: "27 Nov 2026, 18:40", ago: "20 hours ago", status: "error",   dur: "1,2 s",  acc: 0, fetched: 0, fresh: 0,
+      kind: "auth", raw: "DKB API error 401 Unauthorized: session token invalid or expired (GET /api/accounts/v2)" },
+    { at: "27 Nov 2026, 08:02", ago: "yesterday",    status: "success", dur: "4,4 s",  acc: 2, fetched: 297, fresh: 5 },
+    { at: "26 Nov 2026, 19:21", ago: "2 days ago",   status: "partial", dur: "31,6 s", acc: 1, fetched: 154, fresh: 2,
+      kind: "partial", raw: "Tagesgeldkonto: request timed out after 30 s (GET /api/accounts/4f2a/transactions)" },
+    { at: "26 Nov 2026, 07:58", ago: "2 days ago",   status: "success", dur: "3,9 s",  acc: 2, fetched: 295, fresh: 4 },
+    { at: "25 Nov 2026, 20:11", ago: "3 days ago",   status: "success", dur: "4,0 s",  acc: 2, fetched: 291, fresh: 1 },
+    { at: "25 Nov 2026, 08:30", ago: "3 days ago",   status: "success", dur: "3,6 s",  acc: 2, fetched: 290, fresh: 6 },
+    { at: "24 Nov 2026, 12:47", ago: "4 days ago",   status: "error",   dur: "0,8 s",  acc: 0, fetched: 0, fresh: 0,
+      kind: "network", raw: "fetch failed: getaddrinfo ENOTFOUND banking.dkb.de" },
+    { at: "24 Nov 2026, 07:55", ago: "4 days ago",   status: "success", dur: "4,2 s",  acc: 2, fetched: 284, fresh: 3 },
+    { at: "23 Nov 2026, 19:03", ago: "5 days ago",   status: "success", dur: "3,7 s",  acc: 2, fetched: 281, fresh: 0 },
+    { at: "23 Nov 2026, 09:12", ago: "5 days ago",   status: "success", dur: "4,5 s",  acc: 2, fetched: 281, fresh: 7 }
+  ];
+  /* Friendly wording per error kind (same mapping as SyncErrorDetails) */
+  var ERR = {
+    auth:    { title: "Session expired", desc: "DKB no longer accepted the session cookie. Paste a fresh one in Settings.", action: '<a class="bk-btn bk-btn--secondary bk-btn--sm" href="settings.html">Open settings</a>' },
+    network: { title: "Bank not reachable", desc: "BanKing couldn’t reach DKB. Check the internet connection, then sync again.", action: "" },
+    partial: { title: "One account could not be read", desc: "Girokonto synced. Tagesgeldkonto timed out and will be fetched again on the next sync.", action: "" }
+  };
+  var STATUS = {
+    success: '<span class="bk-badge bk-badge--positive"><svg class="bk-i bk-i--xs" aria-hidden="true"><use href="#i-check"/></svg>Succeeded</span>',
+    partial: '<span class="bk-badge bk-badge--warning"><svg class="bk-i bk-i--xs" aria-hidden="true"><use href="#i-alert"/></svg>Partial</span>',
+    error:   '<span class="bk-badge bk-badge--negative"><svg class="bk-i bk-i--xs" aria-hidden="true"><use href="#i-x-circle"/></svg>Failed</span>'
+  };
+  function num(n, failed) { return failed ? '<span class="bk-sh-none" aria-label="none">–</span>' : n.toLocaleString("de-DE"); }
+  function errBlock(r) {
+    var e = ERR[r.kind];
+    return '<div class="bk-sh-err ' + (r.status === "partial" ? "bk-sh-err--partial" : "bk-sh-err--fail") + '">' +
+      '<svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-alert"/></svg>' +
+      '<div class="bk-sh-err-body"><div class="bk-sh-err-title">' + e.title + '</div>' +
+      '<p class="bk-sh-err-desc">' + e.desc + '</p>' +
+      '<div class="bk-log">' + r.raw + '<button class="bk-btn bk-btn--ghost bk-btn--icon bk-btn--sm" aria-label="Copy error message"><svg class="bk-i bk-i--sm" aria-hidden="true"><use href="#i-copy"/></svg></button></div>' +
+      (e.action ? '<div class="bk-sh-err-actions">' + e.action + '</div>' : "") +
+      '</div></div>';
+  }
+
+  var tbody = document.querySelector("[data-rows]"), list = document.querySelector("[data-list]");
+  function render(filter) {
+    var rows = RUNS.filter(function (r) { return filter !== "issues" || r.status !== "success"; });
+    tbody.innerHTML = rows.map(function (r) {
+      var failed = r.status === "error", detail = !!r.kind;
+      return '<tr' + (detail ? ' class="has-detail"' : "") + '>' +
+        '<td><div class="bk-sh-when">' + r.at + '</div><div class="bk-sh-when-sub">DKB, ' + r.ago + '</div></td>' +
+        '<td>' + STATUS[r.status] + '</td>' +
+        '<td class="bk-num">' + r.dur + '</td>' +
+        '<td class="bk-num">' + num(r.acc, failed) + '</td>' +
+        '<td class="bk-num">' + num(r.fetched, failed) + '</td>' +
+        '<td class="bk-num">' + num(r.fresh, failed) + '</td></tr>' +
+        (detail ? '<tr class="bk-sh-detail"><td colspan="6">' + errBlock(r) + '</td></tr>' : "");
+    }).join("");
+    list.innerHTML = rows.map(function (r) {
+      var failed = r.status === "error";
+      return '<li class="bk-sh-li">' +
+        '<div class="bk-sh-li-top"><span class="bk-sh-when">' + r.at + '</span>' + STATUS[r.status] + '</div>' +
+        '<div class="bk-sh-li-meta">DKB, ' + r.ago + ', took ' + r.dur + '</div>' +
+        (failed ? "" : '<div class="bk-sh-li-counts"><strong>' + r.fresh + '</strong> new of ' + r.fetched.toLocaleString("de-DE") + ' fetched, ' + r.acc + (r.acc === 1 ? " account" : " accounts") + '</div>') +
+        (r.kind ? errBlock(r) : "") + '</li>';
+    }).join("");
+    var empty = rows.length === 0;
+    document.querySelector("[data-filter-empty]").hidden = !empty;
+  }
+  render("all");
+  document.querySelectorAll("[data-filter]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("[data-filter]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      render(b.dataset.filter);
+    });
+  });
+
+  /* Run strip: last 24 runs, oldest first */
+  var strip = document.querySelector("[data-runstrip]");
+  if (strip) {
+    var s = []; for (var i = 0; i < 24; i++) s.push(i === 15 || i === 21 ? "fail" : i === 19 ? "partial" : "ok");
+    strip.innerHTML = s.map(function (k) { return '<span class="bk-run bk-run--' + k + '"></span>'; }).join("");
+  }
+
+  /* Theme: sidebar switch and ?theme=light */
+  function setTheme(light) {
+    if (light) root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme");
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (sw) {
+      sw.setAttribute("aria-checked", String(!light));
+      sw.classList.toggle("bk-toggle-track--on", !light);
+    });
+  }
+  if (/[?&]theme=light/.test(location.search)) setTheme(true);
+  document.querySelectorAll("[data-theme-toggle]").forEach(function (sw) {
+    sw.addEventListener("click", function () { setTheme(!root.hasAttribute("data-theme")); });
+  });
+})();
+</script>
+</body>
+</html>

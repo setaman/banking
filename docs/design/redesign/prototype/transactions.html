@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BanKing Transactions</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../prototype/banking.css">
+<link rel="stylesheet" href="pages/transactions.css">
+</head>
+<body>
+<!--
+  Prototype states (query string, combinable with ?theme=light):
+    transactions.html                  default: all 298 demo transactions
+    transactions.html?state=filtered   Groceries + Dining, this month, at least 20 €
+    transactions.html?state=empty      "Netflix" in the last 7 days: no results
+  Filtering, sorting and paging are live; "today" is fixed at 29 Nov 2026.
+-->
+<div class="bk">
+<div class="bk-shell">
+
+<!-- SIDEBAR -->
+<nav class="bk-sidebar" aria-label="Main navigation">
+  <div class="bk-logo"><div class="bk-logo-mark">B</div><div class="bk-logo-text">BanKing</div></div>
+  <ul class="bk-nav">
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> Dashboard</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V4"/><path d="M12 20V10"/><path d="M6 20V16"/></svg> Insights</a></li>
+    <li><a href="#" class="bk-nav-item" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg> Transactions</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 7v10l9 5 9-5V7z"/><path d="M12 22V12"/><path d="M3 7l9 5 9-5"/></svg> Sandbox</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg> Assistant</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Sync history</a></li>
+  </ul>
+  <div class="bk-sidebar-spacer"></div>
+  <div class="bk-sidebar-foot">
+    <div class="bk-sync-row"><span class="bk-sync-dot"></span> Synced 1 min ago</div>
+    <button class="bk-sync-btn" aria-label="Sync now"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg> Sync now</button>
+    <div class="bk-sidebar-divider"></div>
+    <div class="bk-toggle-row"><span>Demo data</span><button class="bk-toggle-track bk-toggle-track--on" role="switch" aria-checked="true" aria-label="Demo data is on"><span class="bk-toggle-knob"></span></button></div>
+    <div class="bk-toggle-row"><span>Dark theme</span><button class="bk-toggle-track bk-toggle-track--on" role="switch" aria-checked="true" aria-label="Dark theme" data-theme-toggle><span class="bk-toggle-knob"></span></button></div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="bk-main"><div class="bk-content">
+
+<header class="bk-header">
+  <h1 class="bk-page-title">Transactions</h1>
+</header>
+
+<div class="tx-stack">
+
+<!-- FILTER BAR: search + four filter triggers; chips row appears while filters apply -->
+<section class="bk-card tx-filters" aria-label="Filter transactions">
+  <div class="tx-filter-row">
+    <div class="tx-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <label for="txSearch" class="tx-sr">Search transactions</label>
+      <input id="txSearch" class="bk-input bk-input--search" type="search" placeholder="Search description or counterparty" autocomplete="off">
+      <button class="tx-search-clear" type="button" aria-label="Clear search" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="tx-triggers">
+      <div class="tx-pop-wrap">
+        <button class="tx-trigger" type="button" aria-expanded="false" aria-controls="popCat" data-pop="popCat">Categories <span class="tx-trigger-count" data-count="cat"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="bk-popover tx-pop" id="popCat" role="dialog" aria-label="Filter by category" hidden>
+          <div class="tx-pop-head"><span class="tx-pop-title">Categories</span><button class="tx-pop-link" type="button" data-act="cat-clear">Clear</button></div>
+          <div data-list="cat"></div>
+        </div>
+      </div>
+      <div class="tx-pop-wrap">
+        <button class="tx-trigger" type="button" aria-expanded="false" aria-controls="popAcct" data-pop="popAcct">Accounts <span class="tx-trigger-count" data-count="acct"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="bk-popover tx-pop" id="popAcct" role="dialog" aria-label="Filter by account" hidden>
+          <div class="tx-pop-head"><span class="tx-pop-title">Accounts</span><button class="tx-pop-link" type="button" data-act="acct-clear">Clear</button></div>
+          <div data-list="acct"></div>
+        </div>
+      </div>
+      <div class="tx-pop-wrap">
+        <button class="tx-trigger" type="button" aria-expanded="false" aria-controls="popPeriod" data-pop="popPeriod">Period <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="bk-popover tx-pop" id="popPeriod" role="dialog" aria-label="Filter by period" hidden>
+          <div class="tx-pop-head"><span class="tx-pop-title">Period</span></div>
+          <div data-list="period" role="radiogroup" aria-label="Period presets"></div>
+          <div class="tx-pop-sep"></div>
+          <div class="tx-pop-grid">
+            <div class="bk-field"><label class="bk-field-label" for="dFrom">From</label><input id="dFrom" class="bk-input" type="date" min="2026-01-01" max="2026-12-31"></div>
+            <div class="bk-field"><label class="bk-field-label" for="dTo">To</label><input id="dTo" class="bk-input" type="date" min="2026-01-01" max="2026-12-31"></div>
+          </div>
+          <div class="tx-pop-actions"><button class="bk-btn bk-btn--primary bk-btn--sm" type="button" data-act="period-apply">Apply dates</button></div>
+        </div>
+      </div>
+      <div class="tx-pop-wrap">
+        <button class="tx-trigger" type="button" aria-expanded="false" aria-controls="popAmt" data-pop="popAmt">Amount <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="bk-popover tx-pop" id="popAmt" role="dialog" aria-label="Filter by amount" hidden>
+          <div class="tx-pop-head"><span class="tx-pop-title">Amount</span><button class="tx-pop-link" type="button" data-act="amt-clear">Clear</button></div>
+          <div class="tx-pop-grid">
+            <div class="bk-field"><label class="bk-field-label" for="aMin">At least</label><div class="tx-money-input"><input id="aMin" class="bk-input" type="text" inputmode="decimal" placeholder="0,00"><span aria-hidden="true">€</span></div></div>
+            <div class="bk-field"><label class="bk-field-label" for="aMax">At most</label><div class="tx-money-input"><input id="aMax" class="bk-input" type="text" inputmode="decimal" placeholder="any"><span aria-hidden="true">€</span></div></div>
+          </div>
+          <p class="tx-pop-help">Compares the size of each booking, so income and expenses both match.</p>
+          <div class="tx-pop-actions"><button class="bk-btn bk-btn--primary bk-btn--sm" type="button" data-act="amt-apply">Apply</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tx-chips" data-chips hidden></div>
+</section>
+
+<!-- SUMMARY STRIP: totals of the filtered set (all pages), then spending by category (shared grouping §8.6a) -->
+<section class="bk-card tx-summary" aria-labelledby="sumTitle" data-summary>
+  <div class="bk-card-head"><h2 class="bk-card-title" id="sumTitle">Summary</h2><div class="bk-card-meta" data-sum-span></div></div>
+  <div class="tx-sum-grid">
+    <div class="tx-sum"><div class="tx-sum-label">Income</div><div class="tx-sum-value tx-sum-value--income" data-sum="income"></div><div class="tx-sum-note" data-sum-note="income"></div></div>
+    <div class="tx-sum"><div class="tx-sum-label">Expenses</div><div class="tx-sum-value" data-sum="spend"></div><div class="tx-sum-note" data-sum-note="spend"></div></div>
+    <div class="tx-sum"><div class="tx-sum-label">Net cash flow</div><div class="tx-sum-value" data-sum="net"></div><div class="tx-sum-note" data-sum-note="net"></div></div>
+    <div class="tx-sum"><div class="tx-sum-label">Largest expense</div><div class="tx-sum-value" data-sum="largest"></div><div class="tx-sum-note" data-sum-note="largest"></div></div>
+  </div>
+  <div class="tx-catbar" data-catbar>
+    <div class="tx-catbar-head"><span class="tx-catbar-title">Spending by category</span><span class="tx-catbar-hint">Select a category to filter the list</span></div>
+    <div class="tx-catbar-bar" data-catbar-bar aria-hidden="true"></div>
+    <div class="tx-catbar-legend" data-catbar-legend></div>
+    <div class="tx-catbar-note" data-catbar-note hidden></div>
+  </div>
+</section>
+
+<!-- TABLE: sortable columns, 50 per page; under 600px card width it becomes a list grouped by day -->
+<section class="bk-card tx-table-card" aria-labelledby="tblTitle">
+  <div class="tx-table-head">
+    <h2 class="bk-card-title" id="tblTitle" data-count-title></h2>
+    <div class="bk-card-meta" data-range></div>
+    <div class="tx-sort-field">
+      <label for="sortSel">Sort</label>
+      <select id="sortSel" class="bk-select">
+        <option value="date:desc">Date, newest first</option>
+        <option value="date:asc">Date, oldest first</option>
+        <option value="amount:desc">Amount, largest first</option>
+        <option value="amount:asc">Amount, smallest first</option>
+        <option value="description:asc">Description, A to Z</option>
+        <option value="category:asc">Category, A to Z</option>
+        <option value="account:asc">Account, A to Z</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="tx-table-wrap" data-results>
+    <table class="bk-table tx-table">
+      <caption class="tx-sr" data-caption></caption>
+      <colgroup><col class="tx-col-date"><col><col class="tx-col-cat"><col class="tx-col-acct"><col class="tx-col-amt"></colgroup>
+      <thead><tr>
+        <th scope="col" data-sort="date"><button class="tx-sort" type="button">Date<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></button></th>
+        <th scope="col" data-sort="description"><button class="tx-sort" type="button">Description<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></button></th>
+        <th scope="col" data-sort="category"><button class="tx-sort" type="button">Category<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></button></th>
+        <th scope="col" data-sort="account"><button class="tx-sort" type="button">Account<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></button></th>
+        <th scope="col" data-sort="amount" class="tx-th-amt"><button class="tx-sort" type="button">Amount<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></button></th>
+      </tr></thead>
+      <tbody data-rows></tbody>
+    </table>
+  </div>
+
+  <div class="tx-list" data-list-phone></div>
+
+  <div class="bk-empty-panel tx-empty" data-empty hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8.5 8.5l5 5M13.5 8.5l-5 5"/></svg>
+    <div class="bk-empty-panel-title">No transactions match these filters</div>
+    <div class="bk-empty-panel-desc" data-empty-desc></div>
+    <button class="bk-btn bk-btn--secondary bk-btn--sm" type="button" data-act="clear-all">Clear all filters</button>
+  </div>
+
+  <nav class="bk-table-pagination tx-pager" aria-label="Pages" data-pager>
+    <button class="bk-btn bk-btn--ghost bk-btn--sm" type="button" data-act="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Previous</button>
+    <span data-page-label></span>
+    <button class="bk-btn bk-btn--ghost bk-btn--sm" type="button" data-act="next">Next<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+  </nav>
+</section>
+
+<p class="tx-sr" aria-live="polite" data-live></p>
+</div>
+
+</div></main>
+
+<!-- PHONE BOTTOM TAB BAR (shown at <= 640px; replaces the sidebar) -->
+<nav class="bk-bottombar" aria-label="Main navigation">
+  <ul class="bk-bottombar-items">
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V4"/><path d="M12 20V10"/><path d="M6 20V16"/></svg>Insights</a></li>
+    <li><a href="#" class="bk-bottombar-item" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Transactions</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 7v10l9 5 9-5V7z"/><path d="M12 22V12"/><path d="M3 7l9 5 9-5"/></svg>Sandbox</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>More</a></li>
+  </ul>
+</nav>
+</div>
+</div>
+
+<script>
+/* ==================================================================
+   Transactions prototype: real demo data (data/db-demo.json, 298 rows),
+   filtered, summarised, sorted and paged client-side like the app.
+   ================================================================== */
+(function () {
+  "use strict";
+
+  var TX = [
+  ["2026-11-28",-26,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-11-28",-15.35,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-11-28",-6.28,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-11-27",-35.34,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-11-26",-137.62,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-11-25",-28.1,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-11-25",-77.07,"Tankstelle","Shell Station","Transport","g"],
+  ["2026-11-24",-14.14,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-11-24",-10.48,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-11-23",-59.91,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-11-22",-40.4,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-11-21",-55.14,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-11-21",-24.91,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-11-21",-164.23,"Bargeldabhebung","Geldautomat","Other","g"],
+  ["2026-11-20",-26.13,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-11-20",-52.7,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-11-20",-31.59,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-11-20",-17.26,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-11-19",-39.73,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-11-19",-13.11,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-11-19",-15.32,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-11-18",-28.17,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-11-18",-26.59,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-11-16",-18.8,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-11-15",-54.68,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-11-15",-43.43,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-11-15",-27.88,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-11-14",-10.73,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-11-13",-73.62,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-11-13",-42.61,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-11-12",-40.71,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-11-12",-60.32,"Tankstelle","Shell Station","Transport","g"],
+  ["2026-11-11",-57.95,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-11-11",-4.56,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-11-10",-11.14,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-11-09",-29.41,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-11-08",-19.34,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-11-07",-11.28,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-11-06",-43.62,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-11-06",-82.09,"Bargeldabhebung","Geldautomat","Other","g"],
+  ["2026-11-04",99.64,"Überweisung","Max Mustermann","Income","g"],
+  ["2026-11-03",-24.96,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-11-03",-28.68,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-11-03",-30.38,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-11-02",-17.26,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-11-02",-19.97,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-11-01",4164.25,"Gehaltszahlung","TechCorp GmbH","Income","g"],
+  ["2026-11-01",-950,"Miete Wohnung","Hausverwaltung Mueller","Rent","g"],
+  ["2026-11-01",-86.14,"Strom/Gas Abschlag","Vattenfall Europe","Bills","g"],
+  ["2026-11-01",-45,"Internet DSL","Deutsche Telekom AG","Bills","g"],
+  ["2026-11-01",-220,"Krankenversicherung","TK Techniker Krankenkasse","Bills","g"],
+  ["2026-11-01",-10.99,"Spotify Premium","Spotify AB","Entertainment","g"],
+  ["2026-11-01",-12.99,"Netflix Abo","Netflix International","Entertainment","g"],
+  ["2026-11-01",-86,"BVG Monatskarte","BVG Abo","Transport","g"],
+  ["2026-11-01",-29.99,"Fitnessstudio","McFit GmbH","Healthcare","g"],
+  ["2026-11-01",-22.28,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-11-01",-4.67,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-10-30",-24.47,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-10-30",-4.85,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-10-29",-48.86,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-10-29",-55.57,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-10-28",-53.28,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-10-28",-141.92,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-10-27",-25.36,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-10-27",-5.99,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-10-26",-70.31,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-10-26",-6.89,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-10-25",-32.88,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-10-25",-49.39,"Tankstelle","Shell Station","Transport","g"],
+  ["2026-10-24",-12.23,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-10-24",-30.58,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-10-23",-130.95,"Bargeldabhebung","Geldautomat","Other","g"],
+  ["2026-10-22",-64.72,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-10-22",-107.24,"Bargeldabhebung","Geldautomat","Other","g"],
+  ["2026-10-21",-31.72,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-10-20",-51.76,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-10-20",58.12,"Überweisung","Max Mustermann","Income","g"],
+  ["2026-10-18",-65.13,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-10-17",-78.87,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-10-16",-5.97,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-10-15",-30.78,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-10-15",-38.46,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-10-15",-33.31,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-10-13",-34.92,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-10-13",-45.5,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-10-12",-36.11,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-10-12",-4.34,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-10-11",-118.14,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-10-07",-46.85,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-10-07",-41.38,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-10-07",-5.18,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-10-06",-28.95,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-10-05",-41.68,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-10-05",-38.97,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-10-03",-32.28,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-10-03",60.52,"Überweisung","Max Mustermann","Income","g"],
+  ["2026-10-01",4092.22,"Gehaltszahlung","TechCorp GmbH","Income","g"],
+  ["2026-10-01",-950,"Miete Wohnung","Hausverwaltung Mueller","Rent","g"],
+  ["2026-10-01",-91.31,"Strom/Gas Abschlag","Vattenfall Europe","Bills","g"],
+  ["2026-10-01",-45,"Internet DSL","Deutsche Telekom AG","Bills","g"],
+  ["2026-10-01",-220,"Krankenversicherung","TK Techniker Krankenkasse","Bills","g"],
+  ["2026-10-01",-10.99,"Spotify Premium","Spotify AB","Entertainment","g"],
+  ["2026-10-01",-12.99,"Netflix Abo","Netflix International","Entertainment","g"],
+  ["2026-10-01",-86,"BVG Monatskarte","BVG Abo","Transport","g"],
+  ["2026-10-01",-29.99,"Fitnessstudio","McFit GmbH","Healthcare","g"],
+  ["2026-10-01",-62.13,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-09-30",-15.68,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-09-29",-78.76,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-09-29",-7.21,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-09-28",-31.89,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-09-28",-56.9,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-09-27",-70.31,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-09-25",-41.26,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-09-25",-7.53,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-09-23",-79.47,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-09-22",-11.93,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-09-22",-6.33,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-09-21",-48.28,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-09-21",-7.11,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-09-19",-26.06,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-09-19",-5.28,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-09-18",-52.8,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-09-18",-23.69,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-09-18",-180.05,"Bargeldabhebung","Geldautomat","Other","g"],
+  ["2026-09-17",-59.45,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-09-15",-6.26,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-09-13",-59.45,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-09-11",-46.69,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-09-11",-31.81,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-09-10",-42.27,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-09-09",-65.26,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-09-09",-46.23,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-09-09",-7.33,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-09-07",-53.54,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-09-07",-5.78,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-09-06",-5.03,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-09-03",-20.47,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-09-03",-5.94,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-09-01",4132.19,"Gehaltszahlung","TechCorp GmbH","Income","g"],
+  ["2026-09-01",-950,"Miete Wohnung","Hausverwaltung Mueller","Rent","g"],
+  ["2026-09-01",-90.65,"Strom/Gas Abschlag","Vattenfall Europe","Bills","g"],
+  ["2026-09-01",-45,"Internet DSL","Deutsche Telekom AG","Bills","g"],
+  ["2026-09-01",-220,"Krankenversicherung","TK Techniker Krankenkasse","Bills","g"],
+  ["2026-09-01",-10.99,"Spotify Premium","Spotify AB","Entertainment","g"],
+  ["2026-09-01",-12.99,"Netflix Abo","Netflix International","Entertainment","g"],
+  ["2026-09-01",-86,"BVG Monatskarte","BVG Abo","Transport","g"],
+  ["2026-09-01",-29.99,"Fitnessstudio","McFit GmbH","Healthcare","g"],
+  ["2026-09-01",-10.83,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-08-31",-33.71,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-08-30",-73.02,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-08-30",-12.91,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-08-29",-11.24,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-08-29",-25.28,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-08-28",-45.38,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-08-28",-50.83,"Tankstelle","Shell Station","Transport","g"],
+  ["2026-08-27",-77.38,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-08-26",-147.48,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-08-25",-55.52,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-08-24",-136.77,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-08-23",-53.07,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-08-23",-21.64,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-08-22",-51.39,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-08-21",-47.23,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-08-21",-47.33,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-08-20",-38.41,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-08-19",-19.09,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-08-19",-7.87,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-08-17",-20.99,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-08-16",-18.14,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-08-16",-72.88,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-08-15",-18.48,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-08-15",-17.13,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-08-14",-16.38,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-08-14",-4.06,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-08-13",-35.95,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-08-13",-44.11,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-08-13",-194.1,"Bargeldabhebung","Geldautomat","Other","g"],
+  ["2026-08-12",-26.68,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-08-11",-64.35,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-08-10",-35.1,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-08-09",-20.06,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-08-09",-23.84,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-08-08",-55.39,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-08-06",-38.59,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-08-06",-32.97,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-08-06",-5.23,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-08-06",24.79,"Überweisung","Max Mustermann","Income","g"],
+  ["2026-08-04",-188.76,"Bargeldabhebung","Geldautomat","Other","g"],
+  ["2026-08-03",-5.34,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-08-02",-76.78,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-08-02",-7.66,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-08-02",83.38,"Überweisung","Max Mustermann","Income","g"],
+  ["2026-08-01",4137.06,"Gehaltszahlung","TechCorp GmbH","Income","g"],
+  ["2026-08-01",-950,"Miete Wohnung","Hausverwaltung Mueller","Rent","g"],
+  ["2026-08-01",-87.07,"Strom/Gas Abschlag","Vattenfall Europe","Bills","g"],
+  ["2026-08-01",-45,"Internet DSL","Deutsche Telekom AG","Bills","g"],
+  ["2026-08-01",-220,"Krankenversicherung","TK Techniker Krankenkasse","Bills","g"],
+  ["2026-08-01",-10.99,"Spotify Premium","Spotify AB","Entertainment","g"],
+  ["2026-08-01",-12.99,"Netflix Abo","Netflix International","Entertainment","g"],
+  ["2026-08-01",-86,"BVG Monatskarte","BVG Abo","Transport","g"],
+  ["2026-08-01",-29.99,"Fitnessstudio","McFit GmbH","Healthcare","g"],
+  ["2026-07-31",-25.93,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-07-29",-29.13,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-07-28",-61.01,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-07-26",-59.22,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-07-26",-54.53,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-07-25",-73.67,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-07-24",-44.24,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-07-23",-40.96,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-07-23",-65.34,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-07-21",-46.37,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-07-21",-25.59,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-07-20",-6.75,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-07-19",-99.55,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-07-19",-4.67,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-07-18",-41.04,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-07-17",-28.48,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-07-16",-79.96,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-07-13",-25.64,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-07-12",-65.61,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-07-12",-61.27,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-07-11",-34.06,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-07-11",-8.12,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-07-10",-54.83,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-07-09",-31.99,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-07-09",-91.73,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-07-08",-66.77,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-07-07",-34.73,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-07-06",-7.37,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-07-05",-53.54,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-07-03",-25.18,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-07-01",3840.23,"Gehaltszahlung","TechCorp GmbH","Income","g"],
+  ["2026-07-01",-950,"Miete Wohnung","Hausverwaltung Mueller","Rent","g"],
+  ["2026-07-01",-90.62,"Strom/Gas Abschlag","Vattenfall Europe","Bills","g"],
+  ["2026-07-01",-45,"Internet DSL","Deutsche Telekom AG","Bills","g"],
+  ["2026-07-01",-220,"Krankenversicherung","TK Techniker Krankenkasse","Bills","g"],
+  ["2026-07-01",-10.99,"Spotify Premium","Spotify AB","Entertainment","g"],
+  ["2026-07-01",-12.99,"Netflix Abo","Netflix International","Entertainment","g"],
+  ["2026-07-01",-86,"BVG Monatskarte","BVG Abo","Transport","g"],
+  ["2026-07-01",-29.99,"Fitnessstudio","McFit GmbH","Healthcare","g"],
+  ["2026-07-01",-30.3,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-07-01",-71.23,"Tankstelle","Shell Station","Transport","g"],
+  ["2026-07-01",26.23,"Überweisung","Max Mustermann","Income","g"],
+  ["2026-06-30",-46.84,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-06-30",-19.32,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-06-30",-15.67,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-06-30",-129.83,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-06-29",-50.27,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-06-27",-60.36,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-06-27",-56.54,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-06-26",-30.47,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-06-26",-25.48,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-06-26",-4.39,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-06-25",-68.05,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-06-25",-29.12,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-06-24",-50.06,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-06-23",-19.04,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-06-21",-38.94,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-06-20",-68.32,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-06-19",-27.98,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-06-19",-39.64,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-06-18",-6.53,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-06-15",-49.75,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-06-14",-36.81,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-06-14",-43.32,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-06-14",-6.86,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-06-13",-22.09,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-06-13",-4.6,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-06-12",-28.39,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-06-11",-40.47,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-06-10",-49.55,"Tankstelle","Shell Station","Transport","g"],
+  ["2026-06-09",-5.23,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-06-07",-32.59,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-06-07",27.66,"Überweisung","Max Mustermann","Income","g"],
+  ["2026-06-06",-45.7,"Restaurant","Restaurant Bella Italia","Dining","g"],
+  ["2026-06-06",-21.19,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-06-04",-21.45,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-06-03",-59.6,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-06-03",-15.84,"Lieferando Bestellung","Lieferando","Dining","g"],
+  ["2026-06-02",-24.87,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-06-02",-14.88,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-06-02",-5.72,"Cafe Bestellung","Starbucks Coffee","Dining","g"],
+  ["2026-06-01",4150.02,"Gehaltszahlung","TechCorp GmbH","Income","g"],
+  ["2026-06-01",-950,"Miete Wohnung","Hausverwaltung Mueller","Rent","g"],
+  ["2026-06-01",-86.1,"Strom/Gas Abschlag","Vattenfall Europe","Bills","g"],
+  ["2026-06-01",-45,"Internet DSL","Deutsche Telekom AG","Bills","g"],
+  ["2026-06-01",-220,"Krankenversicherung","TK Techniker Krankenkasse","Bills","g"],
+  ["2026-06-01",-10.99,"Spotify Premium","Spotify AB","Entertainment","g"],
+  ["2026-06-01",-12.99,"Netflix Abo","Netflix International","Entertainment","g"],
+  ["2026-06-01",-86,"BVG Monatskarte","BVG Abo","Transport","g"],
+  ["2026-06-01",-29.99,"Fitnessstudio","McFit GmbH","Healthcare","g"],
+  ["2026-06-01",-14.41,"Einkauf dm-drogerie","dm-drogerie markt","Groceries","g"],
+  ["2026-05-31",-20.25,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-05-30",-11.61,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-05-28",-84.77,"Einkauf REWE","REWE Markt","Groceries","g"],
+  ["2026-05-28",-30.44,"Einkauf EDEKA","EDEKA Center","Groceries","g"],
+  ["2026-05-28",-145.6,"Amazon Marketplace","Amazon EU S.a.r.l.","Shopping","g"],
+  ["2026-05-28",-5.63,"Cafe Bestellung","Starbucks Coffee","Dining","g"]
+  ];
+
+  var TODAY = "2026-11-29", PER_PAGE = 50;
+  var ACCOUNTS = [{ id: "g", name: "Girokonto" }, { id: "t", name: "Tagesgeldkonto" }];
+  var ACCT = { g: "Girokonto", t: "Tagesgeldkonto" };
+
+  /* Category order = app's CATEGORIES list; colour bound per §3.8 */
+  var ICON = {
+    cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+    card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+    home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+    bus: '<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+    plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    film: '<rect x="2" y="2" width="20" height="20" rx="2.18"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/>',
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    bag: '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+    coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    trend: '<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>',
+    more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
+  };
+  var CATS = [
+    { name: "Groceries", color: "--bk-cat-1", icon: "cart" },
+    { name: "Bills", color: "--bk-cat-3", icon: "card" },
+    { name: "Rent", color: "--bk-cat-2", icon: "home" },
+    { name: "Transport", color: "--bk-cat-6", icon: "bus" },
+    { name: "Travel", color: "--bk-cat-9", icon: "plane" },
+    { name: "Entertainment", color: "--bk-cat-7", icon: "film" },
+    { name: "Healthcare", color: "--bk-cat-8", icon: "heart" },
+    { name: "Shopping", color: "--bk-cat-4", icon: "bag" },
+    { name: "Dining", color: "--bk-cat-5", icon: "coffee" },
+    { name: "Subscriptions", color: "--bk-cat-10", icon: "repeat" },
+    { name: "Income", color: "--bk-cat-income", icon: "trend" },
+    { name: "Other", color: "--bk-cat-other", icon: "more" }
+  ];
+  var CAT = {}; CATS.forEach(function (c) { CAT[c.name] = c; });
+
+  var rows = TX.map(function (r, i) { return { i: i, date: r[0], amount: r[1], desc: r[2], cp: r[3], cat: r[4], acct: r[5] }; });
+
+  /* ---------- formatting (de-DE, §5) ---------- */
+  var nf2 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var nf1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var nf0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var MINUS = "−";
+  function signed(n) { return (n > 0 ? "+" : n < 0 ? MINUS : "") + nf2.format(Math.abs(n)) + " €"; }
+  function eur(n) { return nf2.format(n) + " €"; }
+  function eurShort(n) { return (Math.round(n) === n ? nf0.format(n) : nf2.format(n)) + " €"; }
+  function statMoney(n, withSign) { // integer at full size, ",cc €" de-emphasised
+    var s = nf2.format(Math.abs(n)), k = s.lastIndexOf(",");
+    var sign = withSign ? (n > 0 ? "+" : n < 0 ? MINUS : "") : (n < 0 ? MINUS : "");
+    return sign + s.slice(0, k) + '<span class="bk-frac">' + s.slice(k) + " €</span>";
+  }
+  function d(iso) { var p = iso.split("-"); return { y: +p[0], m: +p[1], d: +p[2] }; }
+  function fmtDate(iso) { var x = d(iso); return x.d + " " + MON[x.m - 1] + " " + x.y; }
+  function fmtSpan(a, b) {
+    if (a === b) return fmtDate(a);
+    var x = d(a), y = d(b);
+    return (x.y === y.y ? x.d + " " + MON[x.m - 1] : fmtDate(a)) + " to " + fmtDate(b);
+  }
+  function iso(dt) { return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function plural(n, one, many) { return nf0.format(n) + " " + (n === 1 ? one : many); }
+  function parseAmount(s) { s = (s || "").trim().replace(/\./g, "").replace(",", "."); if (!s) return undefined; var n = parseFloat(s); return isNaN(n) || n < 0 ? undefined : n; }
+
+  /* ---------- periods (today = 29 Nov 2026) ---------- */
+  var PERIODS = [
+    { key: "all", label: "All time" },
+    { key: "7d", label: "Last 7 days" },
+    { key: "30d", label: "Last 30 days" },
+    { key: "month", label: "This month" },
+    { key: "lastMonth", label: "Last month" },
+    { key: "year", label: "This year" },
+    { key: "lastYear", label: "Last year" },
+    { key: "custom", label: "Custom dates" }
+  ];
+  function periodRange(key) {
+    var t = new Date(2026, 10, 29), y = t.getFullYear(), m = t.getMonth();
+    function back(n) { var x = new Date(t); x.setDate(x.getDate() - n); return iso(x); }
+    switch (key) {
+      case "7d": return [back(7), TODAY];
+      case "30d": return [back(30), TODAY];
+      case "month": return [iso(new Date(y, m, 1)), iso(new Date(y, m + 1, 0))];
+      case "lastMonth": return [iso(new Date(y, m - 1, 1)), iso(new Date(y, m, 0))];
+      case "year": return [y + "-01-01", y + "-12-31"];
+      case "lastYear": return [(y - 1) + "-01-01", (y - 1) + "-12-31"];
+      default: return [undefined, undefined];
+    }
+  }
+
+  /* ---------- state (the app keeps this in the URL query) ---------- */
+  var S = { search: "", cats: [], accts: [], min: undefined, max: undefined, period: "all", from: undefined, to: undefined, sort: "date", dir: "desc", page: 1 };
+  function setPeriod(key, from, to) {
+    S.period = key;
+    if (key === "custom") { S.from = from; S.to = to; }
+    else { var r = periodRange(key); S.from = r[0]; S.to = r[1]; }
+  }
+  var qs = new URLSearchParams(location.search), preset = qs.get("state");
+  if (preset === "filtered") { S.cats = ["Groceries", "Dining"]; setPeriod("month"); S.min = 20; }
+  if (preset === "empty") { S.search = "Netflix"; setPeriod("7d"); }
+
+  /* ---------- filter, summarise, group, sort ---------- */
+  function filtered() {
+    var q = S.search.trim().toLowerCase();
+    return rows.filter(function (t) {
+      if (q && t.desc.toLowerCase().indexOf(q) < 0 && t.cp.toLowerCase().indexOf(q) < 0) return false;
+      if (S.cats.length && S.cats.indexOf(t.cat) < 0) return false;
+      if (S.accts.length && S.accts.indexOf(t.acct) < 0) return false;
+      var a = Math.abs(t.amount);
+      if (S.min !== undefined && a < S.min) return false;
+      if (S.max !== undefined && a > S.max) return false;
+      if (S.from && t.date < S.from) return false;
+      if (S.to && t.date > S.to) return false;
+      return true;
+    });
+  }
+  function summarise(list) {
+    var s = { income: 0, spend: 0, nIn: 0, nOut: 0, largest: null, first: null, last: null };
+    list.forEach(function (t) {
+      if (t.amount > 0) { s.income += t.amount; s.nIn++; }
+      else if (t.amount < 0) { s.spend += -t.amount; s.nOut++; if (!s.largest || t.amount < s.largest.amount || (t.amount === s.largest.amount && t.date > s.largest.date)) s.largest = t; }
+      if (!s.first || t.date < s.first) s.first = t.date;
+      if (!s.last || t.date > s.last) s.last = t.date;
+    });
+    s.income = Math.round(s.income * 100) / 100; s.spend = Math.round(s.spend * 100) / 100;
+    s.net = Math.round((s.income - s.spend) * 100) / 100;
+    return s;
+  }
+  /* Shared category grouping (§8.6a): < 2 % folds into Other, max 10 groups, Other last */
+  function groupCategories(list) {
+    var by = {};
+    list.forEach(function (t) { if (t.amount < 0 && t.cat !== "Income") by[t.cat] = (by[t.cat] || 0) - t.amount; });
+    var total = Object.keys(by).reduce(function (a, k) { return a + by[k]; }, 0);
+    var other = { name: "Other", amount: 0, color: "--bk-cat-other", includes: [], members: [] }, kept = [];
+    Object.keys(by).forEach(function (k) {
+      var amt = by[k];
+      if (k === "Other") { other.amount += amt; other.members.push("Other"); }
+      else if (amt / total < 0.02) { other.amount += amt; other.includes.push({ name: k, amount: amt }); other.members.push(k); }
+      else kept.push({ name: k, amount: amt, color: CAT[k].color, members: [k] });
+    });
+    kept.sort(function (a, b) { return b.amount - a.amount; });
+    while (kept.length + (other.amount > 0 ? 1 : 0) > 10) { var c = kept.pop(); other.amount += c.amount; other.includes.push(c); other.members.push(c.name); }
+    if (other.amount > 0) kept.push(other);
+    kept.forEach(function (g) { g.share = total ? g.amount / total : 0; });
+    return { groups: kept, total: total };
+  }
+  function sorted(list) {
+    var f = S.sort, dir = S.dir === "asc" ? 1 : -1;
+    function key(t) {
+      switch (f) {
+        case "amount": return Math.abs(t.amount);
+        case "description": return t.desc.toLowerCase();
+        case "category": return t.cat.toLowerCase();
+        case "account": return ACCT[t.acct].toLowerCase();
+        default: return t.date;
+      }
+    }
+    return list.slice().sort(function (a, b) {
+      var x = key(a), y = key(b);
+      if (x < y) return -dir; if (x > y) return dir;
+      return a.i - b.i; // stable: newest first within ties
+    });
+  }
+
+  /* ---------- DOM ---------- */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var searchEl = $("#txSearch"), clearSearch = $(".tx-search-clear");
+  function svgIcon(name, color) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="' + (color ? "var(" + color + ")" : "currentColor") + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[name] + "</svg>";
+  }
+  var X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+  function marker(color) { return '<span class="bk-cat-marker" style="background:var(' + color + ')"></span>'; }
+
+  function activeCount() {
+    return (S.search.trim() ? 1 : 0) + (S.cats.length ? 1 : 0) + (S.accts.length ? 1 : 0) + (S.min !== undefined || S.max !== undefined ? 1 : 0) + (S.period !== "all" ? 1 : 0);
+  }
+  function amountLabel() {
+    if (S.min !== undefined && S.max !== undefined) return eurShort(S.min) + " to " + eurShort(S.max);
+    if (S.min !== undefined) return "At least " + eurShort(S.min);
+    return "At most " + eurShort(S.max);
+  }
+  function periodLabel() {
+    if (S.period === "custom") return fmtSpan(S.from || "2026-01-01", S.to || TODAY);
+    for (var i = 0; i < PERIODS.length; i++) if (PERIODS[i].key === S.period) return PERIODS[i].label;
+    return "";
+  }
+
+  function renderPopLists() {
+    var counts = {}; rows.forEach(function (t) { counts[t.cat] = (counts[t.cat] || 0) + 1; });
+    $('[data-list="cat"]').innerHTML = CATS.map(function (c) {
+      var n = counts[c.name] || 0, on = S.cats.indexOf(c.name) >= 0;
+      return '<label class="tx-check' + (n ? "" : " tx-check--empty") + '"><input type="checkbox" class="bk-checkbox" data-cat="' + c.name + '"' + (on ? " checked" : "") + '><span class="tx-check-name">' + marker(c.color) + c.name + '</span><span class="tx-check-count">' + n + "</span></label>";
+    }).join("");
+    var ac = {}; rows.forEach(function (t) { ac[t.acct] = (ac[t.acct] || 0) + 1; });
+    $('[data-list="acct"]').innerHTML = ACCOUNTS.map(function (a) {
+      return '<label class="tx-check"><input type="checkbox" class="bk-checkbox" data-acct="' + a.id + '"' + (S.accts.indexOf(a.id) >= 0 ? " checked" : "") + '><span class="tx-check-name">' + a.name + '</span><span class="tx-check-count">' + (ac[a.id] || 0) + "</span></label>";
+    }).join("");
+    $('[data-list="period"]').innerHTML = PERIODS.map(function (p) {
+      return '<label class="tx-check"><input type="radio" name="period" class="tx-radio" value="' + p.key + '"' + (S.period === p.key ? " checked" : "") + '><span class="tx-check-name">' + p.label + "</span></label>";
+    }).join("");
+    $("#dFrom").value = S.from || ""; $("#dTo").value = S.to || "";
+    $("#aMin").value = S.min !== undefined ? nf2.format(S.min) : ""; $("#aMax").value = S.max !== undefined ? nf2.format(S.max) : "";
+  }
+
+  function renderFilters() {
+    searchEl.value = S.search; clearSearch.hidden = !S.search;
+    var trig = function (id) { return $('[data-pop="' + id + '"]'); };
+    function mark(el, on) { if (on) el.setAttribute("data-active", ""); else el.removeAttribute("data-active"); }
+    mark(trig("popCat"), S.cats.length); $('[data-count="cat"]').textContent = S.cats.length || "";
+    mark(trig("popAcct"), S.accts.length); $('[data-count="acct"]').textContent = S.accts.length || "";
+    mark(trig("popPeriod"), S.period !== "all");
+    mark(trig("popAmt"), S.min !== undefined || S.max !== undefined);
+    trig("popCat").setAttribute("aria-label", "Categories" + (S.cats.length ? ", " + S.cats.length + " selected" : ""));
+    trig("popAcct").setAttribute("aria-label", "Accounts" + (S.accts.length ? ", " + S.accts.length + " selected" : ""));
+
+    var chips = [];
+    if (S.search.trim()) chips.push({ k: "search", text: "“" + S.search.trim() + "”", label: "search " + S.search.trim() });
+    S.cats.forEach(function (c) { chips.push({ k: "cat", v: c, text: c, mk: CAT[c].color, label: "category " + c }); });
+    S.accts.forEach(function (a) { chips.push({ k: "acct", v: a, text: ACCT[a], label: "account " + ACCT[a] }); });
+    if (S.period !== "all") chips.push({ k: "period", text: periodLabel(), label: "period " + periodLabel() });
+    if (S.min !== undefined || S.max !== undefined) chips.push({ k: "amt", text: amountLabel(), label: "amount " + amountLabel() });
+    var box = $("[data-chips]");
+    box.hidden = !chips.length;
+    box.innerHTML = chips.length ? '<span class="tx-chips-label">Filtered by</span>' + chips.map(function (c) {
+      return '<span class="tx-chip">' + (c.mk ? marker(c.mk) : "") + '<span class="tx-chip-text">' + esc(c.text) + '</span><button type="button" class="tx-chip-x" data-chip="' + c.k + '" data-v="' + esc(c.v || "") + '" aria-label="Remove ' + esc(c.label) + '">' + X_ICON + "</button></span>";
+    }).join("") + (chips.length > 1 ? '<button type="button" class="bk-btn bk-btn--ghost bk-btn--sm" data-act="clear-all">Clear all</button>' : "") : "";
+  }
+
+  function renderSummary(list) {
+    var box = $("[data-summary]");
+    box.hidden = !list.length;
+    if (!list.length) return;
+    var s = summarise(list);
+    $("[data-sum-span]").textContent = fmtSpan(s.first, s.last);
+    var inc = $('[data-sum="income"]');
+    inc.innerHTML = statMoney(s.income, true);
+    inc.classList.toggle("tx-sum-value--income", s.income > 0);
+    inc.classList.toggle("tx-sum-value--zero", s.income === 0);
+    $('[data-sum-note="income"]').textContent = s.nIn ? plural(s.nIn, "booking", "bookings") : "No income";
+    $('[data-sum="spend"]').innerHTML = statMoney(-s.spend, true);
+    $('[data-sum-note="spend"]').textContent = s.nOut ? plural(s.nOut, "booking", "bookings") : "No expenses";
+    var net = $('[data-sum="net"]');
+    net.innerHTML = statMoney(s.net, true);
+    net.classList.toggle("tx-sum-value--net", s.net > 0); // negative net: text colour with minus (§8.7)
+    $('[data-sum-note="net"]').textContent = s.income > 0 ? nf1.format(s.net / s.income * 100) + " % of income" : "Expenses only in this selection";
+    if (s.largest) {
+      $('[data-sum="largest"]').innerHTML = statMoney(s.largest.amount, true);
+      var who = s.largest.cp || s.largest.desc;
+      var note = $('[data-sum-note="largest"]');
+      note.textContent = who + ", " + fmtDate(s.largest.date);
+      note.title = s.largest.desc + " (" + s.largest.cp + "), " + fmtDate(s.largest.date);
+    } else {
+      $('[data-sum="largest"]').textContent = "–";
+      $('[data-sum-note="largest"]').textContent = "No expenses";
+    }
+
+    var G = groupCategories(list), cb = $("[data-catbar]");
+    cb.hidden = !G.groups.length;
+    if (!G.groups.length) return;
+    $("[data-catbar-bar]").innerHTML = G.groups.map(function (g) {
+      return '<div class="tx-catbar-seg" title="' + g.name + " " + eur(g.amount) + '" style="flex:' + g.amount.toFixed(2) + ' 0 0;background:var(' + g.color + ')"></div>';
+    }).join("");
+    $("[data-catbar-legend]").innerHTML = G.groups.map(function (g) {
+      var on = g.members.every(function (m) { return S.cats.indexOf(m) >= 0; }) && S.cats.length === g.members.length;
+      return '<button type="button" class="tx-catbar-item" aria-pressed="' + on + '" data-group="' + g.members.join(",") + '" aria-label="' + g.name + " " + eur(g.amount) + ", " + Math.round(g.share * 100) + ' %. Show only this category">' +
+        marker(g.color) + "<strong>" + g.name + '</strong><span class="tx-catbar-amt">' + eur(g.amount) + '</span><span class="tx-catbar-pct">' + Math.round(g.share * 100) + " %</span></button>";
+    }).join("");
+    var oth = G.groups.filter(function (g) { return g.includes && g.includes.length; })[0], noteEl = $("[data-catbar-note]");
+    noteEl.hidden = !oth;
+    if (oth) noteEl.textContent = "Other includes " + oth.includes.map(function (c) { return c.name + " " + eur(c.amount); }).join(", ");
+    var anyOn = !!document.querySelector('.tx-catbar-item[aria-pressed="true"]');
+    $(".tx-catbar-hint").textContent = anyOn ? "Select it again to show all categories" : "Select a category to show only its bookings";
+  }
+
+  var SORT_ICON = {
+    none: '<path d="M8 9l4-4 4 4"/><path d="M16 15l-4 4-4-4"/>',
+    asc: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
+    desc: '<path d="M12 5v14"/><path d="M18 13l-6 6-6-6"/>'
+  };
+  var SORT_WORDS = { date: ["oldest first", "newest first"], amount: ["smallest first", "largest first"], description: ["A to Z", "Z to A"], category: ["A to Z", "Z to A"], account: ["A to Z", "Z to A"] };
+
+  function renderTable(list, total) {
+    var n = list.length, pages = Math.max(1, Math.ceil(n / PER_PAGE));
+    if (S.page > pages) S.page = pages;
+    var start = (S.page - 1) * PER_PAGE, pageRows = sorted(list).slice(start, start + PER_PAGE);
+    var isFiltered = activeCount() > 0;
+
+    $("[data-count-title]").textContent = isFiltered ? nf0.format(n) + " of " + plural(total, "transaction", "transactions") : plural(n, "transaction", "transactions");
+    $("[data-range]").textContent = n ? "Showing " + (start + 1) + " to " + (start + pageRows.length) : "";
+    $("[data-caption]").textContent = "Transactions, sorted by " + S.sort + ", " + SORT_WORDS[S.sort][S.dir === "asc" ? 0 : 1] + ". Page " + S.page + " of " + pages + ".";
+
+    $$("th[data-sort]").forEach(function (th) {
+      var on = th.dataset.sort === S.sort;
+      if (on) th.setAttribute("aria-sort", S.dir === "asc" ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+      $("svg", th).innerHTML = on ? SORT_ICON[S.dir] : SORT_ICON.none;
+    });
+    $("#sortSel").value = S.sort + ":" + S.dir;
+    if (!$("#sortSel").value) $("#sortSel").value = "date:desc";
+
+    var empty = n === 0;
+    $("[data-results]").hidden = empty; $("[data-list-phone]").hidden = empty; $("[data-empty]").hidden = !empty;
+    $("[data-pager]").hidden = empty || pages < 2;
+    $(".tx-sort-field").hidden = empty;
+    if (empty) {
+      $("[data-empty-desc]").textContent = "Try a longer period or remove a filter. All " + plural(total, "transaction", "transactions") + " are still there.";
+    }
+
+    $("[data-rows]").innerHTML = pageRows.map(function (t) {
+      var c = CAT[t.cat] || CAT.Other, inc = t.amount > 0;
+      return "<tr>" +
+        '<td class="tx-td-date">' + fmtDate(t.date) + "</td>" +
+        '<td class="tx-td-desc"><span class="tx-ellip bk-table-desc">' + esc(t.desc) + '</span><span class="tx-ellip bk-table-desc-sub">' + esc(t.cp) + "</span></td>" +
+        '<td class="tx-td-cat"><span class="bk-table-cat">' + marker(c.color) + '<span class="tx-ellip">' + t.cat + "</span></span></td>" +
+        '<td class="tx-td-acct"><span class="tx-ellip">' + ACCT[t.acct] + "</span></td>" +
+        '<td class="tx-amt' + (inc ? " tx-amt--income" : "") + '">' + signed(t.amount) + "</td></tr>";
+    }).join("");
+
+    // phone list: grouped by day while sorted by date, otherwise one flat list with the date in each row
+    var byDay = S.sort === "date", html = "", cur = null, buf = [], sum = 0;
+    function item(t) {
+      var c = CAT[t.cat] || CAT.Other, inc = t.amount > 0;
+      return '<li class="tx-item"><span class="tx-ico">' + svgIcon(c.icon, c.color) + '</span><div class="tx-item-main">' +
+        '<div class="tx-item-l1"><span class="tx-item-desc">' + esc(t.desc) + '</span><span class="tx-amt' + (inc ? " tx-amt--income" : "") + '">' + signed(t.amount) + "</span></div>" +
+        '<div class="tx-item-l2"><span>' + esc(t.cp) + (byDay ? "" : ", " + fmtDate(t.date)) + "</span><span>" + t.cat + "</span></div></div></li>";
+    }
+    function flush() {
+      if (!buf.length) return;
+      html += '<section><h3 class="tx-day"><span>' + fmtDate(cur) + '</span><span class="tx-day-sum">' + signed(Math.round(sum * 100) / 100) + '<span class="tx-sr"> net this day</span></span></h3><ul class="tx-items">' + buf.join("") + "</ul></section>";
+      buf = []; sum = 0;
+    }
+    if (byDay) {
+      pageRows.forEach(function (t) { if (t.date !== cur) { flush(); cur = t.date; } buf.push(item(t)); sum += t.amount; });
+      flush();
+    } else {
+      html = '<ul class="tx-items">' + pageRows.map(item).join("") + "</ul>";
+    }
+    $("[data-list-phone]").innerHTML = html;
+
+    $("[data-page-label]").textContent = "Page " + S.page + " of " + pages;
+    $('[data-act="prev"]').disabled = S.page <= 1;
+    $('[data-act="next"]').disabled = S.page >= pages;
+    $("[data-live]").textContent = plural(n, "transaction", "transactions") + " shown";
+  }
+
+  function render() {
+    var list = filtered();
+    renderFilters();
+    renderSummary(list);
+    renderTable(list, rows.length);
+  }
+
+  /* ---------- popovers ---------- */
+  var openPop = null;
+  function closePop(focusTrigger) {
+    if (!openPop) return;
+    var t = $('[data-pop="' + openPop.id + '"]');
+    openPop.hidden = true; t.setAttribute("aria-expanded", "false");
+    if (focusTrigger) t.focus();
+    openPop = null;
+  }
+  function placePop(pop) { // keep the popover inside the viewport (16px gutter)
+    pop.style.left = "0px";
+    var r = pop.getBoundingClientRect(), vw = document.documentElement.clientWidth, shift = 0;
+    if (r.right > vw - 16) shift = vw - 16 - r.right;
+    if (r.left + shift < 16) shift = 16 - r.left;
+    pop.style.left = shift + "px";
+  }
+  $$("[data-pop]").forEach(function (btn) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var pop = document.getElementById(btn.dataset.pop), was = openPop === pop;
+      closePop();
+      if (was) return;
+      renderPopLists();
+      pop.hidden = false; btn.setAttribute("aria-expanded", "true"); openPop = pop; placePop(pop);
+      var f = pop.querySelector("input, button"); if (f) f.focus();
+    });
+  });
+  document.addEventListener("click", function (e) { if (openPop && !openPop.contains(e.target)) closePop(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePop(true); });
+
+  /* ---------- events ---------- */
+  var tSearch;
+  searchEl.addEventListener("input", function () {
+    clearTimeout(tSearch); clearSearch.hidden = !searchEl.value;
+    tSearch = setTimeout(function () { S.search = searchEl.value; S.page = 1; render(); }, 150);
+  });
+  clearSearch.addEventListener("click", function () { S.search = ""; S.page = 1; render(); searchEl.focus(); });
+
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.dataset.cat) { toggle(S.cats, t.dataset.cat); S.page = 1; render(); }
+    else if (t.dataset.acct) { toggle(S.accts, t.dataset.acct); S.page = 1; render(); }
+    else if (t.name === "period" && t.value !== "custom") { setPeriod(t.value); S.page = 1; render(); $("#dFrom").value = S.from || ""; $("#dTo").value = S.to || ""; }
+    else if (t.id === "sortSel") { var p = t.value.split(":"); S.sort = p[0]; S.dir = p[1]; S.page = 1; render(); }
+  });
+  function toggle(arr, v) { var i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("button"); if (!el) return;
+    var act = el.dataset.act;
+    if (el.dataset.chip) {
+      var k = el.dataset.chip, v = el.dataset.v;
+      if (k === "search") S.search = "";
+      if (k === "cat") toggle(S.cats, v);
+      if (k === "acct") toggle(S.accts, v);
+      if (k === "period") setPeriod("all");
+      if (k === "amt") { S.min = S.max = undefined; }
+      S.page = 1; render(); return;
+    }
+    if (el.dataset.group !== undefined) {
+      var members = el.dataset.group.split(","), same = S.cats.length === members.length && members.every(function (m) { return S.cats.indexOf(m) >= 0; });
+      S.cats = same ? [] : members; S.page = 1; render(); return;
+    }
+    if (el.closest("th[data-sort]")) {
+      var f = el.closest("th").dataset.sort;
+      S.dir = S.sort === f ? (S.dir === "asc" ? "desc" : "asc") : (f === "date" || f === "amount" ? "desc" : "asc");
+      S.sort = f; S.page = 1; render(); return;
+    }
+    switch (act) {
+      case "cat-clear": S.cats = []; break;
+      case "acct-clear": S.accts = []; break;
+      case "amt-clear": S.min = S.max = undefined; closePop(true); break;
+      case "amt-apply": S.min = parseAmount($("#aMin").value); S.max = parseAmount($("#aMax").value); closePop(true); break;
+      case "period-apply":
+        var a = $("#dFrom").value || undefined, b = $("#dTo").value || undefined;
+        if (a || b) setPeriod("custom", a, b); else setPeriod("all");
+        closePop(true); break;
+      case "clear-all": S = Object.assign(S, { search: "", cats: [], accts: [], min: undefined, max: undefined }); setPeriod("all"); break;
+      case "prev": S.page = Math.max(1, S.page - 1); break;
+      case "next": S.page += 1; break;
+      default: return;
+    }
+    if (act !== "prev" && act !== "next") S.page = 1;
+    render();
+    if (openPop) renderPopLists();
+    if (act === "prev" || act === "next") $("#tblTitle").scrollIntoView({ block: "start" });
+  });
+  ["aMin", "aMax"].forEach(function (id) { $("#" + id).addEventListener("keydown", function (e) { if (e.key === "Enter") $('[data-act="amt-apply"]').click(); }); });
+
+  render();
+
+  /* ---------- theme toggle (sidebar switch; ?theme=light also works) ---------- */
+  var root = document.querySelector(".bk"), sw = document.querySelector("[data-theme-toggle]");
+  function setTheme(light) {
+    if (light) root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme");
+    if (sw) { sw.setAttribute("aria-checked", String(!light)); sw.classList.toggle("bk-toggle-track--on", !light); }
+  }
+  if (/[?&]theme=light/.test(location.search)) setTheme(true);
+  if (sw) sw.addEventListener("click", function () { setTheme(!root.hasAttribute("data-theme")); });
+})();
+</script>
+</body>
+</html>
