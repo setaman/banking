@@ -17,20 +17,24 @@ import {
 } from "@/lib/chart-theme";
 import { compactEuro, zeroDomain } from "@/lib/charts/scales";
 import {
-  monthEnd,
-  monthShortName,
-  formatMonthSpan,
-  monthStart,
-} from "@/lib/stats/complete-months";
-import type { SparkMonth } from "@/lib/stats/dashboard";
+  GRANULARITY_NOUN,
+  bucketAxisLabel,
+  bucketTitle,
+  bucketsRangeLabel,
+  bucketsSpanYears,
+  bucketLabelSlot,
+  type ChartBucket,
+  type ChartGranularity,
+} from "@/lib/stats/chart-buckets";
 
 export interface IncomeExpensesCardProps {
   /**
-   * Months the selected period touches (`chartMonths`), or the six months
-   * ending with it when it touches only one. Incomplete months are drawn in
-   * the soft series colours.
+   * Buckets covering exactly the selected period (`chartBuckets`): one per
+   * day, ISO week or month by the period's length. Partial or unfinished
+   * buckets are drawn in the soft series colours.
    */
-  readonly months: readonly SparkMonth[];
+  readonly buckets: readonly ChartBucket[];
+  readonly granularity: ChartGranularity | null;
 }
 
 const LEGEND = [
@@ -46,25 +50,28 @@ const BOTTOM = 24;
 const BAR_GAP = 4;
 const BAR_MAX = 20;
 const BAR_MIN = 8;
-/** Above this many months bars may shrink further and labels thin out. */
-const DENSE_MONTHS = 12;
+/** Slots narrower than this let bars shrink below `BAR_MIN`. */
+const DENSE_SLOT = 28;
 const BAR_MIN_DENSE = 3;
-/** Width one "Nov" label needs, with air between neighbours. */
-const LABEL_SLOT = 30;
+/** A bar is never thinner than this. */
+const BAR_FLOOR = 1.5;
 
 const MINUS = "−";
 
-/** Transactions URL for one month (`YYYY-MM`). */
-export function monthTransactionsHref(month: string): string {
-  return `/transactions?dateFrom=${monthStart(month)}&dateTo=${monthEnd(month)}`;
+/** Transactions URL for one bucket: exactly its days. */
+export function bucketTransactionsHref(
+  bucket: Pick<ChartBucket, "from" | "to">
+): string {
+  return `/transactions?dateFrom=${bucket.from}&dateTo=${bucket.to}`;
 }
 
 /**
- * Income vs expenses (spec 8.6): paired bars per month plus a solid net line.
- * Clicking a month opens that month's transactions.
+ * Income vs expenses (spec 8.6): paired bars per bucket (day, week or month)
+ * plus a solid net line. Clicking a bar opens that bucket's transactions.
  */
 export function IncomeExpensesCard({
-  months,
+  buckets,
+  granularity,
 }: IncomeExpensesCardProps): React.JSX.Element {
   const router = useRouter();
 
@@ -73,19 +80,19 @@ export function IncomeExpensesCard({
       click: (params: unknown): void => {
         const index = (params as { dataIndex?: number } | null)?.dataIndex;
         if (index == null) return;
-        const month = months[index]?.month;
-        if (month) router.push(monthTransactionsHref(month));
+        const bucket = buckets[index];
+        if (bucket) router.push(bucketTransactionsHref(bucket));
       },
     }),
-    [months, router]
+    [buckets, router]
   );
 
   const buildOption = useCallback(
     (palette: ChartPalette, size: { width: number; height: number }) => {
-      const count = months.length;
-      const income = months.map((m) => m.income);
-      const spend = months.map((m) => m.expenses);
-      const net = months.map((m) => m.net);
+      const count = buckets.length;
+      const income = buckets.map((m) => m.income);
+      const spend = buckets.map((m) => m.expenses);
+      const net = buckets.map((m) => m.net);
       const domain = zeroDomain(
         Math.max(0, ...income, ...spend),
         0,
@@ -93,22 +100,36 @@ export function IncomeExpensesCard({
         5
       );
       const slot = (size.width - LEFT - RIGHT) / Math.max(count, 1);
-      const barMin = count > DENSE_MONTHS ? BAR_MIN_DENSE : BAR_MIN;
-      const barW = Math.max(barMin, Math.min(BAR_MAX, slot * 0.3));
-      const multiYear =
-        months[0]?.month.slice(0, 4) !== months[count - 1]?.month.slice(0, 4);
-      // Show every label when they fit, otherwise every n-th one.
-      const step = Math.max(1, Math.ceil(LABEL_SLOT / Math.max(slot, 1)));
-      const labels = months.map((m, i) =>
-        multiYear && (i === 0 || m.month.endsWith("-01"))
-          ? `${monthShortName(m.month)}\n${m.month.slice(0, 4)}`
-          : monthShortName(m.month)
+      // The pair (two bars and the gap) stays inside 85 % of its slot, so
+      // dense charts (up to 62 days) get thin bars instead of overlapping ones.
+      const gap = slot >= 16 ? BAR_GAP : slot >= 8 ? 2 : 1;
+      const wanted = Math.max(
+        slot >= DENSE_SLOT ? BAR_MIN : BAR_MIN_DENSE,
+        Math.min(BAR_MAX, slot * 0.3)
       );
+      const barW = Math.max(
+        BAR_FLOOR,
+        Math.min(wanted, (slot * 0.85 - gap) / 2)
+      );
+      const radius = Math.min(3, barW / 2);
+      const dotSize = slot >= 14 ? 8 : slot >= 8 ? 5 : 3;
+      const multiYear = bucketsSpanYears(buckets);
+      // Show every label when they fit, otherwise every n-th one, counted
+      // back from the last bucket so the end of the period keeps its label.
+      const step = Math.max(
+        1,
+        Math.ceil(
+          bucketLabelSlot(buckets[0]?.granularity ?? "month") /
+            Math.max(slot, 1)
+        )
+      );
+      const labels = buckets.map((_, i) => bucketAxisLabel(buckets, i));
       const bottom = multiYear ? BOTTOM + 14 : BOTTOM;
       const soft = (full: string, light: string, partial: boolean) =>
         partial
           ? { color: light, borderColor: full, borderWidth: 1 }
           : { color: full };
+      const isSoft = (m: ChartBucket): boolean => m.partial || m.incomplete;
 
       const option: EChartsOption = {
         ...baseOption(palette),
@@ -125,13 +146,13 @@ export function IncomeExpensesCard({
               dataIndex?: number;
             }[];
             const i = list[0]?.dataIndex ?? -1;
-            const m = months[i];
+            const m = buckets[i];
             if (!m) return "";
             const sign = m.net >= 0 ? "+" : MINUS;
             const row = (name: string, value: string): string =>
               `<div style="display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums"><span>${name}</span><span>${value}</span></div>`;
             return (
-              `<div style="margin-bottom:4px">${monthShortName(m.month)} ${m.month.slice(0, 4)}${m.incomplete ? " (part of month)" : ""}</div>` +
+              `<div style="margin-bottom:4px">${bucketTitle(m)}</div>` +
               row("Income", formatTooltipEuro(m.income)) +
               row("Expenses", formatTooltipEuro(m.expenses)) +
               row("Net", `${sign}${formatTooltipEuro(Math.abs(m.net))}`) +
@@ -148,12 +169,13 @@ export function IncomeExpensesCard({
               color: palette.chrome.inkSecondary,
               fontSize: 11,
               margin: 8,
-              interval: step - 1,
+              interval: (index: number): boolean =>
+                (count - 1 - index) % step === 0,
               hideOverlap: true,
             },
           },
           // Hidden twin axis: the transparent hit-area bars lay out here so
-          // each one fills its whole month slot.
+          // each one fills its whole bucket slot.
           { type: "category", data: labels, show: false },
         ],
         yAxis: {
@@ -172,13 +194,13 @@ export function IncomeExpensesCard({
         },
         series: [
           // Full-height, full-slot transparent bars: a click anywhere in a
-          // month's column opens that month (positive and negative halves).
+          // bucket's column opens its transactions (positive and negative halves).
           ...(["hitUp", "hitDown"] as const).map((name) => ({
             name,
             type: "bar" as const,
             xAxisIndex: 1,
             stack: "hit",
-            data: months.map(() => (name === "hitUp" ? domain.hi : domain.lo)),
+            data: buckets.map(() => (name === "hitUp" ? domain.hi : domain.lo)),
             barWidth: Math.max(1, Math.floor(slot)),
             barCategoryGap: 0,
             itemStyle: { color: "transparent" },
@@ -190,35 +212,35 @@ export function IncomeExpensesCard({
           {
             name: "Income",
             type: "bar",
-            data: months.map((m) => ({
+            data: buckets.map((m) => ({
               value: m.income,
               itemStyle: {
-                ...soft(palette.income, palette.incomeSoft, m.incomplete),
-                borderRadius: [3, 3, 0, 0],
+                ...soft(palette.income, palette.incomeSoft, isSoft(m)),
+                borderRadius: [radius, radius, 0, 0],
               },
             })),
             barWidth: barW,
-            barGap: `${(BAR_GAP / barW) * 100}%`,
+            barGap: `${(gap / barW) * 100}%`,
             itemStyle: {
               color: palette.income,
-              borderRadius: [3, 3, 0, 0],
+              borderRadius: [radius, radius, 0, 0],
             },
             emphasis: { disabled: true },
           },
           {
             name: "Expenses",
             type: "bar",
-            data: months.map((m) => ({
+            data: buckets.map((m) => ({
               value: m.expenses,
               itemStyle: {
-                ...soft(palette.spend, palette.spendSoft, m.incomplete),
-                borderRadius: [3, 3, 0, 0],
+                ...soft(palette.spend, palette.spendSoft, isSoft(m)),
+                borderRadius: [radius, radius, 0, 0],
               },
             })),
             barWidth: barW,
             itemStyle: {
               color: palette.spend,
-              borderRadius: [3, 3, 0, 0],
+              borderRadius: [radius, radius, 0, 0],
             },
             emphasis: { disabled: true },
           },
@@ -228,7 +250,7 @@ export function IncomeExpensesCard({
             data: net,
             smooth: false,
             symbol: "circle",
-            symbolSize: 8,
+            symbolSize: dotSize,
             lineStyle: {
               width: 2,
               color: palette.net,
@@ -243,10 +265,11 @@ export function IncomeExpensesCard({
       };
       return option;
     },
-    [months]
+    [buckets]
   );
 
-  const span = formatMonthSpan(months.map((m) => m.month));
+  const span = bucketsRangeLabel(buckets);
+  const noun = granularity ? GRANULARITY_NOUN[granularity] : "month";
 
   return (
     <Panel
@@ -254,10 +277,12 @@ export function IncomeExpensesCard({
       className="bk-span-5"
       title="Income vs expenses"
       description={
-        span ? `${span}. Click a month to view transactions` : undefined
+        span
+          ? `${span}, per ${noun}. Click a bar to view transactions`
+          : undefined
       }
     >
-      {months.length === 0 ? (
+      {buckets.length === 0 ? (
         <p className="bk-flow-empty">No transactions to chart yet.</p>
       ) : (
         <div className="bk-ive-body">
@@ -265,7 +290,7 @@ export function IncomeExpensesCard({
           <ThemedChart
             buildOption={buildOption}
             onEvents={onEvents}
-            ariaLabel={`Income and expenses per month, ${span}, with net cash flow line. Click a month to view its transactions.`}
+            ariaLabel={`Income and expenses per ${noun}, ${span}, with net cash flow line. Click a bar to view its transactions.`}
           />
         </div>
       )}

@@ -7,6 +7,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import type { UnifiedTransaction } from "@/lib/banking/types";
+import { isInternalTransfer } from "@/lib/banking/internal-transfer";
+import { buildMonthEndBalances } from "@/lib/stats/balance-series";
+import { addDays } from "@/lib/stats/chart-buckets";
 import { buildDashboardData, previousPeriod } from "@/lib/stats/dashboard";
 import { formatCurrency } from "@/lib/format";
 
@@ -364,7 +367,7 @@ expectEqual(
   "2026-06"
 );
 
-// Bottom charts follow the selected range (chartMonths / chartMonthEnds).
+// Bottom charts show exactly the selected period (chartBuckets / chartBalances).
 const inRangeSum = (from: string, to: string, sign: 1 | -1): number =>
   Math.round(
     transactions
@@ -376,61 +379,219 @@ const inRangeSum = (from: string, to: string, sign: 1 | -1): number =>
       )
       .reduce((sum, t) => sum + Math.abs(t.amount), 0) * 100
   ) / 100;
+const round2 = (n: number): number => Math.round(n * 100) / 100;
+const sumOf = (xs: readonly number[]): number =>
+  round2(xs.reduce((a, b) => a + b, 0));
+const currentTotal = round2(accounts.reduce((sum, a) => sum + a.balance, 0));
 
-const last30 = buildDashboardData({
+// 5 days: one bucket per day, in-range totals add up to the period totals.
+const fiveDays = buildDashboardData({
   transactions: db.transactions,
   accounts,
-  startDate: "2026-10-30",
+  startDate: "2026-11-24",
   endDate: "2026-11-28",
   today: TODAY,
 });
 expectEqual(
-  "last 30 days gives two months",
-  last30.chartMonths.map((m) => m.month),
-  ["2026-10", "2026-11"]
+  "5 days: one bucket per day",
+  fiveDays.chartBuckets.map((b) => b.key),
+  ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28"]
+);
+expectEqual("5 days: granularity", fiveDays.chartGranularity, "day");
+expectEqual(
+  "5 days: income sums to the period",
+  sumOf(fiveDays.chartBuckets.map((b) => b.income)),
+  fiveDays.periodStats.income
 );
 expectEqual(
-  "last 30 days: Oct counts only 30-31 Oct",
-  last30.chartMonths[0]?.income,
-  inRangeSum("2026-10-30", "2026-10-31", 1)
+  "5 days: expenses sum to the period",
+  sumOf(fiveDays.chartBuckets.map((b) => b.expenses)),
+  fiveDays.periodStats.expenses
 );
 expectEqual(
-  "last 30 days: Nov counts only 1-28 Nov",
-  last30.chartMonths[1]?.expenses,
-  inRangeSum("2026-11-01", "2026-11-28", -1)
+  "5 days: a day counts only its own bookings",
+  fiveDays.chartBuckets[2]?.expenses,
+  inRangeSum("2026-11-26", "2026-11-26", -1)
 );
 expectEqual(
-  "last 30 days: both months partial",
-  last30.chartMonths.map((m) => m.incomplete),
-  [true, true]
+  "5 days: only today is unfinished, no day is partial",
+  fiveDays.chartBuckets.map((b) => [b.partial, b.incomplete]),
+  [
+    [false, false],
+    [false, false],
+    [false, false],
+    [false, false],
+    [false, true],
+  ]
 );
 expectEqual(
-  "last 30 days: month ends match the months",
-  last30.chartMonthEnds.map((m) => m.month),
-  ["2026-10", "2026-11"]
+  "5 days: day labels",
+  fiveDays.chartBuckets.map((b) => b.label),
+  ["24 Nov", "25 Nov", "26 Nov", "27 Nov", "28 Nov"]
+);
+expectEqual(
+  "5 days: balance series has one value per bucket",
+  fiveDays.chartBalances.length,
+  fiveDays.chartBuckets.length
+);
+expectEqual(
+  "5 days: last balance is the current balance",
+  fiveDays.chartBalances.at(-1)?.total,
+  currentTotal
 );
 
-// A range starting mid-month over four calendar months drops the partial
-// leading month (5 Jul start: Jul is a stub, Aug to Oct remain).
-const midMonthStart = buildDashboardData({
+// A whole month so far: every day, zero days included.
+const thisMonth = buildDashboardData({
   transactions: db.transactions,
   accounts,
-  startDate: "2026-07-05",
-  endDate: "2026-10-31",
+  startDate: "2026-11-01",
+  endDate: "2026-11-30",
+  today: TODAY,
+});
+expectEqual("this month: 28 day buckets", thisMonth.chartBuckets.length, 28);
+expectEqual(
+  "this month: last bucket ends today",
+  thisMonth.chartBuckets.at(-1)?.to,
+  TODAY
+);
+expectEqual(
+  "this month: income sums to the period",
+  sumOf(thisMonth.chartBuckets.map((b) => b.income)),
+  thisMonth.periodStats.income
+);
+
+// Day balances use the same backwards walk as the month-end builder.
+const oct31 = buildDashboardData({
+  transactions: db.transactions,
+  accounts,
+  startDate: "2026-10-28",
+  endDate: "2026-11-02",
   today: TODAY,
 });
 expectEqual(
-  "mid-month start over 4 months drops the partial leading month",
-  midMonthStart.chartMonths.map((m) => m.month),
-  ["2026-08", "2026-09", "2026-10"]
-);
-expectEqual(
-  "mid-month start: month ends follow the same months",
-  midMonthStart.chartMonthEnds.map((m) => m.month),
-  ["2026-08", "2026-09", "2026-10"]
+  "day balance on 31 Oct equals the October month-end balance",
+  oct31.chartBalances.find((b) => b.date === "2026-10-31")?.total,
+  buildMonthEndBalances(
+    ["2026-10"],
+    accounts.map((a) => ({ id: a.id, balance: a.balance })),
+    db.transactions,
+    TODAY
+  )[0].total
 );
 
-const singleMonth = buildDashboardData({
+// About 90 days: one bucket per ISO week, edge weeks clipped and partial.
+const ninety = buildDashboardData({
+  transactions: db.transactions,
+  accounts,
+  startDate: "2026-08-30",
+  endDate: "2026-11-28",
+  today: TODAY,
+});
+expectEqual("90 days: granularity", ninety.chartGranularity, "week");
+expectEqual("90 days: 14 week buckets", ninety.chartBuckets.length, 14);
+expectEqual(
+  "90 days: weeks start on Monday and edges are clipped",
+  [
+    ninety.chartBuckets[0],
+    ninety.chartBuckets[1],
+    ninety.chartBuckets.at(-1),
+  ].map((b) => [b?.key, b?.from, b?.to]),
+  [
+    ["2026-08-24", "2026-08-30", "2026-08-30"],
+    ["2026-08-31", "2026-08-31", "2026-09-06"],
+    ["2026-11-23", "2026-11-23", "2026-11-28"],
+  ]
+);
+expectEqual(
+  "90 days: first and last week partial, the rest whole",
+  ninety.chartBuckets.map((b) => b.partial),
+  ninety.chartBuckets.map((_, i) => i === 0 || i === 13)
+);
+expectEqual(
+  "90 days: current week is unfinished",
+  ninety.chartBuckets.map((b) => b.incomplete).lastIndexOf(true),
+  13
+);
+expectEqual(
+  "90 days: income sums to the period",
+  sumOf(ninety.chartBuckets.map((b) => b.income)),
+  ninety.periodStats.income
+);
+expectEqual(
+  "90 days: expenses sum to the period",
+  sumOf(ninety.chartBuckets.map((b) => b.expenses)),
+  ninety.periodStats.expenses
+);
+expectEqual(
+  "90 days: a week counts only its own days",
+  ninety.chartBuckets[1]?.income,
+  inRangeSum("2026-08-31", "2026-09-06", 1)
+);
+expectEqual(
+  "90 days: balance series length and end",
+  [ninety.chartBalances.length, ninety.chartBalances.at(-1)?.total],
+  [14, currentTotal]
+);
+
+// About 13 months (history shifted back a year to cover it): one bucket per
+// calendar month, partial edge months kept and marked.
+const longHistory = [
+  ...db.transactions,
+  ...db.transactions.map((t) => ({
+    ...t,
+    id: `old-${t.id}`,
+    bookingDate: addDays(t.bookingDate, -400),
+  })),
+];
+const thirteen = buildDashboardData({
+  transactions: longHistory,
+  accounts,
+  startDate: "2025-10-15",
+  endDate: "2026-11-28",
+  today: TODAY,
+});
+expectEqual("13 months: granularity", thirteen.chartGranularity, "month");
+expectEqual(
+  "13 months: Oct 2025 to Nov 2026, no fallback and no dropped month",
+  [thirteen.chartBuckets[0]?.key, thirteen.chartBuckets.at(-1)?.key],
+  ["2025-10", "2026-11"]
+);
+expectEqual("13 months: 14 buckets", thirteen.chartBuckets.length, 14);
+expectEqual(
+  "13 months: partial edges kept and marked",
+  [thirteen.chartBuckets[0], thirteen.chartBuckets.at(-1)].map((b) => [
+    b?.from,
+    b?.to,
+    b?.partial,
+  ]),
+  [
+    ["2025-10-15", "2025-10-31", true],
+    ["2026-11-01", "2026-11-28", true],
+  ]
+);
+expectEqual(
+  "13 months: middle months whole",
+  thirteen.chartBuckets.slice(1, -1).every((b) => !b.partial),
+  true
+);
+expectEqual(
+  "13 months: income sums to the period",
+  sumOf(thirteen.chartBuckets.map((b) => b.income)),
+  thirteen.periodStats.income
+);
+expectEqual(
+  "13 months: expenses sum to the period",
+  sumOf(thirteen.chartBuckets.map((b) => b.expenses)),
+  thirteen.periodStats.expenses
+);
+expectEqual(
+  "13 months: balance series length",
+  thirteen.chartBalances.length,
+  thirteen.chartBuckets.length
+);
+
+// A single calendar month later in the past: day buckets, nothing partial.
+const septemberOnly = buildDashboardData({
   transactions: db.transactions,
   accounts,
   startDate: "2026-09-01",
@@ -438,35 +599,55 @@ const singleMonth = buildDashboardData({
   today: TODAY,
 });
 expectEqual(
-  "single month falls back to six months",
-  singleMonth.chartMonths.map((m) => m.month),
-  singleMonth.sparkMonths.map((m) => m.month)
-);
-expectEqual(
-  "single month fallback has several bars",
-  singleMonth.chartMonths.length > 1,
-  true
-);
-expectEqual(
-  "single month: selected month is the last bar",
-  singleMonth.chartMonths.at(-1)?.month,
-  "2026-09"
+  "past month: 30 whole day buckets",
+  [
+    septemberOnly.chartBuckets.length,
+    septemberOnly.chartBuckets.some((b) => b.partial || b.incomplete),
+  ],
+  [30, false]
 );
 
+// All time starts at the first booking (no start date, or one before it).
+const firstBooking = db.transactions
+  .filter((t) => !isInternalTransfer(t))
+  .reduce((min, t) => (t.bookingDate < min ? t.bookingDate : min), TODAY);
+const allTime = buildDashboardData({
+  transactions: db.transactions,
+  accounts,
+  today: TODAY,
+});
 expectEqual(
-  "three-month range gives exactly three months",
-  range.chartMonths.map((m) => m.month),
-  ["2026-07", "2026-08", "2026-09"]
+  "All time starts at the first booking",
+  allTime.chartBuckets[0]?.from,
+  firstBooking
 );
+expectEqual("All time ends today", allTime.chartBuckets.at(-1)?.to, TODAY);
 expectEqual(
-  "three-month range: complete months",
-  range.chartMonths.map((m) => m.incomplete),
-  [false, false, false]
+  "All time: income sums to the period",
+  sumOf(allTime.chartBuckets.map((b) => b.income)),
+  allTime.periodStats.income
 );
+const beforeData = buildDashboardData({
+  transactions: db.transactions,
+  accounts,
+  startDate: "2025-01-01",
+  endDate: "2026-11-28",
+  today: TODAY,
+});
 expectEqual(
-  "three-month range: month ends follow",
-  range.chartMonthEnds.map((m) => m.month),
-  ["2026-07", "2026-08", "2026-09"]
+  "a start before the first booking is moved up to it",
+  beforeData.chartBuckets[0]?.from,
+  firstBooking
 );
+
+// Range wholly in the future: nothing to chart.
+const future = buildDashboardData({
+  transactions: db.transactions,
+  accounts,
+  startDate: "2026-12-10",
+  endDate: "2026-12-20",
+  today: TODAY,
+});
+expectEqual("future range has no buckets", future.chartBuckets.length, 0);
 
 finish("dashboard.check");

@@ -18,14 +18,22 @@ import {
 } from "@/lib/chart-theme";
 import { balanceDomain, compactEuro } from "@/lib/charts/scales";
 import { resolveCollisions } from "@/lib/charts/label-collision";
-import { formatCurrencyWhole } from "@/lib/format";
-import type { MonthEndBalance } from "@/lib/stats/balance-series";
-import { formatMonthSpan } from "@/lib/stats/complete-months";
+import { formatCurrencyWhole, formatDate } from "@/lib/format";
+import {
+  GRANULARITY_NOUN,
+  bucketAxisLabel,
+  bucketsSpanYears,
+  bucketsRangeLabel,
+  bucketLabelSlot,
+  type BucketBalance,
+  type ChartGranularity,
+} from "@/lib/stats/chart-buckets";
 import type { DashboardAccount } from "@/lib/stats/dashboard";
 
 export interface BalanceHistoryCardProps {
-  /** Month-end balances, oldest first (`chartMonthEnds`: the months the period touches). */
-  readonly monthEnds: readonly MonthEndBalance[];
+  /** End-of-bucket balances, oldest first (`chartBalances`: exactly the selected period). */
+  readonly balances: readonly BucketBalance[];
+  readonly granularity: ChartGranularity | null;
   readonly accounts: readonly DashboardAccount[];
   /** Account filter; a single account draws one line. */
   readonly selectedAccountId?: string | null;
@@ -38,8 +46,6 @@ const BOTTOM = 24;
 const LABEL_W_MIN = 118;
 const LABEL_W_MAX = 176;
 const NO_LABEL_RIGHT = 12;
-/** Width one month label needs, with air between neighbours. */
-const X_LABEL_SLOT = 34;
 const END_LABEL_FONT = "500 11px DM Sans, sans-serif";
 /** Plot narrower than this (with labels reserved) drops the end labels. */
 const MIN_PLOT_FOR_LABELS = 240;
@@ -69,7 +75,7 @@ function accountStyle(index: number): {
 }
 
 function buildSeries(
-  monthEnds: readonly MonthEndBalance[],
+  monthEnds: readonly BucketBalance[],
   accounts: readonly DashboardAccount[],
   selectedAccountId: string | null | undefined
 ): SeriesDef[] {
@@ -166,6 +172,13 @@ function hasEndLabels(
   return seriesCount > 1 && width - LEFT - labelW >= MIN_PLOT_FOR_LABELS;
 }
 
+/** Tooltip heading: the date the balance is measured at. */
+function balanceHeading(b: BucketBalance): string {
+  return b.granularity === "day"
+    ? formatDate(b.to)
+    : `End of ${GRANULARITY_NOUN[b.granularity]}, ${formatDate(b.to)}`;
+}
+
 /**
  * Balance history (spec 8.6): ECharts lines at the measured size. The y domain
  * comes from `balanceDomain` (non-zero minimum, so no area fill). End labels
@@ -173,7 +186,8 @@ function hasEndLabels(
  * below 240px plot width they give way to a value legend under the card head.
  */
 export function BalanceHistoryCard({
-  monthEnds,
+  balances: monthEnds,
+  granularity,
   accounts,
   selectedAccountId,
 }: BalanceHistoryCardProps): React.JSX.Element {
@@ -199,25 +213,21 @@ export function BalanceHistoryCard({
       const px = (i: number): number => LEFT + ((i + inset) / span) * plotW;
       const py = (v: number): number =>
         TOP + ((domain.hi - v) / (domain.hi - domain.lo)) * plotH;
-      // Every month label when they fit, otherwise every n-th one, counted
-      // back from the last month so the selected end always keeps its label.
+      // Every bucket label when they fit, otherwise every n-th one, counted
+      // back from the last bucket so the selected end always keeps its label.
       const step = Math.max(
         1,
-        Math.ceil(X_LABEL_SLOT / Math.max(plotW / Math.max(n - 1, 1), 1))
+        Math.ceil(
+          bucketLabelSlot(monthEnds[0]?.granularity ?? "month") /
+            Math.max(plotW / Math.max(n - 1, 1), 1)
+        )
       );
       const shownIdx = monthEnds
         .map((_, i) => i)
         .filter((i) => (lastIndex - i) % step === 0);
-      const multiYear =
-        monthEnds[0]?.month.slice(0, 4) !==
-        monthEnds[lastIndex]?.month.slice(0, 4);
-      const labelOf = (i: number): string => {
-        const m = monthEnds[i];
-        if (!m) return "";
-        return multiYear && (i === shownIdx[0] || m.month.endsWith("-01"))
-          ? `${m.label}\n${m.month.slice(0, 4)}`
-          : m.label;
-      };
+      const multiYear = bucketsSpanYears(monthEnds);
+      const labelOf = (i: number): string =>
+        bucketAxisLabel(monthEnds, i, i === shownIdx[0]);
       const bottom = multiYear ? BOTTOM + 14 : BOTTOM;
       const plotH = size.height - TOP - bottom;
 
@@ -279,7 +289,7 @@ export function BalanceHistoryCard({
               ? Number(first.value[0])
               : -1;
             const m = monthEnds[idx];
-            const heading = m ? `${m.label} ${m.month.slice(0, 4)}` : "";
+            const heading = m ? balanceHeading(m) : "";
             return monetaryTooltipFormatter(
               list.map((p) => ({
                 ...(p as object),
@@ -352,15 +362,16 @@ export function BalanceHistoryCard({
     );
   }
 
-  const months = monthEnds.map((m) => m.month);
+  const span = bucketsRangeLabel(monthEnds);
+  const noun = granularity ? GRANULARITY_NOUN[granularity] : "month";
   const showLegend =
     series.length > 1 &&
     bodySize !== null &&
     !hasEndLabels(series.length, bodySize.width, labelSlotWidth(series));
   const meta =
     selectedAccountId && series.length === 1
-      ? `${series[0].name}, ${formatMonthSpan(months)}`
-      : `${accounts.length} ${accounts.length === 1 ? "account" : "accounts"}, ${formatMonthSpan(months)}`;
+      ? `${series[0].name}, ${span}`
+      : `${accounts.length} ${accounts.length === 1 ? "account" : "accounts"}, ${span}`;
   const summary = series
     .map(
       (s) =>
@@ -382,7 +393,7 @@ export function BalanceHistoryCard({
         ) : null}
         <ThemedChart
           buildOption={buildOption}
-          ariaLabel={`Balance history, ${formatMonthSpan(months)}. ${summary}`}
+          ariaLabel={`Balance history per ${noun}, ${span}. ${summary}`}
         />
       </div>
     </Panel>

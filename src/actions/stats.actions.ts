@@ -14,6 +14,11 @@ import {
   type SparkMonth,
 } from "@/lib/stats/dashboard";
 import type { MonthEndBalance } from "@/lib/stats/balance-series";
+import type {
+  BucketBalance,
+  ChartBucket,
+  ChartGranularity,
+} from "@/lib/stats/chart-buckets";
 import type { CategoryGroups } from "@/lib/stats/category-groups";
 
 /** Everything the dashboard page shows, for one period and account filter. */
@@ -36,10 +41,12 @@ export interface DashboardStats {
   hero: DashboardHero;
   /** Month-end balances up to the selected period's last month. */
   balanceMonthEnds: MonthEndBalance[];
-  /** Months the selected range touches (in-range totals); one-month ranges get six months. */
-  chartMonths: SparkMonth[];
-  /** Month-end balances for `chartMonths`. */
-  chartMonthEnds: MonthEndBalance[];
+  /** Buckets covering exactly the selected period (day, week or month by length). */
+  chartBuckets: ChartBucket[];
+  /** End-of-bucket balances for `chartBuckets`. */
+  chartBalances: BucketBalance[];
+  /** Bucket size of both bottom charts; `null` without buckets. */
+  chartGranularity: ChartGranularity | null;
   /** Active accounts with current balance. */
   accounts: DashboardAccount[];
   /** Shared category grouping of the selected period's spending. */
@@ -82,8 +89,9 @@ export async function getDashboardStats(
     changes: built.changes,
     hero: built.hero,
     balanceMonthEnds: built.balanceMonthEnds,
-    chartMonths: built.chartMonths,
-    chartMonthEnds: built.chartMonthEnds,
+    chartBuckets: built.chartBuckets,
+    chartBalances: built.chartBalances,
+    chartGranularity: built.chartGranularity,
     accounts,
     categoryGroups: built.categoryGroups,
     transactionCount: built.transactionCount,

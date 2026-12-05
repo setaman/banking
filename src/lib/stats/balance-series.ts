@@ -34,6 +34,49 @@ export interface MonthEndBalance {
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;
 
+export interface BalanceAt {
+  /** The date the balance is measured at (end of that day). */
+  date: string;
+  /** Sum over all given accounts. */
+  total: number;
+  /** Balance per account id. */
+  byAccount: Record<string, number>;
+}
+
+/**
+ * Balance of every account (and the total) at the end of each given date:
+ * the current balance minus every booking dated after that date.
+ *
+ * @param dates - ISO dates, not later than today.
+ * @param accounts - Accounts with their current balance (only these count).
+ * @param transactions - Full history including internal transfers.
+ */
+export function buildBalancesAtDates(
+  dates: readonly string[],
+  accounts: readonly AccountBalanceInput[],
+  transactions: readonly UnifiedTransaction[]
+): BalanceAt[] {
+  const ids = new Set(accounts.map((a) => a.id));
+  const txs = transactions.filter((t) => ids.has(t.accountId));
+
+  return dates.map((date) => {
+    const byAccount: Record<string, number> = {};
+    let total = 0;
+    for (const account of accounts) {
+      let later = 0;
+      for (const tx of txs) {
+        if (tx.accountId === account.id && tx.bookingDate > date) {
+          later += tx.amount;
+        }
+      }
+      const value = round2(account.balance - later);
+      byAccount[account.id] = value;
+      total += value;
+    }
+    return { date, total: round2(total), byAccount };
+  });
+}
+
 /**
  * Balance of every account (and the total) at the end of each given month.
  *
@@ -48,31 +91,17 @@ export function buildMonthEndBalances(
   transactions: readonly UnifiedTransaction[],
   today: string
 ): MonthEndBalance[] {
-  const ids = new Set(accounts.map((a) => a.id));
-  const txs = transactions.filter((t) => ids.has(t.accountId));
-
-  return months.map((month) => {
-    const end = monthEnd(month);
-    const date = end >= today ? today : end;
-    const byAccount: Record<string, number> = {};
-    let total = 0;
-    for (const account of accounts) {
-      let later = 0;
-      for (const tx of txs) {
-        if (tx.accountId === account.id && tx.bookingDate > date) {
-          later += tx.amount;
-        }
-      }
-      const value = round2(account.balance - later);
-      byAccount[account.id] = value;
-      total += value;
-    }
-    return {
-      month,
-      label: monthShortName(month),
-      date,
-      total: round2(total),
-      byAccount,
-    };
-  });
+  const at = buildBalancesAtDates(
+    months.map((month) => {
+      const end = monthEnd(month);
+      return end >= today ? today : end;
+    }),
+    accounts,
+    transactions
+  );
+  return months.map((month, i) => ({
+    month,
+    label: monthShortName(month),
+    ...at[i],
+  }));
 }
