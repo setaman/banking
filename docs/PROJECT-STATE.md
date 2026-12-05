@@ -1,15 +1,15 @@
 # Project State: BanKing
 
-**Current Phase:** Vivid redesign implemented; PR #46 open, awaiting client review
+**Current Phase:** Vivid redesign implemented; PR #46 approved by the client and merged to main
 **Current Sprint:** redesign (direction B "Vivid")
 **Last Session:** 2026-12-05
-**Branch:** `claude/relaxed-hypatia-by6eyj`; redesign PR setaman/banking#46 is open and not merged (merge only on client request)
+**Branch:** `claude/relaxed-hypatia-by6eyj`; redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
 
 ---
 
 ## This session changes (2026-12-05) — Redesign PR #46: demo mode, Insights, dashboard period, date range picker
 
-**Summary:** Follow-up work on the open redesign PR (setaman/banking#46). Demo mode now works without a reload and on read-only hosts, Insights shows one verdict line per card, the dashboard has a centred layout with a period section, and one shared date range picker replaces the ad-hoc range controls. The PR is still open and not merged.
+**Summary:** Follow-up work on the open redesign PR (setaman/banking#46). Demo mode now works without a reload and on read-only hosts, Insights shows one verdict line per card, the dashboard has a centred layout with a period section, and one shared date range picker replaces the ad-hoc range controls. The client approved the result and asked to merge PR setaman/banking#46 on 2026-12-05; status: merged to main.
 
 **Commits this session**
 
@@ -18,17 +18,23 @@
 - `7c02928`: demo mode works on read-only hosts. Demo data is in-memory and deterministic; `persistDb` and `DbWriteError` handle failed writes; demo is read-only.
 - `5431a22`: dashboard has a centred layout; the donut is removed and the money flow chart uses the full width; new period section; averages follow the selected range and use complete months only; partial-month comparisons are fair (for example "vs 1–5 Nov").
 - `56b6b08`: shared `DateRangePicker` (`src/components/shared/date-range-picker.tsx`; popover on desktop, bottom sheet below 720 px, future days disabled). Also a global pointer cursor and a 2 px focus ring in `globals.css`, a redesigned switch, a dialog close button, the phone More sheet, and the hero label now names the account.
+- `337d016`: period dates are shown once.
+- `9976085`: the period heading is the control (the period name opens the picker, the "Change period" button is removed, dates use `formatDateRange`); spending charts are azure and use `*-soft` tokens instead of opacity.
+- `1dee8a7`: bottom charts followed the range by month (superseded by `a969c4d`).
+- `a969c4d`: Balance history and Income vs expenses show exactly the selected period, bucketed per day (up to 62 days), per ISO week (up to 186 days) or per month; clicking a bar opens that bucket in Transactions.
 
 **Verification:** production build passes, `npx tsc --noEmit` clean, `npm run lint:design` reports 0, `npm run check:engine` passes 7/7.
 
-**Open question for the client:** when exactly one complete month is selected, averages fall back to the latest complete months (the selected range alone cannot give an average). Confirm this is the wanted behaviour.
+**Open follow-up:** when exactly one complete month is selected, averages fall back to the latest complete months (the selected range alone cannot give an average). Still to confirm with the client that this is the wanted behaviour.
 
 **Blockers:** none.
 
 **Next steps**
 
-1. Client reviews PR #46.
-2. Merge only when the client asks for it.
+1. Finish W30: design rules to error in ESLint, final pass over the UI primitives, remove the `motion` dependency if unused, clean empty style stubs.
+2. Final QA sweep: all seven pages and their states at 1440, 1024 and 390 px in dark and light; `npx tsc --noEmit`, `npm run build`, `npm run lint:design` (0), `npm run check:engine`.
+3. Check the assistant against a real AI provider when one is available.
+4. Optional: hide the net line in the day and week chart views (the client said it is fine as is).
 
 ---
 
