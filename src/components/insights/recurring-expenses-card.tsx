@@ -14,7 +14,7 @@ import type {
   RecurringRow,
 } from "@/lib/stats/insights";
 
-import { currentMonthBasis, emphasize, MoneyValue } from "./lower-card-utils";
+import { emphasize, MoneyValue } from "./lower-card-utils";
 
 interface RecurringExpensesCardProps {
   /** `InsightsData.recurring`: the card renders the insufficient state itself. */
@@ -33,9 +33,7 @@ const COLUMNS: readonly CompactColumn<RecurringRow>[] = [
           <CategoryMarker category={r.category} />
           <span>
             {r.category}
-            <span className="bk-ins-payee-extra">
-              , every {r.everyDays} days, seen {r.seen} times
-            </span>
+            <span className="bk-ins-payee-extra">, every {r.everyText}</span>
           </span>
         </div>
       </>
@@ -47,13 +45,6 @@ const COLUMNS: readonly CompactColumn<RecurringRow>[] = [
     align: "end",
     secondary: true,
     cell: (r) => r.everyText,
-  },
-  {
-    key: "seen",
-    header: "Seen",
-    align: "end",
-    secondary: true,
-    cell: (r) => r.seenText,
   },
   {
     key: "avg",
@@ -77,7 +68,6 @@ export function RecurringExpensesCard({
       <InsightCard
         id="ins-recurring"
         question={question}
-        basis={currentMonthBasis()}
         insufficient={gate}
         className={className}
       />
@@ -88,7 +78,6 @@ export function RecurringExpensesCard({
     <InsightCard
       id="ins-recurring"
       question={question}
-      basis={d.basisText}
       value={<MoneyValue amount={d.monthlyTotal} />}
       unitLabel="a month"
       sentence={emphasize(d.sentence, [`${d.incomeSharePercent} %`])}
@@ -97,9 +86,6 @@ export function RecurringExpensesCard({
       chart={
         <div className="bk-ins-rec-body">
           <CategoryBar groups={d.composition} hideNote />
-          {d.otherNote ? (
-            <p className="bk-ins-rec-note">{d.otherNote}</p>
-          ) : null}
           <CompactTable
             columns={COLUMNS}
             rows={d.rows}
@@ -112,15 +98,13 @@ export function RecurringExpensesCard({
     >
       {d.income.length > 0 ? (
         <p className="bk-ins-rec-income">
-          Also regular: income from{" "}
+          Regular income:{" "}
           {d.income.map((i, idx) => (
             <span key={i.payee}>
-              {idx === 0 ? "" : idx === d.income.length - 1 ? " and " : ", "}
-              {i.payee}, <strong>{formatCurrencySigned(i.amount)}</strong> every{" "}
-              {i.everyDays} days, seen {i.seen} times
+              {idx === 0 ? "" : ", "}
+              {i.payee} <strong>{formatCurrencySigned(i.amount)}</strong>
             </span>
           ))}
-          .
         </p>
       ) : null}
     </InsightCard>

@@ -42,12 +42,7 @@ expectEqual("basis span", d.basis.spanLabel, "Jun to Oct 2026");
 expectEqual(
   "basis header",
   d.basis.headerText,
-  "Based on Jun to Oct 2026, all accounts"
-);
-expectEqual(
-  "basis footer",
-  d.basis.footer,
-  "Insights use complete months only. May 2026 (4 days of data) and November so far are left out."
+  "Jun to Oct 2026, complete months"
 );
 
 // Safety net
@@ -66,7 +61,9 @@ expectEqual("sigma", eur(vol.sigma), eur(278.31));
 expectEqual("variation", Math.round(vol.variationPercent * 10) / 10, 9.3);
 expectEqual(
   "outside months",
-  vol.outsideMonths.map((m) => `${m.shortLabel} ${whole(m.deviation)}`),
+  vol.months
+    .filter((m) => m.outside)
+    .map((m) => `${m.shortLabel} ${whole(m.deviation)}`),
   ["Aug 434", "Sep -324"]
 );
 expectEqual("volatility months", vol.months.length, 5);
@@ -125,17 +122,11 @@ const rec = ready("recurring", d.recurring);
 expectEqual("recurring groups", rec.groupCount, 10);
 expectEqual("recurring total", eur(rec.monthlyTotal), eur(1582.98));
 expectEqual("recurring share", rec.incomeSharePercent, 38);
-expectEqual("recurring largest", rec.largest?.sharePercent, 60);
 expectEqual("income avg", eur(rec.avgMonthlyIncome), eur(4126.48));
 expectEqual(
   "income note",
-  rec.income.map((i) => [eur(i.amount), i.everyDays, i.seen]),
-  [[eur(4070.34), 31, 5]]
-);
-expectEqual(
-  "other note",
-  rec.otherNote,
-  "Other includes Healthcare 29,99 €, Entertainment 23,98 €."
+  rec.income.map((i) => [i.payee, eur(i.amount)]),
+  [["TechCorp GmbH", eur(4070.34)]]
 );
 
 // Last 30 days

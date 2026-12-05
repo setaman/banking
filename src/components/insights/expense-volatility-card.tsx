@@ -6,7 +6,7 @@ import { splitMoney } from "@/lib/format";
 import { niceStep } from "@/lib/charts/scales";
 import type { InsightGate, VolatilityInsight } from "@/lib/stats/insights";
 
-import { currentMonthBasis, wholeInteger } from "./lower-card-utils";
+import { wholeInteger } from "./lower-card-utils";
 
 interface ExpenseVolatilityCardProps {
   /** `InsightsData.volatility`: the card renders the insufficient state itself. */
@@ -130,7 +130,6 @@ export function ExpenseVolatilityCard({
       <InsightCard
         id="ins-volatility"
         question={question}
-        basis={currentMonthBasis()}
         insufficient={gate}
         className={className}
       />
@@ -142,7 +141,6 @@ export function ExpenseVolatilityCard({
     <InsightCard
       id="ins-volatility"
       question={question}
-      basis={d.spanLabel}
       value={
         <>
           ±{integer}

@@ -2,7 +2,6 @@
 
 import { ChartText, MeasuredSvg, barPath } from "@/components/charts/svg";
 import { InsightCard } from "@/components/shared/insight-card";
-import type { KeyValueItem } from "@/components/shared/key-value-list";
 import { compactEuro, niceStep } from "@/lib/charts/scales";
 import {
   formatCurrency,
@@ -218,24 +217,6 @@ export function FinancialPulseCard({
     );
   }
   const d = gate.data;
-  const facts: KeyValueItem[] = [];
-  if (d.biggest) {
-    facts.push({
-      id: "biggest",
-      label: "Biggest day",
-      value: formatCurrency(d.biggest.amount),
-      sub: d.biggest.text,
-    });
-  }
-  d.incomes.forEach((inc, i) => {
-    facts.push({
-      id: `income-${inc.date}-${i}`,
-      label: i === 0 ? "Income" : "",
-      value: formatCurrencySigned(inc.amount),
-      sub: inc.text,
-      tone: "positive",
-    });
-  });
   return (
     <InsightCard
       id="ins-last-30-days"
@@ -266,7 +247,6 @@ export function FinancialPulseCard({
           <PulseChart data={d} />
         </>
       }
-      facts={facts.length > 0 ? facts : undefined}
     />
   );
 }

@@ -39,14 +39,6 @@ export function emphasize(
   return nodes;
 }
 
-/** Basis shown on an insufficient card: the current month, "Nov 2026". */
-export function currentMonthBasis(): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    month: "short",
-    year: "numeric",
-  }).format(new Date());
-}
-
 /** Insight value with the cents and euro sign in `.bk-frac` ("1.582,98 €"). */
 export function MoneyValue({
   amount,

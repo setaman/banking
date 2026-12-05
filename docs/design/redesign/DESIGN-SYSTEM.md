@@ -1088,7 +1088,9 @@ Insights answers questions the dashboard does not. It never repeats the dashboar
 
 Reference: `prototype/insights.html`, `prototype/pages/insights.css` (`?state=insufficient` for the not-enough-history states).
 
-**Header.** Title "Insights". No filters: insights cover all accounts. At the right, the basis as plain 12px muted text: "Based on Jun to Oct 2026, all accounts". A footer line states the data rule: "Insights use complete months only. May 2026 (4 days of data) and November so far are left out."
+**Header.** Title "Insights". No filters: insights cover all accounts. At the right, the period basis once, as plain 12px muted text: "Jun to Oct 2026, complete months". No footer: the months left out are not listed.
+
+**Text budget (every card).** Title is the question. One headline figure. At most one verdict line under it, about 12 words or fewer ("You save 28 %, above the 20 % target."), with no second sentence and no guideline lecture. The graphic stays, with the shortest labels. At most one muted caveat line, only when the data is thin (projection with fewer than 6 complete months or volatile cash flow). The basis is not repeated per card unless it differs from the page (last 30 days). Extra detail goes in a tooltip or is dropped. Not-enough-data states are one sentence ("Needs 3 complete months, you have 1.").
 
 **Data window** (every card, §5.5):
 - Complete months only, up to six: Jun to Oct 2026 in the demo. The incomplete current month and a partial first month are never averaged in.

@@ -20,7 +20,6 @@ import { formatCurrencyWhole } from "@/lib/format";
 import type { InsightGate, ProjectionInsight } from "@/lib/stats/insights";
 
 const QUESTION = "Where is your balance heading?";
-const BASIS = "A rough estimate, not a guarantee";
 const LEFT = 40;
 const RIGHT = 18;
 const TOP = 10;
@@ -214,7 +213,6 @@ export function BalanceForecastCard({
       <InsightCard
         id="insight-projection"
         question={QUESTION}
-        basis={BASIS}
         loading
         fill
         className={cn("bk-ins-proj", className)}
@@ -227,7 +225,6 @@ export function BalanceForecastCard({
       <InsightCard
         id="insight-projection"
         question={QUESTION}
-        basis={BASIS}
         insufficient={gate}
         className={cn("bk-ins-proj", className)}
       />
@@ -250,7 +247,6 @@ export function BalanceForecastCard({
         <h2 id="insight-projection-q" className="bk-ins-q">
           {QUESTION}
         </h2>
-        <span className="bk-ins-basis">{BASIS}</span>
       </div>
       <div className="bk-ins-proj-body">
         <div className="bk-ins-proj-summary">

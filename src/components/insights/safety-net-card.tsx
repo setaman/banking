@@ -161,17 +161,16 @@ export function SafetyNetCard({
         </>
       }
       badge={<Badge variant={d.statusTone}>{d.statusLabel}</Badge>}
-      sentence={d.sentence}
       chart={<ZoneMeter data={d} />}
       facts={[
         {
           id: "balance",
-          label: "Total balance today",
+          label: "Balance today",
           value: formatCurrency(d.balance),
         },
         {
           id: "spending",
-          label: `Average monthly spending, ${d.spanLabel}`,
+          label: "Spending a month",
           value: formatCurrency(d.avgMonthlySpending),
         },
       ]}

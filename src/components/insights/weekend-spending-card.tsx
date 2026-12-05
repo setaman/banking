@@ -2,12 +2,11 @@
 
 import { ChartText, MeasuredSvg, barPath } from "@/components/charts/svg";
 import { InsightCard } from "@/components/shared/insight-card";
-import type { KeyValueItem } from "@/components/shared/key-value-list";
 import { compactEuro, niceStep } from "@/lib/charts/scales";
 import { formatCurrency } from "@/lib/format";
 import type { InsightGate, WeekdayInsight } from "@/lib/stats/insights";
 
-import { currentMonthBasis, emphasize } from "./lower-card-utils";
+import { emphasize } from "./lower-card-utils";
 
 interface WeekendSpendingCardProps {
   /** `InsightsData.weekday`: the card renders the insufficient state itself. */
@@ -94,7 +93,6 @@ export function WeekendSpendingCard({
       <InsightCard
         id="ins-weekday"
         question={question}
-        basis={currentMonthBasis()}
         insufficient={gate}
         className={className}
       />
@@ -102,31 +100,10 @@ export function WeekendSpendingCard({
   }
   const d = gate.data;
   const [num, ...rest] = d.differenceText.split(/[\s ]+/);
-  const facts: KeyValueItem[] = [
-    {
-      id: "weekdays",
-      label: "Weekdays",
-      value: formatCurrency(d.weekday.total),
-      sub: `${d.weekday.days} days with spending`,
-    },
-    {
-      id: "weekends",
-      label: "Weekends",
-      value: formatCurrency(d.weekend.total),
-      sub: `${d.weekend.days} days with spending`,
-    },
-    {
-      id: "without-regular",
-      label: "Without regular payments",
-      value: `${formatCurrency(d.weekdayWithoutRegular.average)} vs ${formatCurrency(d.weekendWithoutRegular.average)}`,
-      sub: "weekday vs weekend day",
-    },
-  ];
   return (
     <InsightCard
       id="ins-weekday"
       question={question}
-      basis={d.spanLabel}
       value={
         <>
           {num}
@@ -136,10 +113,16 @@ export function WeekendSpendingCard({
         </>
       }
       unitLabel="per weekend day"
-      sentence={emphasize(d.sentence, [
-        formatCurrency(d.weekend.average),
-        formatCurrency(d.weekday.average),
-      ])}
+      sentence={
+        <span
+          title={`Without regular payments: ${formatCurrency(d.weekendWithoutRegular.average)} a weekend day, ${formatCurrency(d.weekdayWithoutRegular.average)} a weekday`}
+        >
+          {emphasize(d.sentence, [
+            formatCurrency(d.weekend.average),
+            formatCurrency(d.weekday.average),
+          ])}
+        </span>
+      }
       fill
       className={className}
       chart={
@@ -157,7 +140,6 @@ export function WeekendSpendingCard({
           <WeekdayChart data={d} />
         </>
       }
-      facts={facts}
     />
   );
 }

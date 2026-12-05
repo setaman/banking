@@ -181,8 +181,6 @@ export default function InsightsPage(): React.JSX.Element {
           className="bk-ins-pulse"
         />
       </div>
-
-      <footer className="bk-footer">{insights.basis.footer}</footer>
     </div>
   );
 }

@@ -84,12 +84,6 @@
   font: 500 12px/1.4 var(--bk-font-body);
   color: var(--bk-text-secondary);
 }
-.bk-ins-split-amount {
-  font: 400 12px/1.4 var(--bk-font-body);
-  color: var(--bk-text-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .bk-ins-split-vs {
   font: 500 12px/1.4 var(--bk-font-body);
   color: var(--bk-text-secondary);

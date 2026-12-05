@@ -20,10 +20,10 @@ interface BudgetSplitCardProps {
 
 type Part = "needs" | "wants" | "saved";
 
-const PARTS: readonly { key: Part; label: string; guide: string }[] = [
-  { key: "needs", label: "Needs", guide: "Needs" },
-  { key: "wants", label: "Wants", guide: "Wants" },
-  { key: "saved", label: "Saved", guide: "Saved" },
+const PARTS: readonly { key: Part; label: string }[] = [
+  { key: "needs", label: "Needs" },
+  { key: "wants", label: "Wants" },
+  { key: "saved", label: "Saved" },
 ];
 
 const NBSP = "\u00a0";
@@ -33,10 +33,10 @@ const MINUS = "\u2212";
 const bindUnits = (text: string): string =>
   text.replace(/ (%|pp|€)/g, `${NBSP}$1`);
 
-/** "+4 pp vs 50 % guideline": whole pp, as the spec shows them. */
-function vsText(f: BudgetSplitFigure, kind: string): string {
+/** "+4 pp vs 50 %": whole pp against the guideline. */
+function vsText(f: BudgetSplitFigure): string {
   const sign = f.diffPp > 0 ? "+" : f.diffPp < 0 ? MINUS : "";
-  return `${sign}${Math.abs(f.diffPp)}${NBSP}pp vs ${f.guideline}${NBSP}% ${kind}`;
+  return `${sign}${Math.abs(f.diffPp)}${NBSP}pp vs ${f.guideline}${NBSP}%`;
 }
 
 /** Value with its unit in `.bk-frac`, e.g. "54 %". */
@@ -98,7 +98,6 @@ export function BudgetSplitCard({
         <h2 id="insight-split-q" className="bk-ins-q">
           {QUESTION}
         </h2>
-        <span className="bk-ins-basis">{d.basisText}</span>
       </div>
 
       <div className="bk-ins-split-figs">
@@ -125,11 +124,11 @@ export function BudgetSplitCard({
               >
                 <Percent n={f.percent} />
               </div>
-              <div className="bk-ins-split-amount">
-                {formatCurrency(f.amount)}
-              </div>
-              <div className="bk-ins-split-vs">
-                {vsText(f, key === "saved" ? "target" : "guideline")}
+              <div
+                className="bk-ins-split-vs"
+                title={`${formatCurrency(f.amount)} of ${d.deficitMode ? "spending" : "income"}`}
+              >
+                {vsText(f)}
               </div>
             </div>
           );
@@ -162,9 +161,9 @@ export function BudgetSplitCard({
         </div>
         <span />
         <div className="bk-bar-guide-labels" aria-hidden="true">
-          {PARTS.map(({ key, guide }) => (
+          {PARTS.map(({ key, label }) => (
             <span key={key} style={{ flex: `${GUIDELINE[key]} 0 0` }}>
-              <span className="bk-bar-guide-name">{guide}&nbsp;</span>
+              <span className="bk-bar-guide-name">{label}&nbsp;</span>
               {GUIDELINE[key]}&nbsp;%
             </span>
           ))}

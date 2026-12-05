@@ -16,11 +16,6 @@
 .bk-ins-rec-body .bk-catbar {
   margin-bottom: 0;
 }
-.bk-ins-rec-note {
-  margin: 0 0 var(--bk-sp-3);
-  font: 400 12px/1.4 var(--bk-font-body);
-  color: var(--bk-text-muted);
-}
 .bk-ins-payee-sub {
   display: flex;
   align-items: center;
