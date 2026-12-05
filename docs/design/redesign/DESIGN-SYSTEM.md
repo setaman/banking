@@ -977,6 +977,7 @@ Replaced by the **tinted callout** (§7.36), negative tone: the whole box is tin
 **Balance history** (line chart):
 
 - 3 lines: total (violet 2.5px), account-1 (green 1.5px), account-2 (sky 1.5px).
+- One point per month the period touches (§9.1; a partly covered leading month is left out when two or more months remain), month-end balances. The meta names the months ("2 accounts, Nov to Dec 2026"). With narrow slots the x labels thin out (counted back from the last month, which always keeps its label); a span over several years adds the year as for Income vs expenses.
 - **Y-axis domain:** step = nice step for (max − min) / 4 (1, 2, 2,5 or 5 × 10ⁿ). Min = largest step multiple at or below (min − 5 % of range); max = smallest step multiple at or above the max. Zero is included only when the lowest balance is within one step of zero or negative. (Demo: 5k to 25k, not 0 to 30k.)
 - **No area fill** when the axis does not start at zero (an area implies a zero baseline).
 - End dots on each line. Direct end labels (name + rounded value, `Total 24.198 €`) to the right of the plot, 118px reserved.
@@ -985,10 +986,10 @@ Replaced by the **tinted callout** (§7.36), negative tone: the whole box is tin
 
 **Income vs expenses** (grouped bars):
 
-- Paired bars per month: income (`--bk-income`) + expenses (`--bk-spend`). Max 20px wide (30 % of the month slot, min 8px), 4px gap. Rounded data end, square baseline.
+- Paired bars per month: income (`--bk-income`) + expenses (`--bk-spend`). Max 20px wide (30 % of the month slot, min 8px; min 3px beyond 12 months), 4px gap. Rounded data end, square baseline. The months are those the period touches (§9.1); a partly covered or unfinished month uses `--bk-income-soft` / `--bk-spend-soft` with a 1px outline in the full colour. When the slots are narrower than 30px the month labels thin out; a span over several years adds the year under the first label and under each January.
 - Y-axis from 0 (bars need a zero baseline); goes below 0 only if a net value is negative.
 - Net: solid 2px line + 8px dots connecting centres of bar groups, in `--bk-net`.
-- Legend: 3 items (income, expenses, net).
+- Legend: 3 items (income, expenses, net). The card subtitle names the months ("Nov to Dec 2026").
 - Clicking a month navigates to that month's transactions.
 
 **Money flow** (Sankey):
@@ -1085,7 +1086,7 @@ One function produces the groups for every category graphic on a page:
 
 - **Header:** title and the Account filter. The account filter applies to everything below.
 - **Today block (does not follow the period):** the total balance hero ("Total balance today"; with one account selected the label reads "<Account> balance today" and every figure is that account's, the "vs <date>" and "since <date>" lines name their own dates and are measured from today) and the Accounts tile.
-- **Period section (everything below follows the period):** the section heading **is** the period control (§7.2): the period's name as a button that opens the picker, then prev/next, then the exact days as muted meta — printed once, and only when the name does not already give them ("December 2026 · 1–5 Dec"; "November 2026" alone; "6 Sep – 6 Oct 2026" alone; "Last 6 months · 6 Jun – 5 Dec 2026"). Under it: the five stat tiles, Monthly averages, Money flow, Balance history and Income vs expenses. Balance history and Income vs expenses show the six months ending with the period's last month, so they sit here as well.
+- **Period section (everything below follows the period):** the section heading **is** the period control (§7.2): the period's name as a button that opens the picker, then prev/next, then the exact days as muted meta — printed once, and only when the name does not already give them ("December 2026 · 1–5 Dec"; "November 2026" alone; "6 Sep – 6 Oct 2026" alone; "Last 6 months · 6 Jun – 5 Dec 2026"). Under it: the five stat tiles, Monthly averages, Money flow, Balance history and Income vs expenses. Balance history and Income vs expenses show every calendar month the period touches, with income and expenses counted from the period's days only ("Last 30 days" on 5 Dec shows Nov 6–30 and Dec 1–5); a leading month the period or the data covers only partly is left out when at least two months remain (§5.5: "Last 3 months" on 5 Dec shows Oct to Dec, not Sep); a month the period covers only partly, or that is not finished, is drawn in the soft series colours with an outline. A period inside one month ("December 2026", "Last 7 days") would give one lone bar, so the charts show the six months ending with that month instead. Their subtitle or meta names the months shown.
 - Card subtitles do not repeat the period; the heading carries it.
 - **Monthly averages follow the period.** They use the complete months inside the selected period (§5.5), and only when two or more fit entirely inside it. A shorter selection (a week, one month, "last 30 days") has too few complete months, so the latest complete months up to the period's end are used instead. The heading meta always names the months: "Jun to Oct 2026 average" (months inside the period) or "Last 5 complete months: Jun to Oct 2026" (fallback). The incomplete current month never enters an average; it may appear as its own column ("Nov so far").
 - Empty period: the hero and Accounts stay, the period heading with its navigator stays, and the empty state sits under the heading.

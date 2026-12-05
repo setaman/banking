@@ -19,12 +19,17 @@ import { compactEuro, zeroDomain } from "@/lib/charts/scales";
 import {
   monthEnd,
   monthShortName,
+  formatMonthSpan,
   monthStart,
 } from "@/lib/stats/complete-months";
 import type { SparkMonth } from "@/lib/stats/dashboard";
 
 export interface IncomeExpensesCardProps {
-  /** Six months ending with the selected period (sparkMonths). */
+  /**
+   * Months the selected period touches (`chartMonths`), or the six months
+   * ending with it when it touches only one. Incomplete months are drawn in
+   * the soft series colours.
+   */
   readonly months: readonly SparkMonth[];
 }
 
@@ -41,6 +46,11 @@ const BOTTOM = 24;
 const BAR_GAP = 4;
 const BAR_MAX = 20;
 const BAR_MIN = 8;
+/** Above this many months bars may shrink further and labels thin out. */
+const DENSE_MONTHS = 12;
+const BAR_MIN_DENSE = 3;
+/** Width one "Nov" label needs, with air between neighbours. */
+const LABEL_SLOT = 30;
 
 const MINUS = "−";
 
@@ -83,12 +93,26 @@ export function IncomeExpensesCard({
         5
       );
       const slot = (size.width - LEFT - RIGHT) / Math.max(count, 1);
-      const barW = Math.max(BAR_MIN, Math.min(BAR_MAX, slot * 0.3));
-      const labels = months.map((m) => monthShortName(m.month));
+      const barMin = count > DENSE_MONTHS ? BAR_MIN_DENSE : BAR_MIN;
+      const barW = Math.max(barMin, Math.min(BAR_MAX, slot * 0.3));
+      const multiYear =
+        months[0]?.month.slice(0, 4) !== months[count - 1]?.month.slice(0, 4);
+      // Show every label when they fit, otherwise every n-th one.
+      const step = Math.max(1, Math.ceil(LABEL_SLOT / Math.max(slot, 1)));
+      const labels = months.map((m, i) =>
+        multiYear && (i === 0 || m.month.endsWith("-01"))
+          ? `${monthShortName(m.month)}\n${m.month.slice(0, 4)}`
+          : monthShortName(m.month)
+      );
+      const bottom = multiYear ? BOTTOM + 14 : BOTTOM;
+      const soft = (full: string, light: string, partial: boolean) =>
+        partial
+          ? { color: light, borderColor: full, borderWidth: 1 }
+          : { color: full };
 
       const option: EChartsOption = {
         ...baseOption(palette),
-        grid: gridStyle({ left: LEFT, right: RIGHT, top: TOP, bottom: BOTTOM }),
+        grid: gridStyle({ left: LEFT, right: RIGHT, top: TOP, bottom }),
         tooltip: {
           ...tooltipStyle(palette),
           trigger: "axis",
@@ -107,7 +131,7 @@ export function IncomeExpensesCard({
             const row = (name: string, value: string): string =>
               `<div style="display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums"><span>${name}</span><span>${value}</span></div>`;
             return (
-              `<div style="margin-bottom:4px">${monthShortName(m.month)} ${m.month.slice(0, 4)}</div>` +
+              `<div style="margin-bottom:4px">${monthShortName(m.month)} ${m.month.slice(0, 4)}${m.incomplete ? " (part of month)" : ""}</div>` +
               row("Income", formatTooltipEuro(m.income)) +
               row("Expenses", formatTooltipEuro(m.expenses)) +
               row("Net", `${sign}${formatTooltipEuro(Math.abs(m.net))}`) +
@@ -124,7 +148,8 @@ export function IncomeExpensesCard({
               color: palette.chrome.inkSecondary,
               fontSize: 11,
               margin: 8,
-              interval: 0,
+              interval: step - 1,
+              hideOverlap: true,
             },
           },
           // Hidden twin axis: the transparent hit-area bars lay out here so
@@ -165,7 +190,13 @@ export function IncomeExpensesCard({
           {
             name: "Income",
             type: "bar",
-            data: income,
+            data: months.map((m) => ({
+              value: m.income,
+              itemStyle: {
+                ...soft(palette.income, palette.incomeSoft, m.incomplete),
+                borderRadius: [3, 3, 0, 0],
+              },
+            })),
             barWidth: barW,
             barGap: `${(BAR_GAP / barW) * 100}%`,
             itemStyle: {
@@ -177,7 +208,13 @@ export function IncomeExpensesCard({
           {
             name: "Expenses",
             type: "bar",
-            data: spend,
+            data: months.map((m) => ({
+              value: m.expenses,
+              itemStyle: {
+                ...soft(palette.spend, palette.spendSoft, m.incomplete),
+                borderRadius: [3, 3, 0, 0],
+              },
+            })),
             barWidth: barW,
             itemStyle: {
               color: palette.spend,
@@ -209,17 +246,16 @@ export function IncomeExpensesCard({
     [months]
   );
 
-  const span =
-    months.length > 0
-      ? `${monthShortName(months[0].month)} to ${monthShortName(months[months.length - 1].month)} ${months[months.length - 1].month.slice(0, 4)}`
-      : "";
+  const span = formatMonthSpan(months.map((m) => m.month));
 
   return (
     <Panel
       fill
       className="bk-span-5"
       title="Income vs expenses"
-      description="Click a month to view transactions"
+      description={
+        span ? `${span}. Click a month to view transactions` : undefined
+      }
     >
       {months.length === 0 ? (
         <p className="bk-flow-empty">No transactions to chart yet.</p>

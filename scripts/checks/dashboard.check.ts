@@ -10,7 +10,7 @@ import type { UnifiedTransaction } from "@/lib/banking/types";
 import { buildDashboardData, previousPeriod } from "@/lib/stats/dashboard";
 import { formatCurrency } from "@/lib/format";
 
-import { TODAY, expectEqual, finish } from "./fixture";
+import { TODAY, expectEqual, finish, transactions } from "./fixture";
 
 interface DemoDb {
   accounts: { id: string; name: string; type: string }[];
@@ -362,6 +362,111 @@ expectEqual(
   "selected partial month stays",
   june.sparkMonths.at(-1)?.month,
   "2026-06"
+);
+
+// Bottom charts follow the selected range (chartMonths / chartMonthEnds).
+const inRangeSum = (from: string, to: string, sign: 1 | -1): number =>
+  Math.round(
+    transactions
+      .filter(
+        (t) =>
+          t.bookingDate >= from &&
+          t.bookingDate <= to &&
+          (sign === 1 ? t.amount > 0 : t.amount < 0)
+      )
+      .reduce((sum, t) => sum + Math.abs(t.amount), 0) * 100
+  ) / 100;
+
+const last30 = buildDashboardData({
+  transactions: db.transactions,
+  accounts,
+  startDate: "2026-10-30",
+  endDate: "2026-11-28",
+  today: TODAY,
+});
+expectEqual(
+  "last 30 days gives two months",
+  last30.chartMonths.map((m) => m.month),
+  ["2026-10", "2026-11"]
+);
+expectEqual(
+  "last 30 days: Oct counts only 30-31 Oct",
+  last30.chartMonths[0]?.income,
+  inRangeSum("2026-10-30", "2026-10-31", 1)
+);
+expectEqual(
+  "last 30 days: Nov counts only 1-28 Nov",
+  last30.chartMonths[1]?.expenses,
+  inRangeSum("2026-11-01", "2026-11-28", -1)
+);
+expectEqual(
+  "last 30 days: both months partial",
+  last30.chartMonths.map((m) => m.incomplete),
+  [true, true]
+);
+expectEqual(
+  "last 30 days: month ends match the months",
+  last30.chartMonthEnds.map((m) => m.month),
+  ["2026-10", "2026-11"]
+);
+
+// A range starting mid-month over four calendar months drops the partial
+// leading month (5 Jul start: Jul is a stub, Aug to Oct remain).
+const midMonthStart = buildDashboardData({
+  transactions: db.transactions,
+  accounts,
+  startDate: "2026-07-05",
+  endDate: "2026-10-31",
+  today: TODAY,
+});
+expectEqual(
+  "mid-month start over 4 months drops the partial leading month",
+  midMonthStart.chartMonths.map((m) => m.month),
+  ["2026-08", "2026-09", "2026-10"]
+);
+expectEqual(
+  "mid-month start: month ends follow the same months",
+  midMonthStart.chartMonthEnds.map((m) => m.month),
+  ["2026-08", "2026-09", "2026-10"]
+);
+
+const singleMonth = buildDashboardData({
+  transactions: db.transactions,
+  accounts,
+  startDate: "2026-09-01",
+  endDate: "2026-09-30",
+  today: TODAY,
+});
+expectEqual(
+  "single month falls back to six months",
+  singleMonth.chartMonths.map((m) => m.month),
+  singleMonth.sparkMonths.map((m) => m.month)
+);
+expectEqual(
+  "single month fallback has several bars",
+  singleMonth.chartMonths.length > 1,
+  true
+);
+expectEqual(
+  "single month: selected month is the last bar",
+  singleMonth.chartMonths.at(-1)?.month,
+  "2026-09"
+);
+
+expectEqual(
+  "three-month range gives exactly three months",
+  range.chartMonths.map((m) => m.month),
+  ["2026-07", "2026-08", "2026-09"]
+);
+expectEqual(
+  "three-month range: complete months",
+  range.chartMonths.map((m) => m.incomplete),
+  [false, false, false]
+);
+expectEqual(
+  "three-month range: month ends follow",
+  range.chartMonthEnds.map((m) => m.month),
+  ["2026-07", "2026-08", "2026-09"]
 );
 
 finish("dashboard.check");

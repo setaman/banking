@@ -301,13 +301,13 @@ export default function Home(): React.JSX.Element {
 
               <div className="bk-grid">
                 <BalanceHistoryCard
-                  monthEnds={stats.balanceMonthEnds}
+                  monthEnds={stats.chartMonthEnds}
                   accounts={stats.accounts}
                   selectedAccountId={
                     selectedAccountId === "all" ? null : selectedAccountId
                   }
                 />
-                <IncomeExpensesCard months={stats.sparkMonths} />
+                <IncomeExpensesCard months={stats.chartMonths} />
               </div>
             </section>
 

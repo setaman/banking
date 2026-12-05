@@ -28,6 +28,7 @@ import {
   monthOf,
   monthShortName,
   monthStart,
+  nextMonth,
   todayIso,
   type CompleteMonths,
 } from "./complete-months";
@@ -137,8 +138,12 @@ export interface DashboardBuild {
   changes: DashboardChanges;
   /** Balance today (range-independent), with the six-month sparkline. */
   hero: DashboardHero;
-  /** Month-end balances for balance history; follow the selected range end. */
+  /** Month-end balances for `sparkMonths` (six months, hero context). */
   balanceMonthEnds: MonthEndBalance[];
+  /** Months the selected range touches (income vs expenses chart). */
+  chartMonths: SparkMonth[];
+  /** Month-end balances for `chartMonths` (balance history chart). */
+  chartMonthEnds: MonthEndBalance[];
   categoryGroups: CategoryGroups;
   transactionCount: number;
   periodLabel: string;
@@ -261,6 +266,70 @@ export function buildSparkMonths(
         incomplete: !complete.has(month),
       };
     });
+}
+
+/**
+ * Months for the two bottom charts: every calendar month the selected range
+ * touches, with totals from transactions INSIDE the range only. A month is
+ * `incomplete` when the range covers it only partly or it is the current
+ * unfinished month. Months before the first booking are left out. A partly
+ * covered LEADING month is dropped when at least two months remain.
+ *
+ * A range that touches only one month (or leaves one after the cut) gives a
+ * single useless bar, so it falls back to the six-month context ending with
+ * that month (`buildSparkMonths`).
+ */
+export function buildRangeMonths(
+  flowTxs: readonly UnifiedTransaction[],
+  startDate: string,
+  effectiveEnd: string,
+  today: string
+): SparkMonth[] {
+  const lastMonth = monthOf(effectiveEnd);
+  const firstDate = flowTxs.reduce<string | null>(
+    (min, t) => (min === null || t.bookingDate < min ? t.bookingDate : min),
+    null
+  );
+  if (firstDate === null) return [];
+  const firstMonth = monthOf(firstDate);
+  const months: string[] = [];
+  for (
+    let m = monthOf(startDate);
+    m <= lastMonth && months.length < 600;
+    m = nextMonth(m)
+  ) {
+    if (m >= firstMonth) months.push(m);
+  }
+  if (monthOf(startDate) === lastMonth || months.length < 2) {
+    return buildSparkMonths(flowTxs, lastMonth, today);
+  }
+  // A leading month the range or the data covers only partly (rolling presets
+  // start mid-month, the account was connected mid-month) would show as a
+  // stub that looks like a bad month, so it is dropped (spec 5.5), but only
+  // when at least two months remain.
+  const leadMonth = months[0];
+  const leadPartial =
+    (leadMonth === monthOf(startDate) && startDate > monthStart(leadMonth)) ||
+    (leadMonth === firstMonth && firstDate > monthStart(leadMonth));
+  if (leadPartial && months.length - 1 >= 2) months.shift();
+  const complete = new Set(listCompleteMonths(flowTxs, today));
+  return months.map((month) => {
+    const t = totalsOf(
+      inRange(flowTxs, startDate, effectiveEnd).filter(
+        (tx) => monthOf(tx.bookingDate) === month
+      )
+    );
+    const partlyCovered =
+      startDate > monthStart(month) || effectiveEnd < monthEnd(month);
+    return {
+      month,
+      income: t.income,
+      expenses: t.expenses,
+      net: t.net,
+      savingsRate: t.savingsRate,
+      incomplete: partlyCovered || !complete.has(month),
+    };
+  });
 }
 
 /** Averages card data (§7.6a, §8.7 "Multi-month selection"). */
@@ -548,6 +617,14 @@ export function buildDashboardData(input: DashboardBuildInput): DashboardBuild {
     today
   );
 
+  const chartMonths = buildRangeMonths(flowTxs, startDate, effectiveEnd, today);
+  const chartMonthEnds = buildMonthEndBalances(
+    chartMonths.map((m) => m.month),
+    balanceAccounts,
+    scoped,
+    today
+  );
+
   const heroMonthEnds = buildMonthEndBalances(
     monthsEndingWith(monthOf(today), 6).filter(
       (m) => firstDate === null || m >= monthOf(firstDate)
@@ -574,6 +651,8 @@ export function buildDashboardData(input: DashboardBuildInput): DashboardBuild {
         : null
     ),
     balanceMonthEnds: monthEnds,
+    chartMonths,
+    chartMonthEnds,
     categoryGroups: groupCategories(spendByCategory(periodTxs)),
     transactionCount: periodTxs.length,
     periodLabel:

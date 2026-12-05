@@ -24,7 +24,7 @@ import { formatMonthSpan } from "@/lib/stats/complete-months";
 import type { DashboardAccount } from "@/lib/stats/dashboard";
 
 export interface BalanceHistoryCardProps {
-  /** Month-end balances, oldest first (hero.monthEnds). */
+  /** Month-end balances, oldest first (`chartMonthEnds`: the months the period touches). */
   readonly monthEnds: readonly MonthEndBalance[];
   readonly accounts: readonly DashboardAccount[];
   /** Account filter; a single account draws one line. */
@@ -38,6 +38,8 @@ const BOTTOM = 24;
 const LABEL_W_MIN = 118;
 const LABEL_W_MAX = 176;
 const NO_LABEL_RIGHT = 12;
+/** Width one month label needs, with air between neighbours. */
+const X_LABEL_SLOT = 34;
 const END_LABEL_FONT = "500 11px DM Sans, sans-serif";
 /** Plot narrower than this (with labels reserved) drops the end labels. */
 const MIN_PLOT_FOR_LABELS = 240;
@@ -189,7 +191,7 @@ export function BalanceHistoryCard({
       const endLabels = hasEndLabels(series.length, size.width, labelW);
       const right = endLabels ? labelW : NO_LABEL_RIGHT;
       const plotW = Math.max(size.width - LEFT - right, 1);
-      const plotH = size.height - TOP - BOTTOM;
+
       const domain = balanceDomain(series.flatMap((s) => s.values));
       // Inset the first point 12px from the y axis, like the prototype.
       const inset = n > 1 ? (12 * (n - 1)) / Math.max(plotW - 12, 1) : 0;
@@ -197,7 +199,27 @@ export function BalanceHistoryCard({
       const px = (i: number): number => LEFT + ((i + inset) / span) * plotW;
       const py = (v: number): number =>
         TOP + ((domain.hi - v) / (domain.hi - domain.lo)) * plotH;
-      const labelOf = (i: number): string => monthEnds[i]?.label ?? "";
+      // Every month label when they fit, otherwise every n-th one, counted
+      // back from the last month so the selected end always keeps its label.
+      const step = Math.max(
+        1,
+        Math.ceil(X_LABEL_SLOT / Math.max(plotW / Math.max(n - 1, 1), 1))
+      );
+      const shownIdx = monthEnds
+        .map((_, i) => i)
+        .filter((i) => (lastIndex - i) % step === 0);
+      const multiYear =
+        monthEnds[0]?.month.slice(0, 4) !==
+        monthEnds[lastIndex]?.month.slice(0, 4);
+      const labelOf = (i: number): string => {
+        const m = monthEnds[i];
+        if (!m) return "";
+        return multiYear && (i === shownIdx[0] || m.month.endsWith("-01"))
+          ? `${m.label}\n${m.month.slice(0, 4)}`
+          : m.label;
+      };
+      const bottom = multiYear ? BOTTOM + 14 : BOTTOM;
+      const plotH = size.height - TOP - bottom;
 
       const graphic: Record<string, unknown>[] = [];
       if (endLabels && lastIndex >= 0) {
@@ -206,7 +228,7 @@ export function BalanceHistoryCard({
         }));
         const placed = resolveCollisions(targets, 14, {
           min: TOP,
-          max: size.height - BOTTOM - 2,
+          max: size.height - bottom - 2,
         });
         const dotX = px(lastIndex);
         const textX = dotX + 10;
@@ -242,7 +264,7 @@ export function BalanceHistoryCard({
 
       const option: EChartsOption = {
         ...baseOption(palette),
-        grid: gridStyle({ left: LEFT, right, top: TOP, bottom: BOTTOM }),
+        grid: gridStyle({ left: LEFT, right, top: TOP, bottom }),
         tooltip: {
           ...tooltipStyle(palette),
           trigger: "axis",
@@ -279,7 +301,7 @@ export function BalanceHistoryCard({
             color: palette.chrome.inkSecondary,
             fontSize: 11,
             margin: 8,
-            customValues: monthEnds.map((_, i) => i),
+            customValues: shownIdx,
             formatter: (v: number): string => labelOf(v),
           },
         },

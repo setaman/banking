@@ -36,6 +36,10 @@ export interface DashboardStats {
   hero: DashboardHero;
   /** Month-end balances up to the selected period's last month. */
   balanceMonthEnds: MonthEndBalance[];
+  /** Months the selected range touches (in-range totals); one-month ranges get six months. */
+  chartMonths: SparkMonth[];
+  /** Month-end balances for `chartMonths`. */
+  chartMonthEnds: MonthEndBalance[];
   /** Active accounts with current balance. */
   accounts: DashboardAccount[];
   /** Shared category grouping of the selected period's spending. */
@@ -78,6 +82,8 @@ export async function getDashboardStats(
     changes: built.changes,
     hero: built.hero,
     balanceMonthEnds: built.balanceMonthEnds,
+    chartMonths: built.chartMonths,
+    chartMonthEnds: built.chartMonthEnds,
     accounts,
     categoryGroups: built.categoryGroups,
     transactionCount: built.transactionCount,
