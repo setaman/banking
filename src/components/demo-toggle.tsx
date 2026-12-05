@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useDemoMode } from "@/contexts/demo-context";
+import { Callout } from "@/components/shared/callout";
 import { Switch } from "@/components/ui/switch";
 import {
   AlertDialog,
@@ -31,7 +32,8 @@ export function DemoSwitch({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
 }: DemoSwitchProps) {
-  const { isDemoMode, enableDemo, disableDemo, isLoading } = useDemoMode();
+  const { isDemoMode, enableDemo, disableDemo, isLoading, error, clearError } =
+    useDemoMode();
   const [mounted, setMounted] = React.useState(false);
   const [showConfirm, setShowConfirm] = React.useState(false);
   const [pendingAction, setPendingAction] = React.useState<
@@ -58,17 +60,19 @@ export function DemoSwitch({
     setShowConfirm(true);
   };
 
-  const handleConfirm = async () => {
-    if (pendingAction === "enable") {
-      await enableDemo();
-    } else {
-      await disableDemo();
+  const handleConfirm = async (event: React.MouseEvent) => {
+    // Keep the dialog open until the server answered, so a failure is visible.
+    event.preventDefault();
+    const ok =
+      pendingAction === "enable" ? await enableDemo() : await disableDemo();
+    if (ok) {
+      setShowConfirm(false);
+      setPendingAction(null);
     }
-    setShowConfirm(false);
-    setPendingAction(null);
   };
 
   const handleCancel = () => {
+    clearError();
     setShowConfirm(false);
     setPendingAction(null);
   };
@@ -84,7 +88,13 @@ export function DemoSwitch({
         aria-labelledby={ariaLabelledBy}
       />
 
-      <AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>
+      <AlertDialog
+        open={showConfirm}
+        onOpenChange={(open) => {
+          if (!open) handleCancel();
+          else setShowConfirm(true);
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
@@ -98,9 +108,12 @@ export function DemoSwitch({
                 : "This will switch back to your real banking data. Demo data will be preserved for later."}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {error ? (
+            <Callout title="The data mode did not change" description={error} />
+          ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel onClick={handleCancel}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirm}>
+            <AlertDialogAction onClick={handleConfirm} disabled={isLoading}>
               {pendingAction === "enable" ? "Enable Demo" : "Show Real Data"}
             </AlertDialogAction>
           </AlertDialogFooter>

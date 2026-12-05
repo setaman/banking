@@ -1,4 +1,4 @@
-import { getDb, invalidateDbCache } from "@/lib/db";
+import { getDb, invalidateDbCache, persistDb } from "@/lib/db";
 import type {
   BankAdapter,
   BankCredentials,
@@ -251,8 +251,19 @@ export async function syncBank(
 
     db.data.syncHistory.push(metadata);
     db.data.meta.lastModifiedAt = new Date().toISOString();
-    await db.write();
+    const saved = await persistDb(db);
     invalidateDbCache();
+
+    if (!saved.success) {
+      // Fetched data could not be stored: report it instead of crashing.
+      return {
+        ...metadata,
+        accountsSynced: 0,
+        newTransactions: 0,
+        status: "error",
+        error: saved.error ?? "The synced data could not be saved.",
+      };
+    }
 
     return metadata;
   } catch (error) {
@@ -268,7 +279,8 @@ export async function syncBank(
     };
 
     db.data.syncHistory.push(metadata);
-    await db.write();
+    // Best effort: a failed save must not hide the sync error itself.
+    await persistDb(db);
     invalidateDbCache();
 
     return metadata;

@@ -65,7 +65,7 @@ const MAX_MESSAGE_LENGTH = 4000;
 const MAX_TOOL_STEPS = 5;
 const MAX_HISTORY_PAIRS = 10;
 // Raised from 100KB: the client now sends full UIMessages, and the most
-// recent `RECENT_ASSISTANT_MESSAGES_WITH_TOOLS` (see assistant/page.tsx)
+// recent `RECENT_ASSISTANT_MESSAGES_WITH_TOOLS` (see components/assistant/history-limits.ts)
 // assistant turns carry their tool parts verbatim — `input`, `output`
 // (which for `search_transactions`/`get_largest_expenses` can be dozens of
 // transaction rows), and `callProviderMetadata`. That's real payload that

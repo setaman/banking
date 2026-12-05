@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { getDb, invalidateDbCache } from "@/lib/db";
+import { getDb, getDbMode, invalidateDbCache, persistDb } from "@/lib/db";
 import { isAccountCurrent } from "@/lib/banking/account-utils";
 import type { UnifiedAccount, UnifiedBalance } from "@/lib/banking/types";
 
@@ -140,6 +140,9 @@ export async function getBalanceHistory(
 // Mutation actions
 // ---------------------------------------------------------------------------
 
+const DEMO_READ_ONLY_ERROR =
+  "Demo data is read-only. Turn off demo data to manage real accounts.";
+
 /**
  * Manually marks an account as closed. Closed accounts are excluded from the
  * Total Balance and any active-only balance calculations.
@@ -147,6 +150,10 @@ export async function getBalanceHistory(
 export async function closeAccount(
   accountId: string
 ): Promise<{ success: boolean; error?: string }> {
+  if ((await getDbMode()) === "demo") {
+    return { success: false, error: DEMO_READ_ONLY_ERROR };
+  }
+
   const db = await getDb();
   const account = db.data.accounts.find((a) => a.id === accountId);
 
@@ -160,8 +167,9 @@ export async function closeAccount(
 
   account.status = "closed";
   db.data.meta.lastModifiedAt = new Date().toISOString();
-  await db.write();
+  const saved = await persistDb(db);
   invalidateDbCache();
+  if (!saved.success) return saved;
 
   revalidatePath("/");
   revalidatePath("/transactions");
@@ -178,6 +186,10 @@ export async function closeAccount(
 export async function reactivateAccount(
   accountId: string
 ): Promise<{ success: boolean; error?: string }> {
+  if ((await getDbMode()) === "demo") {
+    return { success: false, error: DEMO_READ_ONLY_ERROR };
+  }
+
   const db = await getDb();
   const account = db.data.accounts.find((a) => a.id === accountId);
 
@@ -191,8 +203,9 @@ export async function reactivateAccount(
 
   account.status = "active";
   db.data.meta.lastModifiedAt = new Date().toISOString();
-  await db.write();
+  const saved = await persistDb(db);
   invalidateDbCache();
+  if (!saved.success) return saved;
 
   revalidatePath("/");
   revalidatePath("/transactions");

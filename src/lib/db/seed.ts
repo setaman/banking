@@ -1,4 +1,4 @@
-import { subMonths, format, addDays } from "date-fns";
+import { subMonths, format, addDays, startOfDay } from "date-fns";
 import type {
   UnifiedAccount,
   UnifiedBalance,
@@ -7,7 +7,6 @@ import type {
 import { classifyTransaction } from "@/lib/stats/categories";
 import { createTransactionId } from "@/lib/banking/utils";
 import type { Database } from "./schema";
-import { getDb } from "./index";
 
 const DEMO_ACCOUNTS: UnifiedAccount[] = [
   {
@@ -192,8 +191,8 @@ const VARIABLE_TEMPLATES: TransactionTemplate[] = [
   },
 ];
 
-function randomInRange(min: number, max: number): number {
-  return Math.round((Math.random() * (max - min) + min) * 100) / 100;
+function randomInRange(random: () => number, min: number, max: number): number {
+  return Math.round((random() * (max - min) + min) * 100) / 100;
 }
 
 function seededRandom(seed: number): () => number {
@@ -206,9 +205,14 @@ function seededRandom(seed: number): () => number {
 
 /**
  * Generates 6 months of realistic demo transaction data.
+ *
+ * Fully deterministic for a given calendar day: every amount comes from the
+ * seeded generator and "now" is pinned to the start of the day. Every server
+ * instance (and every call) therefore produces identical data, which is what
+ * lets demo mode live in memory on a read-only, multi-instance host.
  */
 export function generateDemoData(): Database {
-  const now = new Date();
+  const now = startOfDay(new Date());
   const startDate = subMonths(now, 6);
   const transactions: UnifiedTransaction[] = [];
   const balances: UnifiedBalance[] = [];
@@ -227,7 +231,7 @@ export function generateDemoData(): Database {
     if (dayOfMonth === 1) {
       for (const template of RECURRING_TEMPLATES) {
         if (template.frequency !== "monthly") continue;
-        const amount = randomInRange(...template.amountRange);
+        const amount = randomInRange(random, ...template.amountRange);
         const tx = createTransaction(
           template,
           amount,
@@ -242,7 +246,7 @@ export function generateDemoData(): Database {
     // Variable expenses
     for (const template of VARIABLE_TEMPLATES) {
       if (random() < (template.probability ?? 0.1)) {
-        const amount = randomInRange(...template.amountRange);
+        const amount = randomInRange(random, ...template.amountRange);
         const tx = createTransaction(
           template,
           amount,
@@ -330,16 +334,4 @@ function createTransaction(
   };
   tx.id = createTransactionId(tx);
   return tx;
-}
-
-/**
- * Seeds the database with demo data.
- * Generates 6 months of realistic transactions and writes to db.json.
- */
-export async function seedDemoData(): Promise<void> {
-  const db = await getDb();
-  const demoData = generateDemoData();
-
-  db.data = demoData;
-  await db.write();
 }
