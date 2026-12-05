@@ -21,6 +21,7 @@ import {
   type NavigationUnit,
 } from "@/hooks/use-date-range";
 import type { UnifiedAccount } from "@/lib/banking/types";
+import { formatDate } from "@/lib/format";
 
 interface DateRangePickerProps {
   range: DateRange;
@@ -71,7 +72,7 @@ export function formatPeriodLabel(
     return presets.find((p) => p.value === preset)?.label ?? "Select period";
   }
   if (navigationUnit === "month") return format(range.from, "MMMM yyyy");
-  return `${format(range.from, "d MMM yyyy")} to ${format(range.to, "d MMM yyyy")}`;
+  return `${formatDate(range.from)} to ${formatDate(range.to)}`;
 }
 
 /**

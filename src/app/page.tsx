@@ -272,7 +272,10 @@ export default function Home(): React.JSX.Element {
                 <h2 id="dash-period-title" className="bk-section-title">
                   {periodText}
                 </h2>
-                <span className="bk-section-meta">{stats.periodLabel}</span>
+                {/* Exact dates, unless the title already shows them. */}
+                {stats.periodLabel !== periodText && (
+                  <span className="bk-section-meta">{stats.periodLabel}</span>
+                )}
                 {periodNavigator}
               </div>
 
