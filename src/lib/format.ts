@@ -158,6 +158,35 @@ export function formatDayMonth(input: string | Date): string {
   return p ? `${p.d} ${MONTHS_SHORT[p.m - 1]}` : "";
 }
 
+/**
+ * Formats a date range with an en dash and each year printed once:
+ * `5 Dec 2026`, `1–5 Dec 2026`, `6 Sep – 6 Oct 2026`, `6 Dec 2025 – 5 Jan 2026`.
+ * `year: false` drops the trailing year, but never when the ends sit in
+ * different years. Invalid input gives "".
+ */
+export function formatDateRange(
+  from: Date | string,
+  to: Date | string,
+  options?: { readonly year?: boolean }
+): string {
+  const a = toDateParts(from);
+  const b = toDateParts(to);
+  if (!a || !b) return "";
+  const sameYear = a.y === b.y;
+  const showYear = options?.year !== false || !sameYear;
+  const tail = showYear ? ` ${b.y}` : "";
+  if (sameYear && a.m === b.m && a.d === b.d) {
+    return `${b.d} ${MONTHS_SHORT[b.m - 1]}${tail}`;
+  }
+  if (sameYear && a.m === b.m) {
+    return `${a.d}\u2013${b.d} ${MONTHS_SHORT[b.m - 1]}${tail}`;
+  }
+  const start = sameYear
+    ? `${a.d} ${MONTHS_SHORT[a.m - 1]}`
+    : `${a.d} ${MONTHS_SHORT[a.m - 1]} ${a.y}`;
+  return `${start} \u2013 ${b.d} ${MONTHS_SHORT[b.m - 1]}${tail}`;
+}
+
 /** Whole-euro projected amount with a tilde, e.g. `~37.877 €`. */
 export function formatApproxEuro(n: number): string {
   const rounded = Math.round(n);

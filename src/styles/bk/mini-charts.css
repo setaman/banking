@@ -98,7 +98,7 @@
   stroke-linecap: round;
 }
 .bk-spark-area {
-  opacity: 0.12;
+  opacity: 0.18;
 }
 .bk-spark-line--income {
   stroke: var(--bk-income);
@@ -124,10 +124,11 @@
 
 /* Savings-rate columns */
 .bk-rate-col {
-  fill: var(--bk-net);
-  opacity: 0.6;
+  fill: var(--bk-net-soft);
+  opacity: 1;
 }
 .bk-rate-col--now {
+  fill: var(--bk-net);
   opacity: 1;
 }
 .bk-rate-col--neg {
@@ -161,16 +162,25 @@
 
 /* Average columns */
 .bk-avg-bar--income {
-  fill: var(--bk-income);
-  opacity: 0.6;
+  fill: var(--bk-income-soft);
+  opacity: 1;
 }
 .bk-avg-bar--spend {
-  fill: var(--bk-spend);
-  opacity: 0.6;
+  fill: var(--bk-spend-soft);
+  opacity: 1;
 }
 .bk-avg-bar--net {
+  fill: var(--bk-net-soft);
+  opacity: 1;
+}
+.bk-avg-bar--now.bk-avg-bar--income {
+  fill: var(--bk-income);
+}
+.bk-avg-bar--now.bk-avg-bar--spend {
+  fill: var(--bk-spend);
+}
+.bk-avg-bar--now.bk-avg-bar--net {
   fill: var(--bk-net);
-  opacity: 0.6;
 }
 .bk-avg-bar--now {
   opacity: 1;

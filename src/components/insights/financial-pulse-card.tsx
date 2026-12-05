@@ -120,7 +120,11 @@ function PulseChart({
                         y(0) - y(d.spend),
                         2
                       )}
-                      className="bk-pulse-col"
+                      className={
+                        broken
+                          ? "bk-pulse-col bk-pulse-col--peak"
+                          : "bk-pulse-col"
+                      }
                     >
                       <title>
                         {`${dayLabel(d.date)}: spent ${formatCurrency(d.spend)}${

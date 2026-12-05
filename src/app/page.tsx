@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 
@@ -14,7 +14,7 @@ import { BalanceHistoryCard } from "@/components/dashboard/balance-history-chart
 import {
   AccountFilter,
   DateRangePicker,
-  formatPeriodLabel,
+  formatPeriodHeading,
 } from "@/components/dashboard/date-range-picker";
 import { HeroTile } from "@/components/dashboard/hero-tile";
 import { IncomeExpensesCard } from "@/components/dashboard/income-expenses-chart";
@@ -149,8 +149,12 @@ export default function Home(): React.JSX.Element {
 
   if (!stats && !error) return <DashboardSkeleton />;
 
-  const periodText = formatPeriodLabel(range, preset, navigationUnit);
-  // Period navigator sits beside the heading of the range-dependent section.
+  // The period's name is the heading and the button that opens the picker.
+  const heading = formatPeriodHeading(
+    range,
+    preset,
+    stats ? parseISO(stats.periodTo) : range.to
+  );
   const periodNavigator = (
     <DateRangePicker
       range={range}
@@ -161,7 +165,8 @@ export default function Home(): React.JSX.Element {
       onNavigate={navigateRange}
       canNavigateForward={canNavigateForward}
       canNavigateBack={canNavigateBack}
-      triggerLabel="Change period"
+      activeLabel={heading.name}
+      headingId="dash-period-title"
     />
   );
   const header = (
@@ -233,12 +238,7 @@ export default function Home(): React.JSX.Element {
               <HeroTile hero={stats.hero} />
               <AccountsTile accounts={stats.accounts} />
             </div>
-            <div className="bk-period-head">
-              <h2 id="dash-period-title" className="bk-section-title">
-                {periodText}
-              </h2>
-              {periodNavigator}
-            </div>
+            <div className="bk-period-head">{periodNavigator}</div>
             <EmptyState
               level="page"
               icon={LayoutDashboard}
@@ -269,14 +269,10 @@ export default function Home(): React.JSX.Element {
 
             <section aria-labelledby="dash-period-title">
               <div className="bk-period-head">
-                <h2 id="dash-period-title" className="bk-section-title">
-                  {periodText}
-                </h2>
-                {/* Exact dates, unless the title already shows them. */}
-                {stats.periodLabel !== periodText && (
-                  <span className="bk-section-meta">{stats.periodLabel}</span>
-                )}
                 {periodNavigator}
+                {heading.span && (
+                  <span className="bk-period-span">{heading.span}</span>
+                )}
               </div>
 
               <StatTiles
@@ -299,7 +295,7 @@ export default function Home(): React.JSX.Element {
                   spent={stats.totalExpenses}
                   saved={saved}
                   savingsRate={savingsRate}
-                  periodLabel={periodText}
+                  periodLabel={heading.name}
                 />
               </div>
 

@@ -69,8 +69,11 @@
   /* Series */
   --bk-income: #047857;
   --bk-expense: #dc2626; /* legacy alias of negative, not for spending marks */
-  --bk-spend: #78808e; /* spending as a quantity: neutral */
+  --bk-spend: #2266a4; /* spending as a quantity: azure, never chart ink */
   --bk-net: #6344e0;
+  --bk-income-soft: #649f86; /* quieter step of each series, full alpha */
+  --bk-spend-soft: #6793c1;
+  --bk-net-soft: #8a82ee;
 
   /* Category palette. Slot to category binding (src/lib/stats/categories.ts):
      1 Groceries, 2 Rent, 3 Bills, 4 Shopping, 5 Dining, 6 Transport,
@@ -223,8 +226,11 @@
 
   --bk-income: #34d399;
   --bk-expense: #f87171;
-  --bk-spend: #8891a5;
+  --bk-spend: #67aaed;
   --bk-net: #9b85fd;
+  --bk-income-soft: #339573;
+  --bk-spend-soft: #4e7aaa;
+  --bk-net-soft: #6f62b5;
 
   --bk-cat-1: #06b6d4;
   --bk-cat-2: #ef4444;
@@ -359,6 +365,9 @@
   --color-spend: var(--bk-spend);
   --color-expense: var(--bk-expense);
   --color-net: var(--bk-net);
+  --color-income-soft: var(--bk-income-soft);
+  --color-spend-soft: var(--bk-spend-soft);
+  --color-net-soft: var(--bk-net-soft);
 
   /* Controls */
   --color-toggle-off: var(--bk-toggle-off);

@@ -48,13 +48,14 @@
 /* ---- Deviation from average (7.50) ---- */
 .bk-dev-band {
   fill: var(--bk-spend);
-  opacity: 0.12;
+  opacity: 0.14;
 }
 .bk-dev-bar {
-  fill: var(--bk-spend);
-  opacity: 0.6;
+  fill: var(--bk-spend-soft);
+  opacity: 1;
 }
 .bk-dev-bar--out {
+  fill: var(--bk-spend);
   opacity: 1;
 }
 .bk-dev-avg {
@@ -76,12 +77,15 @@
   border-radius: 2px;
   background: var(--bk-spend);
 }
+.bk-legend-swatch--dev-bar,
+.bk-legend-swatch--wk-day,
+.bk-legend-swatch--pulse-col {
+  background: var(--bk-spend-soft);
+  opacity: 1;
+}
 .bk-legend-swatch--dev-band {
   width: 14px;
   opacity: 0.3;
-}
-.bk-legend-swatch--wk-day {
-  opacity: 0.45;
 }
 .bk-legend-swatch--pulse-income {
   background: var(--bk-income);
@@ -89,10 +93,11 @@
 
 /* ---- Weekday profile ---- */
 .bk-wk-col {
-  fill: var(--bk-spend);
-  opacity: 0.45;
+  fill: var(--bk-spend-soft);
+  opacity: 1;
 }
 .bk-wk-col--weekend {
+  fill: var(--bk-spend);
   opacity: 1;
 }
 .bk-wk-label--weekend {
@@ -102,6 +107,9 @@
 
 /* ---- Last 30 days (7.51, 7.52) ---- */
 .bk-pulse-col {
+  fill: var(--bk-spend-soft);
+}
+.bk-pulse-col--peak {
   fill: var(--bk-spend);
 }
 .bk-pulse-break {

@@ -6,7 +6,7 @@
  * mirrored here. Every value below must stay identical to the matching
  * `--bk-*` token in `src/app/globals.css`:
  *
- *   income/spend/net          -> --bk-income, --bk-spend, --bk-net
+ *   income/spend/net + …Soft  -> --bk-income(-soft), --bk-spend(-soft), --bk-net(-soft)
  *   categories[slot]          -> --bk-cat-1 .. --bk-cat-10, --bk-cat-other, --bk-cat-income
  *   accounts                  -> --bk-account-1, --bk-account-2, --bk-account-total
  *   chrome                    -> --bk-chart-surface/-grid/-axis/-ink/-ink-secondary
@@ -44,9 +44,13 @@ export interface ChartPalette {
   readonly income: string;
   /** Legacy alias of negative; not for spending marks. */
   readonly expense: string;
-  /** Neutral colour for spending as a quantity. */
+  /** Azure colour for spending as a quantity (never chart ink). */
   readonly spend: string;
   readonly net: string;
+  /** Quieter step of each series; full alpha, clears 3:1 on the surface. */
+  readonly incomeSoft: string;
+  readonly spendSoft: string;
+  readonly netSoft: string;
   /** Semantic "worse" colour. */
   readonly negative: string;
   readonly primary: string;
@@ -77,8 +81,11 @@ const DARK: ChartPalette = {
   isDark: true,
   income: "#34D399",
   expense: "#F87171",
-  spend: "#8891A5",
+  spend: "#67AAED",
   net: "#9B85FD",
+  incomeSoft: "#339573",
+  spendSoft: "#4E7AAA",
+  netSoft: "#6F62B5",
   negative: "#F87171",
   primary: "#9B85FD",
   categories: {
@@ -113,8 +120,11 @@ const LIGHT: ChartPalette = {
   isDark: false,
   income: "#047857",
   expense: "#DC2626",
-  spend: "#78808E",
+  spend: "#2266A4",
   net: "#6344E0",
+  incomeSoft: "#649F86",
+  spendSoft: "#6793C1",
+  netSoft: "#8A82EE",
   negative: "#DC2626",
   primary: "#6344E0",
   categories: {

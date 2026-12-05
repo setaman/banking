@@ -142,6 +142,8 @@ export interface DashboardBuild {
   categoryGroups: CategoryGroups;
   transactionCount: number;
   periodLabel: string;
+  /** ISO date the period actually covers to (the end, clamped to today). */
+  periodTo: string;
   /** Transactions of the selected period (internal transfers excluded). */
   periodStats: PeriodTotals;
 }
@@ -578,6 +580,7 @@ export function buildDashboardData(input: DashboardBuildInput): DashboardBuild {
       startDate >= effectiveEnd
         ? formatDate(effectiveEnd)
         : `${formatDate(startDate)} to ${formatDate(effectiveEnd)}`,
+    periodTo: effectiveEnd,
     periodStats,
   };
 }

@@ -4,8 +4,8 @@
  *
  * Colours come only from the shared chart palette (`@/lib/chart-theme`);
  * a spec never carries a colour and any such field is ignored. Spending
- * columns use the neutral spend colour, with the month the question is about
- * at full strength (others at 60 %) and the only value label; an average line
+ * columns use the azure spend colour, with the month the question is about
+ * in the series colour (others in its `*Soft` step) and the only value label; an average line
  * covers complete months only (spec 5.5). Pie specs are not drawn as pies
  * (spec 8.8): `pieSpecToGroups` feeds the shared category bar instead.
  */
@@ -324,6 +324,8 @@ export function buildBarChartOption(
   ];
 
   const round = spec.stacked ? 0 : 3;
+  const softOf = (color: string): string =>
+    color === palette.spend ? palette.spendSoft : palette.netSoft;
   const makeSeries = (
     name: string,
     values: readonly number[],
@@ -338,8 +340,8 @@ export function buildBarChartOption(
     data: values.map((v, i) => ({
       value: v,
       itemStyle: {
-        color,
-        opacity: focusIndex !== null && i !== focusIndex ? 0.6 : 1,
+        color: focusIndex !== null && i !== focusIndex ? softOf(color) : color,
+        opacity: 1,
         borderRadius: v >= 0 ? [round, round, 0, 0] : [0, 0, round, round],
       },
       label:

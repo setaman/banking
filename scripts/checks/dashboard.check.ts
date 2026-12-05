@@ -202,6 +202,7 @@ expectEqual(
 );
 expectEqual("transaction count", nov.transactionCount, 57);
 expectEqual("period label", nov.periodLabel, "1 Nov 2026 to 28 Nov 2026");
+expectEqual("period end", nov.periodTo, "2026-11-28");
 
 // Edge: single account and a multi-month range
 const giro = buildDashboardData({

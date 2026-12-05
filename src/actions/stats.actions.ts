@@ -44,6 +44,8 @@ export interface DashboardStats {
   transactionCount: number;
   /** "1 Nov 2026 to 28 Nov 2026". */
   periodLabel: string;
+  /** ISO date the period covers to (clamped to today). */
+  periodTo: string;
 }
 
 export async function getDashboardStats(
@@ -80,5 +82,6 @@ export async function getDashboardStats(
     categoryGroups: built.categoryGroups,
     transactionCount: built.transactionCount,
     periodLabel: built.periodLabel,
+    periodTo: built.periodTo,
   };
 }

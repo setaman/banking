@@ -99,8 +99,8 @@
   background: var(--bk-spend);
 }
 .bk-ins-swatch--wants {
-  background: var(--bk-spend);
-  opacity: 0.45;
+  background: var(--bk-spend-soft);
+  opacity: 1;
 }
 .bk-ins-swatch--saved {
   background: var(--bk-net);
@@ -135,8 +135,8 @@
   background: var(--bk-spend);
 }
 .bk-bar-guide-seg--wants {
-  background: var(--bk-spend);
-  opacity: 0.45;
+  background: var(--bk-spend-soft);
+  opacity: 1;
 }
 .bk-bar-guide-seg--saved {
   background: var(--bk-net);

@@ -46,7 +46,7 @@
   opacity: 0.45;
 }
 
-/* ---- Period section heading with its navigator (spec 7.6, 9.1) ---- */
+/* ---- Period heading: the period IS the control (spec 7.2, 7.6, 9.1) ---- */
 .bk-period-head {
   display: flex;
   align-items: center;
@@ -55,21 +55,16 @@
   margin-top: var(--bk-sp-6);
   margin-bottom: var(--bk-sp-4);
 }
-.bk-period-head .bk-period {
-  margin-left: var(--bk-sp-2);
-}
-/* The heading names the period; the button only opens the period menu. */
-.bk-period-head .bk-period-label {
-  min-width: 0;
-  font: 500 13px/1.4 var(--bk-font-body);
-  color: var(--bk-text-secondary);
-}
 
 /* ---- Period navigator (spec 7.2) ---- */
 .bk-period {
   display: flex;
   align-items: center;
   gap: var(--bk-sp-1);
+}
+.bk-period-title {
+  margin: 0;
+  min-width: 0;
 }
 .bk-period-nav {
   display: flex;
@@ -104,21 +99,49 @@
   height: 16px;
 }
 .bk-period-label {
-  min-width: 130px;
-  padding: var(--bk-sp-1) var(--bk-sp-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-sp-1);
+  height: 32px;
+  padding: 0 var(--bk-sp-2);
+  margin-left: calc(var(--bk-sp-2) * -1);
   border-radius: var(--bk-r-sm);
-  font: 600 14px/1.4 var(--bk-font-display);
+  font: 600 14px/1.3 var(--bk-font-display);
+  letter-spacing: -0.01em;
   color: var(--bk-text);
-  text-align: center;
+  text-align: left;
   white-space: nowrap;
+  background: transparent;
 }
-.bk-period-label[data-state="open"] {
-  background: var(--bk-panel-alt);
+.bk-period-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bk-period-caret {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--bk-text-secondary);
+  transition: color 0.15s;
 }
 @media (hover: hover) {
   .bk-period-label:hover {
     background: var(--bk-panel-alt);
   }
+  .bk-period-label:hover .bk-period-caret {
+    color: var(--bk-text);
+  }
+}
+.bk-period-label[data-state="open"] {
+  background: var(--bk-panel-alt);
+}
+.bk-period-label[data-state="open"] .bk-period-caret {
+  color: var(--bk-text);
+}
+.bk-period-span {
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+  white-space: nowrap;
 }
 
 /* Period popover: presets and custom range (calendar: date-picker.css) */
@@ -173,13 +196,24 @@
   padding-left: var(--bk-sp-3);
 }
 @media (max-width: 640px) {
+  .bk-period-head {
+    gap: 0 var(--bk-sp-2);
+    margin-top: var(--bk-sp-5);
+  }
   .bk-period {
     flex: 1 1 100%;
-    justify-content: space-between;
+    min-width: 0;
   }
-  .bk-period-label {
-    flex: 1 1 auto;
-    min-width: 112px;
+  /* Name flush left; margin-right:auto pushes both arrows to the right edge. */
+  .bk-period-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-right: auto;
+  }
+  /* Own line below, flush left, inside the head box (a flex item's margin stays within the container). */
+  .bk-period-span {
+    flex: 0 0 100%;
+    margin: 2px 0 0;
   }
 }
 /* Below 720px the picker is a bottom sheet (date-picker.css): one column, no inner scroll. */
@@ -435,13 +469,6 @@
   }
 }
 @media (max-width: 640px) {
-  .bk-period-head {
-    margin-top: var(--bk-sp-5);
-  }
-  .bk-period-head .bk-period {
-    margin-left: 0;
-    flex: 1 0 100%;
-  }
   .bk-dash {
     --bk-grid-gap: 12px;
   }

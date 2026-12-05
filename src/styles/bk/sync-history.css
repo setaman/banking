@@ -43,8 +43,8 @@
 }
 .bk-run--ok {
   height: 100%;
-  background: var(--bk-positive);
-  opacity: 0.45;
+  background: var(--bk-income-soft);
+  opacity: 1;
 }
 .bk-run--partial {
   height: 50%;

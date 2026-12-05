@@ -14,8 +14,8 @@ interface RateColumnsProps {
 
 /**
  * Savings-rate columns (spec 8.6): one per month filling the 64px slot, 6px
- * gaps, zero baseline, top = max rounded up to 10 %. Previous months 60 %,
- * current 100 %. A rate of 0 or below is a 2px stub (negative in --bk-negative).
+ * gaps, zero baseline, top = max rounded up to 10 %. Previous months
+ * `--bk-net-soft`, current `--bk-net`. A rate of 0 or below is a 2px stub (negative in --bk-negative).
  */
 export function RateColumns({ months }: RateColumnsProps): React.JSX.Element {
   const last = months.length - 1;

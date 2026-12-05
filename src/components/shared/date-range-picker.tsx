@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { isSameDay, startOfDay, startOfMonth, subMonths } from "date-fns";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
@@ -31,10 +31,12 @@ export interface DateRangePickerProps {
   onChange: (v: DateRangeValue) => void;
   /** Dashboard "‹ label ›" navigator, or the Transactions filter trigger (spec 7.28). */
   trigger: "navigator" | "filter";
-  /** Text on the trigger button (navigator: instead of the period). */
+  /** Text on the Transactions filter trigger. Not used by the navigator: the navigator always shows the period. */
   triggerLabel?: string;
   /** Name of the active period; read out by assistive tech. */
   activeLabel?: string;
+  /** When set, the label button is wrapped in an <h2> with this id (spec 7.6). */
+  headingId?: string;
   /** `"apply"` keeps a draft behind an Apply/Cancel footer; `"immediate"` commits at once. */
   commit?: "immediate" | "apply";
   /** Range of a preset, so the draft can show it before Apply. */
@@ -123,6 +125,7 @@ export function DateRangePicker({
   trigger,
   triggerLabel,
   activeLabel,
+  headingId,
   commit = "immediate",
   resolvePreset,
   onNavigate,
@@ -241,12 +244,9 @@ export function DateRangePicker({
 
   const triggerButton =
     trigger === "navigator" ? (
-      <button
-        type="button"
-        className="bk-period-label"
-        aria-label={`Period: ${activeLabel ?? "none"}. Change period`}
-      >
-        {triggerLabel ?? activeLabel ?? "Select period"}
+      <button type="button" className="bk-period-label">
+        <span className="bk-period-name">{activeLabel ?? "Select period"}</span>
+        <ChevronDown className="bk-period-caret" aria-hidden="true" />
       </button>
     ) : (
       <FilterTrigger
@@ -334,9 +334,22 @@ export function DateRangePicker({
     </>
   );
 
+  const wrap = (node: React.ReactNode): React.ReactNode =>
+    headingId ? (
+      <h2 id={headingId} className="bk-period-title">
+        {node}
+      </h2>
+    ) : (
+      node
+    );
+
   const popover = phone ? (
     <DialogPrimitive.Root open={open} onOpenChange={handleOpenChange}>
-      <DialogPrimitive.Trigger asChild>{triggerButton}</DialogPrimitive.Trigger>
+      {wrap(
+        <DialogPrimitive.Trigger asChild>
+          {triggerButton}
+        </DialogPrimitive.Trigger>
+      )}
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="bk-datesheet-overlay" />
         <DialogPrimitive.Content
@@ -356,7 +369,7 @@ export function DateRangePicker({
     </DialogPrimitive.Root>
   ) : (
     <Popover open={open} onOpenChange={handleOpenChange}>
-      <PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
+      {wrap(<PopoverTrigger asChild>{triggerButton}</PopoverTrigger>)}
       <PopoverContent
         className="bk-datepop w-auto p-0"
         align={align}
@@ -374,6 +387,7 @@ export function DateRangePicker({
 
   return (
     <div className={cn("bk-period", className)}>
+      {popover}
       <button
         type="button"
         className="bk-period-nav"
@@ -383,7 +397,6 @@ export function DateRangePicker({
       >
         <ChevronLeft aria-hidden="true" />
       </button>
-      {popover}
       <button
         type="button"
         className="bk-period-nav"

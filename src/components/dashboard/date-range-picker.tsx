@@ -6,6 +6,7 @@ import {
   endOfYear,
   format,
   isSameDay,
+  startOfDay,
   startOfMonth,
   startOfYear,
 } from "date-fns";
@@ -21,7 +22,7 @@ import {
   type NavigationUnit,
 } from "@/hooks/use-date-range";
 import type { UnifiedAccount } from "@/lib/banking/types";
-import { formatDate } from "@/lib/format";
+import { formatDateRange } from "@/lib/format";
 
 interface DateRangePickerProps {
   range: DateRange;
@@ -32,8 +33,10 @@ interface DateRangePickerProps {
   onNavigate?: (direction: 1 | -1) => void;
   canNavigateForward?: boolean;
   canNavigateBack?: boolean;
-  /** Text on the label button instead of the period (when a heading names it). */
-  triggerLabel?: string;
+  /** Name shown on the label button. */
+  activeLabel: string;
+  /** Wraps the label button in an <h2> with this id (spec 7.6). */
+  headingId?: string;
   className?: string;
 }
 
@@ -50,34 +53,58 @@ const presets: Array<{ label: string; value: DateRangePreset }> = [
   { label: "All time", value: "allTime" },
 ];
 
-/** Label of the navigator: a calendar month or year in words, else the preset or range. */
-export function formatPeriodLabel(
+export interface PeriodHeading {
+  /** The button text. */
+  readonly name: string;
+  /** The days actually covered, or null when `name` already states them. */
+  readonly span: string | null;
+}
+
+/**
+ * Name and exact days of the period (spec 7.2, 9.1). The days are given once:
+ * `span` is null when the name already states them. `coveredTo` is the
+ * period's effective end (clamped to today).
+ */
+export function formatPeriodHeading(
   range: DateRange,
   preset: DateRangePreset,
-  navigationUnit: NavigationUnit | undefined
-): string {
+  coveredTo: Date
+): PeriodHeading {
+  const inProgress = coveredTo < startOfDay(range.to);
   if (
     isSameDay(range.from, startOfMonth(range.from)) &&
     isSameDay(range.to, endOfMonth(range.from))
   ) {
-    return format(range.from, "MMMM yyyy");
+    return {
+      name: format(range.from, "MMMM yyyy"),
+      span: inProgress
+        ? formatDateRange(range.from, coveredTo, { year: false })
+        : null,
+    };
   }
   if (
     isSameDay(range.from, startOfYear(range.from)) &&
     isSameDay(range.to, endOfYear(range.from))
   ) {
-    return format(range.from, "yyyy");
+    return {
+      name: format(range.from, "yyyy"),
+      span: inProgress
+        ? formatDateRange(range.from, coveredTo, { year: false })
+        : null,
+    };
   }
   if (preset !== "custom") {
-    return presets.find((p) => p.value === preset)?.label ?? "Select period";
+    return {
+      name: presets.find((p) => p.value === preset)?.label ?? "Select period",
+      span: formatDateRange(range.from, coveredTo),
+    };
   }
-  if (navigationUnit === "month") return format(range.from, "MMMM yyyy");
-  return `${formatDate(range.from)} to ${formatDate(range.to)}`;
+  return { name: formatDateRange(range.from, range.to), span: null };
 }
 
 /**
- * Period navigator (spec 7.2): previous button, label that opens the presets
- * and custom range, next button. The date logic lives in `useDateRange`; the
+ * Period navigator (spec 7.2): label button that opens the presets
+ * and custom range, then previous and next buttons. The date logic lives in `useDateRange`; the
  * popover is the shared date range picker (spec 7.57).
  */
 export function DateRangePicker({
@@ -89,7 +116,8 @@ export function DateRangePicker({
   onNavigate,
   canNavigateForward = false,
   canNavigateBack = false,
-  triggerLabel,
+  activeLabel,
+  headingId,
   className,
 }: DateRangePickerProps): React.JSX.Element {
   const handleChange = (next: DateRangeValue): void => {
@@ -106,8 +134,8 @@ export function DateRangePicker({
       presets={presets}
       value={{ preset, range }}
       onChange={handleChange}
-      triggerLabel={triggerLabel}
-      activeLabel={formatPeriodLabel(range, preset, navigationUnit)}
+      activeLabel={activeLabel}
+      headingId={headingId}
       onNavigate={onNavigate}
       canNavigateBack={canNavigateBack}
       canNavigateForward={canNavigateForward}
