@@ -5,6 +5,7 @@ import { useId } from "react";
 import { Panel } from "@/components/shared/panel";
 import { useMeasuredSize } from "@/components/charts/use-measured-size";
 import { formatCurrency, formatPercent } from "@/lib/format";
+import { resolveCollisions } from "@/lib/charts/label-collision";
 import { categoryColorVar } from "@/lib/stats/category-colors";
 import type { CategoryGroup } from "@/lib/stats/category-groups";
 import { cn } from "@/lib/utils";
@@ -26,10 +27,25 @@ export interface MoneyFlowCardProps {
 const COMPACT_BELOW = 520;
 const LEFT_W = 84;
 const NODE_W = 16;
-const LABEL_W = 136;
 const GAP = 6;
 const PAD_TOP = 4;
-const MIN_LABEL_TOP = 6;
+/** Baseline spacing of single-line labels (spec 8.6: 14px minimum). */
+const LABEL_GAP = 15;
+/** Room under the last label for the "x % of income" line of Saved. */
+const SAVED_EXTRA = 14;
+
+/** Right label column: name left, amount right, wider on wide cards. */
+/** Name that fits the label column next to its amount (about 6px a glyph). */
+function fitName(name: string, labelW: number): string {
+  const max = Math.floor((labelW - 8 - 76) / 6);
+  return name.length > max
+    ? `${name.slice(0, Math.max(3, max - 1))}\u2026`
+    : name;
+}
+
+function labelColumnWidth(width: number): number {
+  return Math.round(Math.min(220, Math.max(190, width * 0.26)));
+}
 
 interface FlowNode {
   readonly key: string;
@@ -39,44 +55,6 @@ interface FlowNode {
   readonly saved: boolean;
   h: number;
   y: number;
-  /** Label centre after the collision pass. */
-  c: number;
-}
-
-interface LabelBox {
-  readonly h: number;
-  c: number;
-}
-
-/**
- * Label collision pass (spec 8.6): single-line labels keep 14px between
- * baselines, the two-line Saved label takes 28px. Labels are pushed down in
- * order, then pulled back up from the bottom edge, never overlapping.
- */
-function resolveLabelPositions(
-  boxes: LabelBox[],
-  minTop: number,
-  maxBottom: number
-): void {
-  let prev: LabelBox | null = null;
-  for (const l of boxes) {
-    if (prev) l.c = Math.max(l.c, prev.c + prev.h / 2 + l.h / 2 + 1);
-    prev = l;
-  }
-  const last = boxes[boxes.length - 1];
-  if (last && last.c + last.h / 2 > maxBottom) {
-    last.c = maxBottom - last.h / 2;
-    for (let i = boxes.length - 2; i >= 0; i--) {
-      boxes[i].c = Math.min(
-        boxes[i].c,
-        boxes[i + 1].c - boxes[i + 1].h / 2 - boxes[i].h / 2 - 1
-      );
-    }
-  }
-  const first = boxes[0];
-  if (first && first.c - first.h / 2 < minTop) {
-    first.c = minTop + first.h / 2;
-  }
 }
 
 interface FlowSvgProps extends MoneyFlowCardProps {
@@ -101,7 +79,6 @@ function FlowSvg({
     saved: false,
     h: 0,
     y: 0,
-    c: 0,
   }));
   if (saved > 0) {
     nodes.push({
@@ -112,7 +89,6 @@ function FlowSvg({
       saved: true,
       h: 0,
       y: 0,
-      c: 0,
     });
   }
 
@@ -122,7 +98,8 @@ function FlowSvg({
   const bottom = height - 4;
   const k =
     (bottom - PAD_TOP - GAP * Math.max(nodes.length - 1, 0)) / scaleBase;
-  const rx = width - LABEL_W - NODE_W;
+  const labelW = labelColumnWidth(width);
+  const rx = width - labelW - NODE_W;
   const lx = LEFT_W;
 
   let y = PAD_TOP;
@@ -138,11 +115,16 @@ function FlowSvg({
   const leftH = hasIncome ? income * k : 0;
   const leftY = PAD_TOP + (rightBottom - PAD_TOP - leftH) / 2;
 
-  const boxes: LabelBox[] = nodes.map((n) => ({
-    h: n.saved ? 28 : 13,
-    c: n.y + n.h / 2,
-  }));
-  resolveLabelPositions(boxes, MIN_LABEL_TOP, height - 2);
+  // Label baselines go through the shared collision helper; Saved is last
+  // and keeps SAVED_EXTRA px free under it for its second line.
+  const labelPos = resolveCollisions(
+    nodes.map((n) => ({ target: n.y + n.h / 2 + 4 })),
+    LABEL_GAP,
+    {
+      min: 11,
+      max: height - 3 - (saved > 0 ? SAVED_EXTRA : 0),
+    }
+  ).map((r) => r.position);
 
   const textX = rx + NODE_W + 8;
   const midX = (lx + NODE_W + rx) / 2;
@@ -233,16 +215,16 @@ function FlowSvg({
         />
       ))}
       {nodes.map((n, i) => {
-        const c = boxes[i].c;
+        const base = labelPos[i];
         if (n.saved) {
           return (
             <g key={n.key}>
-              <text x={textX} y={c - 2} className="bk-flow-label-saved">
+              <text x={textX} y={base} className="bk-flow-label-saved">
                 Saved
               </text>
               <text
                 x={width}
-                y={c - 2}
+                y={base}
                 textAnchor="end"
                 className="bk-flow-label bk-flow-label-amount"
               >
@@ -251,7 +233,7 @@ function FlowSvg({
               {savedPct !== null ? (
                 <text
                   x={width}
-                  y={c + 12}
+                  y={base + 14}
                   textAnchor="end"
                   className="bk-flow-label"
                 >
@@ -265,14 +247,14 @@ function FlowSvg({
           <g key={n.key}>
             <text
               x={textX}
-              y={c + 4}
+              y={base}
               className="bk-flow-label bk-flow-label-name"
             >
-              {n.name}
+              {fitName(n.name, labelW)}
             </text>
             <text
               x={width}
-              y={c + 4}
+              y={base}
               textAnchor="end"
               className="bk-flow-label bk-flow-label-amount"
             >
@@ -307,9 +289,9 @@ function FlowSvg({
 
 /**
  * Money flow card (spec 8.6): a single-level fan from Income to the shared
- * category groups plus Saved, drawn at the measured size. Below 520px card
- * width it becomes a stacked bar. Amounts come from the same groups as the
- * donut legend, so both always agree.
+ * category groups plus Saved, drawn at the measured size across the full row.
+ * Below 520px card width it becomes a stacked bar with a category list. Every
+ * category shows its amount; Other is last and notes what it includes.
  */
 export function MoneyFlowCard(props: MoneyFlowCardProps): React.JSX.Element {
   const { groups, income, spent, saved, savingsRate, periodLabel } = props;
@@ -318,19 +300,23 @@ export function MoneyFlowCard(props: MoneyFlowCardProps): React.JSX.Element {
   const hasContent = groups.length > 0 || income > 0;
   const savedText =
     saved > 0 ? `${formatCurrency(saved)} saved` : "nothing saved";
+  const other = groups.find((g) => g.includes.length > 0);
+  // One 15px label row per node, so labels never need to overlap.
+  const minHeight = Math.max(300, (groups.length + 1) * (LABEL_GAP + 5) + 40);
 
   return (
     <Panel
       fill
-      className="bk-span-8 bk-md-span-12"
+      className="bk-span-12"
       title="Money flow"
-      description={`Where your income went in ${periodLabel}`}
+      description="Where your income went"
     >
       <div
         ref={ref}
         role="img"
         aria-label={`Money flow, ${periodLabel}: income of ${formatCurrency(income)}, ${formatCurrency(spent)} spent across ${groups.length} categories, ${savedText}`}
         className={cn("bk-chart-fill bk-flow", compact && "is-compact")}
+        style={compact ? undefined : { minHeight }}
       >
         {!hasContent ? (
           <p className="bk-flow-empty">No income or spending in this period.</p>
@@ -346,6 +332,13 @@ export function MoneyFlowCard(props: MoneyFlowCardProps): React.JSX.Element {
           <FlowSvg {...props} width={size.width} height={size.height} />
         ) : null}
       </div>
+      {other && !compact ? (
+        <p className="bk-flow-note">
+          {`${other.label} includes ${other.includes
+            .map((i) => `${i.category} ${formatCurrency(i.amount)}`)
+            .join(", ")}`}
+        </p>
+      ) : null}
     </Panel>
   );
 }

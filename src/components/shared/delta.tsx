@@ -30,6 +30,14 @@ export function Delta({
     ) : null;
   }
 
+  if (change.mode === "note") {
+    return (
+      <div className={cn("bk-delta", className)}>
+        <span className="bk-delta-vs">{change.text}</span>
+      </div>
+    );
+  }
+
   const Chevron = change.direction === "up" ? ChevronUp : ChevronDown;
   return (
     <div

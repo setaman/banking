@@ -20,7 +20,6 @@ import { HeroTile } from "@/components/dashboard/hero-tile";
 import { IncomeExpensesCard } from "@/components/dashboard/income-expenses-chart";
 import { MoneyFlowCard } from "@/components/dashboard/money-flow-card";
 import { MonthlyAverages } from "@/components/dashboard/monthly-averages";
-import { SpendingByCategoryCard } from "@/components/dashboard/spending-by-category-card";
 import { StatTiles } from "@/components/dashboard/stat-tiles";
 import { Callout } from "@/components/shared/callout";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -55,8 +54,7 @@ function DashboardSkeleton(): React.JSX.Element {
         ))}
       </div>
       <div className="bk-grid">
-        <Skeleton className="bk-span-8 bk-md-span-12 h-80" />
-        <Skeleton className="bk-span-4 bk-md-span-12 h-80" />
+        <Skeleton className="bk-span-12 h-80" />
       </div>
       <div className="bk-grid">
         <Skeleton className="bk-span-7 h-80" />
@@ -152,27 +150,29 @@ export default function Home(): React.JSX.Element {
   if (!stats && !error) return <DashboardSkeleton />;
 
   const periodText = formatPeriodLabel(range, preset, navigationUnit);
+  // Period navigator sits beside the heading of the range-dependent section.
+  const periodNavigator = (
+    <DateRangePicker
+      range={range}
+      preset={preset}
+      navigationUnit={navigationUnit}
+      onPresetChange={setPreset}
+      onCustomRangeChange={setCustomRange}
+      onNavigate={navigateRange}
+      canNavigateForward={canNavigateForward}
+      canNavigateBack={canNavigateBack}
+      triggerLabel="Change period"
+    />
+  );
   const header = (
     <PageHeader
       title="Dashboard"
       actions={
-        <>
-          <AccountFilter
-            accounts={accounts}
-            value={selectedAccountId}
-            onValueChange={setSelectedAccountId}
-          />
-          <DateRangePicker
-            range={range}
-            preset={preset}
-            navigationUnit={navigationUnit}
-            onPresetChange={setPreset}
-            onCustomRangeChange={setCustomRange}
-            onNavigate={navigateRange}
-            canNavigateForward={canNavigateForward}
-            canNavigateBack={canNavigateBack}
-          />
-        </>
+        <AccountFilter
+          accounts={accounts}
+          value={selectedAccountId}
+          onValueChange={setSelectedAccountId}
+        />
       }
     />
   );
@@ -181,6 +181,7 @@ export default function Home(): React.JSX.Element {
     return (
       <div className="bk-dash">
         {header}
+        <div className="bk-period-head">{periodNavigator}</div>
         <Callout
           title="The dashboard could not be loaded"
           description={error ?? "Something went wrong while loading your data."}
@@ -227,26 +228,38 @@ export default function Home(): React.JSX.Element {
             }
           />
         ) : empty ? (
-          <EmptyState
-            level="page"
-            icon={LayoutDashboard}
-            title="No transactions in this period"
-            description={
-              selectedAccountId !== "all"
-                ? "This account has no transactions in the selected period. Try another period or account."
-                : "Try another period, or sync your accounts."
-            }
-            action={
-              preset !== "allTime" ? (
-                <Button
-                  variant="secondary"
-                  onClick={() => setPreset("allTime")}
-                >
-                  Show all time
-                </Button>
-              ) : undefined
-            }
-          />
+          <>
+            <div className="bk-grid">
+              <HeroTile hero={stats.hero} />
+              <AccountsTile accounts={stats.accounts} />
+            </div>
+            <div className="bk-period-head">
+              <h2 id="dash-period-title" className="bk-section-title">
+                {periodText}
+              </h2>
+              {periodNavigator}
+            </div>
+            <EmptyState
+              level="page"
+              icon={LayoutDashboard}
+              title="No transactions in this period"
+              description={
+                selectedAccountId !== "all"
+                  ? "This account has no transactions in the selected period. Try another period or account."
+                  : "Try another period, or sync your accounts."
+              }
+              action={
+                preset !== "allTime" ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => setPreset("allTime")}
+                  >
+                    Show all time
+                  </Button>
+                ) : undefined
+              }
+            />
+          </>
         ) : (
           <>
             <div className="bk-grid">
@@ -254,45 +267,50 @@ export default function Home(): React.JSX.Element {
               <AccountsTile accounts={stats.accounts} />
             </div>
 
-            <StatTiles
-              totalIncome={stats.totalIncome}
-              totalExpenses={stats.totalExpenses}
-              netCashFlow={stats.netCashFlow}
-              savingsRate={stats.savingsRate}
-              expenseToIncomeRatio={stats.expenseToIncomeRatio}
-              sparkMonths={stats.sparkMonths}
-              changes={stats.changes}
-              averages={stats.averages}
-            />
+            <section aria-labelledby="dash-period-title">
+              <div className="bk-period-head">
+                <h2 id="dash-period-title" className="bk-section-title">
+                  {periodText}
+                </h2>
+                <span className="bk-section-meta">{stats.periodLabel}</span>
+                {periodNavigator}
+              </div>
 
-            <MonthlyAverages averages={stats.averages} />
+              <StatTiles
+                totalIncome={stats.totalIncome}
+                totalExpenses={stats.totalExpenses}
+                netCashFlow={stats.netCashFlow}
+                savingsRate={stats.savingsRate}
+                expenseToIncomeRatio={stats.expenseToIncomeRatio}
+                sparkMonths={stats.sparkMonths}
+                changes={stats.changes}
+                averages={stats.averages}
+              />
 
-            <div className="bk-grid">
-              <MoneyFlowCard
-                groups={stats.categoryGroups.groups}
-                income={stats.totalIncome}
-                spent={stats.totalExpenses}
-                saved={saved}
-                savingsRate={savingsRate}
-                periodLabel={periodText}
-              />
-              <SpendingByCategoryCard
-                groups={stats.categoryGroups.groups}
-                total={stats.categoryGroups.total}
-                periodLabel={periodText}
-              />
-            </div>
+              <MonthlyAverages averages={stats.averages} />
 
-            <div className="bk-grid">
-              <BalanceHistoryCard
-                monthEnds={stats.hero.monthEnds}
-                accounts={stats.accounts}
-                selectedAccountId={
-                  selectedAccountId === "all" ? null : selectedAccountId
-                }
-              />
-              <IncomeExpensesCard months={stats.sparkMonths} />
-            </div>
+              <div className="bk-grid">
+                <MoneyFlowCard
+                  groups={stats.categoryGroups.groups}
+                  income={stats.totalIncome}
+                  spent={stats.totalExpenses}
+                  saved={saved}
+                  savingsRate={savingsRate}
+                  periodLabel={periodText}
+                />
+              </div>
+
+              <div className="bk-grid">
+                <BalanceHistoryCard
+                  monthEnds={stats.balanceMonthEnds}
+                  accounts={stats.accounts}
+                  selectedAccountId={
+                    selectedAccountId === "all" ? null : selectedAccountId
+                  }
+                />
+                <IncomeExpensesCard months={stats.sparkMonths} />
+              </div>
+            </section>
 
             <footer className="bk-footer">
               {stats.transactionCount}{" "}

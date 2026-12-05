@@ -229,7 +229,6 @@ No sizes outside this set.
 | 13.5px | Sidebar nav items (DM Sans 400) | §7.1 |
 | 15px | Empty state description (page) and empty state title (in card) | §7.22 |
 | 17px | Logo wordmark (§7.1), dialog title (§7.14), page empty state title (§7.22), empty conversation heading (§9.5) | |
-| 20px | Donut centre total (Sora 700) | §8.6 |
 
 No other off-scale size is allowed; new ones need a spec change first.
 
@@ -279,10 +278,14 @@ One rule for every "vs previous period" figure (stat tiles, hero):
 | Rate (savings rate, expense-to-income) | Signed percentage points, 1 decimal, `pp` | `+24,2 pp vs Oct` |
 | No previous data (first month, new account) | No indicator; the 16px line stays reserved so tiles keep one rhythm | – |
 | Change under 0,05 (absolute) | `±0,0 %` in muted text, no arrow | `±0,0 % vs Oct` |
+| Previous period has no income (under 1 €) | Neutral muted note instead of a delta, no arrow, no sign, never coloured. Applies to income, savings rate and expense-to-income | `No income in previous period` |
+| Previous period has no expenses (under 1 €) | Same, for the expenses tile | `No expenses in previous period` |
+| Previous period has neither income nor expenses | Same, for the net tile | `No activity in previous period` |
 
 - Colour follows meaning, not the sign: income, net, savings rate up = good (`--bk-positive`); expenses, expense-to-income up = bad (`--bk-negative`). Down reverses this.
 - An arrow (up/down chevron) and the sign always accompany the colour.
-- The previous period has the same length as the selected period (Nov compares with Oct).
+- The previous period has the same length as the selected period (a complete Nov compares with all of Oct, "vs Oct").
+- **Incomplete periods compare like for like.** The current month so far (1 to 5 Dec) compares with the same days of the previous month (1 to 5 Nov) and says so: `vs 1–5 Nov` (`vs 1 Nov` on day one). A range that ends today ("Last 7 days", "Last 30 days") compares with the preceding range of the same length. A range reaching past today counts only up to today. Never compare a part of a period with the whole of the previous one.
 - The hero states its comparison point as a date: `+1.096,84 € (+4,7 %) vs 31 Oct 2026`.
 
 ### 5.5 Averages and spans (complete months)
@@ -292,6 +295,7 @@ Every average, baseline, projection and coverage figure uses **complete months o
 - The incomplete current month may appear as its own figure (a period total, a column in a monthly chart), never inside an average, deviation, baseline or projection.
 - Up to six complete months are used. The span text states the months used, in words: "Jun to Oct 2026". When fewer than six exist the label says how many ("5-month avg").
 - Projected and milestone amounts are whole euros with `~` ("~37.877 €"); measured amounts keep cents.
+- **Six-month chart windows** (stat sparklines, savings-rate columns, Income vs expenses, Balance history) leave out a leading month the data only partly covers (an account connected mid-month would show a lone expense bar and a misleading net), unless that month is the selected one.
 - The only rolling-window figure is a figure that names its window in days ("last 30 days"); its meta states the dates.
 
 ---
@@ -331,6 +335,8 @@ Key uses:
 
 ### 7.1 App shell
 
+**Content column:** `.bk-content` is at most `--bk-content-max` (1120px) wide and centred in the space beside the sidebar (`margin-inline: auto`) on every page. The full-height Assistant page lifts the max width and fills the space.
+
 **Desktop sidebar** (220px):
 - Background: `--bk-sidebar-bg`. Right border: 1px `--bk-sidebar-border`.
 - Logo: brand-fill square (8px radius) with "B", followed by "BanKing" in Sora 600 17px.
@@ -348,8 +354,8 @@ Key uses:
 ### 7.2 Page header
 
 - Title in `title` scale (24px Sora 700), flush left.
-- Filters right-aligned: account selector button + period navigator.
-- Period: chevron-left button, label (Sora 600 14px), chevron-right button.
+- Filters right-aligned: the account selector button (applies to the whole page). On the dashboard the period navigator is not in the header: it sits beside the period section heading (§9.1). Elsewhere the period navigator stays right-aligned here.
+- Period navigator: chevron-left button, label (Sora 600 14px), chevron-right button. Beside a period heading the label button reads "Change period" (DM Sans 500 13px, secondary) because the heading already names the period.
 - **Description line** (`.bk-header-desc`, optional): one 13px `--bk-text-secondary` line under the title, max 560px, `--bk-sp-1` above. Used where the page needs one sentence of context (Settings, Sync history, Sandbox). Never a second heading, never a badge.
 - **Page-level controls** on the right use the filter-button construction: a menu button (§7.13) such as the Sandbox scenario switcher or the Assistant profile switcher, or one action button (Sync history "Sync now").
 - Phone: title and description full width; controls wrap to their own line below, full width when there is only one.
@@ -913,13 +919,6 @@ Replaced by the **tinted callout** (§7.36), negative tone: the whole box is tin
 - **Label collision:** end labels keep at least 14px between baselines; overlapping labels are pushed apart around their mean, and a 1px `--bk-chart-axis` leader joins a label moved more than 3px from its dot.
 - When the plot would be narrower than 240px with labels reserved (phone, narrow cards), end labels are dropped and a legend with values (`Total 24.198 €`) sits under the card head instead.
 
-**Spending by category** (donut + legend):
-- Groups come from the shared grouping rule (§8.6a), identical to the Sankey.
-- Donut: 22px stroke width, r=60, 160px. Segments in group order. 2px gap between segments.
-- Centre text: total in Sora 700 20px (`3.167 €`) + "spent" below. The total appears **only** in the centre; the card subtitle states the period ("November 2026").
-- Legend: dot marker, name, amount (tabular-nums), integer percentage. The Other row carries a muted 11px line listing what it includes ("Includes Entertainment 29,99 €, Healthcare 23,98 €"), so folding loses no information.
-- Card at 520px or wider (tablet): donut left, legend right in 2 columns. Narrower: donut above, legend in 1 column.
-
 **Income vs expenses** (grouped bars):
 - Paired bars per month: income (`--bk-income`) + expenses (`--bk-spend`, neutral). Max 20px wide (30 % of the month slot, min 8px), 4px gap. Rounded data end, square baseline.
 - Y-axis from 0 (bars need a zero baseline); goes below 0 only if a net value is negative.
@@ -929,11 +928,13 @@ Replaced by the **tinted callout** (§7.36), negative tone: the whole box is tin
 
 **Money flow** (Sankey):
 - ECharts Sankey series. Income node left, category nodes + "Saved" node right.
-- Link opacity: from 35% to 85% (dark), from 20% to 70% (light).
+- No entrance animation: ribbons are drawn at once and redrawn without motion when the period, account or theme changes.
+- Link opacity: from 35% to 85% (dark), from 40% to 85% (light; 20 to 70 % read as an empty wash on the light ground).
 - Category nodes use category colours. "Saved" uses `--bk-primary`. Nodes come from the shared grouping rule (§8.6a), so every amount equals the legend amount (Other 300,29 € in both).
 - Drawn at the card's measured size (fills the card height in its row); text stays 11px at every width, never scaled with the SVG.
-- Labels: left "Income" in Sora 600 13px + amount 11px. Right: name + amount in DM Sans 11px (136px reserved). Right labels keep 14px between baselines; crowded small nodes push their labels down/up (collision pass), never overlap. "Saved" label: amount + "25,7 % of income".
-- **Phone / cards narrower than 520px:** the Sankey is replaced by one stacked bar (16px, full width): "Income 4.263,89 €" above, segments in group order and category colours, then "Spent 3.167,05 € (74,3 %)" left and "Saved 1.096,84 € (25,7 %)" right. Category amounts are read from the category legend directly below; a note says the colours match it.
+- The card spans the full row (12/12) and is the only category graphic on the dashboard: every group of §8.6a is labelled with its amount, so there is no separate donut or category card.
+- Labels: left "Income" in Sora 600 13px + amount 11px. Right: name (left) + amount (right-aligned) in DM Sans 11px in a label column that is 26 % of the card width, 190 to 220px; long names are shortened with an ellipsis so they never reach the amount. Baselines go through the shared collision helper (`resolveCollisions`, 15px gap), so crowded small nodes push labels down or up and never overlap; the chart height grows with the number of groups. "Saved" label: amount + "25,7 % of income" under it. Under the chart, a muted 11px line lists what Other includes.
+- **Phone / cards narrower than 520px:** the Sankey is replaced by one stacked bar (16px, full width): "Income 4.263,89 €" above, segments in group order and category colours, then "Spent 3.167,05 € (74,3 %)" left and "Saved 1.096,84 € (25,7 %)" right, then the category list (dot, name, amount, integer percentage; Other carries its "Includes ..." line) so every amount is readable.
 
 **Monthly average bars:** see §7.6a (zero baseline, month labels, labelled average line, bars across the full card width minus the 30px label gutter).
 
@@ -950,7 +951,7 @@ Replaced by the **tinted callout** (§7.36), negative tone: the whole box is tin
 - Fill: `--bk-spend` (neutral) to the current ratio. Above 100 % (spending exceeds income) the fill turns `--bk-negative`: that is the worse state.
 - Marker: 2px `--bk-text` line at the average over complete months (§5.5), 6px beyond the track, labelled "6-month avg 73,9 %" (11px, 500) above it; the count follows the months used ("5-month avg").
 
-#### 8.6a Shared category grouping (Sankey, donut, legend, phone stacked bar)
+#### 8.6a Shared category grouping (Sankey, category list, phone stacked bar)
 
 One function produces the groups for every category graphic on a page:
 1. Start from the period's spending by category.
@@ -996,7 +997,7 @@ The Other group keeps the list of what it includes for the legend note. No chart
 - Scaling a whole SVG (viewBox) to fit a narrow card so its text shrinks below 11px. Redraw at the measured size instead.
 - Repeating a figure inside its own graphic (number in a ring that sits under the same number, end label on a sparkline next to the hero value, total in both subtitle and donut centre).
 - Red on anything that did not get worse.
-- Donut or pie chart for anything other than the spending-by-category panel.
+- Donut or pie chart anywhere (the dashboard has none; category amounts are in the Money flow).
 - Gauges, dials and rings for a single figure (§2 item 8); use the zone meter (§7.49).
 - A smoothed line through daily or sparse data (it invents values between days); use columns.
 - Letting one outlier flatten every other column; use the broken outlier column (§7.51).
@@ -1009,32 +1010,39 @@ The Other group keeps the list of what it includes for the legend note. No chart
 
 ### 9.1 Dashboard
 
-Desktop (viewport 1280px and wider; content max 1120px):
+**Scope split.** The page says plainly which parts follow the period picker.
+- **Header:** title and the Account filter. The account filter applies to everything below.
+- **Today block (does not follow the period):** the total balance hero ("Total balance today", the "vs <date>" and "since <date>" lines name their own dates and are measured from today) and the Accounts tile.
+- **Period section (everything below follows the period):** a section heading (§7.6) whose title IS the selected period ("Last 7 days", "November 2026"), the actual dates as muted meta, and the period navigator ("Change period" with the arrows) right next to it. Under it: the five stat tiles, Monthly averages, Money flow, Balance history and Income vs expenses. Balance history and Income vs expenses show the six months ending with the period's last month, so they sit here as well.
+- Card subtitles do not repeat the period; the heading carries it.
+- **Monthly averages follow the period.** They use the complete months inside the selected period (§5.5), and only when two or more fit entirely inside it. A shorter selection (a week, one month, "last 30 days") has too few complete months, so the latest complete months up to the period's end are used instead. The heading meta always names the months: "Jun to Oct 2026 average" (months inside the period) or "Last 5 complete months: Jun to Oct 2026" (fallback). The incomplete current month never enters an average; it may appear as its own column ("Nov so far").
+- Empty period: the hero and Accounts stay, the period heading with its navigator stays, and the empty state sits under the heading.
+
+Desktop (viewport 1280px and wider; content max 1120px, centred):
 
 ```
 +----------+----------------------------------------------------------+
-| sidebar  |  Dashboard              [All accounts v] [< Nov 2026 >]  |
+| sidebar  |  Dashboard                              [All accounts v] |
 |          +--------------------------------------+-------------------+
-|          | Total balance        spark Jun..Nov  | Accounts          |
+|          | Total balance today  spark Jul..Dec  | Accounts          |
 |          | 24.198,06 €                          | Girokonto 11.698  |
 |          | +1.096,84 € (+4,7 %) vs 31 Oct 2026  | Tagesgeld 12.500  |
 |          | +4.718,56 € since 30 Jun 2026        |                   |
 |          +--------------------------------------+-------------------+
+|          | November 2026  1 Nov to 30 Nov 2026   < Change period >  |
 |          | Income  | Expenses | Net     | Savings  | Exp/Inc        |
 |          | +4.263  | -3.167   | +1.096  | 25,7 %   | 74,3 %         |
 |          | +3,0 %  | -22,4 %  | +1.036 €| +24,2 pp | -24,2 pp       |
 |          | [spark] | [spark]  | [spark] | [cols]   | [ratio bar]    |  <- 64px slots
-|          +----------------------------------------------------------+
-|          | Monthly averages  Jun to Oct 2026 average, Nov so far    |
+|          | Monthly averages  Jun to Oct 2026 average                |
 |          | Avg income 4.149 | Avg spend 3.066 | Avg net 1.083      |
 |          | [bars+months+avg]| [bars+months]   | [bars+months]      |
-|          +--------------------------------------+-------------------+
-|          | Money flow (8/12)                    | Spending by cat   |
-|          | Sankey fills the row height          | (4/12) donut +    |
-|          |                                      | legend + Other    |
+|          +----------------------------------------------------------+
+|          | Money flow (12/12)                                       |
+|          | Sankey, every category with its amount, Other last,      |
+|          | "Other includes ..." line                                |
 |          +---------------------------+------------------------------+
 |          | Balance history (7/12)    | Income vs expenses (5/12)    |
-|          | 5k..25k, end labels       | grouped columns + net        |
 |          +---------------------------+------------------------------+
 |          |       57 transactions from 1 Nov 2026 to 28 Nov 2026     |
 +----------+----------------------------------------------------------+
@@ -1042,21 +1050,24 @@ Desktop (viewport 1280px and wider; content max 1120px):
 
 Every row's cards end at the same height (§7.3).
 
-Tablet (641-1279px): sidebar stays. Hero and Accounts each full width (accounts in 2 columns). Stat row 3+2. Averages stay 3 across. Money flow full width, Spending by category full width (donut left, 2-column legend). Balance history 7/12 + Income vs expenses 5/12. Use `.bk-md-span-12` on cards that go full width.
+Tablet (641-1279px): sidebar stays. Hero and Accounts each full width (accounts in 2 columns). Stat row 3+2. Averages stay 3 across. Money flow full width. Balance history 7/12 + Income vs expenses 5/12.
 
 ### 9.1a Dashboard on phone (640px and below)
 
 ```
 +------------------------------+
 | Dashboard                    |
-| [All accounts v] [< Nov 26 >]|
+| [All accounts v]             |
 | +--------------------------+ |
-| | Total balance            | |
+| | Total balance today      | |
 | | 24.198,06 €              | |
 | | +1.096,84 € (+4,7 %) ... | |
 | | [sparkline, full width]  | |
 | +--------------------------+ |
 | | Accounts (stacked)       | |
+| +--------------------------+ |
+| November 2026                |
+| [< Change period >]          |
 | +------------+-------------+ |
 | | Income     | Expenses    | |
 | | Net        | Savings     | |
@@ -1067,7 +1078,7 @@ Tablet (641-1279px): sidebar stays. Hero and Accounts each full width (accounts 
 | | Avg spending             | |
 | | Avg net                  | |
 | | Money flow: stacked bar  | |
-| | Spending by category     | |
+| |  + category list         | |
 | | Balance history (legend) | |
 | | Income vs expenses       | |
 |  57 transactions ...         |
@@ -1079,7 +1090,7 @@ Tablet (641-1279px): sidebar stays. Hero and Accounts each full width (accounts 
 - One column, 16px page gutter, 12px gaps, 16px card padding (hero 20px). No horizontal scroll.
 - Sidebar hidden; bottom tab bar per §7.1 (sticky, in flow, never covering content).
 - Stat tiles 2 across, values step to 24px where needed; the expense-to-income tile spans both columns.
-- All charts full width at their real size with 11px text. Sankey replaced by the stacked bar (§8.6). Balance history uses the value legend instead of end labels.
+- All charts full width at their real size with 11px text. Sankey replaced by the stacked bar with the category list (§8.6). Balance history uses the value legend instead of end labels.
 - Nothing is dropped: every figure from the desktop page is present.
 
 ### 9.2 Insights
@@ -1575,8 +1586,6 @@ The **More sheet** (bottom sheet: `--bk-floating`, top radius `--bk-r-md`, lg sh
 |---|---|---|---|---|
 | Data load | Hero balance | Count up 0 to value | 600ms | cubic-bezier(0.16,1,0.3,1) |
 | Data load | Sparklines | Draw left to right | 500ms | same |
-| Data load | Sankey ribbons | Fade in left to right | 800ms | same |
-| Data load | Donut segments | Sweep from 0 | 600ms | same |
 | Data load | Average bars | Rise from baseline | 400ms | same |
 | Month/filter change | All data | Cross-fade | 300ms | ease |
 | Theme switch | Colours | Transition | 250ms | ease |
@@ -1630,7 +1639,7 @@ The **More sheet** (bottom sheet: `--bk-floating`, top radius `--bk-r-md`, lg sh
 - Use the money format consistently: explicit `+`/`−`, de-emphasised cents in stats/hero.
 - Let expenses use default text colour with `−`; spending marks use neutral `--bk-spend`; reserve red for a change for the worse or a worse state.
 - Follow the change-indicator rule (§5.4): % normally, absolute € when the previous value is under 100 €, the sign flipped or the % exceeds 999 %, pp for rates, nothing without previous data; "vs Oct" on each indicator.
-- Group categories with the one shared rule (§8.6a) so Sankey, donut and legend show the same amounts.
+- Group categories with the one shared rule (§8.6a) so the Sankey, category list and phone bar show the same amounts.
 - Give every stat tile the same 64px full-width graphic slot.
 - Start column charts at zero; give balance line charts a clean non-zero minimum and no area fill.
 - Align card bottoms within each row; let chart areas fill the row height.
@@ -1734,7 +1743,7 @@ Data and engine changes the designs in §9.2–§9.7 depend on. Paths are relati
 **Status: implemented** (W06 summary fields; URL filter state in W21).
 
 - `computeTransactionSummary` runs on the whole filtered set (never one page).
-- Add: `incomeCount`, `expenseCount`, the date span of the set (`firstDate`, `lastDate`), net as a share of income (null without income), and the spending by category in §8.6a groups through the shared grouping function (one function for Sankey, donut, legend and the composition bar).
+- Add: `incomeCount`, `expenseCount`, the date span of the set (`firstDate`, `lastDate`), net as a share of income (null without income), and the spending by category in §8.6a groups through the shared grouping function (one function for Sankey, category list, phone bar and the composition bar).
 - Booking counts per category and per account for the filter popovers.
 - Filter, sort and page state in the URL (`search`, `categories`, `accounts`, `minAmount`, `maxAmount`, `dateFrom`, `dateTo`, `sort`, `dir`, `page`). Amount sort stays by magnitude.
 

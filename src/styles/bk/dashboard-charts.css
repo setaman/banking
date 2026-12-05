@@ -2,10 +2,10 @@
    sections 15-19 (balance history, income vs expenses, money flow, donut,
    category legend). Only --bk-* variables. */
 
-/* ---- Money flow link opacity (spec 8.6): 35 -> 85 % dark, 20 -> 70 % light ---- */
+/* ---- Money flow link opacity (spec 8.6): 35 -> 85 % dark, 40 -> 85 % light ---- */
 :root {
-  --bk-flow-from-o: 0.2;
-  --bk-flow-to-o: 0.7;
+  --bk-flow-from-o: 0.4;
+  --bk-flow-to-o: 0.85;
 }
 .dark {
   --bk-flow-from-o: 0.35;
@@ -51,17 +51,6 @@
 }
 .bk-flow-bar-income {
   fill: var(--bk-income);
-}
-.bk-flow-ribbons {
-  animation: bk-flow-in 800ms ease-out both;
-}
-@keyframes bk-flow-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }
 .bk-flow-label {
   font-family: var(--bk-font-body);
@@ -163,70 +152,15 @@
   color: var(--bk-text-muted);
 }
 
-/* ---- Donut ---- */
-.bk-donut-bg {
-  stroke: var(--bk-panel-alt);
-  fill: none;
+/* ---- Category list (phone version of the money flow) ---- */
+.bk-flowbar-wrap .bk-catlegend {
+  margin-top: var(--bk-sp-4);
 }
-.bk-donut-seg {
-  fill: none;
-}
-.bk-donut-sweep {
-  fill: none;
-  stroke: var(--bk-text);
-  animation: bk-donut-sweep 600ms ease-out both;
-}
-@keyframes bk-donut-sweep {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.bk-donut-center-amount {
-  font-family: var(--bk-font-display);
-  font-size: 20px;
-  font-weight: 700;
-  fill: var(--bk-text);
-  text-anchor: middle;
-}
-.bk-donut-center-label {
-  font-family: var(--bk-font-body);
+.bk-flow-note {
+  margin: var(--bk-sp-3) 0 0;
   font-size: 11px;
-  fill: var(--bk-text-muted);
-  text-anchor: middle;
-}
-
-/* ---- Category legend ---- */
-.bk-cat {
-  container-type: inline-size;
-}
-.bk-cat-body {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--bk-sp-4);
-}
-.bk-donut {
-  display: flex;
-  justify-content: center;
-}
-.bk-donut svg {
-  width: 160px;
-  height: 160px;
-}
-@container (min-width: 520px) {
-  .bk-cat-body {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--bk-sp-6);
-  }
-  .bk-cat-body .bk-catlegend {
-    flex: 1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--bk-sp-6);
-  }
+  line-height: 1.4;
+  color: var(--bk-text-muted);
 }
 .bk-catlegend {
   display: grid;
@@ -279,11 +213,4 @@
   color: var(--bk-text-muted);
   text-align: right;
   min-width: 36px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bk-flow-ribbons,
-  .bk-donut-sweep {
-    animation: none;
-  }
 }

@@ -13,7 +13,7 @@ interface MoneyFlowBarProps {
 /**
  * Phone version of the money flow (spec 8.6): one 16px stacked bar. Income
  * above, segments in group order and category colours, then Spent (left) and
- * Saved (right). Category amounts are read from the legend below the card.
+ * Saved (right), then the category list with every amount.
  */
 export function MoneyFlowBar({
   groups,
@@ -71,9 +71,31 @@ export function MoneyFlowBar({
           </div>
         ) : null}
       </div>
-      <div className="bk-flowbar-note">
-        Segment colours match the category list below.
-      </div>
+      <ul className="bk-catlegend">
+        {groups.map((g) => (
+          <li key={g.key} className="bk-catleg-item">
+            <div className="bk-catleg-row">
+              <span
+                className="bk-catleg-dot"
+                style={{ background: categoryColorVar(g.label) }}
+                aria-hidden="true"
+              />
+              <span className="bk-catleg-name">{g.label}</span>
+              <span className="bk-catleg-amount">
+                {formatCurrency(g.amount)}
+              </span>
+              <span className="bk-catleg-pct">{`${g.percent}\u00a0%`}</span>
+            </div>
+            {g.includes.length > 0 ? (
+              <div className="bk-catleg-note">
+                {`Includes ${g.includes
+                  .map((i) => `${i.category} ${formatCurrency(i.amount)}`)
+                  .join(", ")}`}
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

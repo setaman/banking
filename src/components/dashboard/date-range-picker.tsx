@@ -35,6 +35,8 @@ interface DateRangePickerProps {
   onNavigate?: (direction: 1 | -1) => void;
   canNavigateForward?: boolean;
   canNavigateBack?: boolean;
+  /** Text on the label button instead of the period (when a heading names it). */
+  triggerLabel?: string;
   className?: string;
 }
 
@@ -89,6 +91,7 @@ export function DateRangePicker({
   onNavigate,
   canNavigateForward = false,
   canNavigateBack = false,
+  triggerLabel,
   className,
 }: DateRangePickerProps): React.JSX.Element {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -123,7 +126,7 @@ export function DateRangePicker({
             className="bk-period-label"
             aria-label={`Period: ${label}. Change period`}
           >
-            {label}
+            {triggerLabel ?? label}
           </button>
         </PopoverTrigger>
         <PopoverContent

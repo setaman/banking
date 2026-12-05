@@ -13,6 +13,7 @@ import {
   type DashboardHero,
   type SparkMonth,
 } from "@/lib/stats/dashboard";
+import type { MonthEndBalance } from "@/lib/stats/balance-series";
 import type { CategoryGroups } from "@/lib/stats/category-groups";
 
 /** Everything the dashboard page shows, for one period and account filter. */
@@ -31,7 +32,10 @@ export interface DashboardStats {
   averages: DashboardAverages;
   /** Change indicators for the five stat tiles. */
   changes: DashboardChanges;
+  /** Balance today; does not follow the selected period. */
   hero: DashboardHero;
+  /** Month-end balances up to the selected period's last month. */
+  balanceMonthEnds: MonthEndBalance[];
   /** Active accounts with current balance. */
   accounts: DashboardAccount[];
   /** Shared category grouping of the selected period's spending. */
@@ -71,6 +75,7 @@ export async function getDashboardStats(
     averages: built.averages,
     changes: built.changes,
     hero: built.hero,
+    balanceMonthEnds: built.balanceMonthEnds,
     accounts,
     categoryGroups: built.categoryGroups,
     transactionCount: built.transactionCount,

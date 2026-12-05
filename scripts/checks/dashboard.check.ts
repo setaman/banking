@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import type { UnifiedTransaction } from "@/lib/banking/types";
-import { buildDashboardData } from "@/lib/stats/dashboard";
+import { buildDashboardData, previousPeriod } from "@/lib/stats/dashboard";
 import { formatCurrency } from "@/lib/format";
 
 import { TODAY, expectEqual, finish } from "./fixture";
@@ -115,25 +115,53 @@ expectEqual(
   nov.periodStats.expenseToIncome?.toFixed(1),
   "74.3"
 );
-expectEqual("income change", nov.changes.income?.label, `+1,3${NB}% vs Oct`);
+// Nov is the current, incomplete month (today is 28 Nov): it compares with the
+// same span of October (1-28 Oct), not with all of October.
+const DASH = "\u2013";
+expectEqual(
+  "income change",
+  nov.changes.income?.label,
+  `+1,3${NB}% vs 1${DASH}28 Oct`
+);
 expectEqual(
   "expenses change",
   nov.changes.expenses?.label,
-  `${M}0,5${NB}% vs Oct`
+  `+3,8${NB}% vs 1${DASH}28 Oct`
 );
-expectEqual("net change", nov.changes.net?.label, `+6,8${NB}% vs Oct`);
+expectEqual(
+  "net change",
+  nov.changes.net?.label,
+  `${M}5,5${NB}% vs 1${DASH}28 Oct`
+);
 expectEqual(
   "savings-rate change",
   nov.changes.savingsRate?.label,
-  `+1,3${NB}pp vs Oct`
+  `${M}1,8${NB}pp vs 1${DASH}28 Oct`
 );
 expectEqual(
   "expense-to-income change",
   nov.changes.expenseToIncome?.label,
-  `${M}1,3${NB}pp vs Oct`
+  `+1,8${NB}pp vs 1${DASH}28 Oct`
 );
 expectEqual("income tone", nov.changes.income?.tone, "positive");
-expectEqual("expenses tone", nov.changes.expenses?.tone, "positive");
+expectEqual("expenses tone", nov.changes.expenses?.tone, "negative");
+
+// Like for like: the comparison period is 1-28 Oct, same length as 1-28 Nov
+const partial = previousPeriod("2026-11-01", "2026-11-30", TODAY);
+expectEqual("partial from", partial.from, "2026-10-01");
+expectEqual("partial to", partial.to, "2026-10-28");
+// A complete month compares with the whole previous month
+const complete = previousPeriod("2026-10-01", "2026-10-31", TODAY);
+expectEqual("complete from", complete.from, "2026-09-01");
+expectEqual("complete to", complete.to, "2026-09-30");
+expectEqual("complete label", complete.vsLabel, "vs Sep");
+// A range ending today compares with the preceding range of the same length
+const week7 = previousPeriod("2026-11-22", "2026-11-28", TODAY);
+expectEqual("week from", week7.from, "2026-11-15");
+expectEqual("week to", week7.to, "2026-11-21");
+// One day into a month: "vs 1 Oct"
+const day1 = previousPeriod("2026-11-01", "2026-11-30", "2026-11-01");
+expectEqual("day one label", day1.vsLabel, "vs 1 Oct");
 
 // Averages
 const avg = nov.averages;
@@ -198,6 +226,8 @@ expectEqual("range averages months", range.averages.months, [
   "2026-08",
   "2026-09",
 ]);
+expectEqual("range averages basis", range.averages.basis, "range");
+expectEqual("range averages span", range.averages.spanLabel, "Jul to Sep 2026");
 expectEqual("range label", range.changes.income?.vsLabel, "vs previous period");
 expectEqual("range spark ends Sep", range.sparkMonths.at(-1)?.month, "2026-09");
 
@@ -208,8 +238,85 @@ const rolling = buildDashboardData({
   endDate: "2026-11-28",
   today: TODAY,
 });
+expectEqual("rolling basis", rolling.averages.basis, "recent");
 expectEqual("rolling span", rolling.averages.spanLabel, "Jun to Oct 2026");
 expectEqual("rolling income", rolling.averages.income, 4126.48);
 expectEqual("rolling current", rolling.averages.currentLabel, "Nov so far");
+
+// A range shorter than a month (last 7 days) uses the latest complete months
+const week = buildDashboardData({
+  transactions: db.transactions,
+  accounts,
+  startDate: "2026-11-22",
+  endDate: "2026-11-28",
+  today: TODAY,
+});
+expectEqual("week basis", week.averages.basis, "recent");
+expectEqual("week span", week.averages.spanLabel, "Jun to Oct 2026");
+expectEqual(
+  "week never averages Nov",
+  week.averages.months.includes("2026-11"),
+  false
+);
+expectEqual("week current", week.averages.currentLabel, "Nov so far");
+
+// Hero is balance today: it does not follow the range
+expectEqual("hero ignores range", eur(range.hero.total), `24.198,06${NB}€`);
+expectEqual(
+  "balance history follows range end",
+  range.balanceMonthEnds.at(-1)?.month,
+  "2026-09"
+);
+
+// A previous period without income shows a neutral note, not a delta
+const noPrev = buildDashboardData({
+  transactions: db.transactions.filter(
+    (t) => t.amount < 0 || t.bookingDate >= "2026-11-01"
+  ),
+  accounts,
+  startDate: "2026-11-01",
+  endDate: "2026-11-28",
+  today: TODAY,
+});
+expectEqual("note income", noPrev.changes.income?.mode, "note");
+expectEqual(
+  "note income text",
+  noPrev.changes.income?.text,
+  "No income in previous period"
+);
+expectEqual("note tone", noPrev.changes.income?.tone, "muted");
+
+// History starting mid-June: the partial June is left out of the six-month
+// charts (spec 5.5) unless June itself is selected.
+const midJune = db.transactions.filter((t) => t.bookingDate >= "2026-06-15");
+const trimmed = buildDashboardData({
+  transactions: midJune,
+  accounts,
+  startDate: "2026-11-01",
+  endDate: "2026-11-30",
+  today: TODAY,
+});
+expectEqual(
+  "partial first month left out",
+  trimmed.sparkMonths.map((m) => m.month),
+  ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]
+);
+expectEqual(
+  "balance history follows the same months",
+  trimmed.balanceMonthEnds.map((m) => m.month),
+  ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]
+);
+const june = buildDashboardData({
+  transactions: midJune,
+  accounts,
+  startDate: "2026-06-01",
+  endDate: "2026-06-30",
+  today: TODAY,
+});
+expectEqual(
+  "selected partial month stays",
+  june.sparkMonths.at(-1)?.month,
+  "2026-06"
+);
 
 finish("dashboard.check");

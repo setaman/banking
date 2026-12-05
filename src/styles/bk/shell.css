@@ -7,6 +7,22 @@
   min-height: 100dvh;
   background: var(--bk-ground);
   color: var(--bk-text);
+  position: relative;
+}
+/* The sticky sidebar is one viewport tall; this strip carries its colour and
+   border down the whole page so it never ends mid-page (full-page captures,
+   overscroll). */
+.bk-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--bk-sidebar-w);
+  background: var(--bk-sidebar-bg);
+  border-right: 1px solid var(--bk-sidebar-border);
+  pointer-events: none;
+}
+.bk-sidebar {
+  z-index: 1;
 }
 
 /* ---- Sidebar (220px) ---- */
@@ -107,6 +123,7 @@
 }
 .bk-content {
   max-width: var(--bk-content-max);
+  margin-inline: auto;
 }
 
 /* ---- Full-height pages (Assistant): only inner regions scroll ---- */
@@ -128,6 +145,9 @@
   flex: 1 1 0;
   min-height: 0;
   max-width: none;
+  /* .bk-main is a flex column here: auto margins would shrink-wrap the page. */
+  width: 100%;
+  margin-inline: 0;
 }
 .bk-shell:has([data-fullheight]) .bk-content > [data-fullheight] {
   flex: 1 1 0;
@@ -256,6 +276,9 @@
     flex-direction: column;
   }
   .bk-sidebar {
+    display: none;
+  }
+  .bk-shell::before {
     display: none;
   }
   .bk-main {

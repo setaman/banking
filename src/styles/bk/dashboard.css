@@ -46,6 +46,25 @@
   opacity: 0.45;
 }
 
+/* ---- Period section heading with its navigator (spec 7.6, 9.1) ---- */
+.bk-period-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--bk-sp-1) var(--bk-sp-3);
+  margin-top: var(--bk-sp-6);
+  margin-bottom: var(--bk-sp-4);
+}
+.bk-period-head .bk-period {
+  margin-left: var(--bk-sp-2);
+}
+/* The heading names the period; the button only opens the period menu. */
+.bk-period-head .bk-period-label {
+  min-width: 0;
+  font: 500 13px/1.4 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+
 /* ---- Period navigator (spec 7.2) ---- */
 .bk-period {
   display: flex;
@@ -386,6 +405,13 @@
   }
 }
 @media (max-width: 640px) {
+  .bk-period-head {
+    margin-top: var(--bk-sp-5);
+  }
+  .bk-period-head .bk-period {
+    margin-left: 0;
+    flex: 1 0 100%;
+  }
   .bk-dash {
     --bk-grid-gap: 12px;
   }

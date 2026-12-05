@@ -29,6 +29,8 @@
   max-width: calc(var(--bk-as-chat-max) + 2 * var(--bk-sp-8));
   padding-left: var(--bk-sp-8);
   padding-right: var(--bk-sp-8);
+  /* Centred like every page's content column (shell.css). */
+  margin-inline: auto;
 }
 
 /* ---- 2. Header ---- */

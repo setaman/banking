@@ -14,13 +14,21 @@ interface MonthlyAveragesProps {
 
 /**
  * Monthly averages (spec 7.6a): three cards with the complete-months average
- * and the per-month columns. The heading names the months averaged.
+ * and the per-month columns. They follow the selected period (complete
+ * months inside it, else the latest complete months); the heading names the
+ * months averaged.
  */
 export function MonthlyAverages({
   averages,
 }: MonthlyAveragesProps): React.JSX.Element {
+  // Always names the months used. "range": the complete months inside the
+  // selected period; "recent": the latest complete months before its end.
+  const named =
+    averages.basis === "range"
+      ? `${averages.spanLabel} average`
+      : `Last ${averages.months.length} complete ${averages.months.length === 1 ? "month" : "months"}: ${averages.spanLabel}`;
   const meta = averages.months.length
-    ? `${averages.spanLabel} average${averages.currentLabel ? `, ${averages.currentLabel}` : ""}`
+    ? `${named}${averages.currentLabel ? `, ${averages.currentLabel}` : ""}`
     : undefined;
 
   const cards = [
@@ -52,6 +60,7 @@ export function MonthlyAverages({
       <SectionHeading
         id="dash-averages-title"
         title="Monthly averages"
+        as="h3"
         meta={meta}
       />
       {averages.months.length === 0 ? (

@@ -3,6 +3,7 @@
 import { formatCurrency } from "@/lib/format";
 import type { AverageColumn } from "@/lib/stats/dashboard";
 import { barPath } from "../svg";
+import { cn } from "@/lib/utils";
 
 import { MiniSvg, type MiniTone } from "./mini-svg";
 
@@ -104,7 +105,11 @@ export function AverageColumns({
                 shape = (
                   <path
                     d={barPath(bx, y(v), bw, base - y(v), 3)}
-                    className={`bk-avg-bar bk-avg-bar--${tone}${now ? "bk-avg-bar--now" : ""}`}
+                    className={cn(
+                      "bk-avg-bar",
+                      `bk-avg-bar--${tone}`,
+                      now && "bk-avg-bar--now"
+                    )}
                     style={{ animationDelay: `${i * 30}ms` }}
                   >
                     {title}

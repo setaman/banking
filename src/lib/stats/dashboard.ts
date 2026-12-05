@@ -12,7 +12,11 @@ import { formatDate } from "@/lib/format";
 import { buildMonthEndBalances, type MonthEndBalance } from "./balance-series";
 import { calculateMonthlyAverages } from "./calculations";
 import { groupCategories, spendByCategory } from "./category-groups";
-import { computeChange, type ChangeIndicator } from "./change-indicator";
+import {
+  computeChange,
+  noteIndicator,
+  type ChangeIndicator,
+} from "./change-indicator";
 import {
   MAX_RANGE_MONTHS,
   formatMonthCount,
@@ -64,6 +68,13 @@ export interface AverageColumn {
 }
 
 export interface DashboardAverages {
+  /**
+   * "range": the complete months inside the selected range (two or more).
+   * "recent": the range holds fewer than two complete months (a week, a
+   * single month, "last 30 days"), so the most recent complete months up to
+   * the range end are used instead.
+   */
+  basis: "range" | "recent";
   /** Complete months (`YYYY-MM`) the averages cover. */
   months: string[];
   /** "Jun to Oct 2026". */
@@ -122,7 +133,10 @@ export interface DashboardBuild {
   sparkMonths: SparkMonth[];
   averages: DashboardAverages;
   changes: DashboardChanges;
+  /** Balance today (range-independent), with the six-month sparkline. */
   hero: DashboardHero;
+  /** Month-end balances for balance history; follow the selected range end. */
+  balanceMonthEnds: MonthEndBalance[];
   categoryGroups: CategoryGroups;
   transactionCount: number;
   periodLabel: string;
@@ -222,8 +236,14 @@ export function buildSparkMonths(
   );
   if (firstDate === null) return [];
   const complete = new Set(listCompleteMonths(flowTxs, today));
+  // A leading month the data only partly covers (account connected mid-month)
+  // would show a lone expense bar and a misleading net, so it is left out
+  // unless it is the selected month itself (spec 5.5).
+  const firstMonth = monthOf(firstDate);
+  const firstPartial = firstDate > monthStart(firstMonth);
   return monthsEndingWith(lastMonth, 6)
-    .filter((m) => m >= monthOf(firstDate))
+    .filter((m) => m >= firstMonth)
+    .filter((m) => !(firstPartial && m === firstMonth && m !== lastMonth))
     .map((month) => {
       const t = totalsOf(
         flowTxs.filter((tx) => monthOf(tx.bookingDate) === month)
@@ -302,6 +322,7 @@ export function buildAverages(
   });
 
   return {
+    basis: spansMonths ? "range" : "recent",
     months,
     spanLabel: formatMonthSpan(months),
     countLabel: formatMonthCount(months.length),
@@ -332,6 +353,21 @@ export function previousPeriod(
     startDate === monthStart(month) &&
     monthOf(endDate) === month &&
     (endDate === monthEnd(month) || endDate >= today);
+  // The current month is incomplete: compare like for like, 1-5 Dec with
+  // 1-5 Nov, never with all of November.
+  const partial = wholeMonth && endDate >= today && today < monthEnd(month);
+  if (partial) {
+    const prev = previousMonth(month);
+    const day = Number(today.substring(8, 10));
+    const lastDay = Number(monthEnd(prev).substring(8, 10));
+    const upTo = Math.min(day, lastDay);
+    const name = monthShortName(prev);
+    return {
+      from: monthStart(prev),
+      to: `${prev}-${String(upTo).padStart(2, "0")}`,
+      vsLabel: upTo === 1 ? `vs 1 ${name}` : `vs 1\u2013${upTo} ${name}`,
+    };
+  }
   if (wholeMonth) {
     const prev = previousMonth(month);
     return {
@@ -340,7 +376,10 @@ export function previousPeriod(
       vsLabel: `vs ${monthShortName(prev)}`,
     };
   }
-  const length = daysBetween(startDate, endDate) + 1;
+  // Any other range compares with the preceding range of the same length; a
+  // range reaching past today counts only up to today.
+  const effectiveEnd = endDate > today ? today : endDate;
+  const length = daysBetween(startDate, effectiveEnd) + 1;
   const to = addDays(startDate, -1);
   return {
     from: addDays(to, -(length - 1)),
@@ -348,6 +387,9 @@ export function previousPeriod(
     vsLabel: "vs previous period",
   };
 }
+
+/** Previous figures under 1 € count as "none". */
+const NEAR_ZERO = 1;
 
 /** The five stat-tile change indicators (§5.4). */
 export function buildChanges(
@@ -364,42 +406,60 @@ export function buildChanges(
       expenseToIncome: null,
     };
   }
+  // A previous period with no income or no expenses has nothing to compare
+  // with: a delta like "+3.881 €" or "+373 %" would mislead (spec 5.4).
+  const noIncome = previous.income < NEAR_ZERO;
+  const noExpenses = previous.expenses < NEAR_ZERO;
+  const incomeNote = noIncome
+    ? noteIndicator("No income in previous period")
+    : null;
   return {
-    income: computeChange({
-      current: current.income,
-      previous: previous.income,
-      kind: "amount",
-      goodWhen: "up",
-      vsLabel,
-    }),
-    expenses: computeChange({
-      current: current.expenses,
-      previous: previous.expenses,
-      kind: "amount",
-      goodWhen: "down",
-      vsLabel,
-    }),
-    net: computeChange({
-      current: current.net,
-      previous: previous.net,
-      kind: "amount",
-      goodWhen: "up",
-      vsLabel,
-    }),
-    savingsRate: computeChange({
-      current: current.savingsRate,
-      previous: previous.savingsRate,
-      kind: "rate",
-      goodWhen: "up",
-      vsLabel,
-    }),
-    expenseToIncome: computeChange({
-      current: current.expenseToIncome,
-      previous: previous.expenseToIncome,
-      kind: "rate",
-      goodWhen: "down",
-      vsLabel,
-    }),
+    income:
+      incomeNote ??
+      computeChange({
+        current: current.income,
+        previous: previous.income,
+        kind: "amount",
+        goodWhen: "up",
+        vsLabel,
+      }),
+    expenses: noExpenses
+      ? noteIndicator("No expenses in previous period")
+      : computeChange({
+          current: current.expenses,
+          previous: previous.expenses,
+          kind: "amount",
+          goodWhen: "down",
+          vsLabel,
+        }),
+    net:
+      noIncome && noExpenses
+        ? noteIndicator("No activity in previous period")
+        : computeChange({
+            current: current.net,
+            previous: previous.net,
+            kind: "amount",
+            goodWhen: "up",
+            vsLabel,
+          }),
+    savingsRate:
+      incomeNote ??
+      computeChange({
+        current: current.savingsRate,
+        previous: previous.savingsRate,
+        kind: "rate",
+        goodWhen: "up",
+        vsLabel,
+      }),
+    expenseToIncome:
+      incomeNote ??
+      computeChange({
+        current: current.expenseToIncome,
+        previous: previous.expenseToIncome,
+        kind: "rate",
+        goodWhen: "down",
+        vsLabel,
+      }),
   };
 }
 
@@ -481,6 +541,15 @@ export function buildDashboardData(input: DashboardBuildInput): DashboardBuild {
     today
   );
 
+  const heroMonthEnds = buildMonthEndBalances(
+    monthsEndingWith(monthOf(today), 6).filter(
+      (m) => firstDate === null || m >= monthOf(firstDate)
+    ),
+    balanceAccounts,
+    scoped,
+    today
+  );
+
   return {
     sparkMonths,
     averages: buildAverages(flowTxs, input.startDate, input.endDate, today),
@@ -489,7 +558,9 @@ export function buildDashboardData(input: DashboardBuildInput): DashboardBuild {
       prevTotals,
       prev ? prev.vsLabel : "vs previous period"
     ),
-    hero: buildHero(monthEnds),
+    // The hero is "balance today": it does not follow the selected range.
+    hero: buildHero(heroMonthEnds),
+    balanceMonthEnds: monthEnds,
     categoryGroups: groupCategories(spendByCategory(periodTxs)),
     transactionCount: periodTxs.length,
     periodLabel:

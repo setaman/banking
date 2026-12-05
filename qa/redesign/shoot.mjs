@@ -5,7 +5,7 @@
  *   node qa/redesign/shoot.mjs --route /sync-history --proto sync-history.html \
  *        [--state <name>] [--tag W29] [--base http://localhost:3000]
  *
- * Shoots the app route and the prototype page at 1440x900, 1024x768 and 390x844,
+ * Shoots the app route and the prototype page at 1920x1080, 1440x900, 1024x768 and 390x844,
  * each in dark and light, with demo mode on. Output goes to
  * qa/redesign/out/<tag>/ as <slug>-<w>-<theme>-app.png / -proto.png (paired names).
  * Hard-fails (exit 1) on, for the app: horizontal overflow, visible text under
@@ -79,6 +79,7 @@ if (protoArg) {
 }
 
 const SIZES = [
+  { w: 1920, h: 1080 },
   { w: 1440, h: 900 },
   { w: 1024, h: 768 },
   { w: 390, h: 844 },
@@ -186,6 +187,11 @@ try {
         await ctx.addInitScript((t) => {
           localStorage.setItem("theme", t);
         }, theme);
+        // Demo mode is a server cookie, so it works at every width (the
+        // sidebar switch is hidden on phones).
+        await ctx.addCookies([
+          { name: "bk-demo-mode", value: "demo", url: base },
+        ]);
         const page = await ctx.newPage();
         const errs = [];
         page.on("pageerror", (e) =>

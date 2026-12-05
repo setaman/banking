@@ -20,7 +20,7 @@ export interface ChangeInput {
 export interface ChangeIndicator {
   /** Signed figure without context, e.g. "+1,3 %", "−0,5 %", "+1.036 €", "+1,3 pp". */
   text: string;
-  mode: "pct" | "abs" | "pp" | "flat";
+  mode: "pct" | "abs" | "pp" | "flat" | "note";
   direction: "up" | "down" | "flat";
   tone: "positive" | "negative" | "muted";
   vsLabel: string;
@@ -97,4 +97,20 @@ export function computeChange(input: ChangeInput): ChangeIndicator | null {
     `${rounded > 0 ? "+" : MINUS}${abs}`,
     rounded > 0 ? "up" : "down"
   );
+}
+
+/**
+ * Neutral note shown instead of a delta when the previous period has no
+ * figure to compare with ("No income in previous period"). Never coloured,
+ * no arrow, no sign (spec 5.4).
+ */
+export function noteIndicator(note: string): ChangeIndicator {
+  return {
+    text: note,
+    mode: "note",
+    direction: "flat",
+    tone: "muted",
+    vsLabel: "",
+    label: note,
+  };
 }

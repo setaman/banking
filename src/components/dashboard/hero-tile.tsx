@@ -86,11 +86,11 @@ export function HeroTile({ hero }: HeroTileProps): React.JSX.Element {
   return (
     <section
       className="bk-card bk-hero bk-span-8 bk-md-span-12"
-      aria-label="Total balance"
+      aria-label="Total balance today"
     >
       <div className="bk-hero-inner">
         <div className="bk-hero-left">
-          <span className="bk-hero-label">Total balance</span>
+          <span className="bk-hero-label">Total balance today</span>
           <div className="bk-hero-value" aria-hidden="true">
             {integer}
             <span className="bk-hero-cents">{fraction}</span>
