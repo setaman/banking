@@ -1,17 +1,20 @@
 {
   "repository_name": ".codeboarding-target",
-  "timestamp": "2026-11-28T19:37:09.670853+00:00",
-  "overall_score": 0.9672391017173052,
+  "timestamp": "2026-12-05T19:10:28.069621+00:00",
+  "overall_score": 0.9774834437086092,
   "check_summaries": [
     {
       "check_name": "function_size",
       "description": "Checks that functions/methods do not exceed line count thresholds",
-      "languages": [],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
       "check_type": "standard",
-      "total_entities_checked": 753,
-      "findings_count": 24,
-      "warning_count": 24,
-      "score": 0.9681274900398407,
+      "total_entities_checked": 1206,
+      "findings_count": 27,
+      "warning_count": 27,
+      "score": 0.9776119402985075,
       "finding_groups": [
         {
           "severity": "warning",
@@ -19,171 +22,192 @@
           "description": "Functions exceeding 150.0 lines",
           "entities": [
             {
-              "entity_name": "src.app.(dashboard).insights.page.InsightsPage",
-              "file_path": "src/app/(dashboard)/insights/page.tsx",
-              "line_start": 52,
-              "line_end": 1207,
-              "metric_value": 1155
-            },
-            {
-              "entity_name": "src.app.transactions.page.TransactionsPageContent",
-              "file_path": "src/app/transactions/page.tsx",
-              "line_start": 92,
-              "line_end": 1012,
-              "metric_value": 920
-            },
-            {
               "entity_name": "src.app.(dashboard).assistant.page.AssistantPage",
               "file_path": "src/app/(dashboard)/assistant/page.tsx",
-              "line_start": 190,
-              "line_end": 633,
-              "metric_value": 443
-            },
-            {
-              "entity_name": "src.components.dashboard.balance-history-chart.BalanceHistoryChart",
-              "file_path": "src/components/dashboard/balance-history-chart.tsx",
-              "line_start": 21,
-              "line_end": 451,
-              "metric_value": 430
-            },
-            {
-              "entity_name": "src.components.settings.ai-profile-form.AiProfileForm",
-              "file_path": "src/components/settings/ai-profile-form.tsx",
-              "line_start": 51,
-              "line_end": 467,
-              "metric_value": 416
-            },
-            {
-              "entity_name": "src.app.page.Home",
-              "file_path": "src/app/page.tsx",
-              "line_start": 31,
-              "line_end": 422,
-              "metric_value": 391
-            },
-            {
-              "entity_name": "src.app.api.chat.route.POST",
-              "file_path": "src/app/api/chat/route.ts",
-              "line_start": 419,
-              "line_end": 808,
-              "metric_value": 389
+              "line_start": 173,
+              "line_end": 679,
+              "metric_value": 506
             },
             {
               "entity_name": "src.components.settings.bank-connection-card.BankConnectionCard",
               "file_path": "src/components/settings/bank-connection-card.tsx",
-              "line_start": 195,
-              "line_end": 551,
-              "metric_value": 356
+              "line_start": 99,
+              "line_end": 559,
+              "metric_value": 460
             },
             {
-              "entity_name": "src.components.settings.ai-provider-card.AiProviderCard",
-              "file_path": "src/components/settings/ai-provider-card.tsx",
-              "line_start": 68,
-              "line_end": 417,
-              "metric_value": 349
+              "entity_name": "scripts.checks.assistant-engine.check.main",
+              "file_path": "scripts/checks/assistant-engine.check.ts",
+              "line_start": 81,
+              "line_end": 506,
+              "metric_value": 425
+            },
+            {
+              "entity_name": "src.app.api.chat.route.POST",
+              "file_path": "src/app/api/chat/route.ts",
+              "line_start": 465,
+              "line_end": 874,
+              "metric_value": 409
             },
             {
               "entity_name": "src.components.sandbox.comparison-chart.ComparisonChart",
               "file_path": "src/components/sandbox/comparison-chart.tsx",
-              "line_start": 28,
-              "line_end": 367,
-              "metric_value": 339
+              "line_start": 113,
+              "line_end": 450,
+              "metric_value": 337
             },
             {
-              "entity_name": "src.components.dashboard.income-expenses-chart.IncomeExpensesChart",
-              "file_path": "src/components/dashboard/income-expenses-chart.tsx",
-              "line_start": 22,
-              "line_end": 333,
-              "metric_value": 311
+              "entity_name": "src.components.settings.ai-profile-form.AiProfileForm",
+              "file_path": "src/components/settings/ai-profile-form.tsx",
+              "line_start": 65,
+              "line_end": 398,
+              "metric_value": 333
             },
             {
-              "entity_name": "src.components.settings.account-management-card.AccountManagementCard",
-              "file_path": "src/components/settings/account-management-card.tsx",
-              "line_start": 123,
-              "line_end": 420,
-              "metric_value": 297
-            },
-            {
-              "entity_name": "src.components.sandbox.comparison-chart.ComparisonChart.option.useMemo() callback",
-              "file_path": "src/components/sandbox/comparison-chart.tsx",
-              "line_start": 40,
-              "line_end": 322,
-              "metric_value": 282
-            },
-            {
-              "entity_name": "src.app.(dashboard).sandbox.page.SandboxPage",
-              "file_path": "src/app/(dashboard)/sandbox/page.tsx",
-              "line_start": 449,
-              "line_end": 728,
-              "metric_value": 279
-            },
-            {
-              "entity_name": "src.app.(dashboard).sandbox.page.ScenarioPanel",
-              "file_path": "src/app/(dashboard)/sandbox/page.tsx",
-              "line_start": 174,
-              "line_end": 443,
-              "metric_value": 269
+              "entity_name": "src.components.shared.date-range-picker.DateRangePicker",
+              "file_path": "src/components/shared/date-range-picker.tsx",
+              "line_start": 121,
+              "line_end": 411,
+              "metric_value": 290
             },
             {
               "entity_name": "src.lib.banking.sync.syncBank",
               "file_path": "src/lib/banking/sync.ts",
               "line_start": 13,
-              "line_end": 239,
+              "line_end": 288,
+              "metric_value": 275
+            },
+            {
+              "entity_name": "src.components.sandbox.comparison-chart.ComparisonChart.buildOption.useCallback() callback",
+              "file_path": "src/components/sandbox/comparison-chart.tsx",
+              "line_start": 122,
+              "line_end": 393,
+              "metric_value": 271
+            },
+            {
+              "entity_name": "src.app.page.Home",
+              "file_path": "src/app/page.tsx",
+              "line_start": 68,
+              "line_end": 328,
+              "metric_value": 260
+            },
+            {
+              "entity_name": "src.app.(dashboard).sandbox.page.SandboxPage",
+              "file_path": "src/app/(dashboard)/sandbox/page.tsx",
+              "line_start": 101,
+              "line_end": 356,
+              "metric_value": 255
+            },
+            {
+              "entity_name": "src.components.settings.account-management-card.AccountManagementCard",
+              "file_path": "src/components/settings/account-management-card.tsx",
+              "line_start": 108,
+              "line_end": 350,
+              "metric_value": 242
+            },
+            {
+              "entity_name": "src.components.dashboard.income-expenses-chart.IncomeExpensesCard",
+              "file_path": "src/components/dashboard/income-expenses-chart.tsx",
+              "line_start": 72,
+              "line_end": 299,
+              "metric_value": 227
+            },
+            {
+              "entity_name": "src.components.insights.balance-forecast-card.BalanceForecastCard",
+              "file_path": "src/components/insights/balance-forecast-card.tsx",
+              "line_start": 70,
+              "line_end": 296,
               "metric_value": 226
             },
             {
-              "entity_name": "src.app.(dashboard).insights.page.InsightsPage.forecastChartOption.useMemo() callback",
-              "file_path": "src/app/(dashboard)/insights/page.tsx",
-              "line_start": 502,
-              "line_end": 690,
-              "metric_value": 188
+              "entity_name": "src.components.dashboard.money-flow-card.FlowSvg",
+              "file_path": "src/components/dashboard/money-flow-card.tsx",
+              "line_start": 65,
+              "line_end": 288,
+              "metric_value": 223
             },
             {
-              "entity_name": "src.components.dashboard.category-breakdown-chart.CategoryBreakdownChart",
-              "file_path": "src/components/dashboard/category-breakdown-chart.tsx",
-              "line_start": 79,
-              "line_end": 265,
-              "metric_value": 186
+              "entity_name": "src.components.dashboard.balance-history-chart.BalanceHistoryCard",
+              "file_path": "src/components/dashboard/balance-history-chart.tsx",
+              "line_start": 188,
+              "line_end": 401,
+              "metric_value": 213
+            },
+            {
+              "entity_name": "src.app.transactions.page.TransactionsPageContent",
+              "file_path": "src/app/transactions/page.tsx",
+              "line_start": 80,
+              "line_end": 280,
+              "metric_value": 200
+            },
+            {
+              "entity_name": "src.components.transactions.transaction-table.TransactionTable",
+              "file_path": "src/components/transactions/transaction-table.tsx",
+              "line_start": 85,
+              "line_end": 280,
+              "metric_value": 195
             },
             {
               "entity_name": "src.lib.ai.system-prompt.buildSystemPrompt",
               "file_path": "src/lib/ai/system-prompt.ts",
               "line_start": 32,
-              "line_end": 214,
-              "metric_value": 182
+              "line_end": 221,
+              "metric_value": 189
             },
             {
-              "entity_name": "src.components.dashboard.date-range-picker.DateRangePicker",
-              "file_path": "src/components/dashboard/date-range-picker.tsx",
-              "line_start": 61,
-              "line_end": 234,
-              "metric_value": 173
+              "entity_name": "src.components.insights.financial-pulse-card.PulseChart",
+              "file_path": "src/components/insights/financial-pulse-card.tsx",
+              "line_start": 28,
+              "line_end": 205,
+              "metric_value": 177
+            },
+            {
+              "entity_name": "src.components.dashboard.income-expenses-chart.IncomeExpensesCard.buildOption.useCallback() callback",
+              "file_path": "src/components/dashboard/income-expenses-chart.tsx",
+              "line_start": 91,
+              "line_end": 267,
+              "metric_value": 176
             },
             {
               "entity_name": "src.components.settings.ai-model-combobox.AiModelCombobox",
               "file_path": "src/components/settings/ai-model-combobox.tsx",
-              "line_start": 57,
-              "line_end": 222,
-              "metric_value": 165
+              "line_start": 56,
+              "line_end": 231,
+              "metric_value": 175
             },
             {
-              "entity_name": "src.components.dashboard.monthly-average-cards.MonthlyAverageCardsView",
-              "file_path": "src/components/dashboard/monthly-average-cards.tsx",
+              "entity_name": "src.components.sandbox.rules-card.RulesCard",
+              "file_path": "src/components/sandbox/rules-card.tsx",
               "line_start": 67,
-              "line_end": 229,
-              "metric_value": 162
+              "line_end": 238,
+              "metric_value": 171
             },
             {
-              "entity_name": "src.components.ui.calendar.Calendar",
-              "file_path": "src/components/ui/calendar.tsx",
-              "line_start": 18,
-              "line_end": 180,
-              "metric_value": 162
+              "entity_name": "src.components.insights.financial-pulse-card.PulseChart.<function>",
+              "file_path": "src/components/insights/financial-pulse-card.tsx",
+              "line_start": 35,
+              "line_end": 202,
+              "metric_value": 167
             },
             {
-              "entity_name": "src.components.dashboard.budget-split-strip.BudgetSplitStrip",
-              "file_path": "src/components/dashboard/budget-split-strip.tsx",
-              "line_start": 67,
-              "line_end": 217,
+              "entity_name": "src.components.sync-history.runs-table.RunsTable",
+              "file_path": "src/components/sync-history/runs-table.tsx",
+              "line_start": 153,
+              "line_end": 319,
+              "metric_value": 166
+            },
+            {
+              "entity_name": "src.components.dashboard.balance-history-chart.BalanceHistoryCard.buildOption.useCallback() callback",
+              "file_path": "src/components/dashboard/balance-history-chart.tsx",
+              "line_start": 202,
+              "line_end": 353,
+              "metric_value": 151
+            },
+            {
+              "entity_name": "src.hooks.use-scenarios.useScenarios",
+              "file_path": "src/hooks/use-scenarios.ts",
+              "line_start": 146,
+              "line_end": 296,
               "metric_value": 150
             }
           ]
@@ -191,27 +215,17 @@
       ]
     },
     {
-      "check_name": "circular_dependencies",
-      "description": "Detects circular dependencies between packages",
-      "languages": [],
-      "check_type": "circular_dependencies",
-      "cycles": [
-        "src.lib.banking -> src.lib.banking.adapters.dkb -> src.lib.banking",
-        "src.lib.banking -> src.lib.db -> src.lib.banking",
-        "src.lib.banking -> src.lib.db -> src.lib.stats -> src.lib.banking"
-      ],
-      "packages_checked": 33,
-      "packages_in_cycles": 4
-    },
-    {
       "check_name": "unused_code_diagnostics",
       "description": "Detects unused imports, variables, functions, and dead code via LSP diagnostics",
-      "languages": [],
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
       "check_type": "standard",
-      "total_entities_checked": 4,
-      "findings_count": 4,
+      "total_entities_checked": 2,
+      "findings_count": 2,
       "warning_count": 0,
-      "score": 0.8,
+      "score": 0.9,
       "finding_groups": [
         {
           "severity": "info",
@@ -231,20 +245,6 @@
               "line_start": 154,
               "line_end": 154,
               "metric_value": 0.0
-            },
-            {
-              "entity_name": "[unused_variable] 'AnimatePresence' is declared but its value is never read.",
-              "file_path": "src/components/dashboard/category-breakdown-chart.tsx",
-              "line_start": 5,
-              "line_end": 5,
-              "metric_value": 0.0
-            },
-            {
-              "entity_name": "[unused_variable] 'extra' is declared but its value is never read.",
-              "file_path": "src/components/settings/bank-connection-card.tsx",
-              "line_start": 71,
-              "line_end": 71,
-              "metric_value": 0.0
             }
           ]
         }
@@ -253,40 +253,28 @@
   ],
   "file_summaries": [
     {
-      "file_path": "src/app/(dashboard)/insights/page.tsx",
-      "total_findings": 2,
-      "warning_findings": 2,
-      "composite_risk_score": 30.0
-    },
-    {
       "file_path": "src/components/sandbox/comparison-chart.tsx",
       "total_findings": 2,
       "warning_findings": 2,
       "composite_risk_score": 30.0
     },
     {
-      "file_path": "src/app/(dashboard)/sandbox/page.tsx",
+      "file_path": "src/components/dashboard/income-expenses-chart.tsx",
       "total_findings": 2,
       "warning_findings": 2,
       "composite_risk_score": 30.0
     },
     {
-      "file_path": "src/components/settings/bank-connection-card.tsx",
+      "file_path": "src/components/dashboard/balance-history-chart.tsx",
       "total_findings": 2,
-      "warning_findings": 1,
-      "composite_risk_score": 25.0
+      "warning_findings": 2,
+      "composite_risk_score": 30.0
     },
     {
-      "file_path": "src/components/dashboard/category-breakdown-chart.tsx",
+      "file_path": "src/components/insights/financial-pulse-card.tsx",
       "total_findings": 2,
-      "warning_findings": 1,
-      "composite_risk_score": 25.0
-    },
-    {
-      "file_path": "src/app/transactions/page.tsx",
-      "total_findings": 1,
-      "warning_findings": 1,
-      "composite_risk_score": 15.0
+      "warning_findings": 2,
+      "composite_risk_score": 30.0
     },
     {
       "file_path": "src/app/(dashboard)/assistant/page.tsx",
@@ -295,19 +283,13 @@
       "composite_risk_score": 15.0
     },
     {
-      "file_path": "src/components/dashboard/balance-history-chart.tsx",
+      "file_path": "src/components/settings/bank-connection-card.tsx",
       "total_findings": 1,
       "warning_findings": 1,
       "composite_risk_score": 15.0
     },
     {
-      "file_path": "src/components/settings/ai-profile-form.tsx",
-      "total_findings": 1,
-      "warning_findings": 1,
-      "composite_risk_score": 15.0
-    },
-    {
-      "file_path": "src/app/page.tsx",
+      "file_path": "scripts/checks/assistant-engine.check.ts",
       "total_findings": 1,
       "warning_findings": 1,
       "composite_risk_score": 15.0
@@ -319,19 +301,13 @@
       "composite_risk_score": 15.0
     },
     {
-      "file_path": "src/components/settings/ai-provider-card.tsx",
+      "file_path": "src/components/settings/ai-profile-form.tsx",
       "total_findings": 1,
       "warning_findings": 1,
       "composite_risk_score": 15.0
     },
     {
-      "file_path": "src/components/dashboard/income-expenses-chart.tsx",
-      "total_findings": 1,
-      "warning_findings": 1,
-      "composite_risk_score": 15.0
-    },
-    {
-      "file_path": "src/components/settings/account-management-card.tsx",
+      "file_path": "src/components/shared/date-range-picker.tsx",
       "total_findings": 1,
       "warning_findings": 1,
       "composite_risk_score": 15.0
@@ -343,31 +319,55 @@
       "composite_risk_score": 15.0
     },
     {
+      "file_path": "src/app/page.tsx",
+      "total_findings": 1,
+      "warning_findings": 1,
+      "composite_risk_score": 15.0
+    },
+    {
+      "file_path": "src/app/(dashboard)/sandbox/page.tsx",
+      "total_findings": 1,
+      "warning_findings": 1,
+      "composite_risk_score": 15.0
+    },
+    {
+      "file_path": "src/components/settings/account-management-card.tsx",
+      "total_findings": 1,
+      "warning_findings": 1,
+      "composite_risk_score": 15.0
+    },
+    {
+      "file_path": "src/components/insights/balance-forecast-card.tsx",
+      "total_findings": 1,
+      "warning_findings": 1,
+      "composite_risk_score": 15.0
+    },
+    {
+      "file_path": "src/components/dashboard/money-flow-card.tsx",
+      "total_findings": 1,
+      "warning_findings": 1,
+      "composite_risk_score": 15.0
+    },
+    {
+      "file_path": "src/app/transactions/page.tsx",
+      "total_findings": 1,
+      "warning_findings": 1,
+      "composite_risk_score": 15.0
+    },
+    {
+      "file_path": "src/components/transactions/transaction-table.tsx",
+      "total_findings": 1,
+      "warning_findings": 1,
+      "composite_risk_score": 15.0
+    },
+    {
       "file_path": "src/lib/ai/system-prompt.ts",
       "total_findings": 1,
       "warning_findings": 1,
       "composite_risk_score": 15.0
     },
     {
-      "file_path": "src/components/dashboard/date-range-picker.tsx",
-      "total_findings": 1,
-      "warning_findings": 1,
-      "composite_risk_score": 15.0
-    },
-    {
       "file_path": "src/components/settings/ai-model-combobox.tsx",
-      "total_findings": 1,
-      "warning_findings": 1,
-      "composite_risk_score": 15.0
-    },
-    {
-      "file_path": "src/components/dashboard/monthly-average-cards.tsx",
-      "total_findings": 1,
-      "warning_findings": 1,
-      "composite_risk_score": 15.0
-    },
-    {
-      "file_path": "src/components/ui/calendar.tsx",
       "total_findings": 1,
       "warning_findings": 1,
       "composite_risk_score": 15.0
