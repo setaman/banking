@@ -19,7 +19,7 @@ export async function triggerSync(
   institutionId: string = "dkb"
 ): Promise<SyncMetadata> {
   // Prevent sync in demo mode
-  if (getDbMode() === "demo") {
+  if ((await getDbMode()) === "demo") {
     return {
       institutionId,
       lastSyncAt: new Date().toISOString(),
@@ -115,12 +115,12 @@ export async function getSyncHistory(): Promise<SyncMetadata[]> {
 
 export async function restoreFromBackup(): Promise<OperationResult> {
   // Prevent restore in demo mode — same guard as triggerSync
-  if (getDbMode() === "demo") {
+  if ((await getDbMode()) === "demo") {
     return { success: false, error: "Cannot restore in demo mode." };
   }
 
   try {
-    const mode = getDbMode();
+    const mode = await getDbMode();
     const targetPath = DB_PATHS[mode];
     const backupPath = DB_PATHS.backup;
 

@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { DM_Sans, Sora } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { DemoProvider } from "@/contexts/demo-context";
+import { DemoModeBoundary, DemoProvider } from "@/contexts/demo-context";
 import { SyncProvider } from "@/contexts/sync-context";
 import { AppSidebar } from "@/components/layout/app-sidebar";
+import { getDbMode } from "@/lib/db";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 
 const sora = Sora({
@@ -27,11 +28,13 @@ export const metadata: Metadata = {
 
 import { Toaster } from "@/components/ui/sonner";
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const initialDemoMode = (await getDbMode()) === "demo";
+
   return (
     <html
       lang="de"
@@ -45,12 +48,14 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange={false}
         >
-          <DemoProvider>
+          <DemoProvider initialDemoMode={initialDemoMode}>
             <SyncProvider>
               <div className="bk-shell">
                 <AppSidebar />
                 <main className="bk-main">
-                  <div className="bk-content">{children}</div>
+                  <div className="bk-content">
+                    <DemoModeBoundary>{children}</DemoModeBoundary>
+                  </div>
                 </main>
                 <MobileTabBar />
               </div>

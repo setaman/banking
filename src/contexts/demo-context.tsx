@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { enableDemoMode, disableDemoMode, isDemoMode } from "@/actions/demo.actions";
+import { useRouter } from "next/navigation";
+
+import { enableDemoMode, disableDemoMode } from "@/actions/demo.actions";
 
 interface DemoContextValue {
   isDemoMode: boolean;
@@ -10,61 +12,50 @@ interface DemoContextValue {
   isLoading: boolean;
 }
 
-const DemoContext = React.createContext<DemoContextValue | undefined>(undefined);
+const DemoContext = React.createContext<DemoContextValue | undefined>(
+  undefined
+);
 
-export function DemoProvider({ children }: { children: React.ReactNode }) {
-  const [isDemoModeActive, setIsDemoModeActive] = React.useState(false);
+/**
+ * Holds the demo-data flag. The server cookie `bk-demo-mode` is the only
+ * source of truth; the root layout passes its value in as `initialDemoMode`.
+ * After a toggle the router is refreshed so server components re-render, and
+ * `DemoModeBoundary` remounts client pages so they refetch.
+ */
+export function DemoProvider({
+  children,
+  initialDemoMode = false,
+}: {
+  children: React.ReactNode;
+  initialDemoMode?: boolean;
+}) {
+  const router = useRouter();
+  const [isDemoModeActive, setIsDemoModeActive] =
+    React.useState(initialDemoMode);
   const [isLoading, setIsLoading] = React.useState(false);
-  const [mounted, setMounted] = React.useState(false);
 
-  // Initialize from localStorage on mount
-  React.useEffect(() => {
-    setMounted(true);
-    const storedMode = localStorage.getItem("demo-mode");
-    if (storedMode !== null) {
-      setIsDemoModeActive(storedMode === "true");
-    }
-  }, []);
-
-  // Sync with server state on mount
-  React.useEffect(() => {
-    if (mounted) {
-      isDemoMode().then((serverMode) => {
-        const localMode = localStorage.getItem("demo-mode") === "true";
-        // If they don't match, prefer server state
-        if (serverMode !== localMode) {
-          setIsDemoModeActive(serverMode);
-          localStorage.setItem("demo-mode", String(serverMode));
+  const applyMode = React.useCallback(
+    async (enable: boolean) => {
+      setIsLoading(true);
+      try {
+        if (enable) {
+          await enableDemoMode();
+        } else {
+          await disableDemoMode();
         }
-      });
-    }
-  }, [mounted]);
+        setIsDemoModeActive(enable);
+        router.refresh();
+      } catch (error) {
+        console.error("Failed to switch demo mode:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [router]
+  );
 
-  const enableDemo = React.useCallback(async () => {
-    setIsLoading(true);
-    try {
-      await enableDemoMode();
-      setIsDemoModeActive(true);
-      localStorage.setItem("demo-mode", "true");
-    } catch (error) {
-      console.error("Failed to enable demo mode:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  const disableDemo = React.useCallback(async () => {
-    setIsLoading(true);
-    try {
-      await disableDemoMode();
-      setIsDemoModeActive(false);
-      localStorage.setItem("demo-mode", "false");
-    } catch (error) {
-      console.error("Failed to disable demo mode:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const enableDemo = React.useCallback(() => applyMode(true), [applyMode]);
+  const disableDemo = React.useCallback(() => applyMode(false), [applyMode]);
 
   const value = React.useMemo(
     () => ({
@@ -85,4 +76,17 @@ export function useDemoMode() {
     throw new Error("useDemoMode must be used within a DemoProvider");
   }
   return context;
+}
+
+/**
+ * Remounts its children whenever the demo mode flips, so client pages that
+ * fetch in effects load the new data without a manual reload.
+ */
+export function DemoModeBoundary({ children }: { children: React.ReactNode }) {
+  const { isDemoMode } = useDemoMode();
+  return (
+    <React.Fragment key={isDemoMode ? "demo" : "real"}>
+      {children}
+    </React.Fragment>
+  );
 }

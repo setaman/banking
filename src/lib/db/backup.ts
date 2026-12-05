@@ -16,13 +16,13 @@ export interface OperationResult {
  * Non-throwing — backup failure should not block sync.
  */
 export async function createBackup(): Promise<OperationResult> {
-  const mode = getDbMode();
+  const mode = await getDbMode();
   const sourcePath = DB_PATHS[mode];
   const backupPath = DB_PATHS.backup;
 
   try {
     // Flush any in-memory mutations to disk before copying
-    const db = await getDb();
+    const db = await getDb(mode);
     await db.write();
 
     // Ensure backup directory exists

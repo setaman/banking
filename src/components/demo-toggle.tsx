@@ -46,7 +46,7 @@ export function DemoSwitch({
     return (
       <Switch
         id={id}
-        checked={false}
+        checked={isDemoMode}
         disabled
         aria-label={ariaLabel ?? "Demo data"}
       />

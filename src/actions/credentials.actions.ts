@@ -83,7 +83,7 @@ export async function testConnectionAction(input: {
   cookie: string;
 }): Promise<TestConnectionResult> {
   // Block in demo mode — no real network calls allowed
-  if (getDbMode() === "demo") {
+  if ((await getDbMode()) === "demo") {
     return {
       success: false,
       error: "Disable demo mode to test a real connection.",
