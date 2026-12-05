@@ -214,6 +214,50 @@ const giro = buildDashboardData({
 });
 expectEqual("single account total", giro.hero.total, 11698.06);
 
+// Hero for one account (today 28 Nov): every figure is that account's own
+const giroHero = giro.hero;
+expectEqual("giro hero name", giroHero.accountName, "Girokonto");
+expectEqual(
+  "giro hero month ends",
+  giroHero.monthEnds.map((m) => m.total),
+  giroHero.monthEnds.map((m) => m.byAccount["demo_checking"])
+);
+expectEqual(
+  "giro hero month ends hold one account",
+  giroHero.monthEnds.every((m) => Object.keys(m.byAccount).length === 1),
+  true
+);
+const gLast = giroHero.monthEnds[giroHero.monthEnds.length - 1];
+const gPrev = giroHero.monthEnds[giroHero.monthEnds.length - 2];
+const gFirst = giroHero.monthEnds[0];
+expectEqual("giro hero last = total", gLast.total, giroHero.total);
+expectEqual(
+  "giro hero vs prev amount",
+  giroHero.vsPrevMonthEnd?.amount,
+  Math.round((gLast.total - gPrev.total) * 100) / 100
+);
+expectEqual(
+  "giro hero vs prev pct",
+  giroHero.vsPrevMonthEnd?.pct?.toFixed(4),
+  (((gLast.total - gPrev.total) / Math.abs(gPrev.total)) * 100).toFixed(4)
+);
+expectEqual(
+  "giro hero since amount",
+  giroHero.sinceStart?.amount,
+  Math.round((gLast.total - gFirst.total) * 100) / 100
+);
+// Savings is flat in the demo data, so its hero shows no movement
+const sparHero = buildDashboardData({
+  transactions: db.transactions,
+  accounts,
+  accountId: "demo_savings",
+  today: TODAY,
+}).hero;
+expectEqual("savings hero total", sparHero.total, 12500);
+expectEqual("savings hero since", sparHero.sinceStart?.amount, 0);
+// All accounts: unchanged (no account name, combined figures)
+expectEqual("all hero name", nov.hero.accountName, null);
+
 const range = buildDashboardData({
   transactions: db.transactions,
   accounts,

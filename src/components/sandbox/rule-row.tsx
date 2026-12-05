@@ -50,7 +50,6 @@ export function RuleRow({
     >
       <div className="bk-rule-row">
         <Switch
-          size="default"
           className="bk-rule-switch"
           checked={rule.enabled}
           onCheckedChange={onToggle}

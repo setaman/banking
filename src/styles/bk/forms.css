@@ -92,7 +92,6 @@
   transition:
     background 0.15s,
     color 0.15s;
-  outline: none;
   white-space: nowrap;
 }
 .bk-segmented-btn:hover:not(:disabled) {
@@ -134,7 +133,6 @@
   transition:
     color 0.15s,
     background 0.15s;
-  outline: none;
 }
 .bk-menu-btn:hover {
   color: var(--bk-text);
@@ -191,7 +189,6 @@
   font: 400 14px/1.4 var(--bk-font-body);
   color: var(--bk-text);
   text-align: left;
-  cursor: default;
   outline: none;
   user-select: none;
   transition: background 0.1s;

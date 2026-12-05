@@ -317,7 +317,7 @@ Key uses:
 
 | Token | Value | Use |
 |---|---|---|
-| `--bk-r-sm` | 8px | Buttons, inputs, badges, nav items, small elements |
+| `--bk-r-sm` | 8px | Buttons, inputs, badges, nav items, calendar day cells and selected days, small elements |
 | `--bk-r-md` | 12px | Cards, panels, popovers, dialogs |
 | `--bk-r-lg` | 16px | Hero tile |
 
@@ -332,6 +332,8 @@ Key uses:
 ---
 
 ## 7. Components
+
+**Cursor.** Every enabled control shows `cursor: pointer`; a disabled control shows `not-allowed`. The rule lives once, in the base layer of `globals.css`. No component sets `cursor: default` on anything clickable.
 
 ### 7.1 App shell
 
@@ -445,7 +447,9 @@ Sizes: default (8px 16px padding, 14px text, 8px radius), small (4px 10px, 13px,
 ### 7.10 Switch / toggle
 
 - Track: 36px wide, 20px tall, 10px radius. Off: `--bk-toggle-off`. On: `--bk-primary-fill`.
-- Knob: 16px white circle, slides left-right.
+- Track has no border. Knob: 16px white circle, no shadow, inset 2px on all sides, 16px travel (`translate-x-0` off, `translate-x-4` on).
+- Both the track colour and the knob slide use 150ms ease. Disabled: 0.45 opacity, `not-allowed`, colour kept.
+- One size only.
 
 ### 7.11 Slider
 
@@ -471,7 +475,7 @@ Sizes: default (8px 16px padding, 14px text, 8px radius), small (4px 10px, 13px,
 - Separator: 1px `--bk-border`.
 - Optional caption at the top (12px 500 muted, "AI profile"). Items may carry a second line (12px muted) for a description or model name.
 - **Menu button**: the filter-button construction (panel bg, 1px `--bk-border`, `--bk-r-sm`, 13px 500), label in two parts: key in `--bk-text-muted` 400, value in `--bk-text` ("Scenario Car and ETF plan"), chevron. The menu lists choices as `menuitemradio` rows with a `--bk-primary` check on the current one, then a separator and management actions ("Save as new scenario", "Manage profiles"). A destructive item uses `--bk-negative` text and opens a confirm dialog.
-- Width 264–288px; kept inside the viewport with a 16px gutter; on phone full width minus 32px.
+- Width 264–288px; kept inside the viewport with a 16px gutter; on phone full width minus 32px. A popover wider than that (the period picker, §7.57) takes `collisionBoundary` = the `.bk-content` column with `collisionPadding` 16, so it never covers the sidebar or the phone tab bar.
 - Escape and outside click close; focus moves into the popover on open and returns to its button on close. `aria-haspopup`, `aria-expanded`, `aria-controls` on the button.
 
 ### 7.14 Dialog
@@ -479,6 +483,7 @@ Sizes: default (8px 16px padding, 14px text, 8px radius), small (4px 10px, 13px,
 - Backdrop: rgba(0,0,0,0.5).
 - Box: `--bk-floating`, 1px border, 12px radius, lg shadow, max-width 480px, 24px padding.
 - Title: Sora 600 17px. Description: 14px secondary. Actions: right-aligned buttons, 8px gap.
+- Close control: a §7.7 icon button (`--bk-r-sm`, 32px target) at the top right, `aria-label` "Close".
 
 ### 7.15 Tooltip
 
@@ -595,7 +600,7 @@ Replaced by the **tinted callout** (§7.36), negative tone: the whole box is tin
 - **Anatomy:** bordered button, label + 14px chevron; multi-selects append the selected count as plain text in `--bk-primary` 600 ("Categories 2"), never a badge.
 - **Sizes:** 36px tall (40px on phone), padding 0 `--bk-sp-3`, `--bk-r-sm`, 13px 500, `--bk-text-secondary`.
 - **States:** hover and open: `--bk-panel-alt`, `--bk-text`. **Active** (a filter of this kind applies): whole border `--bk-primary`, background `--bk-primary-subtle`, text `--bk-text`. Never a one-sided border.
-- **Popover** (§7.13, 288px, padding `--bk-sp-4`): head with title (subhead) and a "Clear" text button. Content patterns: checkbox rows (min 32px: checkbox, optional 8px category marker, name, booking count in 12px muted; options without bookings are muted, not hidden; closed accounts add "(closed)"); radio presets that apply at once; two date fields (`28 Nov 2026` format) with "Apply dates"; two amount fields (§7.40) with help text, Apply and Clear.
+- **Popover** (§7.13, 288px, padding `--bk-sp-4`): head with title (subhead) and a "Clear" text button. Content patterns: checkbox rows (min 32px: checkbox, optional 8px category marker, name, booking count in 12px muted; options without bookings are muted, not hidden; closed accounts add "(closed)"); **Period** opens the shared date range picker (§7.57, `trigger="filter"`, `commit="apply"`): "All time" first, a `radiogroup` of presets and the calendar for custom dates, Cancel and Apply in a footer; no native date inputs anywhere; two amount fields (§7.40) with help text, Apply and Clear.
 - **Phone:** full grid-cell width, label left, chevron right; popover full width minus 32px.
 - **A11y:** `aria-haspopup="dialog"`, `aria-expanded`; the count is read in the label ("Categories, 2 selected"); focus moves into the popover, Escape returns it.
 
@@ -604,7 +609,7 @@ Replaced by the **tinted callout** (§7.36), negative tone: the whole box is tin
 `.bk-chip` (prototype `.tx-chip`)
 - **Purpose:** show one applied filter value and remove it in one step. A chip is interactive and exists only for filters; a badge (§7.17) is only for status.
 - **Anatomy:** optional 8px category marker, text (search term in quotes, category, account, period, amount range "At least 20 €"), 20px remove button with a 12px ×.
-- **Sizes:** 28px tall, padding 0 `--bk-sp-1` 0 10px, gap 6px, `--bk-r-sm`, `--bk-panel-alt` fill, 1px `--bk-border`, 12px 500 `--bk-text`, tabular figures. Text truncates with an ellipsis; max width 100 %.
+- **Sizes:** 28px tall, remove target 32px (40px on phone: 20px visual, padding plus negative margin, fill clipped to the 20px box, chip height unchanged), padding 0 `--bk-sp-1` 0 10px, gap 6px, `--bk-r-sm`, `--bk-panel-alt` fill, 1px `--bk-border`, 12px 500 `--bk-text`, tabular figures. Text truncates with an ellipsis; max width 100 %.
 - **States:** remove button hover `--bk-border` background, `--bk-text`.
 - **Phone:** chips wrap; unchanged size.
 - **A11y:** remove button `aria-label="Remove category Groceries"`; after removal focus moves to the next chip, or to the search field when none is left.
@@ -859,6 +864,14 @@ Replaced by the **tinted callout** (§7.36), negative tone: the whole box is tin
 - **Sizes:** rows gap `--bk-sp-3`; columns gap `--bk-sp-3` (`--bk-sp-2` on phone).
 - **A11y:** each row is a `role="meter"` with its label and value text.
 
+### 7.57 Date range picker and calendar
+
+`.bk-period-pop`, `.bk-cal-*` (`src/components/shared/date-range-picker.tsx`, `src/components/ui/calendar.tsx`)
+- **Purpose:** the one way to pick a period: Dashboard navigator (`trigger="navigator"`, commits at once) and Transactions Period filter (`trigger="filter"`, Apply/Cancel). Native date inputs are not used.
+- **Anatomy:** popover (§7.13) with a Quick select column (presets, 13px) and a Custom range calendar of two months (one month below 1040px viewport width and on phone). Apply mode adds a footer with Cancel (ghost) and Apply.
+- **Calendar:** day cell 32×32 (36px on phone), `--bk-r-sm`. Selected single day: `--bk-primary-fill`, radius 8. A range is one continuous band: start 8px left and 0 right, middle 0 (fill token at 16%), end 0 left and 8px right; no pills or circles. Today: 1px `--bk-primary` inset outline, no fill. Outside days are hidden so each day shows once. Weeks start Monday. First click sets the start, second sets the end; a third click starts over.
+- **A11y:** day and nav buttons are real buttons with the global focus ring and pointer cursor; in apply mode the presets are a `radiogroup`.
+
 ---
 
 ## 8. Chart language (ECharts)
@@ -1012,7 +1025,7 @@ The Other group keeps the list of what it includes for the legend note. No chart
 
 **Scope split.** The page says plainly which parts follow the period picker.
 - **Header:** title and the Account filter. The account filter applies to everything below.
-- **Today block (does not follow the period):** the total balance hero ("Total balance today", the "vs <date>" and "since <date>" lines name their own dates and are measured from today) and the Accounts tile.
+- **Today block (does not follow the period):** the total balance hero ("Total balance today"; with one account selected the label reads "<Account> balance today" and every figure is that account's, the "vs <date>" and "since <date>" lines name their own dates and are measured from today) and the Accounts tile.
 - **Period section (everything below follows the period):** a section heading (§7.6) whose title IS the selected period ("Last 7 days", "November 2026"), the actual dates as muted meta, and the period navigator ("Change period" with the arrows) right next to it. Under it: the five stat tiles, Monthly averages, Money flow, Balance history and Income vs expenses. Balance history and Income vs expenses show the six months ending with the period's last month, so they sit here as well.
 - Card subtitles do not repeat the period; the heading carries it.
 - **Monthly averages follow the period.** They use the complete months inside the selected period (§5.5), and only when two or more fit entirely inside it. A shorter selection (a week, one month, "last 30 days") has too few complete months, so the latest complete months up to the period's end are used instead. The heading meta always names the months: "Jun to Oct 2026 average" (months inside the period) or "Last 5 complete months: Jun to Oct 2026" (fallback). The incomplete current month never enters an average; it may appear as its own column ("Nov so far").
@@ -1629,6 +1642,8 @@ The **More sheet** (bottom sheet: `--bk-floating`, top radius `--bk-r-md`, lg sh
 | `--bk-text-secondary` on `--bk-panel-alt` | `#F0F1F5` | Light | 5.7:1 | AA |
 | `--bk-text-muted` on `--bk-panel-alt` | `#1E2030` / `#F0F1F5` | Both | 3.4:1 / 3.5:1 | Fails for text: never put muted text on `--bk-panel-alt` (use secondary) |
 | `--bk-warning` icon on `--bk-warning-bg` | `#FFFBEB` | Light | 3.1:1 | Icons only (3:1 non-text) |
+
+**Focus.** One global focus ring: 2px solid `--bk-primary-fill` with a 2px offset. Inputs, textareas and the select trigger use an offset of -1px. It is set once in the base layer of `globals.css`; components never set `outline-none`.
 
 ---
 

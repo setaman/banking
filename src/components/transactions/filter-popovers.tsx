@@ -3,10 +3,13 @@
 import * as React from "react";
 
 import { CategoryMarker } from "@/components/shared/category-marker";
+import {
+  DateRangePicker,
+  type DateRange,
+} from "@/components/shared/date-range-picker";
 import { AmountField } from "@/components/shared/amount-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import {
   Popover,
   PopoverContent,
@@ -15,6 +18,7 @@ import {
 import type { UnifiedAccount } from "@/lib/banking/types";
 import { CATEGORIES } from "@/lib/stats/categories";
 
+import { periodLabel } from "./filter-chips";
 import { FilterTrigger } from "./filter-trigger";
 import {
   PERIOD_PRESETS,
@@ -206,118 +210,60 @@ export interface PeriodPopoverProps {
   onChange: OnChange;
 }
 
-/** Presets apply at once; custom dates apply with "Apply dates". */
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function parseIso(value: string | undefined): Date | undefined {
+  const m = value ? ISO_DATE.exec(value) : null;
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : undefined;
+}
+
+function toIso(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+const PERIOD_OPTIONS = PERIOD_PRESETS.filter((p) => p.key !== "custom").map(
+  (p) => ({ label: p.label, value: p.key })
+);
+
+function resolvePeriodPreset(key: string): DateRange | null {
+  const [from, to] = getPeriodRange(key as TxPeriodPreset);
+  const start = parseIso(from);
+  const end = parseIso(to);
+  return start && end ? { from: start, to: end } : null;
+}
+
+/**
+ * Presets and custom dates go through the shared date range picker (spec
+ * 7.57); a choice applies with "Apply" and "Cancel" discards it.
+ */
 export function PeriodPopover({
   dateFrom,
   dateTo,
   onChange,
 }: PeriodPopoverProps): React.JSX.Element {
-  const uid = React.useId();
-  const [open, setOpen] = React.useState(false);
-  const [customMode, setCustomMode] = React.useState(false);
-  const [from, setFrom] = React.useState(dateFrom ?? "");
-  const [to, setTo] = React.useState(dateTo ?? "");
-  const fromRef = React.useRef<HTMLInputElement>(null);
-
-  const derived = derivePeriodPreset({ dateFrom, dateTo });
-  const selected: TxPeriodPreset = customMode ? "custom" : derived;
-  const order = from && to && from > to;
-
-  const handleOpenChange = (next: boolean): void => {
-    if (next) {
-      setFrom(dateFrom ?? "");
-      setTo(dateTo ?? "");
-      setCustomMode(false);
-    }
-    setOpen(next);
-  };
-
-  const choose = (key: TxPeriodPreset): void => {
-    if (key === "custom") {
-      setCustomMode(true);
-      fromRef.current?.focus();
-      return;
-    }
-    setCustomMode(false);
-    const [f, t] = getPeriodRange(key);
-    setFrom(f ?? "");
-    setTo(t ?? "");
-    onChange({ dateFrom: f, dateTo: t });
-  };
-
-  const apply = (): void => {
-    if (order) return;
-    onChange({ dateFrom: from || undefined, dateTo: to || undefined });
-    setOpen(false);
-  };
+  const preset = derivePeriodPreset({ dateFrom, dateTo });
+  const from = parseIso(dateFrom) ?? parseIso(dateTo);
+  const to = parseIso(dateTo) ?? from;
+  const range = from && to ? { from, to } : null;
 
   return (
-    <PopoverShell
-      title="Period"
-      ariaLabel="Filter by period"
-      open={open}
-      onOpenChange={handleOpenChange}
-      trigger={<FilterTrigger label="Period" active={derived !== "all"} />}
-    >
-      <div role="radiogroup" aria-label="Period presets">
-        {PERIOD_PRESETS.map(({ key, label }) => (
-          <label key={key} className="bk-filter-row" htmlFor={`${uid}-${key}`}>
-            <input
-              id={`${uid}-${key}`}
-              type="radio"
-              name={`${uid}-period`}
-              className="bk-filter-radio"
-              value={key}
-              checked={selected === key}
-              onChange={() => choose(key)}
-            />
-            <span className="bk-filter-row-name">{label}</span>
-          </label>
-        ))}
-      </div>
-      <div className="bk-filter-pop-sep" />
-      <div className="bk-filter-pop-grid">
-        <div className="bk-field">
-          <label className="bk-field-label" htmlFor={`${uid}-from`}>
-            From
-          </label>
-          <Input
-            ref={fromRef}
-            id={`${uid}-from`}
-            type="date"
-            lang="en-GB"
-            className="bk-filter-date"
-            value={from}
-            max={to || undefined}
-            onChange={(e) => setFrom(e.target.value)}
-          />
-        </div>
-        <div className="bk-field">
-          <label className="bk-field-label" htmlFor={`${uid}-to`}>
-            To
-          </label>
-          <Input
-            id={`${uid}-to`}
-            type="date"
-            lang="en-GB"
-            className="bk-filter-date"
-            value={to}
-            min={from || undefined}
-            onChange={(e) => setTo(e.target.value)}
-          />
-        </div>
-      </div>
-      {order ? (
-        <p className="bk-field-error" role="alert">
-          The end date is before the start date.
-        </p>
-      ) : null}
-      <div className="bk-filter-pop-actions">
-        <Button type="button" size="sm" onClick={apply} disabled={!!order}>
-          Apply dates
-        </Button>
-      </div>
-    </PopoverShell>
+    <DateRangePicker
+      trigger="filter"
+      commit="apply"
+      presets={PERIOD_OPTIONS}
+      value={{ preset, range }}
+      resolvePreset={resolvePeriodPreset}
+      activeLabel={range ? periodLabel({ dateFrom, dateTo }) : undefined}
+      onChange={(next) =>
+        onChange(
+          next.range
+            ? { dateFrom: toIso(next.range.from), dateTo: toIso(next.range.to) }
+            : { dateFrom: undefined, dateTo: undefined }
+        )
+      }
+    />
   );
 }
 

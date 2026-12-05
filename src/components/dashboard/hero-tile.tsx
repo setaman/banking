@@ -63,7 +63,7 @@ interface HeroTileProps {
 }
 
 /**
- * Total balance hero (spec 7.4): figure with two context lines (change vs the
+ * Balance hero (spec 7.4; total, or one account when selected): figure with two context lines (change vs the
  * previous month end, change since the sparkline start) and the month-end
  * sparkline. The sparkline moves under the figures below 560px hero width.
  */
@@ -74,23 +74,26 @@ export function HeroTile({ hero }: HeroTileProps): React.JSX.Element {
   const since = hero.sinceStart;
   const first = hero.monthEnds[0];
   const last = hero.monthEnds[hero.monthEnds.length - 1];
+  const title = hero.accountName
+    ? `${hero.accountName} balance today`
+    : "Total balance today";
   const Chevron = prev && prev.amount < 0 ? ChevronDown : ChevronUp;
   // Beyond ±999 % the percentage misleads (spec 5.4), so only the amount shows.
   const showPct = prev?.pct != null && Math.abs(prev.pct) <= 999;
 
   const summary =
     first && last
-      ? `Total balance at month end, ${first.label} to ${last.label}, from ${formatCurrency(first.total)} to ${formatCurrency(last.total)}`
+      ? `${hero.accountName ?? "Total"} balance at month end, ${first.label} to ${last.label}, from ${formatCurrency(first.total)} to ${formatCurrency(last.total)}`
       : undefined;
 
   return (
     <section
       className="bk-card bk-hero bk-span-8 bk-md-span-12"
-      aria-label="Total balance today"
+      aria-label={title}
     >
       <div className="bk-hero-inner">
         <div className="bk-hero-left">
-          <span className="bk-hero-label">Total balance today</span>
+          <span className="bk-hero-label">{title}</span>
           <div className="bk-hero-value" aria-hidden="true">
             {integer}
             <span className="bk-hero-cents">{fraction}</span>
@@ -117,7 +120,10 @@ export function HeroTile({ hero }: HeroTileProps): React.JSX.Element {
           ) : null}
         </div>
         {hero.monthEnds.length > 0 ? (
-          <HeroSparkline monthEnds={hero.monthEnds} />
+          <HeroSparkline
+            monthEnds={hero.monthEnds}
+            accountName={hero.accountName}
+          />
         ) : null}
       </div>
       {summary ? <span className="sr-only">{summary}</span> : null}

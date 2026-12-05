@@ -182,6 +182,9 @@
   font: 500 11px/1.2 var(--bk-font-body);
   color: var(--bk-text-muted);
 }
+.bk-bottombar-item:hover {
+  color: var(--bk-text);
+}
 .bk-bottombar-item[aria-current="page"] {
   color: var(--bk-primary);
 }
@@ -211,7 +214,6 @@
   border-bottom: none;
   border-radius: var(--bk-r-md) var(--bk-r-md) 0 0;
   box-shadow: var(--bk-shadow-lg);
-  outline: none;
 }
 .bk-sheet-links {
   list-style: none;
@@ -242,9 +244,9 @@
 }
 .bk-sheet-sync {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--bk-sp-3);
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--bk-sp-2);
   margin: var(--bk-sp-2) 0;
   padding: var(--bk-sp-3) var(--bk-sp-2);
   border-top: 1px solid var(--bk-border);

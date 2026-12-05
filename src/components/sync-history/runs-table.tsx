@@ -273,7 +273,11 @@ export function RunsTable({
           }}
           options={[
             { value: "all", label: "All runs" },
-            { value: "issues", label: `With errors (${issues.length})` },
+            {
+              value: "issues",
+              label: `With errors (${issues.length})`,
+              disabled: issues.length === 0,
+            },
           ]}
         />
       </div>

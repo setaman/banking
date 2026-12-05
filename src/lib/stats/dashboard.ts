@@ -101,6 +101,8 @@ export interface DashboardChanges {
 }
 
 export interface DashboardHero {
+  /** Name of the selected account; `null` for "All accounts". */
+  accountName: string | null;
   /** Total balance at the end of the selected period (current balance if it is today). */
   total: number;
   /** Month-end totals, six months ending with the selected period's last month. */
@@ -465,11 +467,13 @@ export function buildChanges(
 
 /** Hero tile data (§7.4). */
 export function buildHero(
-  monthEnds: readonly MonthEndBalance[]
+  monthEnds: readonly MonthEndBalance[],
+  accountName: string | null = null
 ): DashboardHero {
   const last = monthEnds[monthEnds.length - 1];
   if (!last) {
     return {
+      accountName,
       total: 0,
       monthEnds: [],
       vsPrevMonthEnd: null,
@@ -479,6 +483,7 @@ export function buildHero(
   const prev = monthEnds.length > 1 ? monthEnds[monthEnds.length - 2] : null;
   const first = monthEnds[0];
   return {
+    accountName,
     total: last.total,
     monthEnds: [...monthEnds],
     vsPrevMonthEnd: prev
@@ -559,7 +564,13 @@ export function buildDashboardData(input: DashboardBuildInput): DashboardBuild {
       prev ? prev.vsLabel : "vs previous period"
     ),
     // The hero is "balance today": it does not follow the selected range.
-    hero: buildHero(heroMonthEnds),
+    // With an account selected every hero figure is for that account only.
+    hero: buildHero(
+      heroMonthEnds,
+      input.accountId
+        ? (input.accounts.find((a) => a.id === input.accountId)?.name ?? null)
+        : null
+    ),
     balanceMonthEnds: monthEnds,
     categoryGroups: groupCategories(spendByCategory(periodTxs)),
     transactionCount: periodTxs.length,

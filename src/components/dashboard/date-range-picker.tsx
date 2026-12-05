@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   endOfMonth,
   endOfYear,
@@ -11,12 +10,10 @@ import {
   startOfYear,
 } from "date-fns";
 
-import { Calendar } from "@/components/ui/calendar";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+  DateRangePicker as SharedDateRangePicker,
+  type DateRangeValue,
+} from "@/components/shared/date-range-picker";
 import { MenuButton } from "@/components/shared/menu-button";
 import {
   type DateRange,
@@ -24,7 +21,6 @@ import {
   type NavigationUnit,
 } from "@/hooks/use-date-range";
 import type { UnifiedAccount } from "@/lib/banking/types";
-import { cn } from "@/lib/utils";
 
 interface DateRangePickerProps {
   range: DateRange;
@@ -80,7 +76,8 @@ export function formatPeriodLabel(
 
 /**
  * Period navigator (spec 7.2): previous button, label that opens the presets
- * and custom range, next button. The date logic lives in `useDateRange`.
+ * and custom range, next button. The date logic lives in `useDateRange`; the
+ * popover is the shared date range picker (spec 7.57).
  */
 export function DateRangePicker({
   range,
@@ -94,97 +91,28 @@ export function DateRangePicker({
   triggerLabel,
   className,
 }: DateRangePickerProps): React.JSX.Element {
-  const [isOpen, setIsOpen] = React.useState(false);
-  const [tempRange, setTempRange] = React.useState<{
-    from: Date | undefined;
-    to: Date | undefined;
-  }>({ from: range.from, to: range.to });
-
-  // Keep the calendar highlight in step after arrows or presets move the range.
-  React.useEffect(() => {
-    setTempRange({ from: range.from, to: range.to });
-  }, [range.from, range.to]);
-
-  const label = formatPeriodLabel(range, preset, navigationUnit);
+  const handleChange = (next: DateRangeValue): void => {
+    if (next.preset === "custom") {
+      if (next.range) onCustomRangeChange(next.range);
+      return;
+    }
+    onPresetChange(next.preset as DateRangePreset);
+  };
 
   return (
-    <div className={cn("bk-period", className)}>
-      <button
-        type="button"
-        className="bk-period-nav"
-        aria-label="Previous period"
-        disabled={!onNavigate || !canNavigateBack}
-        onClick={() => onNavigate?.(-1)}
-      >
-        <ChevronLeft aria-hidden="true" />
-      </button>
-
-      <Popover open={isOpen} onOpenChange={setIsOpen}>
-        <PopoverTrigger asChild>
-          <button
-            type="button"
-            className="bk-period-label"
-            aria-label={`Period: ${label}. Change period`}
-          >
-            {triggerLabel ?? label}
-          </button>
-        </PopoverTrigger>
-        <PopoverContent
-          className="w-auto max-w-(--radix-popover-content-available-width) p-0"
-          align="end"
-          collisionPadding={16}
-        >
-          <div className="bk-period-pop">
-            <div className="bk-period-presets">
-              <div className="bk-period-pop-title">Quick select</div>
-              {presets.map((item) => (
-                <button
-                  key={item.value}
-                  type="button"
-                  className="bk-period-preset"
-                  aria-pressed={preset === item.value}
-                  onClick={() => {
-                    onPresetChange(item.value);
-                    setIsOpen(false);
-                  }}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <div className="bk-period-custom">
-              <div className="bk-period-pop-title">Custom range</div>
-              <Calendar
-                mode="range"
-                defaultMonth={range.from}
-                selected={{ from: tempRange.from, to: tempRange.to }}
-                onSelect={(selected) => {
-                  if (!selected) return;
-                  setTempRange({ from: selected.from, to: selected.to });
-                  if (selected.from && selected.to) {
-                    onCustomRangeChange({
-                      from: selected.from,
-                      to: selected.to,
-                    });
-                  }
-                }}
-                numberOfMonths={2}
-              />
-            </div>
-          </div>
-        </PopoverContent>
-      </Popover>
-
-      <button
-        type="button"
-        className="bk-period-nav"
-        aria-label="Next period"
-        disabled={!onNavigate || !canNavigateForward}
-        onClick={() => onNavigate?.(1)}
-      >
-        <ChevronRight aria-hidden="true" />
-      </button>
-    </div>
+    <SharedDateRangePicker
+      trigger="navigator"
+      presets={presets}
+      value={{ preset, range }}
+      onChange={handleChange}
+      triggerLabel={triggerLabel}
+      activeLabel={formatPeriodLabel(range, preset, navigationUnit)}
+      onNavigate={onNavigate}
+      canNavigateBack={canNavigateBack}
+      canNavigateForward={canNavigateForward}
+      navigationUnit={navigationUnit}
+      className={className}
+    />
   );
 }
 

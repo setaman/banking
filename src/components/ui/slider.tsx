@@ -79,7 +79,7 @@ function Slider({
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
-          className="border-card bg-primary focus-visible:outline-ring block size-4 shrink-0 rounded-full border-2 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none"
+          className="border-card bg-primary focus-visible:outline-ring block size-4 shrink-0 rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none"
         />
       ))}
     </SliderPrimitive.Root>

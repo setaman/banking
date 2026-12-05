@@ -97,6 +97,8 @@ export function Sparkline({
 interface HeroSparklineProps {
   /** `DashboardStats.hero.monthEnds`. */
   readonly monthEnds: readonly { label: string; total: number }[];
+  /** Selected account name; omitted for "All accounts". */
+  readonly accountName?: string | null;
 }
 
 /**
@@ -105,9 +107,10 @@ interface HeroSparklineProps {
  */
 export function HeroSparkline({
   monthEnds,
+  accountName = null,
 }: HeroSparklineProps): React.JSX.Element {
   const label = monthEnds.length
-    ? `Month-end total balance, ${monthEnds[0].label} to ${monthEnds[monthEnds.length - 1].label}`
+    ? `Month-end ${accountName ? `${accountName} balance` : "total balance"}, ${monthEnds[0].label} to ${monthEnds[monthEnds.length - 1].label}`
     : "Month-end total balance";
   return (
     <MiniSvg variant="hero" ariaLabel={label}>

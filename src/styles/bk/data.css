@@ -233,7 +233,6 @@
 }
 .bk-pagination button:disabled {
   opacity: 0.4;
-  cursor: default;
   background: transparent;
 }
 .bk-pagination button svg {
