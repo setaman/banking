@@ -24,6 +24,7 @@ import {
   unwrapProviderError,
 } from "@/lib/ai/provider-errors";
 import { buildSystemPrompt, type DataCoverage } from "@/lib/ai/system-prompt";
+import { dropEmptyAssistantShells } from "@/lib/ai/tool-steps";
 import { financeTools } from "@/lib/ai/tools";
 
 export const maxDuration = 60;
@@ -64,7 +65,7 @@ const MAX_MESSAGE_LENGTH = 4000;
 const MAX_TOOL_STEPS = 5;
 const MAX_HISTORY_PAIRS = 10;
 // Raised from 100KB: the client now sends full UIMessages, and the most
-// recent `RECENT_ASSISTANT_MESSAGES_WITH_TOOLS` (see assistant/page.tsx)
+// recent `RECENT_ASSISTANT_MESSAGES_WITH_TOOLS` (see components/assistant/history-limits.ts)
 // assistant turns carry their tool parts verbatim — `input`, `output`
 // (which for `search_transactions`/`get_largest_expenses` can be dozens of
 // transaction rows), and `callProviderMetadata`. That's real payload that
@@ -124,10 +125,11 @@ function getClientKey(request: Request): string {
 }
 
 /**
- * Records a request for `key` and reports whether it exceeds
- * `RATE_LIMIT_MAX_REQUESTS` within the trailing `RATE_LIMIT_WINDOW_MS`.
+ * Records a request for `key`, reports whether it exceeds
+ * `RATE_LIMIT_MAX_REQUESTS` within the trailing `RATE_LIMIT_WINDOW_MS`, and
+ * how many seconds until a retry can succeed.
  */
-function isRateLimited(key: string): boolean {
+function checkRateLimit(key: string): { limited: boolean; retryAfter: number } {
   const now = Date.now();
   const windowStart = now - RATE_LIMIT_WINDOW_MS;
   const recent = (requestTimestamps.get(key) ?? []).filter(
@@ -135,7 +137,16 @@ function isRateLimited(key: string): boolean {
   );
   recent.push(now);
   requestTimestamps.set(key, recent);
-  return recent.length > RATE_LIMIT_MAX_REQUESTS;
+  const limited = recent.length > RATE_LIMIT_MAX_REQUESTS;
+  // The window frees a slot when the oldest counted request ages out. That is
+  // the earliest moment a retry can succeed, so it is what the client's
+  // countdown shows (`retryAfterSeconds`, same field the provider path uses).
+  const oldest = recent[recent.length - RATE_LIMIT_MAX_REQUESTS - 1];
+  const retryAfter =
+    limited && oldest !== undefined
+      ? Math.max(1, Math.ceil((oldest + RATE_LIMIT_WINDOW_MS - now) / 1000))
+      : 0;
+  return { limited, retryAfter };
 }
 
 /**
@@ -203,6 +214,36 @@ function trimToRecentPairs(
     firstUserIndex++;
   }
   return sliced.slice(firstUserIndex);
+}
+
+// ---------------------------------------------------------------------------
+// Stop (abort) support
+//
+// The client's Stop button aborts the in-flight fetch, which fires
+// `request.signal`. It is passed to `streamText` as `abortSignal` so the
+// provider call is cancelled too. An abort is a normal user action, not a
+// failure: it is never mapped to a provider error and never logged as one.
+//
+// What a stopped answer looks like on the NEXT request: the client keeps the
+// partial assistant message verbatim. It can only contain `text` (possibly
+// `state: "streaming"`), `reasoning`, `step-start`, and tool parts, in any
+// tool state, so the part allowlist below needs no change for it. The one
+// shape that would be rejected is an assistant message with NO usable
+// content (Stop pressed before the first token: `parts: []`, only
+// `step-start`, or only an unfinished tool call): `uiMessagesSchema` requires
+// at least one part, and an empty assistant turn is meaningless to a
+// provider. `dropEmptyAssistantShells` removes those before validation
+// instead of failing the follow-up with a 400 (see `dropEmptyAssistantShells`
+// in `@/lib/ai/tool-steps`, a pure helper so it can be unit-checked).
+// ---------------------------------------------------------------------------
+
+/** True for an error produced by aborting (client closed / pressed Stop). */
+function isAbortError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const name = (error as { name?: unknown }).name;
+  if (name === "AbortError" || name === "ResponseAborted") return true;
+  const cause = (error as { cause?: unknown }).cause;
+  return cause !== undefined && cause !== error && isAbortError(cause);
 }
 
 // ---------------------------------------------------------------------------
@@ -276,23 +317,28 @@ async function peekThenResume<T extends { type: string; error?: unknown }>(
     }
   }
 
+  // Pull-based so a client abort (the response body is cancelled) is
+  // forwarded to the source instead of leaving a read loop running.
+  let replayed = 0;
   return new ReadableStream<T>({
-    async start(controller) {
-      for (const chunk of buffered) {
-        controller.enqueue(chunk);
+    async pull(controller) {
+      if (replayed < buffered.length) {
+        controller.enqueue(buffered[replayed++]);
+        return;
       }
       try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) {
-            break;
-          }
-          controller.enqueue(value);
+        const { done, value } = await reader.read();
+        if (done) {
+          controller.close();
+          return;
         }
-        controller.close();
+        controller.enqueue(value);
       } catch (err) {
         controller.error(err);
       }
+    },
+    async cancel(reason) {
+      await reader.cancel(reason).catch(() => {});
     },
   });
 }
@@ -423,8 +469,15 @@ export async function POST(request: Request): Promise<Response> {
     return NextResponse.json({ error: "not_configured" }, { status: 503 });
   }
 
-  if (isRateLimited(getClientKey(request))) {
-    return NextResponse.json({ error: "rate_limit_local" }, { status: 429 });
+  const rateLimit = checkRateLimit(getClientKey(request));
+  if (rateLimit.limited) {
+    return NextResponse.json(
+      { error: "rate_limit_local", retryAfterSeconds: rateLimit.retryAfter },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateLimit.retryAfter) },
+      }
+    );
   }
 
   let rawText: string;
@@ -467,7 +520,7 @@ export async function POST(request: Request): Promise<Response> {
       ? (rawBody as { messages?: unknown }).messages
       : undefined;
   const validated = await safeValidateUIMessages<ChatUIMessage>({
-    messages: rawMessages,
+    messages: dropEmptyAssistantShells(rawMessages),
     tools: financeTools,
   });
   if (!validated.success) {
@@ -664,6 +717,8 @@ export async function POST(request: Request): Promise<Response> {
       messages: modelMessages,
       tools: financeTools,
       stopWhen: stepCountIs(MAX_TOOL_STEPS),
+      // Cancels the provider call when the client aborts (Stop button).
+      abortSignal: request.signal,
       // Google's free tier allows only 5 requests/minute, and the SDK's
       // default `maxRetries: 2` backs off just 2s then 4s — nowhere near
       // Google's actual ~17s+ post-429 cooldown (see
@@ -757,6 +812,11 @@ export async function POST(request: Request): Promise<Response> {
       // the shape returned from the pre-stream catch below.
       onError: (error) => {
         const effective = unwrapProviderError(error);
+        // A user-initiated Stop ends the stream; nobody reads this part and
+        // it is not a failure, so no log and no error payload.
+        if (request.signal.aborted || isAbortError(effective)) {
+          return JSON.stringify({ error: "aborted" });
+        }
         console.error(
           "Chat stream error (mid-stream):",
           effective instanceof Error ? effective.message : "unknown error"
@@ -777,6 +837,12 @@ export async function POST(request: Request): Promise<Response> {
     return createUIMessageStreamResponse({ stream: uiStream });
   } catch (error) {
     const effective = unwrapProviderError(error);
+
+    // Stop pressed before the first token: the client is gone, end quietly
+    // (no provider-error mapping, no failure log). 499 = client closed.
+    if (request.signal.aborted || isAbortError(effective)) {
+      return new Response(null, { status: 499 });
+    }
 
     console.error(
       "Chat API error:",

@@ -1,0 +1,104 @@
+/* bk settings-entities styles. Owner: W28. */
+
+/* ---- Combobox (7.39): free text input beside a browse button ---- */
+.bk-combo {
+  display: flex;
+  gap: var(--bk-sp-2);
+}
+.bk-combo > input {
+  flex: 1;
+  min-width: 0;
+}
+.bk-combo .bk-combo-btn {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+
+/* Secret field: the show/hide button sits inside the input. */
+.bk-input-wrap {
+  position: relative;
+}
+.bk-input-wrap > input {
+  padding-right: 44px;
+}
+.bk-input-wrap > button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+/* Model picker popover. */
+.bk-picker {
+  width: 320px;
+  max-width: var(--radix-popover-content-available-width);
+  padding: 0;
+}
+.bk-picker-search {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-sp-1);
+  padding-right: var(--bk-sp-2);
+  border-bottom: 1px solid var(--bk-border);
+}
+.bk-picker-search [data-slot="command-input-wrapper"] {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+.bk-picker [cmdk-list] {
+  padding: var(--bk-sp-1) 0;
+}
+.bk-picker [cmdk-item] {
+  gap: var(--bk-sp-2);
+  padding: 6px var(--bk-sp-3);
+  border-radius: 0;
+  font: 400 13px/1.4 var(--bk-font-body);
+  color: var(--bk-text);
+  overflow-wrap: anywhere;
+}
+.bk-picker [cmdk-item][data-selected="true"] {
+  background: var(--bk-panel-alt);
+}
+.bk-picker [cmdk-item][data-chosen="true"] {
+  background: var(--bk-primary-subtle);
+}
+.bk-picker [cmdk-item] > svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--bk-primary);
+}
+.bk-picker-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bk-sp-2);
+  padding: var(--bk-sp-4) var(--bk-sp-3);
+  font: 400 13px/1.4 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-picker-note {
+  display: flex;
+  gap: var(--bk-sp-2);
+  padding: var(--bk-sp-2) var(--bk-sp-3);
+  border-top: 1px solid var(--bk-border);
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-picker-note > svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  color: var(--bk-warning);
+}
+
+/* Button icons inside a panel empty state stay button-sized. */
+.bk-set-panel .bk-empty-panel .bk-empty-action svg {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  color: inherit;
+}

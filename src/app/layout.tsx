@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { DM_Sans, Sora } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { DemoProvider } from "@/contexts/demo-context";
+import { DemoModeBoundary, DemoProvider } from "@/contexts/demo-context";
 import { SyncProvider } from "@/contexts/sync-context";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/footer";
+import { AppSidebar } from "@/components/layout/app-sidebar";
+import { getDbMode } from "@/lib/db";
+import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const sora = Sora({
+  variable: "--font-sora",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -25,30 +28,36 @@ export const metadata: Metadata = {
 
 import { Toaster } from "@/components/ui/sonner";
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const initialDemoMode = (await getDbMode()) === "demo";
+
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html
+      lang="de"
+      className={`${sora.variable} ${dmSans.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
-          disableTransitionOnChange
+          disableTransitionOnChange={false}
         >
-          <DemoProvider>
+          <DemoProvider initialDemoMode={initialDemoMode}>
             <SyncProvider>
-              <div className="flex min-h-screen flex-col">
-                <Header />
-                <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-32 sm:px-6 lg:px-8">
-                  {children}
+              <div className="bk-shell">
+                <AppSidebar />
+                <main className="bk-main">
+                  <div className="bk-content">
+                    <DemoModeBoundary>{children}</DemoModeBoundary>
+                  </div>
                 </main>
-                <Footer />
+                <MobileTabBar />
               </div>
               <Toaster />
             </SyncProvider>

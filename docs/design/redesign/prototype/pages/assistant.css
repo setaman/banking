@@ -1,0 +1,284 @@
+/* ================================================================
+   BanKing — Assistant page (prototype)
+   Page-level styles on top of banking.css. Only --bk-* tokens.
+   Prefix: .as-
+   Layout contract: the shell is exactly one viewport tall; the page
+   never scrolls. Header and dock (banner + composer) are fixed rows,
+   the thread between them is the only scroll container.
+   ================================================================ */
+
+/* ----------------------------------------------------------------
+   1. VIEWPORT-HEIGHT SHELL
+   ---------------------------------------------------------------- */
+.as-shell [hidden] { display: none !important; }
+.bk-shell.as-shell { height: 100vh; height: 100dvh; min-height: 0; flex-wrap: nowrap; overflow: hidden; }
+.as-shell .bk-sidebar { overflow-y: auto; }
+.as-shell .bk-main.as-main { flex: 1 1 0; min-width: 0; min-height: 0; padding: 0; display: flex; flex-direction: column; }
+
+/* One column for header, thread and dock: a reading-width chat column
+   (max 920px of content, left-aligned like the dashboard content box)
+   plus 32px side padding. Answers, user bubbles and the composer share
+   the same left and right edges. */
+.as-shell { --as-chat-max: 920px; }
+.as-col { width: 100%; max-width: calc(var(--as-chat-max) + 2 * var(--bk-sp-8)); padding-left: var(--bk-sp-8); padding-right: var(--bk-sp-8); }
+
+/* ----------------------------------------------------------------
+   2. HEADER  (title, profile switcher, clear)
+   ---------------------------------------------------------------- */
+.as-header { flex: none; display: flex; align-items: center; gap: var(--bk-sp-3); padding-top: var(--bk-sp-6); padding-bottom: var(--bk-sp-4); min-height: 72px; position: relative; }
+.as-header .bk-page-title { margin-right: var(--bk-sp-1); }
+.as-header-end { margin-left: auto; display: flex; align-items: center; gap: var(--bk-sp-2); }
+
+/* Profile switcher: same construction as the dashboard's account filter */
+.as-switcher { position: relative; }
+.as-switcher-btn { display: inline-flex; align-items: center; gap: var(--bk-sp-2); max-width: 100%; padding: 6px var(--bk-sp-3); border: 1px solid var(--bk-border); border-radius: var(--bk-r-sm); background: var(--bk-panel); font: 500 13px/1.4 var(--bk-font-body); color: var(--bk-text); transition: background 0.15s; }
+.as-switcher-btn:hover { background: var(--bk-panel-alt); }
+.as-switcher-model { font-weight: 400; color: var(--bk-text-muted); white-space: nowrap; }
+.as-switcher-btn svg { flex-shrink: 0; color: var(--bk-text-secondary); }
+.as-switcher-single { font: 400 13px/1.4 var(--bk-font-body); color: var(--bk-text-muted); }
+.as-menu { position: absolute; top: calc(100% + var(--bk-sp-1)); left: 0; z-index: 30; width: 264px; }
+.as-menu[hidden] { display: none; }
+.as-menu-label { padding: var(--bk-sp-2) var(--bk-sp-4) var(--bk-sp-1); font-size: 12px; color: var(--bk-text-muted); }
+.as-menu .bk-menu-item { width: 100%; text-align: left; }
+.as-menu-item-text { flex: 1; min-width: 0; }
+.as-menu-item-name { display: block; font-size: 14px; color: var(--bk-text); }
+.as-menu-item-model { display: block; font-size: 12px; color: var(--bk-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.as-menu .bk-menu-item .as-check { color: var(--bk-primary); width: 16px; height: 16px; }
+
+/* ----------------------------------------------------------------
+   3. THREAD  (the only scroll container)
+   ---------------------------------------------------------------- */
+.as-thread { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.as-thread-inner { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--bk-sp-6); padding-top: var(--bk-sp-2); padding-bottom: var(--bk-sp-6); min-height: 100%; }
+/* The thread's scrollbar gutter (--as-sbw, measured in the page script) is
+   taken off the right padding, so the thread's right edge lines up with the
+   header and composer at every width. */
+.as-thread-inner.as-col { padding-right: calc(var(--bk-sp-8) - var(--as-sbw, 0px)); max-width: calc(var(--as-chat-max) + 2 * var(--bk-sp-8) - var(--as-sbw, 0px)); }
+/* Short thread: messages sit at the bottom, next to the composer (flex-end) */
+
+/* ----------------------------------------------------------------
+   4. MESSAGES
+   ---------------------------------------------------------------- */
+.as-msg { display: flex; flex-direction: column; min-width: 0; }
+.as-msg--user { align-items: flex-end; }
+.as-msg--assistant { align-items: flex-start; }
+
+.as-bubble { font: 400 14px/1.5 var(--bk-font-body); min-width: 0; overflow-wrap: break-word; }
+.as-bubble--user { max-width: min(560px, 80%); padding: 10px var(--bk-sp-4); background: var(--bk-primary-fill); color: var(--bk-primary-fg); border-radius: var(--bk-r-md) var(--bk-r-md) 4px var(--bk-r-md); white-space: pre-wrap; }
+.as-bubble--assistant { max-width: 720px; padding: var(--bk-sp-4) var(--bk-sp-5); background: var(--bk-panel); color: var(--bk-text); border: 1px solid var(--bk-border); border-radius: var(--bk-r-md) var(--bk-r-md) var(--bk-r-md) 4px; }
+.bk[data-theme="light"] .as-bubble--assistant { box-shadow: var(--bk-shadow-sm); }
+/* An answer carrying a chart or evidence uses the full answer width */
+.as-bubble--wide { width: 100%; max-width: 100%; container-type: inline-size; }
+
+.as-msg-meta { display: flex; align-items: center; gap: var(--bk-sp-1); min-height: 28px; margin-top: var(--bk-sp-1); font: 400 12px/1.4 var(--bk-font-body); color: var(--bk-text-muted); font-variant-numeric: tabular-nums; }
+.as-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--bk-r-sm); color: var(--bk-text-muted); transition: background 0.15s, color 0.15s; }
+.as-icon-btn:hover { background: var(--bk-panel-alt); color: var(--bk-text); }
+.as-icon-btn svg { width: 14px; height: 14px; }
+
+/* Prose inside an answer (markdown-lite: paragraphs, lists, bold, code) */
+.as-prose > * + * { margin-top: var(--bk-sp-2); }
+.as-prose ul { list-style: disc; padding-left: var(--bk-sp-5); }
+.as-prose ol { list-style: decimal; padding-left: var(--bk-sp-5); }
+.as-prose li + li { margin-top: 2px; }
+.as-prose li::marker { color: var(--bk-text-muted); }
+.as-prose strong { font-weight: 600; }
+.as-prose code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: var(--bk-panel-alt); padding: 1px 4px; border-radius: 3px; }
+/* Money inside prose: one treatment, de-DE, never wraps, digits aligned */
+.as-money { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.as-money--income { color: var(--bk-positive); }
+.as-money--net { color: var(--bk-primary); }
+
+/* Streaming caret: solid, not blinking (no timed animation) */
+.as-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: text-bottom; background: var(--bk-primary); border-radius: 1px; }
+
+.as-interrupted { display: flex; align-items: center; gap: var(--bk-sp-1); margin-top: var(--bk-sp-2); font: 500 12px/1.4 var(--bk-font-body); color: var(--bk-warning); }
+.as-interrupted svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* ----------------------------------------------------------------
+   5. TOOL STEPS  (live while answering; inside "How I got this" after)
+   ---------------------------------------------------------------- */
+.as-steps { display: flex; flex-direction: column; gap: var(--bk-sp-2); }
+.as-step { display: flex; align-items: flex-start; gap: var(--bk-sp-2); font: 400 13px/1.4 var(--bk-font-body); color: var(--bk-text-secondary); }
+.as-step-icon { flex-shrink: 0; width: 16px; height: 16px; margin-top: 1px; }
+.as-step--done .as-step-icon { color: var(--bk-positive); }
+.as-step--error .as-step-icon { color: var(--bk-negative); }
+.as-step--running .as-step-icon { color: var(--bk-primary); }
+.as-step--running .as-step-label { color: var(--bk-text); }
+.as-step-body { min-width: 0; flex: 1; }
+.as-step-detail { font-size: 12px; color: var(--bk-text-muted); font-variant-numeric: tabular-nums; }
+.as-step-time { margin-left: auto; padding-left: var(--bk-sp-3); font-size: 12px; color: var(--bk-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Loading ring: rotates only while data loads; off with reduced motion */
+.as-spin { animation: as-rotate 0.9s linear infinite; transform-origin: 50% 50%; }
+@keyframes as-rotate { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .as-spin { animation: none; } }
+
+.as-thinking { display: flex; align-items: center; gap: var(--bk-sp-2); font: 400 13px/1.4 var(--bk-font-body); color: var(--bk-text-secondary); }
+.as-thinking svg { width: 16px; height: 16px; color: var(--bk-primary); flex-shrink: 0; }
+
+/* ----------------------------------------------------------------
+   6. INLINE VISUALISATION (chart inside an answer)
+   ---------------------------------------------------------------- */
+.as-viz { margin-top: var(--bk-sp-4); padding-top: var(--bk-sp-4); border-top: 1px solid var(--bk-border-subtle); }
+.as-viz-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px var(--bk-sp-3); margin-bottom: var(--bk-sp-3); }
+.as-viz-title { font: 600 14px/1.3 var(--bk-font-display); letter-spacing: -0.01em; }
+.as-viz-meta { font-size: 12px; color: var(--bk-text-muted); }
+.as-chart { position: relative; width: 100%; height: 200px; }
+.as-chart > svg { position: absolute; inset: 0; display: block; }
+.as-viz-actions { margin-top: var(--bk-sp-2); }
+.as-viz-table { margin-top: var(--bk-sp-2); }
+.as-viz-table[hidden] { display: none; }
+
+.bk .as-col-spend     { fill: var(--bk-spend); opacity: 0.6; }
+.bk .as-col-spend-now { fill: var(--bk-spend); }
+.bk .as-chart-avg     { stroke: var(--bk-text); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.bk .as-chart-avg-label { font-family: var(--bk-font-body); font-size: 11px; font-weight: 500; fill: var(--bk-text); }
+.bk .as-chart-value   { font-family: var(--bk-font-body); font-size: 11px; font-weight: 500; fill: var(--bk-text); font-variant-numeric: tabular-nums; }
+.bk .as-chart-month--now { fill: var(--bk-text); font-weight: 500; }
+.bk .as-chart-hit { fill: transparent; }
+.bk .as-chart-group:hover .as-chart-hit { fill: var(--bk-panel-alt); }
+
+/* Text button used for disclosure-type actions inside answers */
+.as-text-btn { display: inline-flex; align-items: center; gap: var(--bk-sp-1); min-height: 28px; padding: 0 var(--bk-sp-2); margin-left: calc(-1 * var(--bk-sp-2)); border-radius: var(--bk-r-sm); font: 500 12px/1.4 var(--bk-font-body); color: var(--bk-text-secondary); transition: background 0.15s, color 0.15s; }
+.as-text-btn:hover { background: var(--bk-panel-alt); color: var(--bk-text); }
+.as-text-btn svg { width: 14px; height: 14px; flex-shrink: 0; transition: transform 0.15s; }
+.as-text-btn[aria-expanded="true"] .as-chev { transform: rotate(180deg); }
+.as-text-btn--primary { color: var(--bk-primary); }
+
+/* Compact table used inside answers (data view, evidence) */
+.as-table { width: 100%; font-size: 13px; font-variant-numeric: tabular-nums lining-nums; }
+.as-table th { font-weight: 500; color: var(--bk-text-secondary); text-align: left; padding: var(--bk-sp-2) var(--bk-sp-3) var(--bk-sp-2) 0; border-bottom: 1px solid var(--bk-border); white-space: nowrap; }
+.as-table td { padding: var(--bk-sp-2) var(--bk-sp-3) var(--bk-sp-2) 0; border-bottom: 1px solid var(--bk-border-subtle); vertical-align: top; }
+.as-table th:last-child, .as-table td:last-child { padding-right: 0; }
+.as-table tr:last-child td { border-bottom: none; }
+.as-table .as-num { text-align: right; white-space: nowrap; font-weight: 500; }
+.as-table .as-num--income { color: var(--bk-positive); }
+.as-table tfoot td { border-top: 1px solid var(--bk-border); color: var(--bk-text-secondary); }
+.as-table .as-date { white-space: nowrap; color: var(--bk-text-secondary); }
+.as-payee { font-weight: 500; color: var(--bk-text); }
+.as-sub { font-size: 12px; color: var(--bk-text-muted); }
+.as-cat { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--bk-text-secondary); }
+.as-sub .as-cat { color: var(--bk-text-muted); }
+/* Wide answer: Date | Payee (+ description) | Category | Amount.
+   Narrow answer (< 480px): Payee (+ date, category) | Amount. */
+.as-narrow { display: none; }
+@container (max-width: 479px) {
+  .as-wide { display: none; }
+  .as-narrow { display: inline; }
+}
+
+/* ----------------------------------------------------------------
+   7. EVIDENCE — "How I got this"
+   Part of the answer, below a hairline. Collapsed it still states
+   what was looked up, so provenance is never hidden.
+   ---------------------------------------------------------------- */
+.as-evidence { margin-top: var(--bk-sp-4); padding-top: var(--bk-sp-3); border-top: 1px solid var(--bk-border-subtle); }
+.as-evidence-toggle { display: flex; align-items: center; flex-wrap: wrap; gap: 2px var(--bk-sp-2); width: calc(100% + var(--bk-sp-4)); min-height: 32px; padding: var(--bk-sp-1) var(--bk-sp-2); margin: 0 calc(-1 * var(--bk-sp-2)); border-radius: var(--bk-r-sm); text-align: left; transition: background 0.15s; }
+.as-evidence-toggle:hover { background: var(--bk-panel-alt); }
+.as-evidence-title { display: inline-flex; align-items: center; gap: var(--bk-sp-1); font: 500 13px/1.4 var(--bk-font-body); color: var(--bk-text); }
+.as-evidence-title svg { width: 14px; height: 14px; color: var(--bk-text-secondary); transition: transform 0.15s; }
+.as-evidence-toggle[aria-expanded="true"] .as-evidence-title svg { transform: rotate(180deg); }
+.as-evidence-sum { font: 400 12px/1.4 var(--bk-font-body); color: var(--bk-text-muted); }
+.as-evidence-body { padding-top: var(--bk-sp-3); }
+.as-evidence-body[hidden] { display: none; }
+.as-evidence-source + .as-evidence-source { margin-top: var(--bk-sp-4); }
+.as-evidence-filters { margin: var(--bk-sp-1) 0 var(--bk-sp-2) 24px; font-size: 12px; color: var(--bk-text-muted); }
+.as-evidence-table { margin-top: var(--bk-sp-2); }
+.as-evidence-more { margin-top: var(--bk-sp-1); }
+.as-evidence-note { display: flex; align-items: flex-start; gap: var(--bk-sp-2); margin-top: var(--bk-sp-2); font-size: 12px; color: var(--bk-text-secondary); }
+.as-evidence-note svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px; color: var(--bk-info); }
+.as-row-more[hidden] { display: none; }
+
+/* ----------------------------------------------------------------
+   8. EMPTY CONVERSATION (welcome + starter suggestions)
+   ---------------------------------------------------------------- */
+.as-welcome { margin: auto 0; padding: var(--bk-sp-6) 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.as-welcome-title { font: 600 17px/1.3 var(--bk-font-display); letter-spacing: -0.01em; color: var(--bk-text); margin-bottom: var(--bk-sp-2); }
+.as-welcome-desc { font-size: 14px; color: var(--bk-text-secondary); max-width: 460px; margin-bottom: var(--bk-sp-6); }
+.as-starters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bk-sp-3); width: 100%; max-width: 720px; text-align: left; }
+.as-starter { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: var(--bk-sp-3) var(--bk-sp-4); background: var(--bk-panel); border: 1px solid var(--bk-border); border-radius: var(--bk-r-md); transition: background 0.15s, border-color 0.15s; }
+.bk[data-theme="light"] .as-starter { box-shadow: var(--bk-shadow-sm); }
+.as-starter:hover { background: var(--bk-panel-alt); border-color: var(--bk-text-muted); }
+.as-starter-q { font: 500 14px/1.4 var(--bk-font-body); color: var(--bk-text); }
+.as-starter-hint { font: 400 12px/1.4 var(--bk-font-body); color: var(--bk-text-muted); }
+.as-privacy { margin-top: var(--bk-sp-6); font-size: 12px; color: var(--bk-text-muted); max-width: 460px; }
+
+/* Page-level states (not configured, no data) fill the thread area */
+.as-blocking { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.as-blocking .bk-empty-page { margin: auto 0; padding-top: var(--bk-sp-10); padding-bottom: var(--bk-sp-10); }
+
+/* ----------------------------------------------------------------
+   9. DOCK  (error banner + composer, pinned under the thread)
+   ---------------------------------------------------------------- */
+.as-dock { flex: none; display: flex; flex-direction: column; gap: var(--bk-sp-3); padding-top: var(--bk-sp-2); padding-bottom: var(--bk-sp-5); }
+
+/* Error banner = inline error (§7.24) laid out as one row */
+.as-banner { display: flex; align-items: flex-start; gap: var(--bk-sp-3); padding: var(--bk-sp-3) var(--bk-sp-3) var(--bk-sp-3) var(--bk-sp-4); background: var(--bk-panel); border: 1px solid var(--bk-border); border-radius: var(--bk-r-sm); }
+.bk[data-theme="light"] .as-banner { box-shadow: var(--bk-shadow-sm); }
+.as-banner-icon { flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px; color: var(--bk-negative); }
+.as-banner-body { flex: 1; min-width: 0; }
+.as-banner-title { font: 600 14px/1.4 var(--bk-font-body); color: var(--bk-text); }
+.as-banner-desc { font-size: 13px; line-height: 1.4; color: var(--bk-text-secondary); margin-top: 2px; }
+.as-banner-actions { display: flex; align-items: center; gap: var(--bk-sp-1); flex-shrink: 0; }
+.as-banner .bk-btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+.as-banner .as-icon-btn { width: 32px; height: 32px; }
+.as-banner .as-icon-btn svg { width: 16px; height: 16px; }
+
+.as-composer-box { display: flex; align-items: flex-end; gap: var(--bk-sp-2); padding: 6px 6px 6px var(--bk-sp-2); background: var(--bk-panel); border: 1px solid var(--bk-border); border-radius: var(--bk-r-md); transition: border-color 0.15s; }
+.bk[data-theme="light"] .as-composer-box { box-shadow: var(--bk-shadow-sm); }
+.as-composer-box:focus-within { outline: 2px solid var(--bk-primary-fill); outline-offset: -1px; border-color: transparent; }
+.as-composer-input { flex: 1; min-width: 0; min-height: 36px; max-height: 108px; padding: 6px var(--bk-sp-2); border: none; background: transparent; color: var(--bk-text); font: 400 14px/24px var(--bk-font-body); resize: none; }
+.as-composer-input:focus, .as-composer-input:focus-visible { outline: none; }
+.as-composer-input::placeholder { color: var(--bk-text-muted); }
+.as-composer-input:disabled { cursor: not-allowed; color: var(--bk-text-muted); }
+.as-send { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--bk-r-sm); background: var(--bk-primary-fill); color: var(--bk-primary-fg); transition: background 0.15s; }
+.as-send:hover { background: var(--bk-primary-hover); }
+.as-send svg { width: 18px; height: 18px; }
+/* Nothing typed: the button reads as unavailable, not as a violet call to action */
+.as-send[disabled] { background: var(--bk-panel-alt); color: var(--bk-text-muted); cursor: not-allowed; }
+.as-send--busy[disabled] { color: var(--bk-primary); }
+.as-composer-foot { display: flex; justify-content: space-between; gap: var(--bk-sp-3); margin-top: var(--bk-sp-2); padding: 0 var(--bk-sp-1); font-size: 12px; line-height: 1.4; color: var(--bk-text-muted); }
+.as-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.as-count--max { color: var(--bk-negative); }
+
+.as-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ----------------------------------------------------------------
+   10. RESPONSIVE
+   Tablet (641-1279): sidebar stays, column fills the main area.
+   Phone (<= 640): shell becomes a column: main (header, thread, dock)
+   then the tab bar. The dock sits directly above the tab bar.
+   ---------------------------------------------------------------- */
+@media (max-width: 1279px) {
+  .as-starters { max-width: 640px; }
+}
+@media (max-width: 640px) {
+  .bk-shell.as-shell { flex-direction: column; }
+  .as-shell .bk-bottombar { position: static; flex: none; align-self: stretch; }
+  .as-col { padding-left: var(--bk-sp-4); padding-right: var(--bk-sp-4); }
+  .as-thread-inner.as-col { padding-right: max(0px, calc(var(--bk-sp-4) - var(--as-sbw, 0px))); }
+  .as-header { padding-top: var(--bk-sp-4); padding-bottom: var(--bk-sp-3); min-height: 68px; gap: var(--bk-sp-2); }
+  .as-header .bk-page-title { flex: none; }
+  .as-switcher { min-width: 0; position: static; }
+  .as-switcher-btn { padding: 6px 10px; }
+  .as-switcher-model { display: none; }
+  .as-switcher-single { display: none; }
+  .as-clear-label { display: none; }
+  .as-clear { width: 40px; height: 40px; padding: 0; }
+  .as-menu { top: 56px; left: var(--bk-sp-4); right: var(--bk-sp-4); width: auto; }
+  .as-thread { scrollbar-gutter: auto; }
+  .as-thread-inner { gap: var(--bk-sp-5); padding-bottom: var(--bk-sp-4); }
+  .as-bubble--user { max-width: 85%; }
+  .as-bubble--assistant { max-width: 100%; padding: var(--bk-sp-3) var(--bk-sp-4); }
+  .as-chart { height: 180px; }
+  .as-starters { grid-template-columns: minmax(0, 1fr); gap: var(--bk-sp-2); }
+  .as-starter { padding: 10px var(--bk-sp-4); }
+  .as-welcome { padding: var(--bk-sp-4) 0; }
+  .as-welcome-desc { margin-bottom: var(--bk-sp-4); }
+  .as-privacy { margin-top: var(--bk-sp-4); }
+  .as-dock { padding-top: var(--bk-sp-2); padding-bottom: var(--bk-sp-3); gap: var(--bk-sp-2); }
+  .as-banner { flex-wrap: wrap; padding: var(--bk-sp-3); }
+  .as-banner-actions { width: 100%; padding-left: 30px; }
+  .as-banner-actions .as-icon-btn { margin-left: auto; }
+  .as-blocking .bk-empty-page { padding-left: 0; padding-right: 0; }
+}

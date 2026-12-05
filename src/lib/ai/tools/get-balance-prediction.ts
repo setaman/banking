@@ -7,6 +7,7 @@ import {
   calculateBalancePrediction,
   calculateMonthlyFlow,
 } from "@/lib/stats/calculations";
+import { formatMonthSpan } from "@/lib/stats/complete-months";
 
 import { round2 } from "./shared";
 
@@ -36,6 +37,10 @@ export type GetBalancePredictionResult =
       readonly points: readonly BalancePredictionPointDto[];
       readonly yearsProjected: number;
       readonly monthsUsed: number;
+      /** The complete months used (`YYYY-MM`). */
+      readonly monthKeys: readonly string[];
+      /** "Jun to Oct 2026". */
+      readonly span: string;
       readonly meanMonthlyNet: number;
       readonly stdDevMonthlyNet: number;
       readonly confidence: "low" | "normal" | "volatile";
@@ -78,6 +83,8 @@ export const getBalancePredictionTool = tool({
       })),
       yearsProjected: result.prediction.yearsProjected,
       monthsUsed: result.prediction.monthsUsed,
+      monthKeys: result.prediction.monthKeys,
+      span: formatMonthSpan(result.prediction.monthKeys),
       meanMonthlyNet: round2(result.prediction.meanMonthlyNet),
       stdDevMonthlyNet: round2(result.prediction.stdDevMonthlyNet),
       confidence: result.prediction.confidence,

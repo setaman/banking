@@ -2,46 +2,31 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
 import {
   Archive,
-  ArchiveRestore,
-  Check,
   CreditCard,
   Landmark,
-  Lock,
   MoreVertical,
   PiggyBank,
+  TriangleAlert,
 } from "lucide-react";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { EmptyState } from "@/components/shared/empty-state";
+import { EntityList, EntityRow } from "@/components/shared/entity-row";
+import { SettingsPanel } from "@/components/shared/settings-section";
 import { closeAccount, reactivateAccount } from "@/actions/accounts.actions";
 import type { UnifiedAccount } from "@/lib/banking/types";
-import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/format";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -55,26 +40,24 @@ interface AccountManagementCardProps {
 
 type DialogAction =
   | { type: "close"; account: UnifiedAccount }
-  | { type: "reactivate"; account: UnifiedAccount }
-  | null;
+  | { type: "reactivate"; account: UnifiedAccount };
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
-function getAccountIcon(type: UnifiedAccount["type"]) {
+function getAccountIcon(type: UnifiedAccount["type"]): React.ReactElement {
   switch (type) {
-    case "checking":
-      return Landmark;
     case "savings":
-      return PiggyBank;
+      return <PiggyBank />;
     case "credit":
-      return CreditCard;
+      return <CreditCard />;
     default:
-      return Landmark;
+      return <Landmark />;
   }
 }
 
+/** "DE89 •••• •••• 3000": only the first four and last four characters. */
 function maskIban(iban?: string): string {
   if (!iban) return "";
   if (iban.length <= 8) return iban;
@@ -96,44 +79,83 @@ function formatAccountType(type: UnifiedAccount["type"]): string {
   }
 }
 
-function formatLastSeen(account: UnifiedAccount): string {
-  const raw = account.lastSeenAt ?? account.lastSyncedAt;
-  if (!raw) return "";
-  try {
-    return format(parseISO(raw), "d MMM");
-  } catch {
-    return "";
-  }
+/** Short institution names read as a name ("DKB"); anything else as "Your bank". */
+function institutionName(account: UnifiedAccount): string {
+  const id = account.institutionId;
+  return id.length > 0 && id.length <= 5 ? id.toUpperCase() : "Your bank";
 }
 
-function formatLastSeenFull(account: UnifiedAccount): string {
-  const raw = account.lastSeenAt ?? account.lastSyncedAt;
-  if (!raw) return "";
-  try {
-    return format(parseISO(raw), "d MMM yyyy");
-  } catch {
-    return "";
+/** The row's first control (the one focus returns to). */
+function findRowTrigger(id: string): HTMLElement | null {
+  const rows = document.querySelectorAll<HTMLElement>("[data-entity-row]");
+  for (const row of rows) {
+    if (row.dataset.entityRow === id) {
+      return row.querySelector<HTMLElement>("[data-entity-trigger]");
+    }
   }
+  return null;
 }
 
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
+/**
+ * Accounts panel (spec 9.6, 7.34): one entity row per account. A stale account
+ * (the bank stopped returning it) carries an inline question; closed ones are
+ * muted with a Reactivate button; the rest have a kebab menu.
+ */
 export function AccountManagementCard({
   accounts,
   activeAccountIds,
   onChanged,
-}: AccountManagementCardProps) {
+}: AccountManagementCardProps): React.JSX.Element {
   const router = useRouter();
-  const [pendingDialog, setPendingDialog] = React.useState<DialogAction>(null);
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [dialog, setDialog] = React.useState<DialogAction | null>(null);
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [dismissed, setDismissed] = React.useState<ReadonlySet<string>>(
+    () => new Set()
+  );
+  const submittingRef = React.useRef(false);
+  const focusRowRef = React.useRef<string | null>(null);
 
-  const handleConfirm = async () => {
-    if (!pendingDialog) return;
-    setIsSubmitting(true);
+  // Focus goes to the row's first control after its state changed. The old
+  // control (a menu button, an answered question) may have been replaced.
+  const returnFocusRef = React.useMemo<React.RefObject<HTMLElement | null>>(
+    () => ({
+      get current(): HTMLElement | null {
+        return focusRowRef.current ? findRowTrigger(focusRowRef.current) : null;
+      },
+      set current(_value: HTMLElement | null) {
+        /* read-only view */
+      },
+    }),
+    []
+  );
 
-    const { type, account } = pendingDialog;
+  React.useEffect(() => {
+    const id = focusRowRef.current;
+    if (!id) return;
+    const handle = requestAnimationFrame(() => {
+      const trigger = findRowTrigger(id);
+      if (trigger) {
+        trigger.focus();
+        focusRowRef.current = null;
+      }
+    });
+    return () => cancelAnimationFrame(handle);
+  }, [accounts, activeAccountIds, dismissed]);
+
+  const ask = (action: DialogAction): void => {
+    focusRowRef.current = action.account.id;
+    setDialog(action);
+    setDialogOpen(true);
+  };
+
+  const handleConfirm = async (): Promise<void> => {
+    if (!dialog || submittingRef.current) return;
+    submittingRef.current = true;
+    const { type, account } = dialog;
 
     try {
       const result =
@@ -158,9 +180,7 @@ export function AccountManagementCard({
           type === "close"
             ? "Could not close account"
             : "Could not reactivate account",
-          {
-            description: result.error,
-          }
+          { description: result.error }
         );
       }
     } catch (err) {
@@ -168,253 +188,163 @@ export function AccountManagementCard({
         description: err instanceof Error ? err.message : "Unexpected error",
       });
     } finally {
-      setIsSubmitting(false);
-      setPendingDialog(null);
+      submittingRef.current = false;
     }
   };
 
+  const keepActive = (account: UnifiedAccount): void => {
+    focusRowRef.current = account.id;
+    setDismissed((prev) => new Set(prev).add(account.id));
+    toast.info(`${account.name} will stay active.`);
+  };
+
+  if (accounts.length === 0) {
+    return (
+      <SettingsPanel>
+        <EmptyState
+          level="panel"
+          icon={Landmark}
+          title="No accounts yet"
+          description="Connect your bank and run a sync. Your accounts appear here."
+        />
+      </SettingsPanel>
+    );
+  }
+
   return (
     <>
-      <Card className="border-primary/10 relative overflow-hidden">
-        {/* Gradient overlay */}
-        <div className="to-primary/5 absolute inset-0 bg-gradient-to-br from-violet-500/5 via-transparent opacity-50" />
+      <SettingsPanel>
+        <EntityList aria-label="Bank accounts">
+          {accounts.map((account) => {
+            const isActive = activeAccountIds.has(account.id);
+            const isClosed = account.status === "closed";
+            const isStale = !isActive && !isClosed;
+            const needsDecision = isStale && !dismissed.has(account.id);
+            const seen = account.lastSeenAt ?? account.lastSyncedAt;
+            const seenLabel = seen ? formatDate(seen) : "";
 
-        {/* Content */}
-        <div className="relative z-10">
-          <CardHeader className="p-6">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <CreditCard className="text-primary h-5 w-5" />
-              Your Accounts
-            </CardTitle>
-            <p className="text-muted-foreground text-sm">
-              View and manage accounts synced from your bank.
-            </p>
-          </CardHeader>
+            let badge: React.ReactNode = null;
+            if (isClosed) {
+              badge = <Badge variant="neutral">Closed</Badge>;
+            } else if (needsDecision) {
+              badge = (
+                <Badge variant="warning">
+                  <TriangleAlert aria-hidden="true" />
+                  {seenLabel
+                    ? `Not seen since ${seenLabel}`
+                    : "Not seen lately"}
+                </Badge>
+              );
+            }
 
-          <CardContent className="px-6 pt-0 pb-4">
-            {accounts.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
-                No accounts synced yet. Connect your bank and run a sync.
-              </p>
-            ) : (
-              <ul className="space-y-2" role="list" aria-label="Bank accounts">
-                {accounts.map((account) => {
-                  const isActive = activeAccountIds.has(account.id);
-                  const isClosed = account.status === "closed";
-                  // Stale = not in active set but not manually closed
-                  const isStale = !isActive && !isClosed;
-                  const AccountIcon = getAccountIcon(account.type);
-                  const lastSeenLabel = formatLastSeen(account);
-                  const lastSeenFullLabel = formatLastSeenFull(account);
-
-                  return (
-                    <li
-                      key={account.id}
-                      className={cn(
-                        "flex items-center gap-4 rounded-lg border p-4",
-                        isActive
-                          ? "bg-card/30 border-white/10"
-                          : "bg-muted/10 border-white/5 opacity-70"
-                      )}
+            let actions: React.ReactNode = null;
+            if (isClosed) {
+              actions = (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  data-entity-trigger
+                  aria-label={`Reactivate ${account.name}`}
+                  onClick={() => ask({ type: "reactivate", account })}
+                >
+                  Reactivate
+                </Button>
+              );
+            } else if (!needsDecision) {
+              actions = (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      data-entity-trigger
+                      aria-label={`Options for ${account.name}`}
                     >
-                      {/* Account type icon */}
-                      <div className="bg-background/20 rounded-xl p-2 backdrop-blur-md">
-                        <AccountIcon className="h-5 w-5" />
-                      </div>
+                      <MoreVertical aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      onSelect={() => ask({ type: "close", account })}
+                    >
+                      <Archive aria-hidden="true" />
+                      Mark as closed
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              );
+            }
 
-                      {/* Account info */}
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <p
-                          className={cn(
-                            "text-sm font-medium",
-                            isClosed && "text-muted-foreground line-through"
-                          )}
-                        >
-                          {account.name}
-                        </p>
-                        <p className="text-muted-foreground font-mono text-xs">
-                          {maskIban(account.iban)}{" "}
-                          <span className="font-sans not-italic">
-                            &middot; {formatAccountType(account.type)}
-                          </span>
-                        </p>
-                      </div>
+            return (
+              <EntityRow
+                key={account.id}
+                id={account.id}
+                icon={getAccountIcon(account.type)}
+                title={account.name}
+                badge={badge}
+                meta={[formatAccountType(account.type), maskIban(account.iban)]
+                  .filter(Boolean)
+                  .join(", ")}
+                muted={isClosed}
+                actions={actions}
+                actionsEnd={!isClosed}
+                question={
+                  needsDecision
+                    ? `${institutionName(account)} stopped returning this account. Has it been closed?`
+                    : undefined
+                }
+                questionActions={
+                  needsDecision ? (
+                    <>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        data-entity-trigger
+                        onClick={() => ask({ type: "close", account })}
+                      >
+                        Mark as closed
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => keepActive(account)}
+                      >
+                        Keep active
+                      </Button>
+                    </>
+                  ) : undefined
+                }
+              />
+            );
+          })}
+        </EntityList>
+      </SettingsPanel>
 
-                      {/* Status badge */}
-                      <div className="flex shrink-0 items-center gap-2">
-                        {isClosed && (
-                          <Badge
-                            variant="outline"
-                            className="text-muted-foreground border-muted-foreground/30"
-                          >
-                            Closed
-                          </Badge>
-                        )}
-                        {isStale && lastSeenLabel && (
-                          <Badge
-                            variant="outline"
-                            className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                            aria-label={`This account was not returned by your bank since ${lastSeenFullLabel}`}
-                          >
-                            Not seen since {lastSeenLabel}
-                          </Badge>
-                        )}
-                        {isStale && !lastSeenLabel && (
-                          <Badge
-                            variant="outline"
-                            className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                            aria-label="This account was not returned by your bank recently"
-                          >
-                            Not seen recently
-                          </Badge>
-                        )}
-
-                        {/* Actions dropdown */}
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button
-                              type="button"
-                              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring rounded p-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                              aria-label={`Account options for ${account.name}`}
-                            >
-                              <MoreVertical className="h-4 w-4" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            {isClosed && (
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  setPendingDialog({
-                                    type: "reactivate",
-                                    account,
-                                  })
-                                }
-                              >
-                                <ArchiveRestore className="mr-2 h-4 w-4" />
-                                Reactivate account
-                              </DropdownMenuItem>
-                            )}
-                            {isActive && (
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  setPendingDialog({ type: "close", account })
-                                }
-                              >
-                                <Archive className="mr-2 h-4 w-4" />
-                                Mark as closed
-                              </DropdownMenuItem>
-                            )}
-                            {isStale && (
-                              <>
-                                <DropdownMenuItem
-                                  onClick={() =>
-                                    setPendingDialog({ type: "close", account })
-                                  }
-                                >
-                                  <Archive className="mr-2 h-4 w-4" />
-                                  Confirm &mdash; mark as closed
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() => {
-                                    toast.info(
-                                      `${account.name} will stay active.`
-                                    );
-                                  }}
-                                >
-                                  <Check className="mr-2 h-4 w-4" />
-                                  Dismiss &mdash; keep active
-                                </DropdownMenuItem>
-                              </>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </CardContent>
-
-          <CardFooter className="p-6 pt-2">
-            <p className="text-muted-foreground flex items-center gap-1.5 text-[11px]">
-              <Lock className="h-3 w-3 shrink-0" />
-              Closing an account here only hides it from totals &mdash; your
-              history is always kept.
-            </p>
-          </CardFooter>
-        </div>
-      </Card>
-
-      {/* Confirmation dialogs */}
-      {pendingDialog?.type === "close" && (
-        <AlertDialog
-          open
-          onOpenChange={(open) => {
-            if (!open && !isSubmitting) setPendingDialog(null);
-          }}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Mark this account as closed?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This hides <strong>{pendingDialog.account.name}</strong> from
-                your total balance and charts. Your transaction history will be
-                kept &mdash; nothing is deleted. You can reactivate it anytime
-                from Settings.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel
-                disabled={isSubmitting}
-                onClick={() => setPendingDialog(null)}
-              >
-                Cancel
-              </AlertDialogCancel>
-              <AlertDialogAction
-                disabled={isSubmitting}
-                onClick={handleConfirm}
-              >
-                Mark as Closed
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
-
-      {pendingDialog?.type === "reactivate" && (
-        <AlertDialog
-          open
-          onOpenChange={(open) => {
-            if (!open && !isSubmitting) setPendingDialog(null);
-          }}
-        >
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Reactivate this account?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This will include <strong>{pendingDialog.account.name}</strong>{" "}
-                in your total balance and charts again, using the last known
-                balance.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel
-                disabled={isSubmitting}
-                onClick={() => setPendingDialog(null)}
-              >
-                Cancel
-              </AlertDialogCancel>
-              <AlertDialogAction
-                disabled={isSubmitting}
-                onClick={handleConfirm}
-              >
-                Reactivate
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
+      <ConfirmDialog
+        open={dialogOpen}
+        onOpenChange={(open) => {
+          if (!open) setDialogOpen(false);
+        }}
+        title={
+          dialog?.type === "reactivate"
+            ? `Reactivate ${dialog.account.name}?`
+            : `Mark ${dialog?.account.name ?? "this account"} as closed?`
+        }
+        description={
+          dialog?.type === "reactivate"
+            ? "It counts in your total balance and charts again, using its last known balance."
+            : "It disappears from your total balance and charts. Its transactions are kept, and you can reactivate it here at any time."
+        }
+        confirmLabel={
+          dialog?.type === "reactivate" ? "Reactivate" : "Mark as closed"
+        }
+        returnFocusRef={returnFocusRef}
+        onConfirm={() => void handleConfirm()}
+      />
     </>
   );
 }

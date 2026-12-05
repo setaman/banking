@@ -50,3 +50,15 @@ export function previewProfileName(
 ): string {
   return `${PROVIDER_LABELS[provider]} — ${model.trim() || "model"}`;
 }
+
+/**
+ * Text for a saved key that never reveals more than its last four characters
+ * ("key ends in …x7Qa"). The server preview ("sk-ab…x7Qa", or bullets for a
+ * short key) is cut down here so a prefix is never rendered.
+ */
+export function describeSavedKey(preview: string | undefined): string | null {
+  if (!preview) return null;
+  const marker = preview.lastIndexOf("…");
+  if (marker === -1) return "key saved";
+  return `key ends in …${preview.slice(marker + 1)}`;
+}

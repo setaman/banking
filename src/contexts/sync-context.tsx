@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { triggerSync, getSyncStatus } from "@/actions/sync.actions";
+import { useDemoMode } from "@/contexts/demo-context";
 import type { SyncMetadata } from "@/lib/banking/types";
 
 type SyncStatus = "idle" | "syncing" | "success" | "error";
@@ -43,10 +44,12 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Initialize sync status on mount
+  const { isDemoMode } = useDemoMode();
+
+  // Initialize sync status on mount and whenever the data mode flips
   React.useEffect(() => {
     refreshSyncStatus();
-  }, [refreshSyncStatus]);
+  }, [refreshSyncStatus, isDemoMode]);
 
   const triggerManualSync =
     React.useCallback(async (): Promise<SyncMetadata> => {

@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "motion/react";
-import { AlertTriangle, RefreshCw, X } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/shared/callout";
 
 // ---------------------------------------------------------------------------
 // Error code mapping (docs/design/ai-assistant-ui.md §7)
@@ -122,17 +120,17 @@ function describeChatError(
   if (parsed.code === "rate_limit") {
     if (parsed.freeTier) {
       if (secondsRemaining === null) {
-        return "Gemini free-tier limit reached (5 requests per minute). Please wait a moment and try again.";
+        return "Gemini free tier allows 5 requests per minute. Wait a moment, then try again, or switch to another AI profile.";
       }
       return secondsRemaining > 0
-        ? `Gemini free-tier limit reached (5 requests per minute). Try again in ${secondsRemaining}s.`
+        ? `Gemini free tier allows 5 requests per minute. You can try again in ${secondsRemaining} s, or switch to another AI profile.`
         : "Gemini free-tier limit reached (5 requests per minute). You can try again now.";
     }
     if (secondsRemaining === null) {
       return "Rate limited by the AI provider. Please wait a moment and try again.";
     }
     return secondsRemaining > 0
-      ? `Rate limited by the AI provider. Try again in ${secondsRemaining}s.`
+      ? `Rate limited by the AI provider. You can try again in ${secondsRemaining} s.`
       : "Rate limited by the AI provider. You can try again now.";
   }
 
@@ -141,7 +139,7 @@ function describeChatError(
     // `freeTier` flag, `provider_overloaded` carries no signal that this was
     // specifically Google — a 503/"overloaded" response could come from any
     // configured provider.
-    return "The AI provider is busy right now — this is usually temporary. Try again in a moment.";
+    return "The AI provider is busy right now. This is usually temporary, so try again in a moment.";
   }
 
   return STATIC_ERROR_MESSAGES[parsed.code];
@@ -237,43 +235,15 @@ export function ChatErrorBanner({
     return () => clearTimeout(timer);
   }, [retryDeadline, secondsRemaining]);
 
-  const isCountingDown = secondsRemaining !== null && secondsRemaining > 0;
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="border-destructive/20 bg-destructive/5 mx-2 mb-4 flex items-start gap-3 rounded-lg border px-4 py-3"
-      role="alert"
-    >
-      <AlertTriangle className="text-destructive mt-0.5 h-4 w-4 shrink-0" />
-      <div className="min-w-0 flex-1">
-        <p className="text-destructive text-sm font-medium">
-          {titleForChatError(parsed.code)}
-        </p>
-        <p className="text-destructive/80 mt-0.5 text-xs">
-          {describeChatError(parsed, secondsRemaining)}
-        </p>
-      </div>
-      <div className="flex shrink-0 items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onRetry}
-          disabled={isCountingDown}
-          className="border-destructive/20 text-destructive hover:bg-destructive/10 h-7 text-xs"
-        >
-          <RefreshCw className="mr-1 h-3 w-3" />
-          Retry
-        </Button>
-        <button
-          onClick={onDismiss}
-          className="text-destructive/60 hover:text-destructive p-1"
-          aria-label="Dismiss error"
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
-      </div>
-    </motion.div>
+    <Callout
+      tone="negative"
+      title={titleForChatError(parsed.code)}
+      description={describeChatError(parsed, secondsRemaining)}
+      onRetry={onRetry}
+      retryAfterSeconds={secondsRemaining ?? undefined}
+      onDismiss={onDismiss}
+      className="bk-as-banner"
+    />
   );
 }

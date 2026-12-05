@@ -19,7 +19,7 @@ export async function triggerSync(
   institutionId: string = "dkb"
 ): Promise<SyncMetadata> {
   // Prevent sync in demo mode
-  if (getDbMode() === "demo") {
+  if ((await getDbMode()) === "demo") {
     return {
       institutionId,
       lastSyncAt: new Date().toISOString(),
@@ -81,6 +81,7 @@ export async function triggerSync(
   revalidatePath("/");
   revalidatePath("/transactions");
   revalidatePath("/insights");
+  revalidatePath("/sync-history");
 
   return result;
 }
@@ -104,14 +105,22 @@ export async function getSyncStatus(): Promise<{
   };
 }
 
+/** Every stored sync run, newest first (the Sync history page). */
+export async function getSyncHistory(): Promise<SyncMetadata[]> {
+  const db = await getDb();
+  return [...db.data.syncHistory].sort((a, b) =>
+    b.lastSyncAt.localeCompare(a.lastSyncAt)
+  );
+}
+
 export async function restoreFromBackup(): Promise<OperationResult> {
   // Prevent restore in demo mode — same guard as triggerSync
-  if (getDbMode() === "demo") {
+  if ((await getDbMode()) === "demo") {
     return { success: false, error: "Cannot restore in demo mode." };
   }
 
   try {
-    const mode = getDbMode();
+    const mode = await getDbMode();
     const targetPath = DB_PATHS[mode];
     const backupPath = DB_PATHS.backup;
 

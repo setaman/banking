@@ -1,0 +1,493 @@
+/* bk dashboard styles. Owner: W16.
+   Page grid, header controls (account menu, period navigator), hero tile,
+   accounts tile, stat tiles, monthly averages, footer and the 300ms
+   cross-fade. Ported from the prototype (banking.css sections 7, 9, 10, 45)
+   using only --bk-* variables. */
+
+.bk-dash {
+  --bk-grid-gap: 16px;
+}
+
+/* ---- Grid (spec 9.1) ---- */
+.bk-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--bk-grid-gap);
+  margin-bottom: var(--bk-grid-gap);
+  align-items: stretch;
+}
+.bk-span-3 {
+  grid-column: span 3;
+}
+.bk-span-4 {
+  grid-column: span 4;
+}
+.bk-span-5 {
+  grid-column: span 5;
+}
+.bk-span-6 {
+  grid-column: span 6;
+}
+.bk-span-7 {
+  grid-column: span 7;
+}
+.bk-span-8 {
+  grid-column: span 8;
+}
+.bk-span-12 {
+  grid-column: span 12;
+}
+
+/* ---- Cross-fade on period / account change (spec 10: 300ms ease) ---- */
+.bk-dash-body {
+  transition: opacity 300ms ease;
+}
+.bk-dash-body[data-stale="true"] {
+  opacity: 0.45;
+}
+
+/* ---- Period heading: the period IS the control (spec 7.2, 7.6, 9.1) ---- */
+.bk-period-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--bk-sp-1) var(--bk-sp-3);
+  margin-top: var(--bk-sp-6);
+  margin-bottom: var(--bk-sp-4);
+}
+
+/* ---- Period navigator (spec 7.2) ---- */
+.bk-period {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-sp-1);
+}
+.bk-period-title {
+  margin: 0;
+  min-width: 0;
+}
+.bk-period-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--bk-r-sm);
+  color: var(--bk-text-secondary);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+@media (hover: hover) {
+  .bk-period-nav:hover:not(:disabled) {
+    background: var(--bk-panel-alt);
+    color: var(--bk-text);
+  }
+}
+.bk-period-nav:focus-visible,
+.bk-period-label:focus-visible,
+.bk-period-preset:focus-visible {
+  outline: 2px solid var(--bk-primary-fill);
+  outline-offset: 2px;
+}
+.bk-period-nav:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.bk-period-nav svg {
+  width: 16px;
+  height: 16px;
+}
+.bk-period-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-sp-1);
+  height: 32px;
+  padding: 0 var(--bk-sp-2);
+  margin-left: calc(var(--bk-sp-2) * -1);
+  border-radius: var(--bk-r-sm);
+  font: 600 14px/1.3 var(--bk-font-display);
+  letter-spacing: -0.01em;
+  color: var(--bk-text);
+  text-align: left;
+  white-space: nowrap;
+  background: transparent;
+}
+.bk-period-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bk-period-caret {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--bk-text-secondary);
+  transition: color 0.15s;
+}
+@media (hover: hover) {
+  .bk-period-label:hover {
+    background: var(--bk-panel-alt);
+  }
+  .bk-period-label:hover .bk-period-caret {
+    color: var(--bk-text);
+  }
+}
+.bk-period-label[data-state="open"] {
+  background: var(--bk-panel-alt);
+}
+.bk-period-label[data-state="open"] .bk-period-caret {
+  color: var(--bk-text);
+}
+.bk-period-span {
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+  white-space: nowrap;
+}
+
+/* Period popover: presets and custom range (calendar: date-picker.css) */
+.bk-period-pop {
+  display: flex;
+  gap: var(--bk-sp-4);
+  padding: var(--bk-sp-3);
+  color: var(--bk-text);
+}
+.bk-period-presets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-sp-1);
+  min-width: 148px;
+}
+.bk-period-pop-title {
+  padding: var(--bk-sp-1) var(--bk-sp-2);
+  font: 500 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+.bk-period-preset {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: var(--bk-sp-1) var(--bk-sp-2);
+  border-radius: var(--bk-r-sm);
+  font: 400 13px/1.5 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+  text-align: left;
+}
+/* Hover only on devices that hover: a tap must not leave a row highlighted. */
+@media (hover: hover) {
+  .bk-period-preset:hover {
+    background: var(--bk-panel-alt);
+    color: var(--bk-text);
+  }
+}
+/* Selected is the stronger treatment (tint, primary text, 600) and wins over hover. */
+.bk-period-preset[aria-pressed="true"],
+.bk-period-preset:has(input:checked) {
+  background: var(--bk-primary-subtle);
+  color: var(--bk-primary);
+  font-weight: 600;
+}
+.bk-period-preset:has(input:focus-visible) {
+  outline: 2px solid var(--bk-primary-fill);
+  outline-offset: 2px;
+}
+.bk-period-custom {
+  border-left: 1px solid var(--bk-border);
+  padding-left: var(--bk-sp-3);
+}
+@media (max-width: 640px) {
+  .bk-period-head {
+    gap: 0 var(--bk-sp-2);
+    margin-top: var(--bk-sp-5);
+  }
+  .bk-period {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  /* Name flush left; margin-right:auto pushes both arrows to the right edge. */
+  .bk-period-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-right: auto;
+  }
+  /* Own line below, flush left, inside the head box (a flex item's margin stays within the container). */
+  .bk-period-span {
+    flex: 0 0 100%;
+    margin: 2px 0 0;
+  }
+}
+/* Below 720px the picker is a bottom sheet (date-picker.css): one column, no inner scroll. */
+@media (max-width: 719px) {
+  .bk-period-pop {
+    flex-direction: column;
+    gap: var(--bk-sp-3);
+  }
+  .bk-period-presets,
+  .bk-period-presets [role="radiogroup"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+  }
+  .bk-period-presets .bk-period-pop-title,
+  .bk-period-presets [role="radiogroup"] {
+    grid-column: 1 / -1;
+  }
+  .bk-period-custom {
+    border-left: none;
+    border-top: 1px solid var(--bk-border);
+    padding-left: 0;
+    padding-top: var(--bk-sp-3);
+  }
+}
+
+/* ---- Hero tile (spec 7.4) ---- */
+.bk-hero {
+  background: var(--bk-hero);
+  border-color: transparent;
+  padding: var(--bk-sp-6);
+  border-radius: var(--bk-r-lg);
+  container-type: inline-size;
+}
+.bk-hero-inner {
+  display: flex;
+  align-items: stretch;
+  gap: var(--bk-sp-6);
+  height: 100%;
+}
+.bk-hero-left {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--bk-sp-2);
+}
+.bk-hero-label {
+  font: 500 13px var(--bk-font-body);
+  color: var(--bk-hero-fg);
+}
+.bk-hero-value {
+  font: 700 56px/1.05 var(--bk-font-display);
+  color: var(--bk-hero-fg);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bk-hero-cents {
+  font-size: 0.57em;
+  font-weight: 500;
+  color: var(--bk-hero-muted);
+}
+.bk-hero-change {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font: 500 13px/1.4 var(--bk-font-body);
+  color: var(--bk-hero-fg);
+  font-variant-numeric: tabular-nums;
+}
+.bk-hero-change svg {
+  flex-shrink: 0;
+}
+.bk-hero-change-pct {
+  font-weight: 400;
+}
+.bk-hero-vs {
+  font-weight: 400;
+  color: var(--bk-hero-muted);
+}
+.bk-hero-sub {
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-hero-muted);
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 560px) {
+  .bk-hero-inner {
+    flex-direction: column;
+    gap: var(--bk-sp-4);
+  }
+}
+@container (max-width: 400px) {
+  .bk-hero-value {
+    font-size: 36px;
+  }
+}
+
+/* ---- Accounts tile ---- */
+.bk-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-sp-4);
+  container-type: inline-size;
+}
+.bk-accounts .bk-card-head {
+  margin-bottom: 0;
+}
+.bk-accounts-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--bk-sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@container (min-width: 480px) {
+  .bk-accounts-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.bk-account-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-sp-3);
+  min-width: 0;
+}
+.bk-account-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--bk-r-sm);
+  background: var(--bk-panel-alt);
+  color: var(--bk-text-secondary);
+}
+.bk-account-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.bk-account-name {
+  font: 500 13px var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-account-bal {
+  font: 600 17px/1.2 var(--bk-font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.bk-account-cents {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--bk-text-secondary);
+}
+
+/* ---- Stat tiles (spec 7.5) ---- */
+.bk-stats-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--bk-grid-gap);
+  margin-bottom: var(--bk-grid-gap);
+}
+.bk-stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container-type: inline-size;
+}
+.bk-stat-label {
+  margin-bottom: var(--bk-sp-1);
+  font: 500 12px var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-stat-value {
+  margin-bottom: var(--bk-sp-1);
+  font: 600 28px/1.15 var(--bk-font-display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bk-stat-value--income {
+  color: var(--bk-positive);
+}
+.bk-stat-value--net {
+  color: var(--bk-primary);
+}
+@container (max-width: 176px) {
+  .bk-stat-value {
+    font-size: 24px;
+  }
+}
+.bk-stat .bk-delta {
+  margin-bottom: var(--bk-sp-3);
+}
+.bk-stat-visual {
+  position: relative;
+  width: 100%;
+  margin-top: auto;
+}
+
+/* ---- Monthly averages (spec 7.6a) ---- */
+.bk-avg {
+  display: flex;
+  flex-direction: column;
+}
+.bk-avg-label {
+  margin-bottom: var(--bk-sp-1);
+  font: 500 12px var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+.bk-avg-value {
+  margin-bottom: var(--bk-sp-3);
+  font: 600 28px/1.15 var(--bk-font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.bk-avg-value--income {
+  color: var(--bk-positive);
+}
+.bk-avg-value--net {
+  color: var(--bk-primary);
+}
+.bk-avg .bk-mini--avg {
+  margin-top: auto;
+}
+
+/* ---- Footer ---- */
+.bk-footer {
+  padding: var(--bk-sp-6) 0 var(--bk-sp-4);
+  text-align: center;
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+
+/* ---- Responsive (spec 9.1, 9.1a) ---- */
+@media (max-width: 1279px) {
+  .bk-md-span-12 {
+    grid-column: span 12;
+  }
+  .bk-stats-row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .bk-stats-row > .bk-stat:nth-child(-n + 3) {
+    grid-column: span 2;
+  }
+  .bk-stats-row > .bk-stat:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 640px) {
+  .bk-dash {
+    --bk-grid-gap: 12px;
+  }
+  .bk-grid > [class*="bk-span-"] {
+    grid-column: span 12;
+  }
+  .bk-hero {
+    padding: var(--bk-sp-5);
+  }
+  .bk-stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bk-stats-row > .bk-stat:nth-child(n) {
+    grid-column: span 1;
+  }
+  .bk-stats-row > .bk-stat:nth-child(5) {
+    grid-column: span 2;
+  }
+  .bk-footer {
+    padding-bottom: 0;
+  }
+}

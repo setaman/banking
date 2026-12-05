@@ -74,4 +74,8 @@ logs/security/
 /playwright-report/
 /.last-run.json
 /.tmp-qa/
-/qa/
+# QA: screenshots are ignored, the harness (qa/redesign/shoot.mjs) stays committed
+/qa/*
+!/qa/redesign/
+/qa/redesign/*
+!/qa/redesign/shoot.mjs

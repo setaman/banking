@@ -7,6 +7,8 @@ export const CONFIG_PATH = join(process.cwd(), "banking.config.json");
 export const BankCredentialSchema = z.object({
   cookie: z.string().trim().min(1, "Cookie cannot be empty"),
   xsrfToken: z.string().trim().min(1).optional(),
+  /** ISO timestamp of when the cookie was saved (absent on older configs). */
+  savedAt: z.string().optional(),
 });
 
 // The `ai` key is intentionally left unvalidated/untyped here (rather than
@@ -54,31 +56,44 @@ export function hasCredentials(institution: keyof BankingConfig): boolean {
   return config !== null && config[institution] !== undefined;
 }
 
+export interface InstitutionCredentialStatus {
+  readonly configured: boolean;
+  /** ISO timestamp of when the cookie was saved, or null when unknown. */
+  readonly savedAt: string | null;
+  /** The LAST 4 characters of the cookie only, or null. Never more. */
+  readonly last4: string | null;
+}
+
 /**
- * Returns masked credential status for each supported institution.
- * The preview is a masked representation of the cookie (never the full value).
+ * Returns the credential status for each supported institution: whether a
+ * cookie is saved, when it was saved, and the last 4 characters of it.
+ * Nothing else about the cookie leaves the server (never the first
+ * characters, never the full value). A cookie too short for a 4-character
+ * tail to be harmless reports no tail at all.
  */
 export function getCredentialStatus(): {
-  dkb: { configured: boolean; preview: string | null };
-  deutscheBank: { configured: boolean; preview: string | null };
+  dkb: InstitutionCredentialStatus;
+  deutscheBank: InstitutionCredentialStatus;
 } {
   const config = loadCredentials();
 
-  const maskCookie = (cookie: string | undefined): string | null => {
-    if (!cookie) return null;
-    if (cookie.length <= 8) return "•••••";
-    return cookie.slice(0, 5) + "…" + cookie.slice(-4);
+  const describe = (
+    credential: { cookie: string; savedAt?: string } | undefined
+  ): InstitutionCredentialStatus => {
+    if (!credential?.cookie) {
+      return { configured: false, savedAt: null, last4: null };
+    }
+    const { cookie, savedAt } = credential;
+    return {
+      configured: true,
+      savedAt: savedAt ?? null,
+      last4: cookie.length >= 16 ? cookie.slice(-4) : null,
+    };
   };
 
   return {
-    dkb: {
-      configured: !!config?.dkb?.cookie,
-      preview: maskCookie(config?.dkb?.cookie),
-    },
-    deutscheBank: {
-      configured: !!config?.deutscheBank?.cookie,
-      preview: maskCookie(config?.deutscheBank?.cookie),
-    },
+    dkb: describe(config?.dkb),
+    deutscheBank: describe(config?.deutscheBank),
   };
 }
 
@@ -116,7 +131,10 @@ export function saveCredentials(
     // Merge: overwrite only the given institution, preserve siblings
     const updated: BankingConfig = {
       ...existing,
-      [institution]: { cookie: validation.data.cookie },
+      [institution]: {
+        cookie: validation.data.cookie,
+        savedAt: new Date().toISOString(),
+      },
     };
 
     const tmpPath = CONFIG_PATH + ".tmp";

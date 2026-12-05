@@ -3,15 +3,16 @@ import { z } from "zod";
 
 import { getTransactions } from "@/actions/transactions.actions";
 import { calculateExpenseVolatility } from "@/lib/stats/calculations";
+import { formatMonthSpan } from "@/lib/stats/complete-months";
 
 import { isoDateParam, round2 } from "./shared";
 
 const paramsSchema = z.object({
   startDate: isoDateParam(
-    "Inclusive start date (YYYY-MM-DD). Omit to include all history."
+    "Inclusive start date (YYYY-MM-DD). Ignored: figures always use the last complete months of the full history."
   ).optional(),
   endDate: isoDateParam(
-    "Inclusive end date (YYYY-MM-DD). Omit to include all history."
+    "Inclusive end date (YYYY-MM-DD). Ignored: figures always use the last complete months of the full history."
   ).optional(),
 });
 
@@ -19,6 +20,10 @@ export interface GetExpenseVolatilityResult {
   readonly standardDeviation: number;
   readonly mean: number;
   readonly coefficient: number;
+  /** Complete months used (`YYYY-MM`). */
+  readonly monthsUsed: readonly string[];
+  /** "Jun to Oct 2026". */
+  readonly span: string;
 }
 
 export const getExpenseVolatilityTool = tool({
@@ -29,10 +34,15 @@ export const getExpenseVolatilityTool = tool({
     startDate,
     endDate,
   }): Promise<GetExpenseVolatilityResult> => {
-    const transactions = await getTransactions(
-      { startDate, endDate },
-      { excludeInternal: true }
-    );
+    // Complete-months figures need the whole history: the calculation picks
+    // its own complete months, so a date-filtered subset would break the
+    // "which months are complete" decision. startDate/endDate are accepted
+    // for backwards compatibility but intentionally not applied.
+    void startDate;
+    void endDate;
+    const transactions = await getTransactions(undefined, {
+      excludeInternal: true,
+    });
 
     const result = calculateExpenseVolatility(transactions);
 
@@ -40,6 +50,8 @@ export const getExpenseVolatilityTool = tool({
       standardDeviation: round2(result.standardDeviation),
       mean: round2(result.mean),
       coefficient: round2(result.coefficient),
+      monthsUsed: result.monthsUsed,
+      span: formatMonthSpan(result.monthsUsed),
     };
   },
 });

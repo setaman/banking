@@ -1,32 +1,25 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- ECharts formatter
-   callbacks are typed as broad internal unions (`CallbackDataParams` /
-   `TopLevelFormatterParams`) that aren't exported from the `echarts` package
-   root. Sibling dashboard charts (`income-expenses-chart.tsx`,
-   `category-breakdown-chart.tsx`) and `comparison-chart.tsx` all use the same
-   file-level suppression for this reason — see `docs/design/ai-assistant-ui.md`
-   §5 and the Phase E task brief, which explicitly names this as the accepted
-   project pattern. */
 /**
- * Pure mapping functions: `VisualizationSpec` (chart-shaped variants) + a
- * theme flag -> a deterministic `EChartsOption`. No React, no side effects,
- * no randomness — the same spec + theme always produces the same option
- * object, which keeps the chart view components (thin ECharts wrappers)
- * trivial to reason about and test.
+ * Pure mapping from a validated `VisualizationSpec` to ECharts options and
+ * to the plain data the assistant shows next to a chart (spec 9.5, 8.x).
  *
- * Reuses the exact same palette, tooltip styling and de-DE/EUR formatting
- * conventions already established by `src/components/dashboard/income-expenses-chart.tsx`
- * and `src/components/dashboard/category-breakdown-chart.tsx` so assistant
- * charts read as native, not foreign (`docs/design/ai-assistant-ui.md` §1/§5).
+ * Colours come only from the shared chart palette (`@/lib/chart-theme`);
+ * a spec never carries a colour and any such field is ignored. Spending
+ * columns use the azure spend colour, with the month the question is about
+ * in the series colour (others in its `*Soft` step) and the only value label; an average line
+ * covers complete months only (spec 5.5). Pie specs are not drawn as pies
+ * (spec 8.8): `pieSpecToGroups` feeds the shared category bar instead.
  */
 import type { EChartsOption } from "echarts";
 
 import type { VisualizationSpec } from "@/lib/ai/visualization";
-import { formatCurrency, formatCurrencyCompact } from "@/lib/format";
-
-// ---------------------------------------------------------------------------
-// Per-type spec aliases (derived from the Zod-inferred discriminated union —
-// no duplicate type definitions to drift from `visualization.ts`).
-// ---------------------------------------------------------------------------
+import type { MeasuredSize } from "@/components/charts/use-measured-size";
+import { tooltipStyle, type ChartPalette } from "@/lib/chart-theme";
+import { compactEuro, zeroDomain } from "@/lib/charts/scales";
+import { formatCurrency } from "@/lib/format";
+import {
+  groupCategories,
+  type CategoryGroup,
+} from "@/lib/stats/category-groups";
 
 export type BarChartSpec = Extract<VisualizationSpec, { type: "bar" }>;
 export type LineChartSpec = Extract<VisualizationSpec, { type: "line" }>;
@@ -34,79 +27,12 @@ export type PieChartSpec = Extract<VisualizationSpec, { type: "pie" }>;
 export type StatSpec = Extract<VisualizationSpec, { type: "stat" }>;
 export type TableSpec = Extract<VisualizationSpec, { type: "table" }>;
 
-// ---------------------------------------------------------------------------
-// Theme-aware palette — identical values to `category-breakdown-chart.tsx`
-// (dashboard) so inline assistant charts share the exact same visual language.
-// ---------------------------------------------------------------------------
-
-const CHART_COLORS_DARK = [
-  "rgb(139, 92, 246)", // chart-1: Violet
-  "rgb(217, 70, 239)", // chart-2: Magenta
-  "rgb(20, 184, 166)", // chart-3: Teal
-  "rgb(251, 146, 60)", // chart-4: Orange
-  "rgb(244, 114, 182)", // chart-5: Pink
-  "rgb(167, 139, 250)", // Violet-light
-  "rgb(74, 222, 128)", // Green
-  "rgb(251, 191, 36)", // Amber
-] as const;
-
-const CHART_COLORS_LIGHT = [
-  "rgb(109, 40, 217)", // chart-1: Deeper Violet
-  "rgb(192, 38, 211)", // chart-2: Deeper Magenta
-  "rgb(13, 148, 136)", // chart-3: Deeper Teal
-  "rgb(234, 88, 12)", // chart-4: Deeper Orange
-  "rgb(219, 39, 119)", // chart-5: Deeper Pink
-  "rgb(124, 58, 237)", // Deeper Violet-light
-  "rgb(22, 163, 74)", // Deeper Green
-  "rgb(217, 119, 6)", // Deeper Amber
-] as const;
-
-export function getChartColors(isDark: boolean): readonly string[] {
-  return isDark ? CHART_COLORS_DARK : CHART_COLORS_LIGHT;
-}
-
-export function getTextColor(isDark: boolean): string {
-  return isDark ? "rgba(226, 232, 240, 1)" : "rgba(71, 85, 105, 1)";
-}
-
-export function getGridColor(isDark: boolean): string {
-  return isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.1)";
-}
-
-function getTooltipBg(isDark: boolean): string {
-  return isDark ? "rgba(30, 41, 59, 0.95)" : "rgba(255, 255, 255, 0.95)";
-}
-
-function getTooltipBorder(isDark: boolean): string {
-  return isDark ? "rgba(255, 255, 255, 0.15)" : "rgba(0, 0, 0, 0.1)";
-}
-
-function getTooltipTextColor(isDark: boolean): string {
-  return isDark ? "rgba(241, 245, 249, 1)" : "rgba(30, 41, 59, 1)";
-}
-
-// ---------------------------------------------------------------------------
-// Formatting — assistant chart data (bar/line/pie) carries plain numbers;
-// this is a banking app and every numeric series here is monetary, so all
-// values render as de-DE formatted EUR (matches the dashboard charts and the
-// system prompt's own "de-DE/EUR formatting" rule for user-facing numbers).
-// Stat and table specs already carry pre-formatted strings from the model
-// (see `visualization.ts`) and are rendered as-is by their own components.
-// ---------------------------------------------------------------------------
-
-/** @deprecated Alias of the shared `formatCurrency`; kept for existing imports. */
+/** Every numeric series in assistant charts is monetary: de-DE EUR. */
 export const formatEur = formatCurrency;
 
 /**
- * Escapes a string for safe interpolation into an ECharts HTML tooltip
- * formatter string. Visualization spec labels/titles ultimately originate
- * from the AI model's response, which may echo transaction/merchant text or
- * user input verbatim — these are **not** trusted strings. Every label
- * interpolated into a tooltip `formatter` (which ECharts renders as raw DOM
- * HTML by default) is escaped through this helper first. Plain React text
- * nodes (JSX) elsewhere already escape automatically and don't need it, and
- * ECharts' own built-in template tokens (e.g. `"{b}: {d}%"` in the pie label)
- * are rendered as SVG/canvas text, not HTML, so they're inherently safe too.
+ * Escapes a string for an ECharts HTML tooltip. Labels come from the model
+ * and may echo transaction text, so they are never trusted.
  */
 export function escapeHtml(value: string): string {
   return value
@@ -117,34 +43,262 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+/** "Nov so far" is shortened on the axis; the data view keeps the full label. */
+const SO_FAR = /,?\s*so far$/i;
+
+const FONT_FAMILY = "DM Sans, sans-serif";
+
 // ---------------------------------------------------------------------------
-// Shared option scaffolding
+// Month detection (focus month and average over complete months)
 // ---------------------------------------------------------------------------
 
-function baseOption(hasTitle: boolean): EChartsOption {
+const MONTH_NAMES = [
+  "jan",
+  "feb",
+  "mar",
+  "apr",
+  "may",
+  "jun",
+  "jul",
+  "aug",
+  "sep",
+  "oct",
+  "nov",
+  "dec",
+] as const;
+
+interface MonthRef {
+  readonly month: number;
+  readonly year: number | null;
+}
+
+/** "Aug", "August 2026", "Nov 2026, so far", "2026-08" -> month (and year). */
+function parseMonth(label: string): MonthRef | null {
+  const iso = /^(\d{4})-(\d{2})(?:\b|$)/.exec(label.trim());
+  if (iso) {
+    const month = Number(iso[2]) - 1;
+    return month >= 0 && month < 12 ? { month, year: Number(iso[1]) } : null;
+  }
+  const named = /^([A-Za-z]{3,9})\.?(?:[\s,'-]+(\d{4}))?(?=$|[\s,(])/.exec(
+    label.trim()
+  );
+  if (!named) return null;
+  const month = MONTH_NAMES.indexOf(
+    named[1].slice(0, 3).toLowerCase() as (typeof MONTH_NAMES)[number]
+  );
+  if (month < 0) return null;
+  // Reject words that merely start like a month ("Mark", "Marketing").
+  const word = named[1].toLowerCase();
+  const full = [
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+  ][month];
+  if (word.length > 3 && !full.startsWith(word) && word !== "sept") {
+    return null;
+  }
+  return { month, year: named[2] ? Number(named[2]) : null };
+}
+
+function sameMonth(a: MonthRef, b: MonthRef): boolean {
+  if (a.month !== b.month) return false;
+  return a.year === null || b.year === null || a.year === b.year;
+}
+
+export interface BarAnalysis {
+  /** Index of the month the question is about, or null (not a month chart). */
+  readonly focusIndex: number | null;
+  /** Mean of the complete months, or null. */
+  readonly average: {
+    readonly value: number;
+    /** "Jun to Oct" */
+    readonly span: string;
+  } | null;
+}
+
+const NO_ANALYSIS: BarAnalysis = { focusIndex: null, average: null };
+
+/**
+ * Finds the focus month and the complete-month average of a single-series
+ * monthly bar spec. The focus is the month named in the title, else the last
+ * column. The current month ("so far") never enters the average.
+ */
+export function analyseBarSpec(
+  spec: BarChartSpec,
+  today: Date = new Date()
+): BarAnalysis {
+  const hasSeries2 = spec.data.some((d) => d.value2 !== undefined);
+  if (hasSeries2 || spec.stacked || spec.data.length < 3) return NO_ANALYSIS;
+
+  const refs = spec.data.map((d) => parseMonth(d.label));
+  if (refs.some((r) => r === null)) return NO_ANALYSIS;
+  const months = refs as MonthRef[];
+
+  const named = spec.title
+    ? months.findIndex((m) => {
+        const re = new RegExp(`\\b${MONTH_NAMES[m.month]}[a-z]*\\b`, "i");
+        return re.test(spec.title ?? "");
+      })
+    : -1;
+  const focusIndex = named >= 0 ? named : spec.data.length - 1;
+
+  const now: MonthRef = { month: today.getMonth(), year: today.getFullYear() };
+  const complete: number[] = [];
+  spec.data.forEach((d, i) => {
+    const isCurrent =
+      /so far/i.test(d.label) ||
+      (sameMonth(months[i], now) &&
+        (months[i].year !== null || i === spec.data.length - 1));
+    if (!isCurrent) complete.push(i);
+  });
+  if (complete.length < 2) return { focusIndex, average: null };
+
+  const value =
+    complete.reduce((s, i) => s + spec.data[i].value, 0) / complete.length;
+  const first = spec.data[complete[0]].label;
+  const last = spec.data[complete[complete.length - 1]].label;
+  return { focusIndex, average: { value, span: `${first} to ${last}` } };
+}
+
+// ---------------------------------------------------------------------------
+// Shared pieces
+// ---------------------------------------------------------------------------
+
+function axisCommon(palette: ChartPalette): {
+  readonly label: Record<string, unknown>;
+} {
   return {
-    animation: true,
-    animationDuration: 600,
-    animationEasing: "cubicOut",
-    backgroundColor: "transparent",
-    grid: {
-      left: "2%",
-      right: "3%",
-      bottom: "10%",
-      top: hasTitle ? "10%" : "6%",
-      containLabel: true,
+    label: {
+      color: palette.chrome.inkSecondary,
+      fontSize: 11,
+      fontFamily: FONT_FAMILY,
     },
   };
 }
 
-function tooltipStyle(isDark: boolean): Record<string, unknown> {
+function yAxisFor(
+  palette: ChartPalette,
+  values: readonly number[]
+): Record<string, unknown> {
+  const max = Math.max(0, ...values);
+  const min = Math.min(0, ...values);
+  const domain = zeroDomain(max, 0.06, min, 4);
   return {
-    backgroundColor: getTooltipBg(isDark),
-    borderColor: getTooltipBorder(isDark),
-    borderWidth: 1,
-    textStyle: { color: getTooltipTextColor(isDark), fontSize: 12 },
-    padding: [8, 12],
+    type: "value",
+    min: domain.lo,
+    max: domain.hi,
+    interval: domain.step,
+    axisLine: { show: false },
+    axisTick: { show: false },
+    splitLine: {
+      show: true,
+      lineStyle: { color: palette.chrome.grid, width: 1, type: "solid" },
+    },
+    axisLabel: {
+      ...axisCommon(palette).label,
+      align: "right",
+      margin: 6,
+      formatter: (v: number) => compactEuro(v),
+    },
   };
+}
+
+function xAxisFor(
+  palette: ChartPalette,
+  labels: readonly string[],
+  boundaryGap: boolean,
+  focusIndex: number | null
+): Record<string, unknown> {
+  const dense = labels.length > 8;
+  return {
+    type: "category",
+    data: labels,
+    boundaryGap,
+    axisLine: {
+      show: true,
+      lineStyle: { color: palette.chrome.axis, width: 1 },
+    },
+    axisTick: { show: false },
+    splitLine: { show: false },
+    axisLabel: {
+      ...axisCommon(palette).label,
+      margin: 6,
+      hideOverlap: true,
+      interval: dense ? "auto" : 0,
+      formatter: (value: string, index: number) =>
+        index === focusIndex
+          ? `{now|${value.replace(SO_FAR, "")}}`
+          : value.replace(SO_FAR, ""),
+      rich: { now: { color: palette.text, fontWeight: 500, fontSize: 11 } },
+    },
+  };
+}
+
+interface TooltipParam {
+  readonly axisValueLabel?: string;
+  readonly name?: string;
+  readonly seriesName?: string;
+  readonly color?: string;
+  readonly value?: unknown;
+}
+
+function axisTooltip(palette: ChartPalette, shape: "bar" | "line"): object {
+  return {
+    trigger: "axis",
+    axisPointer:
+      shape === "bar"
+        ? { type: "shadow", shadowStyle: { color: palette.panelAlt } }
+        : { type: "line", lineStyle: { color: palette.chrome.axis } },
+    ...tooltipStyle(palette),
+    formatter: (params: TooltipParam | TooltipParam[]): string => {
+      const list = Array.isArray(params) ? params : [params];
+      if (list.length === 0) return "";
+      const label = escapeHtml(
+        String(list[0].axisValueLabel ?? list[0].name ?? "")
+      );
+      const rows = list
+        .map((p) => {
+          const name = escapeHtml(String(p.seriesName ?? ""));
+          const raw = Array.isArray(p.value) ? p.value[1] : p.value;
+          return `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${p.color};"></span><span style="flex:1;">${name}</span><span style="font-weight:500;font-variant-numeric:tabular-nums;">${formatEur(Number(raw))}</span></div>`;
+        })
+        .join("");
+      return `<div style="font-weight:500;">${label}</div>${rows}`;
+    },
+  };
+}
+
+function seriesColors(palette: ChartPalette): readonly [string, string] {
+  return [palette.spend, palette.primary];
+}
+
+function legendFor(
+  palette: ChartPalette,
+  show: boolean
+): EChartsOption["legend"] {
+  return show
+    ? {
+        show: true,
+        bottom: 0,
+        icon: "roundRect",
+        itemWidth: 8,
+        itemHeight: 8,
+        textStyle: {
+          color: palette.chrome.ink,
+          fontSize: 11,
+          fontFamily: FONT_FAMILY,
+        },
+      }
+    : { show: false };
 }
 
 // ---------------------------------------------------------------------------
@@ -153,274 +307,277 @@ function tooltipStyle(isDark: boolean): Record<string, unknown> {
 
 export function buildBarChartOption(
   spec: BarChartSpec,
-  isDark: boolean
+  palette: ChartPalette,
+  size: MeasuredSize,
+  analysis: BarAnalysis = analyseBarSpec(spec)
 ): EChartsOption {
-  const colors = getChartColors(isDark);
-  const textColor = getTextColor(isDark);
-  const gridColor = getGridColor(isDark);
-
+  void size;
   const labels = spec.data.map((d) => d.label);
-  const values = spec.data.map((d) => d.value);
   const hasSeries2 = spec.data.some((d) => d.value2 !== undefined);
-  const values2 = spec.data.map((d) => d.value2 ?? 0);
-  const seriesName = spec.seriesName ?? "Value";
-  const series2Name = spec.series2Name ?? "Value 2";
-
-  const series: NonNullable<EChartsOption["series"]> = [
-    {
-      name: seriesName,
-      type: "bar",
-      data: values,
-      stack: spec.stacked ? "total" : undefined,
-      barMaxWidth: 36,
-      itemStyle: {
-        color: colors[0],
-        borderRadius: spec.stacked ? 0 : [4, 4, 0, 0],
-      },
-      emphasis: { itemStyle: { color: "inherit" } },
-    },
+  const [c1, c2] = seriesColors(palette);
+  const { focusIndex, average } = analysis;
+  const allValues = spec.data.flatMap((d) => [d.value, d.value2 ?? 0]);
+  const stackedTotals = spec.data.map((d) => d.value + (d.value2 ?? 0));
+  const scaleValues = [
+    ...(spec.stacked ? stackedTotals : allValues),
+    ...(average ? [average.value] : []),
   ];
-  if (hasSeries2) {
-    series.push({
-      name: series2Name,
-      type: "bar",
-      data: values2,
-      stack: spec.stacked ? "total" : undefined,
-      barMaxWidth: 36,
+
+  const round = spec.stacked ? 0 : 3;
+  const softOf = (color: string): string =>
+    color === palette.spend ? palette.spendSoft : palette.netSoft;
+  const makeSeries = (
+    name: string,
+    values: readonly number[],
+    color: string,
+    primary: boolean
+  ): Record<string, unknown> => ({
+    name,
+    type: "bar",
+    stack: spec.stacked ? "total" : undefined,
+    barMaxWidth: 24,
+    emphasis: { disabled: true },
+    data: values.map((v, i) => ({
+      value: v,
       itemStyle: {
-        color: colors[1],
-        borderRadius: spec.stacked ? 0 : [4, 4, 0, 0],
+        color: focusIndex !== null && i !== focusIndex ? softOf(color) : color,
+        opacity: 1,
+        borderRadius: v >= 0 ? [round, round, 0, 0] : [0, 0, round, round],
       },
-      emphasis: { itemStyle: { color: "inherit" } },
-    });
-  }
+      label:
+        primary && focusIndex === i
+          ? {
+              show: true,
+              position: v >= 0 ? "top" : "bottom",
+              formatter: formatEur(v),
+              color: palette.text,
+              fontSize: 11,
+              fontWeight: 500,
+              fontFamily: FONT_FAMILY,
+            }
+          : { show: false },
+    })),
+    markLine:
+      primary && average
+        ? {
+            silent: true,
+            symbol: "none",
+            animation: false,
+            lineStyle: { color: palette.text, width: 1.5, type: [4, 3] },
+            label: {
+              show: true,
+              position: "end",
+              formatter: "avg",
+              color: palette.text,
+              fontSize: 11,
+              fontWeight: 500,
+              fontFamily: FONT_FAMILY,
+            },
+            data: [{ yAxis: average.value }],
+          }
+        : undefined,
+  });
+
+  const series = [
+    makeSeries(
+      spec.seriesName ?? spec.yLabel ?? "Value",
+      spec.data.map((d) => d.value),
+      c1,
+      true
+    ),
+    ...(hasSeries2
+      ? [
+          makeSeries(
+            spec.series2Name ?? "Value 2",
+            spec.data.map((d) => d.value2 ?? 0),
+            c2,
+            false
+          ),
+        ]
+      : []),
+  ];
 
   return {
-    ...baseOption(Boolean(spec.title)),
-    tooltip: {
-      trigger: "axis",
-      axisPointer: { type: "shadow" },
-      ...tooltipStyle(isDark),
-      formatter: (params: any) => {
-        const list = Array.isArray(params) ? params : [params];
-        if (list.length === 0) return "";
-        const label = escapeHtml(
-          String(list[0].axisValueLabel ?? list[0].name ?? "")
-        );
-        const rows = list
-          .map((p: any) => {
-            const seriesLabel = escapeHtml(String(p.seriesName ?? ""));
-            return `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
-              <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${p.color};"></span>
-              <span style="flex:1;">${seriesLabel}:</span>
-              <span style="font-weight:600;">${formatEur(Number(p.value))}</span>
-            </div>`;
-          })
-          .join("");
-        return `<div style="padding:4px 0;"><div style="font-weight:600;margin-bottom:6px;">${label}</div>${rows}</div>`;
-      },
+    backgroundColor: "transparent",
+    animation: false,
+    textStyle: { fontFamily: FONT_FAMILY, fontSize: 11 },
+    grid: {
+      left: 30,
+      right: average ? 30 : 16,
+      top: 20,
+      bottom: hasSeries2 ? 44 : 22,
+      containLabel: false,
     },
-    legend: hasSeries2
-      ? { show: true, bottom: 0, textStyle: { color: textColor, fontSize: 11 } }
-      : { show: false },
-    xAxis: {
-      type: "category",
-      data: labels,
-      name: spec.xLabel,
-      nameLocation: "middle",
-      nameGap: 26,
-      nameTextStyle: { color: textColor, fontSize: 11 },
-      axisLine: { lineStyle: { color: gridColor } },
-      axisLabel: { color: textColor, fontSize: 11 },
-      splitLine: { show: false },
-    },
-    yAxis: {
-      type: "value",
-      name: spec.yLabel,
-      nameTextStyle: { color: textColor, fontSize: 11 },
-      axisLine: { show: false },
-      axisLabel: {
-        color: textColor,
-        fontSize: 11,
-        formatter: (value: number) => formatCurrencyCompact(value),
-      },
-      splitLine: { lineStyle: { color: gridColor, type: "dashed" } },
-    },
-    series,
+    tooltip: axisTooltip(palette, "bar") as EChartsOption["tooltip"],
+    legend: legendFor(palette, hasSeries2),
+    xAxis: xAxisFor(palette, labels, true, focusIndex) as never,
+    yAxis: yAxisFor(palette, scaleValues) as never,
+    series: series as never,
   };
 }
 
 // ---------------------------------------------------------------------------
-// Line chart
+// Line chart (never smoothed: a curve would invent values between points)
 // ---------------------------------------------------------------------------
 
 export function buildLineChartOption(
   spec: LineChartSpec,
-  isDark: boolean
+  palette: ChartPalette,
+  size: MeasuredSize
 ): EChartsOption {
-  const colors = getChartColors(isDark);
-  const textColor = getTextColor(isDark);
-  const gridColor = getGridColor(isDark);
-
+  void size;
   const labels = spec.data.map((d) => d.label);
-  const values = spec.data.map((d) => d.value);
   const hasSeries2 = spec.data.some((d) => d.value2 !== undefined);
-  const values2 = spec.data.map((d) => d.value2 ?? 0);
-  const seriesName = spec.seriesName ?? "Value";
-  const series2Name = spec.series2Name ?? "Value 2";
-  const smooth = spec.smooth !== false;
+  const [c1, c2] = [palette.primary, palette.spend];
+  const sparse = spec.data.length <= 12;
 
-  const makeSeries = (name: string, data: number[], color: string) => ({
+  const makeSeries = (
+    name: string,
+    values: readonly number[],
+    color: string
+  ): Record<string, unknown> => ({
     name,
-    type: "line" as const,
-    data,
-    smooth,
+    type: "line",
+    data: values,
+    stack: spec.stacked ? "total" : undefined,
+    smooth: false,
+    showSymbol: sparse,
     symbol: "circle",
     symbolSize: 6,
-    stack: spec.stacked ? "total" : undefined,
-    areaStyle: spec.stacked ? { color, opacity: 0.15 } : undefined,
-    lineStyle: { width: 3, color },
+    lineStyle: { width: 2, color },
     itemStyle: { color },
-    emphasis: { focus: "series" as const },
+    areaStyle: spec.stacked ? { color, opacity: 0.12 } : undefined,
+    emphasis: { disabled: false, focus: "none" },
   });
 
-  const series: NonNullable<EChartsOption["series"]> = [
-    makeSeries(seriesName, values, colors[0]),
+  const series = [
+    makeSeries(
+      spec.seriesName ?? spec.yLabel ?? "Value",
+      spec.data.map((d) => d.value),
+      c1
+    ),
+    ...(hasSeries2
+      ? [
+          makeSeries(
+            spec.series2Name ?? "Value 2",
+            spec.data.map((d) => d.value2 ?? 0),
+            c2
+          ),
+        ]
+      : []),
   ];
-  if (hasSeries2) {
-    series.push(makeSeries(series2Name, values2, colors[1]));
-  }
+
+  const values = spec.stacked
+    ? spec.data.map((d) => d.value + (d.value2 ?? 0))
+    : spec.data.flatMap((d) => [d.value, d.value2 ?? d.value]);
 
   return {
-    ...baseOption(Boolean(spec.title)),
-    tooltip: {
-      trigger: "axis",
-      ...tooltipStyle(isDark),
-      formatter: (params: any) => {
-        const list = Array.isArray(params) ? params : [params];
-        if (list.length === 0) return "";
-        const label = escapeHtml(
-          String(list[0].axisValueLabel ?? list[0].name ?? "")
-        );
-        const rows = list
-          .map((p: any) => {
-            const seriesLabel = escapeHtml(String(p.seriesName ?? ""));
-            return `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
-              <span style="display:inline-block;width:10px;height:2px;background:${p.color};"></span>
-              <span style="flex:1;">${seriesLabel}:</span>
-              <span style="font-weight:600;">${formatEur(Number(p.value))}</span>
-            </div>`;
-          })
-          .join("");
-        return `<div style="padding:4px 0;"><div style="font-weight:600;margin-bottom:6px;">${label}</div>${rows}</div>`;
-      },
+    backgroundColor: "transparent",
+    animation: false,
+    textStyle: { fontFamily: FONT_FAMILY, fontSize: 11 },
+    grid: {
+      left: 30,
+      right: 16,
+      top: 20,
+      bottom: hasSeries2 ? 44 : 22,
+      containLabel: false,
     },
-    legend: hasSeries2
-      ? { show: true, bottom: 0, textStyle: { color: textColor, fontSize: 11 } }
-      : { show: false },
-    xAxis: {
-      type: "category",
-      data: labels,
-      boundaryGap: false,
-      name: spec.xLabel,
-      nameLocation: "middle",
-      nameGap: 26,
-      nameTextStyle: { color: textColor, fontSize: 11 },
-      axisLine: { lineStyle: { color: gridColor } },
-      axisLabel: { color: textColor, fontSize: 11 },
-      splitLine: { show: false },
-    },
-    yAxis: {
-      type: "value",
-      name: spec.yLabel,
-      nameTextStyle: { color: textColor, fontSize: 11 },
-      axisLine: { show: false },
-      axisLabel: {
-        color: textColor,
-        fontSize: 11,
-        formatter: (value: number) => formatCurrencyCompact(value),
-      },
-      splitLine: { lineStyle: { color: gridColor, type: "dashed" } },
-    },
-    series,
+    tooltip: axisTooltip(palette, "line") as EChartsOption["tooltip"],
+    legend: legendFor(palette, hasSeries2),
+    xAxis: xAxisFor(palette, labels, false, null) as never,
+    yAxis: yAxisFor(palette, values) as never,
+    series: series as never,
   };
 }
 
 // ---------------------------------------------------------------------------
-// Pie / donut chart — always rendered as a donut with a 60% inner radius
-// (the real schema, unlike the design doc's illustrative interface, has no
-// `donut` toggle field — see `visualization.ts`).
+// Pie -> category bar groups (spec 8.8: no pie outside the spending panel)
 // ---------------------------------------------------------------------------
 
-export function buildPieChartOption(
-  spec: PieChartSpec,
-  isDark: boolean
-): EChartsOption {
-  const colors = getChartColors(isDark);
-  const textColor = getTextColor(isDark);
+/**
+ * Groups a pie spec for the shared `CategoryBar`: same folding rules and the
+ * same category colours as the dashboard. Non-positive values are dropped.
+ */
+export function pieSpecToGroups(spec: PieChartSpec): CategoryGroup[] {
+  const totals: Record<string, number> = {};
+  for (const d of spec.data) {
+    if (!(d.value > 0) || !Number.isFinite(d.value)) continue;
+    totals[d.label] = (totals[d.label] ?? 0) + d.value;
+  }
+  return groupCategories(totals).groups;
+}
 
+// ---------------------------------------------------------------------------
+// "View data" and accessible description
+// ---------------------------------------------------------------------------
+
+export interface ViewData {
+  readonly columns: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+  /** Footer cells aligned with `columns` (the Average row). */
+  readonly footer?: readonly string[];
+}
+
+export function buildViewData(
+  spec: BarChartSpec | LineChartSpec | PieChartSpec,
+  analysis: BarAnalysis = NO_ANALYSIS
+): ViewData {
+  if (spec.type === "pie") {
+    return {
+      columns: ["Category", "Amount"],
+      rows: spec.data.map((d) => [d.label, formatEur(d.value)]),
+    };
+  }
+  const hasSeries2 = spec.data.some((d) => d.value2 !== undefined);
+  const columns = [
+    spec.xLabel ?? "Label",
+    spec.seriesName ?? spec.yLabel ?? "Value",
+    ...(hasSeries2 ? [spec.series2Name ?? "Value 2"] : []),
+  ];
+  const rows = spec.data.map((d) => [
+    d.label,
+    formatEur(d.value),
+    ...(hasSeries2 ? [d.value2 !== undefined ? formatEur(d.value2) : ""] : []),
+  ]);
+  const average = analysis.average;
   return {
-    ...baseOption(Boolean(spec.title)),
-    tooltip: {
-      trigger: "item",
-      ...tooltipStyle(isDark),
-      formatter: (params: any) => {
-        const name = escapeHtml(String(params.name ?? ""));
-        const value = formatEur(Number(params.value));
-        const percent =
-          typeof params.percent === "number"
-            ? params.percent.toFixed(1)
-            : "0.0";
-        return `<div style="padding:4px 0;">
-          <div style="font-weight:600;margin-bottom:6px;">${name}</div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${params.color};"></span>
-            <span style="flex:1;opacity:0.8;">Amount:</span>
-            <span style="font-weight:600;">${value}</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
-            <span style="display:inline-block;width:8px;height:8px;"></span>
-            <span style="flex:1;opacity:0.8;">Share:</span>
-            <span style="font-weight:600;">${percent}%</span>
-          </div>
-        </div>`;
-      },
-    },
-    legend: {
-      show: true,
-      bottom: 0,
-      textStyle: { color: textColor, fontSize: 11 },
-    },
-    series: [
-      {
-        name: spec.title ?? "Value",
-        type: "pie",
-        radius: ["60%", "75%"],
-        center: ["50%", "45%"],
-        avoidLabelOverlap: true,
-        itemStyle: {
-          borderRadius: 6,
-          borderColor: isDark
-            ? "rgba(18, 24, 38, 1)"
-            : "rgba(255, 255, 255, 1)",
-          borderWidth: 2,
-        },
-        label: {
-          show: true,
-          formatter: "{b}: {d}%",
-          color: textColor,
-          fontSize: 11,
-        },
-        emphasis: {
-          scale: true,
-          itemStyle: { shadowBlur: 10, shadowColor: "rgba(0, 0, 0, 0.2)" },
-        },
-        data: spec.data.map((d, index) => ({
-          name: d.label,
-          value: d.value,
-          itemStyle: { color: colors[index % colors.length] },
-        })),
-      },
-    ],
+    columns,
+    rows,
+    footer: average
+      ? [
+          `Average, ${average.span}`,
+          formatEur(average.value),
+          ...(hasSeries2 ? [""] : []),
+        ]
+      : undefined,
   };
+}
+
+/** Screen-reader description of a chart spec (values included). */
+export function describeChart(
+  spec: BarChartSpec | LineChartSpec | PieChartSpec,
+  analysis: BarAnalysis = NO_ANALYSIS
+): string {
+  const kind = spec.type === "line" ? "Line chart" : "Column chart";
+  const points = spec.data
+    .map((d) => {
+      const second =
+        "value2" in d && d.value2 !== undefined
+          ? ` / ${formatEur(d.value2)}`
+          : "";
+      return `${d.label} ${formatEur(d.value)}${second}`;
+    })
+    .join(", ");
+  const avg = analysis.average
+    ? `. Average, ${analysis.average.span}, ${formatEur(analysis.average.value)}`
+    : "";
+  return `${spec.title ?? kind}: ${points}${avg}.`;
+}
+
+/** Short meta line next to the title ("Jun to Nov 2026"), or null. */
+export function describeSpan(
+  spec: BarChartSpec | LineChartSpec
+): string | null {
+  if (spec.data.length < 3) return null;
+  return `${spec.data[0].label} to ${spec.data[spec.data.length - 1].label}`;
 }

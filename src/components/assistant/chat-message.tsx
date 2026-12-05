@@ -2,15 +2,7 @@
 
 import { Component, useEffect, useMemo, useState, type ReactNode } from "react";
 import { format, parseISO } from "date-fns";
-import { motion } from "motion/react";
-import {
-  AlertTriangle,
-  Check,
-  CheckCircle2,
-  Copy,
-  Loader2,
-  Sparkles,
-} from "lucide-react";
+import { Check, Copy, TriangleAlert } from "lucide-react";
 
 import { parseVisualizationSpec } from "@/lib/ai/visualization";
 import { VisualizationRenderer } from "@/components/assistant/visualization-renderer";
@@ -18,12 +10,15 @@ import {
   DataTable,
   type ColumnAlign,
 } from "@/components/assistant/charts/data-table";
-import {
-  parseTransactionEvidence,
-  type TransactionEvidence,
-} from "@/lib/ai/parse-tool-evidence";
+import { StepList } from "@/components/assistant/step-list";
 import { ToolEvidencePanel } from "@/components/assistant/tool-evidence-panel";
-import { cn } from "@/lib/utils";
+import {
+  collectFirstSeen,
+  deriveSteps,
+  getPartToolName,
+  readMessageMetadata,
+  type StepPartLike,
+} from "@/lib/ai/tool-steps";
 
 // ---------------------------------------------------------------------------
 // Public types
@@ -66,6 +61,13 @@ export interface ChatMessageData {
   readonly toolOutputs: readonly ToolOutput[];
   /** True when the response was cut off by an error before it finished. */
   readonly interrupted?: boolean;
+  /** True when the user pressed Stop; the partial answer stays. */
+  readonly stopped?: boolean;
+  /** Optional: the raw `UIMessage.parts`. When absent, tool parts are rebuilt
+   * from `toolActivities` / `toolOutputs`. */
+  readonly parts?: readonly StepPartLike[];
+  /** Optional: the raw `UIMessage.metadata` (stopped, interrupted, stepSeenAt). */
+  readonly metadata?: unknown;
 }
 
 // ---------------------------------------------------------------------------
@@ -227,9 +229,10 @@ function renderCurrency(text: string, keyPrefix: string): ReactNode[] {
     if (match.index > lastIndex) {
       nodes.push(text.slice(lastIndex, match.index));
     }
+    // Money in prose is unsigned; the sentence carries the direction.
     nodes.push(
-      <span key={`${keyPrefix}-m${i++}`} className="font-medium tabular-nums">
-        {match[0]}
+      <span key={`${keyPrefix}-m${i++}`} className="bk-money">
+        {match[0].replace(/^[-\u2212]\s*/, "")}
       </span>
     );
     lastIndex = match.index + match[0].length;
@@ -259,14 +262,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
     if (match[1] !== undefined) {
       nodes.push(<strong key={`${keyPrefix}-b${i++}`}>{match[2]}</strong>);
     } else if (match[3] !== undefined) {
-      nodes.push(
-        <code
-          key={`${keyPrefix}-c${i++}`}
-          className="bg-muted/50 rounded px-1 py-0.5 font-mono text-[13px]"
-        >
-          {match[4]}
-        </code>
-      );
+      nodes.push(<code key={`${keyPrefix}-c${i++}`}>{match[4]}</code>);
     } else if (match[5] !== undefined) {
       nodes.push(<em key={`${keyPrefix}-i${i++}`}>{match[6]}</em>);
     }
@@ -342,8 +338,21 @@ function parseTableSeparatorRow(line: string): (ColumnAlign | null)[] | null {
   return aligns;
 }
 
-function MarkdownLite({ text }: { text: string }): React.JSX.Element {
+function Caret(): React.JSX.Element {
+  return <span className="bk-caret" aria-hidden="true" />;
+}
+
+function MarkdownLite({
+  text,
+  caret = false,
+}: {
+  text: string;
+  caret?: boolean;
+}): React.JSX.Element {
   const lines = text.split("\n");
+  // Index of the last non-empty line: the streaming caret sits at its end.
+  let lastLine = lines.length - 1;
+  while (lastLine > 0 && lines[lastLine].trim() === "") lastLine--;
   const blocks: ReactNode[] = [];
   let i = 0;
   let blockKey = 0;
@@ -381,7 +390,7 @@ function MarkdownLite({ text }: { text: string }): React.JSX.Element {
         }
         const key = blockKey++;
         blocks.push(
-          <div key={`b${key}`} className="my-1.5">
+          <div key={`b${key}`} className="bk-msg-block">
             <DataTable
               columns={headerCells.map((cell, ci) => (
                 <span key={`h${ci}`}>
@@ -416,9 +425,14 @@ function MarkdownLite({ text }: { text: string }): React.JSX.Element {
       }
       const key = blockKey++;
       blocks.push(
-        <ul key={`b${key}`} className="my-1.5 list-disc space-y-0.5 pl-5">
+        <ul key={`b${key}`}>
           {items.map((item, idx) => (
-            <li key={idx}>{renderInline(item, `b${key}-${idx}`)}</li>
+            <li key={idx}>
+              {renderInline(item, `b${key}-${idx}`)}
+              {caret && i > lastLine && idx === items.length - 1 ? (
+                <Caret />
+              ) : null}
+            </li>
           ))}
         </ul>
       );
@@ -436,9 +450,14 @@ function MarkdownLite({ text }: { text: string }): React.JSX.Element {
       }
       const key = blockKey++;
       blocks.push(
-        <ol key={`b${key}`} className="my-1.5 list-decimal space-y-0.5 pl-5">
+        <ol key={`b${key}`}>
           {items.map((item, idx) => (
-            <li key={idx}>{renderInline(item, `b${key}-${idx}`)}</li>
+            <li key={idx}>
+              {renderInline(item, `b${key}-${idx}`)}
+              {caret && i > lastLine && idx === items.length - 1 ? (
+                <Caret />
+              ) : null}
+            </li>
           ))}
         </ol>
       );
@@ -447,8 +466,9 @@ function MarkdownLite({ text }: { text: string }): React.JSX.Element {
 
     const key = blockKey++;
     blocks.push(
-      <p key={`b${key}`} className="[&:not(:first-child)]:mt-2">
+      <p key={`b${key}`}>
         {renderInline(lines[i], `b${key}`)}
+        {caret && i === lastLine ? <Caret /> : null}
       </p>
     );
     i++;
@@ -459,22 +479,17 @@ function MarkdownLite({ text }: { text: string }): React.JSX.Element {
 
 // ---------------------------------------------------------------------------
 // Inline visualization — parses the fenced ```visualization block's raw JSON
-// and hands a valid spec to `VisualizationRenderer` (Phase E: themed
-// ECharts/table rendering). A spec that fails validation (malformed JSON,
-// unknown type, missing fields) renders a graceful, muted fallback instead —
-// this component-level boundary is a second line of defense in front of
-// `VisualizationRenderer`'s own internal error boundary (which only guards
-// against *render-time* crashes of an otherwise-valid spec), matching the
-// design spec's "never crash the message list because of a malformed chart
-// spec" rule.
+// and hands a valid spec to `VisualizationRenderer`. A spec that fails
+// validation renders a muted fallback instead, so a malformed chart spec can
+// never crash the message list.
 // ---------------------------------------------------------------------------
 
 function VisualizationFallback(): React.JSX.Element {
   return (
-    <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
-      <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+    <p className="bk-provenance-note bk-provenance-note--warning bk-msg-block">
+      <TriangleAlert aria-hidden="true" />
       <span>Could not render this visualization.</span>
-    </div>
+    </p>
   );
 }
 
@@ -538,121 +553,71 @@ function formatTimestamp(iso: string): string {
 function CopyButton({ content }: { content: string }): React.JSX.Element {
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   const handleCopy = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(content);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard API unavailable or permission denied — fail silently.
+      // Clipboard API unavailable or permission denied: fail silently.
     }
   };
 
   return (
-    <button
-      onClick={handleCopy}
-      className="text-muted-foreground hover:text-foreground rounded p-0.5 transition-colors"
-      aria-label="Copy message"
-    >
-      {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-    </button>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// "Thinking…" indicator — the three pulsing dots shown while no text has
-// arrived yet, plus an elapsed-seconds counter that appears once 3s have
-// passed with no first token, so a slow model/tool call doesn't look stuck.
-// Mount-based timing: this component is only mounted while the assistant
-// bubble has no text yet, so `Date.now()` at mount is an accurate proxy for
-// "request submitted"/"still waiting for the first token".
-// ---------------------------------------------------------------------------
-
-const THINKING_ELAPSED_THRESHOLD_SECONDS = 3;
-
-function ThinkingIndicator(): React.JSX.Element {
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-
-  useEffect(() => {
-    const startedAt = Date.now();
-    const interval = setInterval(() => {
-      setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  return (
-    <div className="flex items-center gap-2 py-0.5" aria-live="polite">
-      <div className="flex items-center gap-1">
-        {[0, 1, 2].map((i) => (
-          <div
-            key={i}
-            className="bg-muted-foreground/50 h-1.5 w-1.5 animate-pulse rounded-full"
-            style={{ animationDelay: `${i * 150}ms` }}
-          />
-        ))}
-      </div>
-      {elapsedSeconds >= THINKING_ELAPSED_THRESHOLD_SECONDS && (
-        <span className="text-muted-foreground text-xs italic tabular-nums">
-          Thinking… {elapsedSeconds}s
-        </span>
-      )}
-    </div>
-  );
-}
-
-/**
- * A silent tool failure is exactly when the model is most likely to invent
- * numbers instead of admitting it doesn't have them — so an errored tool
- * call gets an expanded, explicit warning rather than a quiet red icon on an
- * otherwise easy-to-miss one-line chip.
- */
-function ToolErrorChip({
-  activity,
-}: {
-  activity: ToolActivity;
-}): React.JSX.Element {
-  return (
-    <div className="border-destructive/20 bg-destructive/5 mb-2 rounded-lg border px-3 py-2">
-      <div className="flex items-center gap-2 text-xs">
-        <AlertTriangle className="text-destructive h-3.5 w-3.5 shrink-0" />
-        <span className="text-destructive font-medium">
-          {activity.errorLabel}
-        </span>
-      </div>
-      <p className="text-destructive/80 mt-1 text-[11px]">
-        The assistant may not have complete information for this answer. Take
-        any figures below with extra caution.
-      </p>
-    </div>
-  );
-}
-
-function ToolActivityIndicator({
-  activity,
-}: {
-  activity: ToolActivity;
-}): React.JSX.Element {
-  if (activity.status === "error") {
-    return <ToolErrorChip activity={activity} />;
-  }
-
-  return (
-    <div
-      className="text-muted-foreground mb-2 flex items-center gap-2 text-xs"
-      aria-live="polite"
-    >
-      {activity.status === "running" ? (
-        <Loader2 className="text-primary h-3 w-3 animate-spin" />
-      ) : (
-        <CheckCircle2 className="h-3 w-3 text-emerald-500" />
-      )}
-      <span className={cn(activity.status === "running" && "italic")}>
-        {activity.status === "running"
-          ? activity.runningLabel
-          : activity.completeLabel}
+    <>
+      <button
+        type="button"
+        onClick={handleCopy}
+        className="bk-msg-copy"
+        aria-label="Copy answer"
+      >
+        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+      </button>
+      <span className="sr-only" role="status">
+        {copied ? "Copied" : ""}
       </span>
-    </div>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Parts: the page may pass the message `parts` and `metadata` directly; when
+// it does not, tool parts are rebuilt from `toolActivities` / `toolOutputs`.
+// ---------------------------------------------------------------------------
+
+function rebuildParts(message: ChatMessageData): StepPartLike[] {
+  const outputs = new Map(
+    message.toolOutputs.map((o) => [o.toolCallId, o.output] as const)
+  );
+  return message.toolActivities.map((activity) => {
+    const base = {
+      type: `tool-${activity.toolName}`,
+      toolCallId: activity.toolCallId,
+    };
+    if (activity.status === "complete") {
+      return {
+        ...base,
+        state: "output-available",
+        output: outputs.get(activity.toolCallId),
+      };
+    }
+    if (activity.status === "error") return { ...base, state: "output-error" };
+    return { ...base, state: "input-available" };
+  });
+}
+
+function hasRunningStep(parts: readonly StepPartLike[]): boolean {
+  return parts.some(
+    (p) =>
+      getPartToolName(p) !== null &&
+      p.state !== "output-available" &&
+      p.state !== "output-error" &&
+      p.state !== "output-denied"
   );
 }
 
@@ -665,24 +630,14 @@ function UserBubble({
 }: {
   message: ChatMessageData;
 }): React.JSX.Element {
+  const time = formatTimestamp(message.timestamp);
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 12 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.25, ease: "easeOut" }}
-      className="flex justify-end"
-      role="article"
-      aria-label="User message"
-    >
-      <div className="max-w-[85%] sm:max-w-[75%] md:max-w-[65%]">
-        <div className="bg-primary text-primary-foreground rounded-2xl rounded-br-md px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap">
-          {message.content}
-        </div>
-        <p className="text-muted-foreground mt-1 text-right text-[10px] tabular-nums">
-          {formatTimestamp(message.timestamp)}
-        </p>
+    <article className="bk-msg bk-msg--user" aria-label={`You, ${time}`}>
+      <div className="bk-bubble bk-bubble--user">{message.content}</div>
+      <div className="bk-msg-meta">
+        <time dateTime={message.timestamp}>{time}</time>
       </div>
-    </motion.div>
+    </article>
   );
 }
 
@@ -691,103 +646,136 @@ function AssistantBubble({
 }: {
   message: ChatMessageData;
 }): React.JSX.Element {
+  const metadata = useMemo(
+    () => readMessageMetadata(message.metadata),
+    [message.metadata]
+  );
+  const stopped = message.stopped === true || metadata.stopped === true;
+  const interrupted = message.interrupted === true || metadata.interrupted;
   const segments = splitContent(message.content);
   const hasText = message.content.trim().length > 0;
+  const time = formatTimestamp(message.timestamp);
 
-  // Real tool output, validated defensively — a malformed or stale
-  // (localStorage-restored) `output` simply yields no panel for that call
-  // rather than crashing the message list. Order matches `toolOutputs`
-  // (i.e. tool-call completion order), so data appears before the prose
-  // that interprets it.
-  const evidencePanels = useMemo(
+  const parts = useMemo(
+    () => message.parts ?? rebuildParts(message),
+    [message]
+  );
+  const running = message.isStreaming && hasRunningStep(parts);
+
+  // Live step list: first-seen times (for the elapsed seconds) and a 1 s tick
+  // while the answer is in progress.
+  const [seen, setSeen] = useState<Readonly<Record<string, number>>>({});
+  if (message.isStreaming) {
+    const next = collectFirstSeen(parts, seen);
+    if (next !== seen) setSeen(next);
+  }
+  const [now, setNow] = useState<number>(() => Date.now());
+  useEffect(() => {
+    if (!message.isStreaming) return;
+    const interval = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(interval);
+  }, [message.isStreaming]);
+
+  const steps = useMemo(
     () =>
-      message.toolOutputs
-        .map((toolOutput) => ({
-          toolCallId: toolOutput.toolCallId,
-          evidence: parseTransactionEvidence(
-            toolOutput.toolName,
-            toolOutput.output
-          ),
-        }))
-        .filter(
-          (
-            entry
-          ): entry is { toolCallId: string; evidence: TransactionEvidence } =>
-            entry.evidence !== null
-        ),
-    [message.toolOutputs]
+      message.isStreaming && (running || !hasText)
+        ? deriveSteps(parts, { ...seen, ...metadata.stepSeenAt }, now)
+        : [],
+    [message.isStreaming, running, hasText, parts, seen, metadata, now]
   );
 
+  const showEvidence = !running;
+  const hasEvidence = parts.some(
+    (p) =>
+      getPartToolName(p) !== null &&
+      (p.state === "output-available" ||
+        p.state === "output-error" ||
+        p.state === "output-denied")
+  );
+  const wide =
+    steps.length > 0 ||
+    (showEvidence && hasEvidence) ||
+    segments.some(
+      (s) =>
+        s.type === "visualization" ||
+        (s.type === "text" && /^\s*\|.*\|\s*$/m.test(s.text))
+    );
+  const showBubble =
+    hasText || steps.length > 0 || (showEvidence && hasEvidence);
+  // Stop pressed before any text: a minimal bubble instead of a lone meta line.
+  const emptyStopped = stopped && !message.isStreaming && !showBubble;
+
+  const label = message.isStreaming
+    ? "Assistant is answering"
+    : `Assistant, ${time}${interrupted ? ", interrupted" : stopped ? ", stopped" : ""}`;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -8 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.25, ease: "easeOut" }}
-      className="flex gap-3"
-      role="article"
-      aria-label="Assistant message"
+    <article
+      className="bk-msg bk-msg--assistant"
+      aria-label={label}
       aria-busy={message.isStreaming}
     >
-      <div className="bg-primary/10 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg">
-        <Sparkles className="text-primary h-3.5 w-3.5" />
-      </div>
-
-      <div className="max-w-[85%] min-w-0 sm:max-w-[80%] md:max-w-[75%]">
-        {message.toolActivities.map((activity) => (
-          <ToolActivityIndicator
-            key={activity.toolCallId}
-            activity={activity}
-          />
-        ))}
-
-        {evidencePanels.length > 0 && (
-          <div className="space-y-3">
-            {evidencePanels.map(({ toolCallId, evidence }) => (
-              <ToolEvidencePanel key={toolCallId} evidence={evidence} />
-            ))}
-          </div>
-        )}
-
+      {showBubble ? (
         <div
-          className={cn(
-            "border-border bg-card text-card-foreground dark:bg-card/80 rounded-2xl rounded-tl-md border px-4 py-3 text-sm leading-relaxed backdrop-blur-xl"
-          )}
+          className={
+            wide
+              ? "bk-bubble bk-bubble--assistant bk-bubble--wide"
+              : "bk-bubble bk-bubble--assistant"
+          }
         >
+          {steps.length > 0 ? (
+            <div className={hasText ? "bk-msg-block" : undefined}>
+              <StepList steps={steps} />
+            </div>
+          ) : null}
+
           {hasText ? (
-            <>
+            <div className="bk-prose">
               {segments.map((segment, index) =>
                 segment.type === "text" ? (
-                  <MarkdownLite key={index} text={segment.text} />
+                  <MarkdownLite
+                    key={index}
+                    text={segment.text}
+                    caret={
+                      message.isStreaming &&
+                      !running &&
+                      index === segments.length - 1
+                    }
+                  />
                 ) : (
                   <VisualizationPlaceholder key={index} raw={segment.raw} />
                 )
               )}
-              {message.isStreaming && (
-                <span className="bg-primary ml-0.5 inline-block h-4 w-[2px] animate-pulse rounded-full align-middle" />
-              )}
-            </>
-          ) : message.isStreaming ? (
-            <ThinkingIndicator />
+            </div>
+          ) : null}
+
+          {showEvidence && hasEvidence ? (
+            <ToolEvidencePanel parts={parts} />
           ) : null}
         </div>
+      ) : null}
 
-        {message.interrupted && (
-          <div className="mt-2 flex items-center gap-1.5 text-xs text-amber-500">
-            <AlertTriangle className="h-3 w-3" />
-            <span className="italic">Response was interrupted</span>
-          </div>
-        )}
+      {emptyStopped ? (
+        <div className="bk-bubble bk-bubble--assistant">
+          <p className="bk-prose text-text-muted">Stopped before an answer</p>
+        </div>
+      ) : null}
 
-        {hasText && (
-          <div className="mt-1 flex items-center gap-2">
-            <p className="text-muted-foreground text-[10px] tabular-nums">
-              {formatTimestamp(message.timestamp)}
-            </p>
-            <CopyButton content={message.content} />
-          </div>
-        )}
-      </div>
-    </motion.div>
+      {interrupted ? (
+        <div className="bk-msg-flag">
+          <TriangleAlert aria-hidden="true" />
+          Response was interrupted
+        </div>
+      ) : null}
+
+      {!message.isStreaming ? (
+        <div className="bk-msg-meta">
+          <time dateTime={message.timestamp}>{time}</time>
+          {stopped && !emptyStopped ? <span>Stopped</span> : null}
+          {hasText ? <CopyButton content={message.content} /> : null}
+        </div>
+      ) : null}
+    </article>
   );
 }
 

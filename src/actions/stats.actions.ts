@@ -1,150 +1,101 @@
 "use server";
 
-import { differenceInDays, parseISO, subDays } from "date-fns";
 import {
   getTransactions,
   type TransactionFilters,
 } from "./transactions.actions";
+import { getAccountsWithBalances } from "./accounts.actions";
 import {
-  calculateMonthlyCashFlow,
-  calculateSavingsRateLegacy,
-  calculateCategoryBreakdown,
-  calculateDailyAverageSpend,
-  calculateExpenseVolatilityLegacy,
-  calculateMonthOverMonthTrend,
-  calculateEmergencyFundCoverage,
-  calculateMonthlyAverages,
-} from "@/lib/stats/calculations";
-import { getTotalBalance } from "./accounts.actions";
+  buildDashboardData,
+  type DashboardAccount,
+  type DashboardAverages,
+  type DashboardChanges,
+  type DashboardHero,
+  type SparkMonth,
+} from "@/lib/stats/dashboard";
+import type { MonthEndBalance } from "@/lib/stats/balance-series";
+import type {
+  BucketBalance,
+  ChartBucket,
+  ChartGranularity,
+} from "@/lib/stats/chart-buckets";
+import type { CategoryGroups } from "@/lib/stats/category-groups";
 
-export interface MonthlyAverages {
-  avgMonthlyIncome: number;
-  avgMonthlyExpenses: number;
-  avgMonthlyNet: number;
-  monthsCount: number;
-  isPartialMonth: boolean;
-}
-
-export interface PreviousPeriodStats {
-  totalIncome: number;
-  totalExpenses: number;
-  netCashFlow: number;
-  savingsRate: number;
-  expenseToIncomeRatio: number;
-}
-
+/** Everything the dashboard page shows, for one period and account filter. */
 export interface DashboardStats {
-  totalBalance: number;
+  /** Income of the selected period (internal transfers excluded). */
   totalIncome: number;
   totalExpenses: number;
   netCashFlow: number;
+  /** Percent of income spent; 0 without income. */
   expenseToIncomeRatio: number;
+  /** Percent of income saved; 0 without income. */
   savingsRate: number;
-  monthlyCashFlow: {
-    month: string;
-    income: number;
-    expenses: number;
-    net: number;
-  }[];
-  categoryBreakdown: { category: string; amount: number; percentage: number }[];
-  dailyAverageSpend: number;
-  expenseVolatility: number;
-  monthOverMonthTrend: number;
-  emergencyFundCoverage: number;
-  previousPeriod: PreviousPeriodStats | null;
-  averages: MonthlyAverages;
-}
-
-function computePeriodStats(
-  income: number,
-  expenses: number
-): PreviousPeriodStats {
-  return {
-    totalIncome: income,
-    totalExpenses: expenses,
-    netCashFlow: income - expenses,
-    savingsRate: calculateSavingsRateLegacy(income, expenses),
-    expenseToIncomeRatio: income > 0 ? (expenses / income) * 100 : 0,
-  };
+  /** Six months ending with the selected period's last month. */
+  sparkMonths: SparkMonth[];
+  /** Complete-months averages (spec 5.5). */
+  averages: DashboardAverages;
+  /** Change indicators for the five stat tiles. */
+  changes: DashboardChanges;
+  /** Balance today; does not follow the selected period. */
+  hero: DashboardHero;
+  /** Month-end balances up to the selected period's last month. */
+  balanceMonthEnds: MonthEndBalance[];
+  /** Buckets covering exactly the selected period (day, week or month by length). */
+  chartBuckets: ChartBucket[];
+  /** End-of-bucket balances for `chartBuckets`. */
+  chartBalances: BucketBalance[];
+  /** Bucket size of both bottom charts; `null` without buckets. */
+  chartGranularity: ChartGranularity | null;
+  /** Active accounts with current balance. */
+  accounts: DashboardAccount[];
+  /** Shared category grouping of the selected period's spending. */
+  categoryGroups: CategoryGroups;
+  /** Transactions in the selected period (internal transfers excluded). */
+  transactionCount: number;
+  /** "1 Nov 2026 to 28 Nov 2026". */
+  periodLabel: string;
+  /** ISO date the period covers to (clamped to today). */
+  periodTo: string;
 }
 
 export async function getDashboardStats(
   filters?: TransactionFilters
 ): Promise<DashboardStats> {
-  // Build previous-period filters when both startDate and endDate are present
-  let prevFilters: TransactionFilters | undefined;
-  if (filters?.startDate && filters?.endDate) {
-    const start = parseISO(filters.startDate);
-    const end = parseISO(filters.endDate);
-    const durationDays = differenceInDays(end, start);
-    const prevEnd = subDays(start, 1);
-    const prevStart = subDays(prevEnd, durationDays > 0 ? durationDays - 1 : 0);
-
-    prevFilters = {
-      ...filters,
-      startDate: prevStart.toISOString().slice(0, 10),
-      endDate: prevEnd.toISOString().slice(0, 10),
-    };
-  }
-
-  const [transactions, totalBalance, prevTransactions] = await Promise.all([
-    // Exclude internal transfers from KPI calculations by default
-    getTransactions(filters, { excludeInternal: true }),
-    getTotalBalance(),
-    prevFilters
-      ? getTransactions(prevFilters, { excludeInternal: true })
-      : Promise.resolve(null),
+  const [allTransactions, accounts] = await Promise.all([
+    // Full history (once): month windows, averages and balance series.
+    getTransactions(),
+    getAccountsWithBalances(),
   ]);
 
-  const income = transactions
-    .filter((t) => t.direction === "credit")
-    .reduce((sum, t) => sum + t.amount, 0);
-
-  const expenses = transactions
-    .filter((t) => t.direction === "debit")
-    .reduce((sum, t) => sum + Math.abs(t.amount), 0);
-
-  let previousPeriod: PreviousPeriodStats | null = null;
-  if (prevTransactions !== null) {
-    const prevIncome = prevTransactions
-      .filter((t) => t.direction === "credit")
-      .reduce((sum, t) => sum + t.amount, 0);
-    const prevExpenses = prevTransactions
-      .filter((t) => t.direction === "debit")
-      .reduce((sum, t) => sum + Math.abs(t.amount), 0);
-    previousPeriod = computePeriodStats(prevIncome, prevExpenses);
-  }
-
-  const averages = calculateMonthlyAverages({
-    totalIncome: income,
-    totalExpenses: expenses,
-    netCashFlow: income - expenses,
+  const built = buildDashboardData({
+    transactions: allTransactions,
+    accounts,
     startDate: filters?.startDate,
     endDate: filters?.endDate,
+    accountId: filters?.accountId,
   });
 
+  const { income, expenses } = built.periodStats;
+
   return {
-    totalBalance,
     totalIncome: income,
     totalExpenses: expenses,
-    netCashFlow: income - expenses,
-    expenseToIncomeRatio: income > 0 ? (expenses / income) * 100 : 0,
-    savingsRate: calculateSavingsRateLegacy(income, expenses),
-    monthlyCashFlow: calculateMonthlyCashFlow(transactions),
-    categoryBreakdown: calculateCategoryBreakdown(transactions),
-    dailyAverageSpend: calculateDailyAverageSpend(
-      transactions,
-      filters?.startDate,
-      filters?.endDate
-    ),
-    expenseVolatility: calculateExpenseVolatilityLegacy(transactions),
-    monthOverMonthTrend: calculateMonthOverMonthTrend(transactions),
-    emergencyFundCoverage: calculateEmergencyFundCoverage(
-      totalBalance,
-      expenses,
-      transactions
-    ),
-    previousPeriod,
-    averages,
+    netCashFlow: built.periodStats.net,
+    expenseToIncomeRatio: built.periodStats.expenseToIncome ?? 0,
+    savingsRate: built.periodStats.savingsRate ?? 0,
+    sparkMonths: built.sparkMonths,
+    averages: built.averages,
+    changes: built.changes,
+    hero: built.hero,
+    balanceMonthEnds: built.balanceMonthEnds,
+    chartBuckets: built.chartBuckets,
+    chartBalances: built.chartBalances,
+    chartGranularity: built.chartGranularity,
+    accounts,
+    categoryGroups: built.categoryGroups,
+    transactionCount: built.transactionCount,
+    periodLabel: built.periodLabel,
+    periodTo: built.periodTo,
   };
 }

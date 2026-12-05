@@ -1,0 +1,216 @@
+/* bk dashboard-charts styles. Owner: W17. Ported from prototype banking.css
+   sections 15-19 (balance history, income vs expenses, money flow, donut,
+   category legend). Only --bk-* variables. */
+
+/* ---- Money flow link opacity (spec 8.6): 35 -> 85 % dark, 40 -> 85 % light ---- */
+:root {
+  --bk-flow-from-o: 0.4;
+  --bk-flow-to-o: 0.85;
+}
+.dark {
+  --bk-flow-from-o: 0.35;
+  --bk-flow-to-o: 0.85;
+}
+
+/* ---- Balance history ---- */
+.bk-bal-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.bk-line-total,
+.bk-line-acct {
+  fill: none;
+}
+.bk-chart-text-end {
+  font-family: var(--bk-font-body);
+  font-size: 11px;
+  fill: var(--bk-chart-ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Income vs expenses ---- */
+.bk-ive-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.bk-ive-body .bk-chart-fill {
+  cursor: pointer;
+}
+
+/* ---- Money flow (Sankey) ---- */
+.bk-flow-from {
+  stop-opacity: var(--bk-flow-from-o);
+}
+.bk-flow-to {
+  stop-opacity: var(--bk-flow-to-o);
+}
+.bk-flow-bar-income {
+  fill: var(--bk-income);
+}
+.bk-flow-label {
+  font-family: var(--bk-font-body);
+  font-size: 11px;
+  fill: var(--bk-chart-ink);
+}
+.bk-flow-label-name {
+  font-weight: 500;
+  fill: var(--bk-text);
+}
+.bk-flow-label-amount {
+  font-variant-numeric: tabular-nums;
+}
+.bk-flow-label-left {
+  font-family: var(--bk-font-display);
+  font-weight: 600;
+  font-size: 13px;
+  fill: var(--bk-text);
+}
+.bk-flow-label-left-amount {
+  font-family: var(--bk-font-body);
+  font-size: 11px;
+  fill: var(--bk-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.bk-flow-label-saved {
+  font-family: var(--bk-font-display);
+  font-weight: 600;
+  font-size: 12px;
+  fill: var(--bk-primary);
+}
+.bk-chart-fill.bk-flow {
+  min-height: 300px;
+}
+.bk-flow-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--bk-text-muted);
+}
+
+/* Phone: the Sankey becomes one stacked bar (income split into categories + saved). */
+.bk-chart-fill.bk-flow.is-compact {
+  min-height: 0;
+  flex: 0 0 auto;
+}
+.bk-flowbar-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+  color: var(--bk-text-secondary);
+  margin-bottom: var(--bk-sp-2);
+}
+.bk-flowbar-total strong {
+  font: 600 14px var(--bk-font-display);
+  color: var(--bk-text);
+  font-variant-numeric: tabular-nums;
+}
+.bk-flowbar {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bk-flowbar-seg {
+  height: 100%;
+  min-width: 2px;
+}
+.bk-flowbar-split {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--bk-sp-3);
+  margin-top: var(--bk-sp-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.bk-flowbar-split > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bk-flowbar-split > div:last-child {
+  text-align: right;
+}
+.bk-flowbar-k {
+  color: var(--bk-text-secondary);
+}
+.bk-flowbar-v {
+  font-weight: 500;
+  color: var(--bk-text);
+}
+.bk-flowbar-v--saved {
+  color: var(--bk-primary);
+}
+.bk-flowbar-note {
+  margin-top: var(--bk-sp-2);
+  font-size: 11px;
+  color: var(--bk-text-muted);
+}
+
+/* ---- Category list (phone version of the money flow) ---- */
+.bk-flowbar-wrap .bk-catlegend {
+  margin-top: var(--bk-sp-4);
+}
+.bk-flow-note {
+  margin: var(--bk-sp-3) 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--bk-text-muted);
+}
+.bk-catlegend {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  font-size: 12px;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bk-catleg-item {
+  min-width: 0;
+}
+.bk-catleg-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-sp-2);
+}
+.bk-catleg-note {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--bk-text-muted);
+  padding-left: 16px;
+  margin-top: 2px;
+}
+.bk-catleg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.bk-catleg-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  color: var(--bk-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bk-catleg-amount {
+  font-variant-numeric: tabular-nums;
+  color: var(--bk-text-secondary);
+  text-align: right;
+  white-space: nowrap;
+}
+.bk-catleg-pct {
+  font-variant-numeric: tabular-nums;
+  color: var(--bk-text-muted);
+  text-align: right;
+  min-width: 36px;
+}

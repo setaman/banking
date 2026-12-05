@@ -1,28 +1,19 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Check, ChevronDown, Loader2, Settings } from "lucide-react";
+import { Settings } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { setActiveAiProfile, type AiProfileStatus } from "@/actions/ai.actions";
+import { MenuButton } from "@/components/shared/menu-button";
 
 // ---------------------------------------------------------------------------
-// Quick profile switcher for the /assistant header.
+// Profile switcher for the /assistant header (spec 9.5).
 //
-// Falls back to the plain static model badge when there are fewer than 2
-// profiles (nothing to switch between) — visually identical to the previous
-// single-config badge, so this is a no-op change for single-profile setups.
+// Two or more profiles: a menu button (name + model muted) with a radio row
+// per profile and "Manage profiles". One profile: the model as plain muted
+// text, no button.
 // ---------------------------------------------------------------------------
 
 interface ProfileSwitcherProps {
@@ -33,24 +24,21 @@ interface ProfileSwitcherProps {
 export function ProfileSwitcher({
   profiles,
   onSwitched,
-}: ProfileSwitcherProps): React.JSX.Element {
-  const [switchingId, setSwitchingId] = React.useState<string | null>(null);
+}: ProfileSwitcherProps): React.JSX.Element | null {
+  const router = useRouter();
+  const [switching, setSwitching] = React.useState(false);
   const activeProfile = profiles.find((p) => p.isActive) ?? profiles[0];
 
+  if (!activeProfile) return null;
+
   if (profiles.length < 2) {
-    return (
-      <Badge
-        variant="secondary"
-        className="hidden font-mono text-[11px] md:inline-flex"
-      >
-        {activeProfile?.model ?? "Not configured"}
-      </Badge>
-    );
+    return <span className="bk-as-switcher-single">{activeProfile.model}</span>;
   }
 
-  const handleSwitch = async (profile: AiProfileStatus): Promise<void> => {
-    if (profile.isActive || switchingId) return;
-    setSwitchingId(profile.id);
+  const handleSwitch = async (id: string): Promise<void> => {
+    const profile = profiles.find((p) => p.id === id);
+    if (!profile || profile.isActive || switching) return;
+    setSwitching(true);
     try {
       const result = await setActiveAiProfile(profile.id);
       if (result.success) {
@@ -64,58 +52,33 @@ export function ProfileSwitcher({
         description: err instanceof Error ? err.message : "Unexpected error",
       });
     } finally {
-      setSwitchingId(null);
+      setSwitching(false);
     }
   };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="hidden h-auto gap-1 px-2 py-1 md:inline-flex"
-          aria-label={`Switch AI profile (current: ${activeProfile?.name ?? "none"})`}
-        >
-          <Badge variant="secondary" className="font-mono text-[11px]">
-            {activeProfile?.model ?? "Not configured"}
-          </Badge>
-          {switchingId ? (
-            <Loader2 className="text-muted-foreground h-3 w-3 animate-spin" />
-          ) : (
-            <ChevronDown className="text-muted-foreground h-3 w-3" />
-          )}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
-          AI Profile
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        {profiles.map((profile) => (
-          <DropdownMenuItem
-            key={profile.id}
-            onSelect={() => void handleSwitch(profile)}
-            disabled={switchingId !== null}
-            className="flex items-center gap-2"
-          >
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm">{profile.name}</p>
-              <p className="text-muted-foreground truncate font-mono text-[10px]">
-                {profile.model}
-              </p>
-            </div>
-            {profile.isActive && <Check className="h-3.5 w-3.5 shrink-0" />}
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/settings" className="flex items-center gap-2">
-            <Settings className="h-3.5 w-3.5" />
-            Manage profiles
-          </Link>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <MenuButton
+      label=""
+      triggerLabel={`AI profile: ${activeProfile.name}, model ${activeProfile.model}. Change profile`}
+      caption="AI profile"
+      align="start"
+      disabled={switching}
+      options={profiles.map((p) => ({
+        value: p.id,
+        label: p.name,
+        description: p.model,
+      }))}
+      value={activeProfile.id}
+      valueSuffix={activeProfile.model}
+      onValueChange={(id) => void handleSwitch(id)}
+      actions={[
+        {
+          key: "manage",
+          label: "Manage profiles",
+          icon: <Settings aria-hidden="true" />,
+          onSelect: () => router.push("/settings"),
+        },
+      ]}
+    />
   );
 }

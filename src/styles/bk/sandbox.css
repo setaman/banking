@@ -1,0 +1,207 @@
+/* bk sandbox styles. Owner: W23.
+   Page layout, hero, projection chart, safety net and the sticky result bar,
+   ported from prototype/pages/sandbox.css using only --bk-* variables. The
+   rule rows and editors live in sandbox-rules.css (W22). */
+
+.bk-sbx {
+  --bk-grid-gap: 16px;
+}
+
+/* ---- Layout: rules 5/12, results 7/12 (spec 9.4) ---- */
+.bk-sbx-layout {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--bk-grid-gap);
+  align-items: start;
+}
+.bk-sbx-rules {
+  grid-column: span 5;
+  min-width: 0;
+}
+.bk-sbx-results {
+  grid-column: span 7;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-grid-gap);
+  min-width: 0;
+}
+/* The results stay in view while rules are edited, but only when the column
+   fits the viewport. */
+@media (min-width: 1280px) and (min-height: 880px) {
+  .bk-sbx-results {
+    position: sticky;
+    top: var(--bk-sp-6);
+  }
+}
+/* One column below 1280px: hero, rules, chart, safety net. */
+@media (max-width: 1279px) {
+  .bk-sbx-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bk-sbx-rules,
+  .bk-sbx-results {
+    grid-column: auto;
+  }
+  .bk-sbx-results {
+    display: contents;
+  }
+  .bk-sbx-hero {
+    order: 1;
+  }
+  .bk-sbx-rules {
+    order: 2;
+  }
+  .bk-sbx-chart {
+    order: 3;
+  }
+  .bk-sbx-safety {
+    order: 4;
+  }
+}
+
+/* ---- Hero: the effect ---- */
+.bk-sbx-hero .bk-hero-left {
+  gap: var(--bk-sp-2);
+}
+.bk-sbx-hero-label {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--bk-sp-2);
+}
+.bk-sbx-hero-label-meta {
+  font-weight: 400;
+  color: var(--bk-hero-muted);
+}
+.bk-sbx-hero-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--bk-sp-4);
+  padding-left: var(--bk-sp-6);
+  border-left: 1px solid var(--bk-hero-muted);
+}
+.bk-sbx-mile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bk-sbx-mile-k {
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-hero-muted);
+}
+.bk-sbx-mile-v {
+  font: 600 24px/1.2 var(--bk-font-display);
+  letter-spacing: -0.02em;
+  color: var(--bk-hero-fg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bk-sbx-mile-v .bk-hero-cents {
+  font-weight: 400;
+}
+.bk-sbx-mile-sub {
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-hero-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* Below 560px hero width the milestones move under the figures. */
+@container (max-width: 560px) {
+  .bk-sbx-hero-right {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--bk-sp-4) var(--bk-sp-8);
+    padding-left: 0;
+    padding-top: var(--bk-sp-4);
+    border-left: none;
+    border-top: 1px solid var(--bk-hero-muted);
+  }
+}
+
+/* ---- Projection chart ---- */
+.bk-sbx-chart-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+/* A definite height: the chart fills it by percentage. */
+.bk-sbx-chart .bk-chart-fill {
+  flex: 0 0 auto;
+  height: 260px;
+}
+
+/* ---- Safety net ---- */
+.bk-sbx-safety-head {
+  align-items: center;
+}
+.bk-sbx-safety-head > [data-slot="badge"] {
+  margin-left: auto;
+}
+.bk-sbx-safety-note {
+  margin-top: var(--bk-sp-3);
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+
+/* ---- Sticky result bar (spec 7.42): one-column layouts only ---- */
+.bk-resultbar {
+  display: none;
+}
+@media (max-width: 1279px) {
+  .bk-resultbar {
+    display: flex;
+    position: sticky;
+    bottom: var(--bk-resultbar-offset, 0px);
+    z-index: 20;
+    align-items: center;
+    gap: var(--bk-sp-3);
+    width: 100%;
+    margin-top: var(--bk-grid-gap);
+    padding: var(--bk-sp-3) var(--bk-sp-4);
+    text-align: left;
+    background: var(--bk-floating);
+    border: 1px solid var(--bk-border);
+    border-radius: var(--bk-r-md);
+    box-shadow: var(--bk-shadow-lg);
+    color: var(--bk-text);
+    cursor: pointer;
+  }
+}
+.bk-resultbar-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.bk-resultbar-k {
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-resultbar-v {
+  overflow: hidden;
+  font: 600 14px/1.3 var(--bk-font-display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bk-resultbar-v--positive {
+  color: var(--bk-positive);
+}
+.bk-resultbar-v--negative {
+  color: var(--bk-negative);
+}
+.bk-resultbar-v--flat {
+  color: var(--bk-text-muted);
+}
+.bk-resultbar-of {
+  font: 400 12px var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+
+/* ---- Phone ---- */
+@media (max-width: 640px) {
+  .bk-sbx-chart .bk-chart-fill {
+    height: 220px;
+  }
+}

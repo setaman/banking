@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BanKing Sandbox</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="banking.css">
+<link rel="stylesheet" href="pages/sandbox.css">
+</head>
+<body>
+<div class="bk">
+<div class="bk-shell">
+
+<!-- SIDEBAR -->
+<nav class="bk-sidebar" aria-label="Main navigation">
+  <div class="bk-logo"><div class="bk-logo-mark">B</div><div class="bk-logo-text">BanKing</div></div>
+  <ul class="bk-nav">
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> Dashboard</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V4"/><path d="M12 20V10"/><path d="M6 20V16"/></svg> Insights</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg> Transactions</a></li>
+    <li><a href="#" class="bk-nav-item" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 7v10l9 5 9-5V7z"/><path d="M12 22V12"/><path d="M3 7l9 5 9-5"/></svg> Sandbox</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg> Assistant</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Settings</a></li>
+    <li><a href="#" class="bk-nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Sync history</a></li>
+  </ul>
+  <div class="bk-sidebar-spacer"></div>
+  <div class="bk-sidebar-foot">
+    <div class="bk-sync-row"><span class="bk-sync-dot"></span> Synced 1 min ago</div>
+    <button class="bk-sync-btn" aria-label="Sync now"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg> Sync now</button>
+    <div class="bk-sidebar-divider"></div>
+    <div class="bk-toggle-row"><span>Demo data</span><button class="bk-toggle-track bk-toggle-track--on" role="switch" aria-checked="true" aria-label="Demo data is on"><span class="bk-toggle-knob"></span></button></div>
+    <div class="bk-toggle-row"><span>Dark theme</span><button class="bk-toggle-track bk-toggle-track--on" role="switch" aria-checked="true" aria-label="Dark theme" data-theme-toggle><span class="bk-toggle-knob"></span></button></div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="bk-main"><div class="bk-content">
+
+<header class="bk-header sbx-header">
+  <div class="sbx-titleblock">
+    <h1 class="bk-page-title">Sandbox</h1>
+    <p class="sbx-intro">Try what-ifs on your projected balance. Your real accounts never change, and scenarios are saved on this device.</p>
+  </div>
+  <div class="sbx-scenario">
+    <button class="bk-filter-btn sbx-scenario-btn" id="sbx-scenario-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="sbx-scenario-menu">
+      <span class="sbx-scenario-k">Scenario</span> <span class="sbx-scenario-name" data-bind="scenario-name">Default</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="bk-popover sbx-menu" id="sbx-scenario-menu" role="menu" aria-label="Scenarios" hidden></div>
+  </div>
+</header>
+
+<!-- NOT ENOUGH HISTORY (page-level empty, ?state=nodata) -->
+<div class="bk-empty-page sbx-nodata">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9.5V3"/><path d="M7 15h10"/></svg>
+  <div class="bk-empty-page-title">Not enough history yet</div>
+  <p class="bk-empty-page-desc">The sandbox needs 3 complete months of transactions to project your balance. You have 2 so far, so check back after 31 Dec 2026.</p>
+  <div class="bk-empty-page-actions"><a href="#" class="bk-btn bk-btn--secondary">View transactions</a></div>
+</div>
+
+<div class="sbx-layout">
+
+  <!-- CAUSE: the what-if rules -->
+  <section class="bk-card sbx-rules" aria-labelledby="sbx-rules-title">
+    <div class="sbx-rules-head">
+      <h2 class="bk-card-title" id="sbx-rules-title">What-ifs</h2>
+      <span class="bk-card-meta" data-bind="rules-count"></span>
+      <div class="sbx-add" data-show="has-rules">
+        <button class="bk-btn bk-btn--secondary bk-btn--sm" id="sbx-add-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="sbx-add-menu">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          Add what-if
+        </button>
+        <div class="bk-popover sbx-menu" id="sbx-add-menu" role="menu" aria-label="Add a what-if" hidden></div>
+      </div>
+    </div>
+    <p class="sbx-rules-sub" data-show="has-rules">Switch one off to compare. Each shows what it changes in 10 years.</p>
+    <div class="sbx-rule-list" id="sbx-rule-list"></div>
+    <div data-show="no-rules">
+      <h3 class="sbx-starter-title">Add your first what-if</h3>
+      <p class="sbx-starter-desc">Pick a change. The projection on the right updates as you adjust it.</p>
+      <div class="sbx-starter" id="sbx-starter"></div>
+    </div>
+  </section>
+
+  <!-- EFFECT: results -->
+  <div class="sbx-results" id="sbx-results">
+    <div class="bk-card bk-hero sbx-hero" id="sbx-hero" aria-live="polite">
+      <div class="bk-hero-inner">
+        <div class="bk-hero-left">
+          <span class="bk-hero-label sbx-hero-label"><span data-bind="hero-label"></span> <span class="sbx-hero-label-meta" data-bind="hero-date"></span></span>
+          <div class="bk-hero-value" data-bind="hero-value"></div>
+          <div class="bk-hero-change" data-bind="hero-change"></div>
+          <div class="bk-hero-sub" data-bind="hero-sub"></div>
+        </div>
+        <div class="bk-hero-right" data-bind="hero-miles"></div>
+      </div>
+    </div>
+
+    <div class="bk-card bk-card--fill sbx-chart-card">
+      <div class="bk-card-head"><h2 class="bk-card-title">10-year projection</h2><div class="bk-card-meta">Nov 2026 to Nov 2036</div></div>
+      <div class="bk-card-sub" data-bind="chart-sub"></div>
+      <div class="bk-legend" data-bind="chart-legend"></div>
+      <div class="bk-chart-fill" id="sbx-chart" role="img" aria-label=""></div>
+    </div>
+
+    <div class="bk-card sbx-safety">
+      <div class="bk-card-head sbx-safety-head"><h2 class="bk-card-title">Safety net</h2><span data-bind="safety-badge"></span></div>
+      <div class="bk-card-sub">Months of average spending your balance covers, today and in 10 years</div>
+      <div class="sbx-safety-rows" data-bind="safety-rows"></div>
+      <p class="sbx-safety-note">Average spending is 2.986,58 € a month, Jun to Oct 2026.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Sticky result dock: one-column layouts, while the hero is scrolled away -->
+<a href="#sbx-hero" class="sbx-dock" id="sbx-dock" hidden>
+  <div class="sbx-dock-body">
+    <span class="sbx-dock-k" data-bind="dock-label"></span>
+    <span class="sbx-dock-v" data-bind="dock-value"></span>
+  </div>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>
+</a>
+
+</div></main>
+
+<!-- PHONE BOTTOM TAB BAR (shown at <= 640px; replaces the sidebar) -->
+<nav class="bk-bottombar" aria-label="Main navigation">
+  <ul class="bk-bottombar-items">
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="4" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V4"/><path d="M12 20V10"/><path d="M6 20V16"/></svg>Insights</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Transactions</a></li>
+    <li><a href="#" class="bk-bottombar-item" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 7v10l9 5 9-5V7z"/><path d="M12 22V12"/><path d="M3 7l9 5 9-5"/></svg>Sandbox</a></li>
+    <li><a href="#" class="bk-bottombar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>More</a></li>
+  </ul>
+</nav>
+</div>
+
+<!-- Overlays -->
+<div class="bk-dialog-backdrop" id="sbx-dialog" hidden>
+  <div class="bk-dialog" role="dialog" aria-modal="true" aria-labelledby="sbx-dialog-title">
+    <h2 class="bk-dialog-title" id="sbx-dialog-title"></h2>
+    <p class="bk-dialog-desc" id="sbx-dialog-desc"></p>
+    <div class="bk-field" id="sbx-dialog-field" style="margin-bottom:24px">
+      <label class="bk-field-label" for="sbx-dialog-input">Name</label>
+      <input class="bk-input" id="sbx-dialog-input" type="text" autocomplete="off">
+    </div>
+    <div class="bk-dialog-actions">
+      <button class="bk-btn bk-btn--ghost" data-dialog="cancel">Cancel</button>
+      <button class="bk-btn bk-btn--primary" data-dialog="ok"></button>
+    </div>
+  </div>
+</div>
+<div class="bk-toast sbx-toast" id="sbx-toast" role="status" hidden>
+  <svg class="bk-toast-icon bk-toast-icon--info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+  <span id="sbx-toast-text"></span>
+  <button class="bk-btn bk-btn--ghost bk-btn--sm" id="sbx-toast-undo">Undo</button>
+</div>
+
+<script>
+/* ==================================================================
+   Sandbox prototype: data, projection model, rendering.
+   Everything on the page is computed from STATE, so editing a rule
+   updates the hero, chart, rule impacts and safety net at once.
+   URL: ?theme=light, ?state=empty (no rules), ?state=nodata (<3 months)
+   ================================================================== */
+(function () {
+  "use strict";
+
+  /* ---------- inputs (from data/db-demo.json, as the app computes them) ---------- */
+  var BALANCE = 24198.06;                       // total balance, 28 Nov 2026
+  // Complete months only, as on Insights: May 2026 holds just 4 days and Nov 2026 is the
+  // current month, so the baseline uses Jun..Oct 2026 (calculateBalancePrediction).
+  var NETS = [1406.44, 972.06, 824.67, 1469.69, 1026.66]; // complete months Jun..Oct 2026
+  var MEAN = NETS.reduce(function (a, b) { return a + b; }, 0) / NETS.length;               // +1.139,90 € / month
+  var SD = Math.sqrt(NETS.reduce(function (a, v) { return a + (v - MEAN) * (v - MEAN); }, 0) / NETS.length);
+  var AVG_SPEND = 14932.90 / 5;                 // calculateEmergencyFund, complete months Jun..Oct 2026: 2.986,58 € (as on Insights)
+  var HORIZON = 120;
+  var START = { y: 2026, m: 10 };               // "now" = Nov 2026 (0-based month)
+  // Detected fixed regular payments (detectRecurring, complete months Jun..Oct 2026), largest first.
+  // Variable groups (groceries, dining) are left out: they cannot be cancelled.
+  var PAYMENTS = [
+    { name: "Hausverwaltung Mueller", amount: 950.00 }, { name: "TK Techniker Krankenkasse", amount: 220.00 },
+    { name: "Vattenfall Europe", amount: 89.15 }, { name: "BVG Abo", amount: 86.00 },
+    { name: "Deutsche Telekom AG", amount: 45.00 }, { name: "McFit GmbH", amount: 29.99 },
+    { name: "Netflix International", amount: 12.99 }, { name: "Spotify AB", amount: 10.99 }
+  ];
+
+  var TYPES = {
+    recurring:    { title: "Monthly change",   desc: "A raise, a new cost, higher rent", icon: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>' },
+    onetime:      { title: "One-time payment", desc: "A car, a bonus, a holiday", icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>' },
+    subscription: { title: "Cancel a payment", desc: PAYMENTS.length + " fixed payments found, like Netflix", icon: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88"/><path d="M14.47 14.48L20 20"/><path d="M8.12 8.12L12 12"/>' },
+    investment:   { title: "Invest monthly",   desc: "A savings plan with a yearly return", icon: '<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>' }
+  };
+
+  /* ---------- state ---------- */
+  var params = new URLSearchParams(location.search);
+  var PAGE_STATE = params.get("state") || "populated";
+  var uid = 0; function id() { return "r" + (++uid); }
+  var STATE = {
+    active: PAGE_STATE === "empty" ? "default" : "car",
+    scenarios: {
+      "default": { id: "default", name: "Default", rules: [] },
+      car: { id: "car", name: "Car and ETF plan", rules: [
+        { id: id(), type: "recurring", name: "Raise at work", enabled: true, amount: 250, startMonthOffset: 3 },
+        { id: id(), type: "onetime", name: "New car", enabled: true, amount: -18000, targetYear: 3 },
+        { id: id(), type: "subscription", name: "Cancel McFit GmbH", enabled: true, amount: 29.99, subscriptionName: "McFit GmbH" },
+        { id: id(), type: "investment", name: "ETF savings plan", enabled: true, amount: 300, annualRate: 0.07 },
+        { id: id(), type: "recurring", name: "Rent goes up", enabled: false, amount: -80, startMonthOffset: 12 }
+      ] },
+      parttime: { id: "parttime", name: "Part-time from spring", rules: [
+        { id: id(), type: "recurring", name: "Four-day week", enabled: true, amount: -650, startMonthOffset: 4 }
+      ] }
+    },
+    expanded: null   // accordion: id of the one open rule editor (null = all collapsed)
+  };
+  function expandFirst() { var l = rules(); STATE.expanded = l.length ? l[0].id : null; }
+  function scenario() { return STATE.scenarios[STATE.active]; }
+  function rules() { return scenario().rules; }
+  expandFirst();
+
+  /* ---------- projection model ----------
+     Mirrors calculateSandboxPrediction (baseline = balance + mean net x month,
+     spread = sd x sqrt(month)). One deliberate difference, see the spec:
+     an investment rule moves its contribution from the balance into a pot,
+     and only the pot earns the yearly return. */
+  function project(list) {
+    var pts = [{ m: 0, b: BALANCE, bLo: BALANCE, bHi: BALANCE, s: BALANCE, sLo: BALANCE, sHi: BALANCE }];
+    var s = BALANCE, pots = list.map(function () { return 0; });
+    for (var m = 1; m <= HORIZON; m++) {
+      var delta = 0;
+      list.forEach(function (r, i) {
+        if (!r.enabled) return;
+        if (r.type === "recurring" && m >= r.startMonthOffset) delta += r.amount;
+        if (r.type === "subscription") delta += Math.abs(r.amount);
+        if (r.type === "onetime" && m === (r.targetYear || 1) * 12) delta += r.amount;
+        if (r.type === "investment") {
+          var interest = pots[i] * (r.annualRate || 0) / 12;
+          pots[i] += interest + r.amount;   // contribution moves from cash to the pot: net zero
+          delta += interest;
+        }
+      });
+      s += MEAN + delta;
+      var b = BALANCE + MEAN * m, spread = SD * Math.sqrt(m);
+      pts.push({ m: m, b: b, bLo: b - spread, bHi: b + spread, s: s, sLo: s - spread, sHi: s + spread });
+    }
+    return pts;
+  }
+  // What one rule changes at year 10: with it on vs off, everything else unchanged.
+  function impact(rule) {
+    var on = project(rules().map(function (r) { return r.id === rule.id ? Object.assign({}, r, { enabled: true }) : r; }));
+    var off = project(rules().map(function (r) { return r.id === rule.id ? Object.assign({}, r, { enabled: false }) : r; }));
+    return on[HORIZON].s - off[HORIZON].s;
+  }
+
+  /* ---------- formatting (de-DE) ---------- */
+  var nf0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
+  var nf1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var nf2 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var MINUS = "−";
+  function eur0(n) { return (n < -0.5 ? MINUS : "") + nf0.format(Math.abs(Math.round(n))) + " €"; }
+  function proj0(n) { return "~" + eur0(n); }   // projected amounts: whole euros with ~ (§5.5)
+  function eur2(n) { return nf2.format(n) + " €"; }
+  function signed0(n) { var r = Math.round(n); return r === 0 ? "±0 €" : (r > 0 ? "+" : MINUS) + nf0.format(Math.abs(r)) + " €"; }
+  function months(n) { return nf1.format(Math.max(0, n)) + " months"; }
+  function tone(n) { var r = Math.round(n); return r > 0 ? "sbx-good" : r < 0 ? "sbx-bad" : "sbx-flat"; }
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function monthLabel(m) { var t = START.m + m; return MONTHS[t % 12] + " " + (START.y + Math.floor(t / 12)); }
+  function compact(n) { var a = Math.abs(n), s = n < 0 ? MINUS : ""; return a === 0 ? "0" : a >= 1000 ? s + nf1.format(a / 1000).replace(/,0$/, "") + "k" : s + nf0.format(a); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function icon(paths, size) { return '<svg width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>'; }
+
+  function summary(r) {
+    if (r.type === "recurring") return signed0(r.amount) + " a month" + (r.startMonthOffset ? ", from " + monthLabel(r.startMonthOffset) : ", starting now");
+    if (r.type === "onetime") return signed0(r.amount) + " once, in " + monthLabel((r.targetYear || 1) * 12);
+    if (r.type === "subscription") return r.subscriptionName ? "Keeps " + eur2(Math.abs(r.amount)) + " a month" : "Choose a payment to cancel";
+    return nf0.format(r.amount) + " € a month at " + nf1.format((r.annualRate || 0) * 100) + " % a year";
+  }
+
+  /* ---------- binding helpers ---------- */
+  var root = document.querySelector(".bk");
+  function bind(name, html) { document.querySelectorAll('[data-bind="' + name + '"]').forEach(function (n) { n.innerHTML = html; }); }
+  function show(name, on) { document.querySelectorAll('[data-show="' + name + '"]').forEach(function (n) { n.hidden = !on; }); }
+
+  /* ---------- rules list ---------- */
+  function rangeField(r, key, label, value, min, max, step, ends, current, bipolar) {
+    var pct = function (v) { return ((v - min) / (max - min) * 100).toFixed(2) + "%"; };
+    var from = bipolar ? pct(Math.min(0, current)) : "0%", to = bipolar ? pct(Math.max(0, current)) : pct(current);
+    var fid = r.id + "-" + key;
+    return '<div class="sbx-field"><div class="sbx-field-top"><label class="sbx-field-label" for="' + fid + '">' + label + '</label><span class="sbx-field-value" data-value="' + key + '">' + value + '</span></div>' +
+      '<input class="sbx-range" id="' + fid + '" type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + current + '" data-rule="' + r.id + '" data-key="' + key + '"' + (bipolar ? ' data-bipolar' : '') + ' style="--sbx-from:' + from + ';--sbx-to:' + to + '">' +
+      '<div class="sbx-field-ends" aria-hidden="true"><span>' + ends[0] + '</span><span>' + ends[1] + '</span></div></div>';
+  }
+  function editor(r) {
+    if (r.type === "recurring") {
+      return rangeField(r, "amount", "Per month", signed0(r.amount), -5000, 5000, 50, [MINUS + "5.000 €", "+5.000 €"], r.amount, true) +
+        rangeField(r, "startMonthOffset", "Starts", r.startMonthOffset ? monthLabel(r.startMonthOffset) : "Now", 0, 12, 1, ["Now", "In 12 months"], r.startMonthOffset);
+    }
+    if (r.type === "onetime") {
+      var out = r.amount <= 0;
+      return '<div class="sbx-field sbx-span-all"><span class="sbx-field-label" id="' + r.id + '-amt-l">Amount</span>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<div class="bk-segmented" role="group" aria-labelledby="' + r.id + '-amt-l"><button class="bk-segmented-btn" aria-pressed="' + out + '" data-rule="' + r.id + '" data-dir="out">Money out</button><button class="bk-segmented-btn" aria-pressed="' + !out + '" data-rule="' + r.id + '" data-dir="in">Money in</button></div>' +
+        '<div class="sbx-money-input" style="flex:1 1 120px"><input class="bk-input" type="text" inputmode="numeric" aria-labelledby="' + r.id + '-amt-l" value="' + nf0.format(Math.abs(r.amount)) + '" data-rule="' + r.id + '" data-key="abs"><span class="sbx-money-input-suffix">€</span></div></div></div>' +
+        '<div class="sbx-span-all">' + rangeField(r, "targetYear", "Happens in", "Year " + r.targetYear + " (" + monthLabel(r.targetYear * 12) + ")", 1, 10, 1, ["Year 1", "Year 10"], r.targetYear) + '</div>';
+    }
+    if (r.type === "subscription") {
+      return '<div class="sbx-field sbx-span-all"><label class="sbx-field-label" for="' + r.id + '-sub">Payment to cancel</label>' +
+        '<select class="bk-select" id="' + r.id + '-sub" data-rule="' + r.id + '" data-key="subscriptionName">' +
+        PAYMENTS.map(function (p) { return '<option value="' + esc(p.name) + '"' + (p.name === r.subscriptionName ? " selected" : "") + '>' + esc(p.name) + ', ' + eur2(p.amount) + ' a month</option>'; }).join("") +
+        '</select><span class="sbx-field-help">Fixed monthly payments found from Jun to Oct 2026, largest first.</span></div>';
+    }
+    return rangeField(r, "amount", "Per month", eur0(r.amount), 0, 5000, 50, ["0 €", "5.000 €"], r.amount) +
+      rangeField(r, "annualRate", "Yearly return", nf1.format(r.annualRate * 100) + " %", 0, 12, 0.5, ["0 %", "12 %"], r.annualRate * 100) +
+      '<p class="sbx-field-help sbx-span-all">Moved from your balance into investments each month. The impact is the return it earns.</p>';
+  }
+  function ruleImpactHtml(r) {
+    var v = impact(r);
+    return r.enabled
+      ? '<span class="sbx-rule-impact-v ' + tone(v) + '">' + signed0(v) + '</span><span class="sbx-rule-impact-k">in 10 years</span>'
+      : '<span class="sbx-rule-impact-v">' + signed0(v) + '</span><span class="sbx-rule-impact-k">if switched on</span>';
+  }
+  function renderRules() {
+    var list = rules(), on = list.filter(function (r) { return r.enabled; }).length;
+    show("has-rules", list.length > 0); show("no-rules", list.length === 0);
+    bind("rules-count", list.length ? on + " of " + list.length + " on" : "");
+    var host = document.getElementById("sbx-rule-list");
+    host.innerHTML = list.map(function (r) {
+      var open = STATE.expanded === r.id;
+      return '<div class="sbx-rule' + (r.enabled ? "" : " is-off") + '" data-id="' + r.id + '">' +
+        '<div class="sbx-rule-row">' +
+          '<button class="bk-switch" role="switch" aria-checked="' + r.enabled + '" aria-label="' + esc(r.name) + '" data-toggle="' + r.id + '"></button>' +
+          '<button class="sbx-rule-main" aria-expanded="' + open + '" aria-controls="' + r.id + '-ed" data-expand="' + r.id + '">' +
+            '<span class="sbx-rule-name"><span>' + esc(r.name) + '</span>' + icon('<path d="M6 9l6 6 6-6"/>', 14) + '</span>' +
+            '<span class="sbx-rule-sum" data-sum>' + esc(summary(r)) + '</span>' +
+          '</button>' +
+          '<div class="sbx-rule-impact" data-impact>' + ruleImpactHtml(r) + '</div>' +
+          '<button class="bk-btn bk-btn--icon sbx-rule-del" aria-label="Remove ' + esc(r.name) + '" data-remove="' + r.id + '">' + icon('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>', 16) + '</button>' +
+        '</div>' +
+        '<div class="sbx-editor" id="' + r.id + '-ed"' + (open ? "" : " hidden") + '>' + editor(r) + '</div>' +
+      '</div>';
+    }).join("");
+  }
+  // Light update while dragging: keep focus, refresh texts and impacts only.
+  function refreshRuleTexts() {
+    var list = rules();
+    bind("rules-count", list.length ? list.filter(function (r) { return r.enabled; }).length + " of " + list.length + " on" : "");
+    list.forEach(function (r) {
+      var el = document.querySelector('.sbx-rule[data-id="' + r.id + '"]'); if (!el) return;
+      el.querySelector("[data-sum]").textContent = summary(r);
+      el.querySelector("[data-impact]").innerHTML = ruleImpactHtml(r);
+    });
+  }
+
+  function typeMenuHtml(cls) {
+    return Object.keys(TYPES).map(function (k) {
+      var t = TYPES[k];
+      return '<button class="' + cls + '" role="' + (cls === "bk-menu-item" ? "menuitem" : "") + '" data-add="' + k + '">' + icon(t.icon, 18) +
+        '<span class="sbx-menu-item-body"><span class="sbx-menu-item-title">' + t.title + '</span><span class="sbx-menu-item-desc">' + t.desc + '</span></span>' +
+        (cls === "sbx-starter-item" ? '<span class="sbx-starter-plus">' + icon('<path d="M12 5v14"/><path d="M5 12h14"/>', 18) + '</span>' : '') + '</button>';
+    }).join("");
+  }
+
+  /* ---------- hero ---------- */
+  function renderHero(P) {
+    var list = rules(), on = list.filter(function (r) { return r.enabled; }).length, end = P[HORIZON];
+    var mile = function (m, k) {
+      var p = P[m], d = p.s - p.b;
+      return list.length
+        ? '<div class="sbx-mile"><span class="sbx-mile-k">' + k + '</span><span class="sbx-mile-v">' + signed0(d).replace(" €", '<span class="bk-hero-cents"> €</span>') + '</span><span class="sbx-mile-sub">' + proj0(p.s) + ' instead of ' + proj0(p.b) + '</span></div>'
+        : '<div class="sbx-mile"><span class="sbx-mile-k">' + k + '</span><span class="sbx-mile-v">' + proj0(p.b).replace(" €", '<span class="bk-hero-cents"> €</span>') + '</span></div>';
+    };
+    bind("hero-date", monthLabel(HORIZON));
+    if (list.length) {
+      var d = end.s - end.b;
+      bind("hero-label", "Scenario vs baseline in 10 years");
+      bind("hero-value", signed0(d).replace(" €", '<span class="bk-hero-cents"> €</span>'));
+      bind("hero-change", proj0(end.s) + ' <span class="bk-hero-vs">projected, instead of ' + proj0(end.b) + '</span>');
+      bind("hero-sub", on + " of " + list.length + " what-ifs on");
+      bind("dock-label", "Scenario vs baseline in 10 years");
+      bind("dock-value", '<span class="' + tone(d) + '">' + signed0(d) + '</span> <span class="sbx-dock-of">' + proj0(end.s) + ' projected</span>');
+    } else {
+      bind("hero-label", "Projected balance in 10 years");
+      bind("hero-value", proj0(end.b).replace(" €", '<span class="bk-hero-cents"> €</span>'));
+      bind("hero-change", eur0(BALANCE) + ' <span class="bk-hero-vs">today, plus your average of +' + eur2(MEAN) + ' a month</span>');
+      bind("hero-sub", "Your baseline. Add a what-if to compare.");
+      bind("dock-label", "Projected balance in 10 years");
+      bind("dock-value", proj0(end.b));
+    }
+    bind("hero-miles", mile(12, "After 1 year") + mile(60, "After 5 years"));
+  }
+
+  /* ---------- safety net ---------- */
+  function renderSafety(P) {
+    var list = rules(), end = P[HORIZON];
+    var rows = [{ k: "Today", v: BALANCE / AVG_SPEND, cls: "sbx-meter-fill--now" }, { k: list.length ? "Baseline" : "In 10 years", v: end.b / AVG_SPEND, cls: "sbx-meter-fill--base" }];
+    if (list.length) rows.push({ k: "Scenario", v: end.s / AVG_SPEND, cls: "bk-meter-fill--primary" });
+    var max = Math.max.apply(null, rows.map(function (r) { return r.v; }));
+    bind("safety-rows", rows.map(function (r) {
+      return '<div class="sbx-safety-row"><span class="sbx-safety-k">' + r.k + '</span>' +
+        '<div class="bk-meter" role="img" aria-label="' + r.k + ': ' + months(r.v) + '"><div class="bk-meter-fill ' + r.cls + '" style="width:' + Math.max(0, r.v / max * 100).toFixed(1) + '%"></div></div>' +
+        '<span class="sbx-safety-v">' + months(r.v) + '</span></div>';
+    }).join(""));
+    if (!list.length) { bind("safety-badge", ""); return; }
+    var diff = (end.s - end.b) / AVG_SPEND;
+    bind("safety-badge", diff > 0.05 ? '<span class="bk-badge bk-badge--positive">Stronger than baseline</span>'
+      : diff < -0.05 ? '<span class="bk-badge bk-badge--negative">Weaker than baseline</span>'
+      : '<span class="bk-badge bk-badge--muted">Same as baseline</span>');
+  }
+
+  /* ---------- chart ---------- */
+  var NS = "http://www.w3.org/2000/svg", clipN = 0;
+  function svgEl(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) if (attrs[k] !== undefined) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function text(parent, x, y, str, cls, anchor) { var t = svgEl("text", { x: x, y: y, "class": cls, "text-anchor": anchor || "start" }, parent); t.textContent = str; return t; }
+  function niceStep(span, target) { var raw = span / target, mag = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10]; for (var i = 0; i < st.length; i++) if (st[i] * mag >= raw) return st[i] * mag; return 10 * mag; }
+  var LAST_P = null;
+  function renderChartTexts(P) {
+    var has = rules().length > 0;
+    bind("chart-sub", has ? "Shaded: likely range of the scenario, from how much your monthly net varies" : "Shaded: likely range, from how much your monthly net varies");
+    var legend = document.querySelector('[data-bind="chart-legend"]');
+    legend.hidden = !has;
+    var host = document.getElementById("sbx-chart"), end = P[HORIZON];
+    host.setAttribute("aria-label", has
+      ? "Projected balance over 10 years. Scenario reaches " + proj0(end.s) + ", baseline reaches " + proj0(end.b) + "."
+      : "Projected balance over 10 years, from " + eur0(BALANCE) + " today to " + proj0(end.b) + ".");
+  }
+  function drawChart(host, P) {
+    host.querySelectorAll(":scope > svg").forEach(function (s) { s.remove(); });
+    var tip = host.querySelector(".sbx-tip");
+    if (!tip) { tip = document.createElement("div"); tip.className = "bk-tooltip sbx-tip"; tip.hidden = true; host.appendChild(tip); }
+    var W = host.clientWidth, H = host.clientHeight, has = rules().length > 0, end = P[HORIZON];
+    if (W < 120 || H < 120) return;
+    var left = 44, labelW = 124, endLabels = (W - left - labelW) >= 240;
+    var legend = document.querySelector('[data-bind="chart-legend"]');
+    var lv = function (v) { return endLabels ? "" : ' <span class="bk-legend-value">' + proj0(v) + '</span>'; };
+    if (has) {
+      legend.innerHTML = '<div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-net)"></div> Scenario' + lv(end.s) + '</div>' +
+        '<div class="bk-legend-item"><div class="bk-legend-swatch" style="background:var(--bk-spend)"></div> Baseline' + lv(end.b) + '</div>' +
+        '<div class="bk-legend-item"><div class="bk-legend-swatch sbx-range-swatch" style="background:var(--bk-net);opacity:0.3"></div> Likely range</div>';
+    }
+    H = host.clientHeight;
+    var events = has ? rules().filter(function (r) { return r.enabled && r.type === "onetime"; }) : [];
+    var svg = svgEl("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, "aria-hidden": "true", focusable: "false" }, null);
+    host.insertBefore(svg, tip);
+    var right = endLabels ? labelW : 12, top = events.length ? 24 : 10, bottom = H - 24;
+    var vals = []; P.forEach(function (p) { vals.push(p.bLo, p.bHi); if (has) vals.push(p.sLo, p.sHi); });
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), step = niceStep(mx - mn, 4);
+    var lo = Math.max(0, Math.floor((mn - (mx - mn) * 0.05) / step) * step);
+    if (mn <= step) lo = Math.min(0, Math.floor(mn / step) * step);
+    var hi = Math.ceil(mx / step) * step;
+    var x0 = left + 8, x1 = W - right - (endLabels ? 0 : 6);
+    var x = function (m) { return x0 + m * (x1 - x0) / HORIZON; };
+    var y = function (v) { return bottom - (v - lo) / (hi - lo) * (bottom - top); };
+    for (var t = lo; t <= hi + 1e-6; t += step) {
+      svgEl("line", { x1: left, y1: y(t), x2: x1, y2: y(t), "class": t === 0 && lo < 0 ? "chart-axis" : "chart-grid" }, svg);
+      text(svg, left - 6, y(t) + 4, compact(t), "chart-text", "end");
+    }
+    svgEl("line", { x1: left, y1: bottom + 0.5, x2: x1, y2: bottom + 0.5, "class": "chart-axis" }, svg);
+    // x labels: "Year N" every year when there is room, else every 2nd or 5th year
+    var slot = (x1 - x0) / 10, every = slot >= 58 ? 1 : slot >= 22 ? 2 : 5;
+    text(svg, x(0), H - 6, "Now", "chart-text", "start");
+    for (var yr = every; yr <= 10; yr += every) {
+      var xl = text(svg, x(yr * 12), H - 6, "Year " + yr, "chart-text", "middle");
+      if (x(yr * 12) + xl.getComputedTextLength() / 2 > W) { xl.setAttribute("x", W); xl.setAttribute("text-anchor", "end"); }
+    }
+    var path = function (key) { return P.map(function (p, i) { return (i ? "L" : "M") + x(p.m).toFixed(1) + "," + y(p[key]).toFixed(1); }).join(""); };
+    var band = function (loK, hiK) { return path(hiK) + P.slice().reverse().map(function (p) { return "L" + x(p.m).toFixed(1) + "," + y(p[loK]).toFixed(1); }).join("") + "Z"; };
+    // one-time events: a hairline at the month it happens, labelled with name and amount
+    events.forEach(function (r, i) {
+      var ex = x(r.targetYear * 12);
+      svgEl("line", { x1: ex, y1: top - 4, x2: ex, y2: bottom, "class": "sbx-event" }, svg);
+      var lab = text(svg, ex + 4, top - 10 - (i % 2) * 0, r.name + " " + signed0(r.amount), "sbx-event-label", "start");
+      if (ex + 4 + lab.getComputedTextLength() > x1) { lab.setAttribute("x", ex - 4); lab.setAttribute("text-anchor", "end"); }
+    });
+    if (has) {
+      svgEl("path", { d: band("sLo", "sHi"), "class": "sbx-band-scn" }, svg);
+      svgEl("path", { d: path("b"), "class": "sbx-line-base" }, svg);
+      if (lo < 0) { // below zero the scenario line turns red (a worse state)
+        var cid = "sbx-clip-" + (++clipN), defs = svgEl("defs", {}, svg);
+        svgEl("rect", { x: 0, y: 0, width: W, height: y(0) }, svgEl("clipPath", { id: cid + "a" }, defs));
+        svgEl("rect", { x: 0, y: y(0), width: W, height: H }, svgEl("clipPath", { id: cid + "b" }, defs));
+        svgEl("path", { d: path("s"), "class": "sbx-line-scn", "clip-path": "url(#" + cid + "a)" }, svg);
+        svgEl("path", { d: path("s"), "class": "sbx-line-scn-neg", "clip-path": "url(#" + cid + "b)" }, svg);
+      } else svgEl("path", { d: path("s"), "class": "sbx-line-scn" }, svg);
+      svgEl("circle", { cx: x(HORIZON), cy: y(end.b), r: 3, "class": "sbx-dot-base" }, svg);
+      svgEl("circle", { cx: x(HORIZON), cy: y(end.s), r: 4, "class": "sbx-dot-scn" }, svg);
+    } else {
+      svgEl("path", { d: band("bLo", "bHi"), "class": "sbx-band-base" }, svg);
+      svgEl("path", { d: path("b"), "class": "sbx-line-base" }, svg);
+      svgEl("circle", { cx: x(HORIZON), cy: y(end.b), r: 3, "class": "sbx-dot-base" }, svg);
+    }
+    if (endLabels) {
+      var labs = [{ name: "Baseline", v: end.b }]; if (has) labs.push({ name: "Scenario", v: end.s });
+      labs.forEach(function (l) { l.want = y(l.v); });
+      labs.sort(function (a, b) { return a.want - b.want; });
+      labs.forEach(function (l, i) { l.c = i ? Math.max(l.want, labs[i - 1].c + 14) : l.want; });
+      var over = labs[labs.length - 1].c - (bottom - 2); if (over > 0) labs.forEach(function (l) { l.c -= over; });
+      labs.forEach(function (l) {
+        if (Math.abs(l.c - l.want) > 3) svgEl("line", { x1: x(HORIZON) + 4, y1: l.want, x2: x(HORIZON) + 8, y2: l.c, "class": "end-leader" }, svg);
+        text(svg, x(HORIZON) + 10, l.c + 4, l.name + " " + proj0(l.v), "chart-text-end");
+      });
+    }
+    // hover: crosshair + tooltip with both values and the difference
+    var cross = svgEl("line", { x1: 0, y1: top, x2: 0, y2: bottom, "class": "sbx-cross", visibility: "hidden" }, svg);
+    var hit = svgEl("rect", { x: x0, y: top, width: Math.max(0, x1 - x0), height: bottom - top, "class": "sbx-hit" }, svg);
+    hit.addEventListener("mousemove", function (e) {
+      var r = svg.getBoundingClientRect(), m = Math.max(0, Math.min(HORIZON, Math.round((e.clientX - r.left - x0) / (x1 - x0) * HORIZON))), p = P[m];
+      cross.setAttribute("x1", x(m)); cross.setAttribute("x2", x(m)); cross.setAttribute("visibility", "visible");
+      var pf = m ? proj0 : eur0;
+      tip.innerHTML = '<div class="sbx-tip-title">' + (m ? monthLabel(m) : "Today") + '</div>' +
+        (has ? '<div class="sbx-tip-row"><span>Scenario</span><span>' + pf(p.s) + '</span></div><div class="sbx-tip-row"><span>Baseline</span><span>' + pf(p.b) + '</span></div><div class="sbx-tip-row"><span>Difference</span><span class="' + tone(p.s - p.b) + '">' + signed0(p.s - p.b) + '</span></div>'
+             : '<div class="sbx-tip-row"><span>Baseline</span><span>' + pf(p.b) + '</span></div>');
+      tip.hidden = false;
+      var tx = x(m) + 12; if (tx + tip.offsetWidth > W) tx = x(m) - 12 - tip.offsetWidth;
+      tip.style.left = Math.max(0, tx) + "px"; tip.style.top = top + "px";
+    });
+    hit.addEventListener("mouseleave", function () { cross.setAttribute("visibility", "hidden"); tip.hidden = true; });
+  }
+
+  /* ---------- scenario menu ---------- */
+  function renderScenarioMenu() {
+    bind("scenario-name", esc(scenario().name));
+    var menu = document.getElementById("sbx-scenario-menu");
+    menu.innerHTML = '<div class="sbx-menu-label">Scenarios</div>' +
+      Object.keys(STATE.scenarios).map(function (k) {
+        var s = STATE.scenarios[k], on = k === STATE.active;
+        return '<button class="bk-menu-item" role="menuitemradio" aria-checked="' + on + '" data-scenario="' + k + '">' + esc(s.name) +
+          (on ? '<span class="sbx-menu-item-check">' + icon('<path d="M20 6L9 17l-5-5"/>', 16) + '</span>' : '') + '</button>';
+      }).join("") +
+      '<div class="bk-menu-sep" role="separator"></div>' +
+      '<button class="bk-menu-item" role="menuitem" data-action="save">' + icon('<path d="M12 5v14"/><path d="M5 12h14"/>') + 'Save as new scenario</button>' +
+      '<button class="bk-menu-item" role="menuitem" data-action="rename">' + icon('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>') + 'Rename</button>' +
+      (STATE.active !== "default" ? '<button class="bk-menu-item sbx-menu-item--danger" role="menuitem" data-action="delete">' + icon('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>') + 'Delete scenario</button>' : '');
+  }
+
+  /* ---------- render all ---------- */
+  function renderResults() {
+    var P = project(rules()); LAST_P = P;
+    renderHero(P); renderSafety(P); renderChartTexts(P);
+    drawChart(document.getElementById("sbx-chart"), P);
+  }
+  function renderAll() { renderScenarioMenu(); renderRules(); renderResults(); updateDock(); }
+
+  document.getElementById("sbx-add-menu").innerHTML = typeMenuHtml("bk-menu-item");
+  document.getElementById("sbx-starter").innerHTML = typeMenuHtml("sbx-starter-item");
+
+  /* ---------- actions ---------- */
+  function findRule(rid) { return rules().filter(function (r) { return r.id === rid; })[0]; }
+  function patch(rid, p) { var list = rules(); for (var i = 0; i < list.length; i++) if (list[i].id === rid) list[i] = Object.assign({}, list[i], p); }
+  function addRule(type) {
+    var used = rules().map(function (r) { return r.subscriptionName; });
+    var free = PAYMENTS.filter(function (p) { return used.indexOf(p.name) < 0; });   // default: smallest not yet cancelled
+    var pay = free[free.length - 1] || PAYMENTS[PAYMENTS.length - 1];
+    var r = type === "recurring" ? { type: type, name: "Monthly change", amount: 200, startMonthOffset: 0 }
+      : type === "onetime" ? { type: type, name: "One-time payment", amount: -5000, targetYear: 2 }
+      : type === "subscription" ? { type: type, name: "Cancel " + pay.name, amount: pay.amount, subscriptionName: pay.name }
+      : { type: type, name: "ETF investment", amount: 300, annualRate: 0.07 };
+    r.id = id(); r.enabled = true; r.startMonthOffset = r.startMonthOffset || 0;
+    rules().push(r); STATE.expanded = r.id;
+    closeMenus(); renderAll();
+    var el = document.querySelector('.sbx-rule[data-id="' + r.id + '"]');
+    if (el) { el.scrollIntoView({ block: "nearest" }); var f = el.querySelector(".sbx-editor input, .sbx-editor select"); if (f) f.focus({ preventScroll: true }); }
+  }
+  var undo = null, toastTimer = null;
+  function removeRule(rid) {
+    var list = rules(), idx = list.findIndex(function (r) { return r.id === rid; }), r = list[idx];
+    list.splice(idx, 1); undo = { scn: STATE.active, rule: r, idx: idx };
+    if (STATE.expanded === rid) expandFirst();
+    renderAll();
+    document.getElementById("sbx-toast-text").textContent = "Removed " + r.name;
+    var toast = document.getElementById("sbx-toast"); toast.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toast.hidden = true; }, 6000);
+  }
+  document.getElementById("sbx-toast-undo").addEventListener("click", function () {
+    if (!undo) return; STATE.scenarios[undo.scn].rules.splice(undo.idx, 0, undo.rule); undo = null;
+    document.getElementById("sbx-toast").hidden = true; renderAll();
+  });
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-toggle],[data-expand],[data-remove],[data-add],[data-dir],[data-scenario],[data-action]");
+    if (!t) { if (!e.target.closest(".sbx-menu, #sbx-add-btn, #sbx-scenario-btn")) closeMenus(); return; }
+    if (t.dataset.toggle) { var r = findRule(t.dataset.toggle); patch(r.id, { enabled: !r.enabled }); renderRules(); renderResults(); focusAfter('[data-toggle="' + r.id + '"]'); }
+    else if (t.dataset.expand) { STATE.expanded = STATE.expanded === t.dataset.expand ? null : t.dataset.expand; renderRules(); focusAfter('[data-expand="' + t.dataset.expand + '"]'); }
+    else if (t.dataset.remove) removeRule(t.dataset.remove);
+    else if (t.dataset.add) addRule(t.dataset.add);
+    else if (t.dataset.dir) { var r2 = findRule(t.dataset.rule), a = Math.abs(r2.amount); patch(r2.id, { amount: t.dataset.dir === "out" ? -a : a }); renderRules(); renderResults(); focusAfter('[data-rule="' + r2.id + '"][data-dir="' + t.dataset.dir + '"]'); }
+    else if (t.dataset.scenario) { STATE.active = t.dataset.scenario; expandFirst(); closeMenus(); renderAll(); }
+    else if (t.dataset.action) { closeMenus(); openDialog(t.dataset.action); }
+  });
+  function focusAfter(sel) { var n = document.querySelector(sel); if (n) n.focus(); }
+  document.addEventListener("input", function (e) {
+    var t = e.target; if (!t.dataset || !t.dataset.rule || !t.dataset.key) return;
+    var r = findRule(t.dataset.rule), k = t.dataset.key, v = k === "abs" ? parseFloat(t.value.replace(/[^0-9]/g, "")) : parseFloat(t.value);
+    if (k === "subscriptionName") { var p = PAYMENTS.filter(function (x) { return x.name === t.value; })[0]; patch(r.id, { subscriptionName: p.name, amount: p.amount, name: "Cancel " + p.name }); renderRules(); renderResults(); focusAfter("#" + r.id + "-sub"); return; }
+    if (isNaN(v)) return;
+    if (k === "abs") patch(r.id, { amount: r.amount <= 0 ? -Math.abs(v) : Math.abs(v) });
+    else if (k === "annualRate") patch(r.id, { annualRate: v / 100 });
+    else { var o = {}; o[k] = v; patch(r.id, o); }
+    r = findRule(r.id);
+    if (t.type === "range") { // update the field's value text and the filled track in place
+      var min = +t.min, max = +t.max, pc = function (x) { return ((x - min) / (max - min) * 100).toFixed(2) + "%"; };
+      if (t.hasAttribute("data-bipolar")) { t.style.setProperty("--sbx-from", pc(Math.min(0, v))); t.style.setProperty("--sbx-to", pc(Math.max(0, v))); }
+      else t.style.setProperty("--sbx-to", pc(v));
+      var out = t.closest(".sbx-field").querySelector("[data-value]");
+      out.textContent = k === "amount" ? (r.type === "recurring" ? signed0(v) : eur0(v)) : k === "startMonthOffset" ? (v ? monthLabel(v) : "Now")
+        : k === "targetYear" ? "Year " + v + " (" + monthLabel(v * 12) + ")" : nf1.format(v) + " %";
+    }
+    refreshRuleTexts(); renderResults();
+  });
+
+  document.addEventListener("focusout", function (e) { // show the amount with thousands separators again
+    var t = e.target; if (t.dataset && t.dataset.key === "abs") { var r = findRule(t.dataset.rule); if (r) t.value = nf0.format(Math.abs(r.amount)); }
+  });
+
+  /* ---------- menus ---------- */
+  function toggleMenu(btn, menu) {
+    var open = menu.hidden; closeMenus(); menu.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    if (open) { var first = menu.querySelector("button"); if (first) first.focus(); }
+  }
+  function closeMenus() {
+    [["sbx-add-btn", "sbx-add-menu"], ["sbx-scenario-btn", "sbx-scenario-menu"]].forEach(function (p) {
+      document.getElementById(p[1]).hidden = true; document.getElementById(p[0]).setAttribute("aria-expanded", "false");
+    });
+  }
+  document.getElementById("sbx-add-btn").addEventListener("click", function () { toggleMenu(this, document.getElementById("sbx-add-menu")); });
+  document.getElementById("sbx-scenario-btn").addEventListener("click", function () { toggleMenu(this, document.getElementById("sbx-scenario-menu")); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeMenus(); closeDialog(); } });
+
+  /* ---------- dialog: save as new, rename, delete ---------- */
+  var dlg = document.getElementById("sbx-dialog"), dlgAction = null, dlgInput = document.getElementById("sbx-dialog-input");
+  function openDialog(action) {
+    dlgAction = action;
+    var cfg = action === "save" ? ["Save as new scenario", "Saves a copy of the current what-ifs under a new name.", "Save", true, ""]
+      : action === "rename" ? ["Rename scenario", "", "Save", true, scenario().name]
+      : ["Delete " + scenario().name + "?", "Its " + rules().length + " what-ifs are removed from this device. Your real data is not affected.", "Delete", false, ""];
+    document.getElementById("sbx-dialog-title").textContent = cfg[0];
+    var desc = document.getElementById("sbx-dialog-desc"); desc.textContent = cfg[1]; desc.hidden = !cfg[1];
+    document.getElementById("sbx-dialog-field").hidden = !cfg[3]; dlgInput.value = cfg[4];
+    var ok = dlg.querySelector('[data-dialog="ok"]'); ok.textContent = cfg[2];
+    ok.className = "bk-btn " + (action === "delete" ? "bk-btn--destructive" : "bk-btn--primary");
+    dlg.hidden = false; (cfg[3] ? dlgInput : ok).focus();
+  }
+  function closeDialog() { dlg.hidden = true; }
+  dlg.addEventListener("click", function (e) {
+    if (e.target === dlg || e.target.dataset.dialog === "cancel") return closeDialog();
+    if (e.target.dataset.dialog !== "ok") return;
+    var name = dlgInput.value.trim();
+    if (dlgAction === "save" && name) { var nid = "s" + (++uid); STATE.scenarios[nid] = { id: nid, name: name, rules: rules().map(function (r) { return Object.assign({}, r, { id: id() }); }) }; STATE.active = nid; }
+    else if (dlgAction === "rename" && name) scenario().name = name;
+    else if (dlgAction === "delete") { delete STATE.scenarios[STATE.active]; STATE.active = "default"; }
+    else return;
+    if (dlgAction !== "rename") expandFirst();
+    closeDialog(); renderAll();
+  });
+  dlgInput.addEventListener("keydown", function (e) { if (e.key === "Enter") dlg.querySelector('[data-dialog="ok"]').click(); });
+
+  /* ---------- result dock: visible in one-column layouts while the hero is out of view ---------- */
+  var dock = document.getElementById("sbx-dock"), heroVisible = true;
+  function updateDock() {
+    var bar = document.querySelector(".bk-bottombar");
+    var off = bar && getComputedStyle(bar).display !== "none" ? bar.offsetHeight : 0;
+    root.style.setProperty("--sbx-dock-offset", off + "px");
+    dock.hidden = heroVisible || PAGE_STATE === "nodata";
+  }
+  new IntersectionObserver(function (es) { heroVisible = es[0].isIntersecting; updateDock(); }, { threshold: 0 }).observe(document.getElementById("sbx-hero"));
+  window.addEventListener("resize", updateDock);
+
+  /* ---------- chart redraw at the measured size ---------- */
+  var chartHost = document.getElementById("sbx-chart"), lastSize = "";
+  new ResizeObserver(function (es) {
+    var r = es[0].contentRect, k = Math.round(r.width) + "x" + Math.round(r.height);
+    if (k === lastSize) return; lastSize = k; if (LAST_P) drawChart(chartHost, LAST_P);
+  }).observe(chartHost);
+
+  /* ---------- theme (sidebar switch; ?theme=light) ---------- */
+  var sw = document.querySelector("[data-theme-toggle]");
+  function setTheme(light) {
+    if (light) root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme");
+    if (sw) { sw.setAttribute("aria-checked", String(!light)); sw.classList.toggle("bk-toggle-track--on", !light); }
+  }
+  if (params.get("theme") === "light") setTheme(true);
+  if (sw) sw.addEventListener("click", function () { setTheme(!root.hasAttribute("data-theme")); });
+
+  if (PAGE_STATE === "nodata") root.setAttribute("data-sbx-state", "nodata");
+  renderAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (LAST_P) drawChart(chartHost, LAST_P); });
+})();
+</script>
+</div>
+</body>
+</html>

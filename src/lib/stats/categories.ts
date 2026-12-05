@@ -680,12 +680,32 @@ export function classifyTransactions(
 
 // --- Recurring Transaction Detection ---
 
+export type RecurringKind = "expense" | "income";
+
 export interface RecurringTransactionGroup {
   counterparty: string;
   transactions: UnifiedTransaction[];
+  /** Monthly amount of the payee (sum of its clusters). Same as `monthlyAmount`. */
   averageAmount: number;
   averageInterval: number; // in days
   category: Category;
+  /** Absolute amount per month, summed over all amount clusters of the payee. */
+  monthlyAmount: number;
+  /** Number of transactions in the group. */
+  occurrences: number;
+  kind: RecurringKind;
+  /** True when amounts stay within +-5 % of their mean (half-range / mean). */
+  isFixed: boolean;
+}
+
+export interface DetectRecurringOptions {
+  /** Which direction to analyse. Default `"expense"`. */
+  readonly kind?: RecurringKind;
+}
+
+/** Normalises a payee name for grouping (trim, lowercase, collapse spaces). */
+function normalisePayee(name: string): string {
+  return name.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 /**
@@ -694,16 +714,21 @@ export interface RecurringTransactionGroup {
  * - Similar amount (within 10%)
  * - Regular intervals (28-32 days, typical monthly billing)
  *
- * Returns groups of recurring transactions sorted by frequency.
+ * Amount clusters of the same normalised payee are merged into ONE group
+ * (monthly amount = sum of the clusters' average amounts; all transactions
+ * kept). Only transactions of the requested `kind` are considered, so income
+ * and expenses never mix. Groups are sorted by monthly amount, largest first.
  */
 export function detectRecurring(
-  transactions: UnifiedTransaction[]
+  transactions: UnifiedTransaction[],
+  { kind = "expense" }: DetectRecurringOptions = {}
 ): RecurringTransactionGroup[] {
-  // Group transactions by counterparty
+  const direction = kind === "income" ? "credit" : "debit";
   const byCounterparty = new Map<string, UnifiedTransaction[]>();
 
   for (const tx of transactions) {
-    const key = tx.counterparty.trim().toLowerCase();
+    if (tx.direction !== direction) continue;
+    const key = normalisePayee(tx.counterparty);
     if (!key) continue; // Skip transactions without counterparty
 
     if (!byCounterparty.has(key)) {
@@ -714,49 +739,59 @@ export function detectRecurring(
 
   const recurringGroups: RecurringTransactionGroup[] = [];
 
-  // Analyze each counterparty group
   for (const [, txs] of byCounterparty.entries()) {
     if (txs.length < 3) continue; // Need at least 3 transactions to detect pattern
 
-    // Sort by date
     const sorted = [...txs].sort(
       (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
     );
 
-    // Find clusters of similar amounts (within 10%)
     const clusters = findAmountClusters(sorted, 0.1);
 
+    let monthlyAmount = 0;
+    const intervalSamples: number[] = [];
+    const kept: UnifiedTransaction[] = [];
+
     for (const cluster of clusters) {
-      if (cluster.length < 3) continue; // Need at least 3 for recurring pattern
+      if (cluster.length < 3) continue;
 
-      // Check if intervals are regular (28-32 days)
-      const intervals = calculateIntervals(cluster);
-      const regularIntervals = intervals.filter((i) => i >= 28 && i <= 32);
+      const regularIntervals = calculateIntervals(cluster).filter(
+        (i) => i >= 28 && i <= 32
+      );
+      if (regularIntervals.length < 2) continue;
 
-      if (regularIntervals.length >= 2) {
-        // At least 2 regular intervals = recurring pattern
-        const avgAmount =
-          cluster.reduce((sum, tx) => sum + Math.abs(tx.amount), 0) /
-          cluster.length;
-        const avgInterval =
-          regularIntervals.reduce((sum, i) => sum + i, 0) /
-          regularIntervals.length;
-
-        recurringGroups.push({
-          counterparty: cluster[0].counterparty,
-          transactions: cluster,
-          averageAmount: avgAmount,
-          averageInterval: avgInterval,
-          category: categorizeTransaction(cluster[0]),
-        });
-      }
+      monthlyAmount +=
+        cluster.reduce((sum, tx) => sum + Math.abs(tx.amount), 0) /
+        cluster.length;
+      intervalSamples.push(...regularIntervals);
+      kept.push(...cluster);
     }
+
+    if (kept.length === 0) continue;
+
+    kept.sort(
+      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+    );
+    const amounts = kept.map((tx) => Math.abs(tx.amount));
+    const min = Math.min(...amounts);
+    const max = Math.max(...amounts);
+    const mean = amounts.reduce((sum, v) => sum + v, 0) / amounts.length;
+
+    recurringGroups.push({
+      counterparty: kept[0].counterparty,
+      transactions: kept,
+      averageAmount: monthlyAmount,
+      monthlyAmount,
+      averageInterval:
+        intervalSamples.reduce((sum, i) => sum + i, 0) / intervalSamples.length,
+      category: categorizeTransaction(kept[0]),
+      occurrences: kept.length,
+      kind,
+      isFixed: mean > 0 && (max - min) / 2 / mean < 0.05,
+    });
   }
 
-  // Sort by number of occurrences (descending)
-  return recurringGroups.sort(
-    (a, b) => b.transactions.length - a.transactions.length
-  );
+  return recurringGroups.sort((a, b) => b.monthlyAmount - a.monthlyAmount);
 }
 
 /**

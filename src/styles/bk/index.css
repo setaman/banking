@@ -1,0 +1,23 @@
+/* BanKing style layer: one file per area, imported by globals.css. Owner: W05. */
+@import "./charts.css";
+@import "./shell.css";
+@import "./components.css";
+@import "./feedback.css";
+@import "./forms.css";
+@import "./data.css";
+@import "./mini-charts.css";
+@import "./dashboard.css";
+@import "./date-picker.css";
+@import "./dashboard-charts.css";
+@import "./insights.css";
+@import "./insights-charts.css";
+@import "./transactions-filters.css";
+@import "./transactions.css";
+@import "./sandbox-rules.css";
+@import "./sandbox.css";
+@import "./assistant.css";
+@import "./assistant-messages.css";
+@import "./assistant-charts.css";
+@import "./settings.css";
+@import "./settings-entities.css";
+@import "./sync-history.css";

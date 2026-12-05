@@ -1,52 +1,32 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import ReactECharts from "echarts-for-react";
-import { useTheme } from "next-themes";
+import { useCallback } from "react";
 
+import { ThemedChart } from "@/components/charts/themed-chart";
 import {
   buildBarChartOption,
+  type BarAnalysis,
   type BarChartSpec,
 } from "@/lib/ai/visualization-mapper";
 
 interface BarChartViewProps {
   readonly spec: BarChartSpec;
+  readonly analysis: BarAnalysis;
+  readonly ariaLabel: string;
 }
 
-export function BarChartView({ spec }: BarChartViewProps): React.JSX.Element {
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
-  const chartRef = useRef<ReactECharts | null>(null);
-
-  const option = buildBarChartOption(spec, isDark);
-
-  // Dispose the ECharts instance on unmount. Capture `chartRef.current` at
-  // effect-setup time (not inside the cleanup closure) and guard with
-  // `isDisposed()` inside a try/catch — React 18 Strict Mode's mount/unmount
-  // double-invoke can otherwise crash on a second dispose of an already-gone
-  // instance (see `comparison-chart.tsx`'s identical guard).
-  useEffect(() => {
-    const chartNode = chartRef.current;
-    return () => {
-      try {
-        const instance = chartNode?.getEchartsInstance();
-        if (instance && !instance.isDisposed()) {
-          instance.dispose();
-        }
-      } catch {
-        // Instance already disposed — nothing to clean up.
-      }
-    };
-  }, []);
-
-  return (
-    <ReactECharts
-      ref={chartRef}
-      option={option}
-      style={{ height: "100%", width: "100%" }}
-      opts={{ renderer: "svg" }}
-      notMerge
-      lazyUpdate
-    />
+/** Column chart of a `bar` spec. Fills its parent (`.bk-viz-chart`). */
+export function BarChartView({
+  spec,
+  analysis,
+  ariaLabel,
+}: BarChartViewProps): React.JSX.Element {
+  const buildOption = useCallback(
+    (
+      palette: Parameters<typeof buildBarChartOption>[1],
+      size: Parameters<typeof buildBarChartOption>[2]
+    ) => buildBarChartOption(spec, palette, size, analysis),
+    [spec, analysis]
   );
+  return <ThemedChart buildOption={buildOption} ariaLabel={ariaLabel} />;
 }

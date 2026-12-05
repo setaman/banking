@@ -3,10 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import {
-  getCredentialStatus,
-  saveCredentials,
-} from "@/config/credentials";
+import { getCredentialStatus, saveCredentials } from "@/config/credentials";
 import {
   fetchDkbAccounts,
   DkbAuthError,
@@ -39,8 +36,9 @@ export type TestConnectionResult =
 // --- Actions ---
 
 /**
- * Returns masked credential status for all institutions.
- * Safe to expose to the client — never returns raw cookie values.
+ * Returns the credential status for all institutions: configured flag, saved
+ * date and the last 4 characters of the cookie. Safe to expose to the client;
+ * it never returns the cookie itself or its first characters.
  */
 export async function getCredentialStatusAction(): Promise<CredentialStatusResult> {
   return getCredentialStatus();
@@ -85,7 +83,7 @@ export async function testConnectionAction(input: {
   cookie: string;
 }): Promise<TestConnectionResult> {
   // Block in demo mode — no real network calls allowed
-  if (getDbMode() === "demo") {
+  if ((await getDbMode()) === "demo") {
     return {
       success: false,
       error: "Disable demo mode to test a real connection.",
@@ -111,7 +109,8 @@ export async function testConnectionAction(input: {
     if (error instanceof DkbAuthError) {
       return {
         success: false,
-        error: "Session is invalid or expired. Please paste a fresh cookie from DKB.",
+        error:
+          "Session is invalid or expired. Please paste a fresh cookie from DKB.",
       };
     }
     if (error instanceof DkbNetworkError) {

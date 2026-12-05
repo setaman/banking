@@ -61,6 +61,13 @@
  *    never legitimately produces them (see the route's part-allowlist
  *    comment), and the route rejects them as malformed.
  *
+ * Message `metadata` (`createdAt`, `stopped`, `interrupted`, `stepSeenAt`; see
+ * `AssistantMessageMetadata` in `@/lib/ai/tool-steps`) is persisted next to
+ * `parts` so a stopped / interrupted answer and its step timings survive a
+ * reload. It is optional everywhere: blobs written before it existed have no
+ * `metadata` key and restore exactly as before, and a malformed `metadata`
+ * value is normalized away instead of discarding the message.
+ *
  * Tool outputs can carry real transaction data (dozens of rows per
  * `search_transactions`/`get_largest_expenses` call) and are large, so the
  * write path enforces a byte budget and degrades gracefully under
@@ -76,6 +83,12 @@ import {
   useSyncExternalStore,
 } from "react";
 import { isToolUIPart } from "ai";
+
+import {
+  mergeMessageMetadata,
+  readMessageMetadata,
+  type AssistantMessageMetadata,
+} from "@/lib/ai/tool-steps";
 import type {
   DynamicToolUIPart,
   ProviderMetadata,
@@ -105,6 +118,8 @@ export interface PersistedChatMessage {
   readonly role: "user" | "assistant";
   readonly timestamp: string;
   readonly parts: readonly PersistedMessagePart[];
+  /** Absent in blobs written before metadata was persisted. */
+  readonly metadata?: AssistantMessageMetadata;
 }
 
 export interface UseChatPersistenceReturn {
@@ -453,7 +468,7 @@ export function capMessageCount<T extends { readonly role: string }>(
  * empty "ghost bubble" shell. The result is then capped to the most recent
  * `MAX_PERSISTED_MESSAGES` messages (see that constant's doc comment).
  */
-function buildPersistedMessages(
+export function buildPersistedMessages(
   messages: readonly UIMessage[],
   getTimestamp: (id: string) => string
 ): PersistedChatMessage[] {
@@ -462,11 +477,17 @@ function buildPersistedMessages(
     if (m.role !== "user" && m.role !== "assistant") continue;
     const parts = toPersistedParts(m);
     if (hasNoMeaningfulContent(parts)) continue;
+    const timestamp = getTimestamp(m.id);
+    // `readMessageMetadata` normalizes whatever is on the message to plain
+    // JSON; only assistant messages ever carry stopped / interrupted / steps.
+    const metadata = mergeMessageMetadata(m.metadata, { createdAt: timestamp });
     result.push({
       id: m.id,
       role: m.role,
-      timestamp: getTimestamp(m.id),
+      timestamp,
       parts,
+      metadata:
+        m.role === "assistant" ? metadata : { createdAt: metadata.createdAt },
     });
   }
   return capMessageCount(result, MAX_PERSISTED_MESSAGES);
@@ -569,10 +590,11 @@ function toRuntimePart(part: PersistedMessagePart): UIMessage["parts"][number] {
  * through directly (rather than rebuilding a single text part) so tool
  * evidence renders again after a reload.
  */
-function toUIMessage(message: PersistedChatMessage): UIMessage {
+export function toUIMessage(message: PersistedChatMessage): UIMessage {
   return {
     id: message.id,
     role: message.role,
+    ...(message.metadata !== undefined ? { metadata: message.metadata } : {}),
     parts: message.parts.map(toRuntimePart),
   };
 }
@@ -696,7 +718,13 @@ function pruneToValidPrefix(
   const valid: PersistedChatMessage[] = [];
   for (const item of candidate) {
     if (!isPersistedChatMessageShape(item)) break;
-    valid.push(item);
+    // `metadata` is optional and never a reason to drop a message: an old
+    // blob has none, and a malformed value is simply normalized away.
+    const rawMetadata = (item as { metadata?: unknown }).metadata;
+    const { metadata: _discard, ...rest } = item as PersistedChatMessage;
+    void _discard;
+    const metadata = readMessageMetadata(rawMetadata);
+    valid.push(Object.keys(metadata).length > 0 ? { ...rest, metadata } : rest);
   }
   if (valid.length < candidate.length) {
     console.warn(
@@ -738,8 +766,22 @@ function loadFromStorage(): PersistedChatMessage[] | null {
   if (typeof window === "undefined") return null;
   pruneLegacyV1Key();
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
+    return parseStoredConversation(window.localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Pure read path: raw localStorage text (or `null`) -> the valid persisted
+ * messages. Handles old blobs (no `metadata`) and new ones alike. Exported
+ * for `scripts/checks/assistant-engine.check.ts`.
+ */
+export function parseStoredConversation(
+  raw: string | null
+): PersistedChatMessage[] | null {
+  if (!raw) return null;
+  try {
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== "object" || parsed === null) return null;
     const { messages } = parsed as { messages?: unknown };
@@ -771,7 +813,8 @@ function byteLength(value: string): number {
   return new TextEncoder().encode(value).length;
 }
 
-function serialize(messages: readonly PersistedChatMessage[]): string {
+/** Pure write path: persisted messages -> the exact text stored. */
+export function serialize(messages: readonly PersistedChatMessage[]): string {
   const payload: PersistedConversation = {
     messages: [...messages],
     updatedAt: new Date().toISOString(),

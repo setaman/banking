@@ -15,21 +15,12 @@ import {
   isToolUIPart,
   type UIMessage,
 } from "ai";
-import { motion } from "motion/react";
-import { BotMessageSquare, Loader2, Sparkles, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { LoadingRing } from "@/components/shared/loading-ring";
 
 import {
   getAiProfilesStatus,
@@ -47,9 +38,9 @@ import {
 } from "@/components/assistant/chat-message";
 import { ChatInput } from "@/components/assistant/chat-input";
 import { ChatErrorBanner } from "@/components/assistant/chat-error-banner";
-import { StarterChips } from "@/components/assistant/starter-chips";
 import {
   AiNotConfiguredState,
+  EmptyConversation,
   NoTransactionDataState,
 } from "@/components/assistant/empty-states";
 import {
@@ -57,6 +48,12 @@ import {
   MAX_PERSISTED_MESSAGES,
   useChatPersistence,
 } from "@/hooks/use-chat-persistence";
+import { RECENT_ASSISTANT_MESSAGES_WITH_TOOLS } from "@/components/assistant/history-limits";
+import {
+  collectFirstSeen,
+  mergeMessageMetadata,
+  readMessageMetadata,
+} from "@/lib/ai/tool-steps";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -75,26 +72,6 @@ function isUserOrAssistant(
 ): message is UIMessage & { role: "user" | "assistant" } {
   return message.role === "user" || message.role === "assistant";
 }
-
-/**
- * How many of the most recent assistant messages keep ALL their parts —
- * text AND tool parts, `input`/`output`/`state`/`toolCallId` and (critically
- * for Gemini 3 tool-call replay) `callProviderMetadata` — verbatim when
- * building the outgoing request. Every older assistant message is stripped
- * to text only (see `stripToTextParts` below).
- *
- * This is a payload-size-vs-fidelity tradeoff, not a correctness knob: tool
- * parts can carry dozens of transaction rows each, so replaying every past
- * tool call on every turn would make the request body grow without bound
- * over a long conversation. Two turns is enough for the common "and how
- * much of that was X?" follow-up (the model still has the exact rows/
- * aggregate it just fetched) while keeping the body bounded. Older evidence
- * is dropped outright rather than replaced with a summary string —
- * describing data in a slot where the model expects actual data is exactly
- * the kind of gap that produces fabricated numbers (see the grounding rules
- * in `system-prompt.ts`). Dropping is honest: it just forces a re-query.
- */
-export const RECENT_ASSISTANT_MESSAGES_WITH_TOOLS = 2;
 
 /**
  * Caps the outgoing history length. Reuses `use-chat-persistence.ts`'s
@@ -173,6 +150,11 @@ function deriveToolStatus(state: string): ToolActivity["status"] {
 
 type PageStatus = "loading" | "not-configured" | "no-data" | "ready";
 
+/** Delay before the page-status loading ring appears (spec 9.5). */
+const LOADING_RING_DELAY_MS = 300;
+
+const EMPTY_SEEN: Readonly<Record<string, number>> = {};
+
 const THINKING_MESSAGE: ChatMessageData = {
   id: "__thinking__",
   role: "assistant",
@@ -181,6 +163,7 @@ const THINKING_MESSAGE: ChatMessageData = {
   isStreaming: true,
   toolActivities: [],
   toolOutputs: [],
+  parts: [],
 };
 
 // ---------------------------------------------------------------------------
@@ -189,6 +172,7 @@ const THINKING_MESSAGE: ChatMessageData = {
 
 export default function AssistantPage(): React.JSX.Element {
   const [pageStatus, setPageStatus] = useState<PageStatus>("loading");
+  const [showRing, setShowRing] = useState(false);
   const [profiles, setProfiles] = useState<AiProfileStatus[]>([]);
 
   const [input, setInput] = useState("");
@@ -199,9 +183,15 @@ export default function AssistantPage(): React.JSX.Element {
   const [dismissedError, setDismissedError] = useState<Error | null>(null);
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const clearButtonRef = useRef<HTMLButtonElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const scrollAnchorRef = useRef<HTMLDivElement>(null);
   const shouldAutoScrollRef = useRef(true);
+  // First time each step of the in-flight answer was seen (toolCallId ->
+  // ms). Written into `metadata.stepSeenAt` once the answer settles.
+  const seenRef = useRef<{
+    id: string | null;
+    seen: Readonly<Record<string, number>>;
+  }>({ id: null, seen: EMPTY_SEEN });
 
   const {
     initialMessages,
@@ -233,6 +223,7 @@ export default function AssistantPage(): React.JSX.Element {
     regenerate,
     setMessages,
     clearError,
+    stop,
   } = useChat({
     messages: initialMessages,
     transport,
@@ -247,8 +238,14 @@ export default function AssistantPage(): React.JSX.Element {
   // any restored conversation is applied imperatively here via
   // `setMessages` — a normal post-hydration client update, not part of the
   // initial render, so it can never cause a hydration mismatch.
+  //
+  // Applied once only: the stored snapshot is refreshed by every later write
+  // (the persist effect below), and re-applying it would overwrite newer
+  // state and loop.
+  const restoreAppliedRef = useRef(false);
   useEffect(() => {
-    if (!hasHydrated) return;
+    if (!hasHydrated || restoreAppliedRef.current) return;
+    restoreAppliedRef.current = true;
     if (restoredMessages && restoredMessages.length > 0) {
       setMessages(restoredMessages);
     }
@@ -256,7 +253,7 @@ export default function AssistantPage(): React.JSX.Element {
 
   // ---------------------------------------------------------------------------
   // Load AI config status + transaction count once on mount to decide the
-  // blocking-state priority: not-configured -> no-data -> welcome/conversation.
+  // page-level state priority: not-configured -> no-data -> conversation.
   // ---------------------------------------------------------------------------
   useEffect(() => {
     let cancelled = false;
@@ -292,8 +289,15 @@ export default function AssistantPage(): React.JSX.Element {
     };
   }, []);
 
+  // The thread shows nothing for the first 300 ms, then a centred ring.
+  useEffect(() => {
+    if (pageStatus !== "loading") return;
+    const timer = setTimeout(() => setShowRing(true), LOADING_RING_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [pageStatus]);
+
   // Re-fetches profile status after the header switcher changes the active
-  // profile, so its badge/checkmark reflect the new active profile without
+  // profile, so its label/checkmark reflect the new active profile without
   // a full page reload. The next message sent will use the new provider —
   // `getActiveAiProfile()` (server) always resolves the on-disk
   // `activeProfileId` at request time.
@@ -306,17 +310,15 @@ export default function AssistantPage(): React.JSX.Element {
     }
   }, []);
 
-  // Focus the input once the conversation surface becomes available.
+  // Focus the composer once the conversation surface becomes available.
   useEffect(() => {
     if (pageStatus === "ready") {
       inputRef.current?.focus();
     }
   }, [pageStatus]);
 
-  // Restore focus to the input once a request finishes. While busy the
-  // input is disabled, which the browser blurs automatically — without this,
-  // focus would silently drop out of the input for the rest of the session
-  // instead of returning to it, per the design spec's focus-management rule.
+  // Focus returns to the composer when an answer completes or is stopped:
+  // while busy the textarea is disabled, which blurs it.
   const wasBusyRef = useRef(false);
   useEffect(() => {
     if (wasBusyRef.current && !isBusy) {
@@ -324,6 +326,71 @@ export default function AssistantPage(): React.JSX.Element {
     }
     wasBusyRef.current = isBusy;
   }, [isBusy]);
+
+  // Remember when each step of the in-flight answer first appeared.
+  useEffect(() => {
+    if (!isBusy) return;
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== "assistant") return;
+    const tracked = seenRef.current;
+    const prev = tracked.id === last.id ? tracked.seen : EMPTY_SEEN;
+    const next = collectFirstSeen(last.parts, prev);
+    if (tracked.id !== last.id || next !== prev) {
+      seenRef.current = { id: last.id, seen: next };
+    }
+  }, [messages, isBusy]);
+
+  // Adds `patch` to the last assistant message's metadata (plus the step
+  // first-seen times collected while it ran).
+  const patchLastAssistantMetadata = useCallback(
+    (patch: { stopped?: true; interrupted?: true }): void => {
+      setMessages((prev) => {
+        const last = prev[prev.length - 1];
+        if (!last || last.role !== "assistant") return prev;
+        const { id, seen } = seenRef.current;
+        const stepSeenAt =
+          id === last.id && seen !== EMPTY_SEEN ? seen : undefined;
+        return [
+          ...prev.slice(0, -1),
+          {
+            ...last,
+            metadata: mergeMessageMetadata(last.metadata, {
+              ...patch,
+              ...(stepSeenAt ? { stepSeenAt } : {}),
+            }),
+          },
+        ];
+      });
+    },
+    [setMessages]
+  );
+
+  // An answer cut off by an error is marked, so the flag survives a reload
+  // and a later follow-up.
+  useEffect(() => {
+    if (!error || isBusy) return;
+    patchLastAssistantMetadata({ interrupted: true });
+  }, [error, isBusy, patchLastAssistantMetadata]);
+
+  // A finished answer keeps when its steps appeared.
+  useEffect(() => {
+    if (isBusy || error) return;
+    const { id, seen } = seenRef.current;
+    if (id === null || seen === EMPTY_SEEN) return;
+    seenRef.current = { id: null, seen: EMPTY_SEEN };
+    setMessages((prev) => {
+      const index = prev.findIndex((m) => m.id === id);
+      if (index < 0 || prev[index].role !== "assistant") return prev;
+      const next = prev.slice();
+      next[index] = {
+        ...prev[index],
+        metadata: mergeMessageMetadata(prev[index].metadata, {
+          stepSeenAt: seen,
+        }),
+      };
+      return next;
+    });
+  }, [isBusy, error, setMessages]);
 
   // Persist the conversation once it settles (skip mid-stream to avoid
   // writing partial tokens and excessive localStorage churn).
@@ -355,10 +422,6 @@ export default function AssistantPage(): React.JSX.Element {
           status: deriveToolStatus(part.state),
         };
       });
-      // Captures what was previously discarded: the tool's real, typed
-      // return value. Read nowhere else in the codebase — the evidence
-      // panel (`tool-evidence-panel.tsx`) is now the only place these rows
-      // are ever rendered.
       const toolOutputs: ToolOutput[] = toolParts
         .filter((part) => part.state === "output-available")
         .map((part) => ({
@@ -366,8 +429,13 @@ export default function AssistantPage(): React.JSX.Element {
           toolName: getToolName(part),
           output: part.output,
         }));
+      const meta = readMessageMetadata(m.metadata);
+      // The error shows on the last answer at once; the flag is persisted
+      // through the metadata (see the effect above).
       const interrupted =
-        m.role === "assistant" && isLast && Boolean(error) && !isStreaming;
+        m.role === "assistant" &&
+        !isStreaming &&
+        (meta.interrupted === true || (isLast && Boolean(error)));
 
       return {
         id: m.id,
@@ -377,6 +445,9 @@ export default function AssistantPage(): React.JSX.Element {
         isStreaming,
         toolActivities,
         toolOutputs,
+        parts: m.parts,
+        metadata: m.metadata,
+        stopped: meta.stopped === true,
         interrupted,
       };
     });
@@ -387,14 +458,31 @@ export default function AssistantPage(): React.JSX.Element {
     (chatMessages.length === 0 ||
       chatMessages[chatMessages.length - 1]?.role === "user");
 
+  const hasThread = chatMessages.length > 0 || showThinkingBubble;
+
+  // The scrollbar gutter is taken off the thread column's right padding so
+  // its right edge lines up with the header and the composer.
+  useLayoutEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const measure = (): void => {
+      el.style.setProperty(
+        "--bk-as-sbw",
+        `${Math.max(0, el.offsetWidth - el.clientWidth)}px`
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [pageStatus]);
+
   // Instant scroll-to-bottom the first time the message list becomes
   // visible (e.g. a restored conversation on initial load) — runs
   // synchronously after the DOM update but before the browser paints, so
   // there's no visible top-to-bottom jump. Waits for localStorage hydration
   // to finish (and, if a conversation was restored, for it to actually land
-  // in `chatMessages`) so it doesn't fire against a still-empty list and
-  // then miss the real jump. Subsequent content changes are handled by the
-  // smooth auto-scroll effect below.
+  // in `chatMessages`).
   const hasInitialScrolledRef = useRef(false);
   useLayoutEffect(() => {
     if (hasInitialScrolledRef.current) return;
@@ -416,11 +504,11 @@ export default function AssistantPage(): React.JSX.Element {
     restoredMessages,
   ]);
 
-  // Auto-scroll to the bottom on new content (smooth), unless the user has
-  // scrolled up to read earlier messages.
+  // Follow new content, unless the person scrolled up more than 100px.
   useEffect(() => {
-    if (shouldAutoScrollRef.current) {
-      scrollAnchorRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = scrollContainerRef.current;
+    if (el && shouldAutoScrollRef.current) {
+      el.scrollTop = el.scrollHeight;
     }
   }, [chatMessages, showThinkingBubble]);
 
@@ -444,6 +532,12 @@ export default function AssistantPage(): React.JSX.Element {
     requestAnimationFrame(() => inputRef.current?.focus());
   }, [input, isBusy, sendMessage]);
 
+  const handleStop = useCallback((): void => {
+    void stop();
+    patchLastAssistantMetadata({ stopped: true });
+    requestAnimationFrame(() => inputRef.current?.focus());
+  }, [stop, patchLastAssistantMetadata]);
+
   const handleStarterClick = useCallback(
     (prompt: string): void => {
       if (isBusy) return;
@@ -457,9 +551,10 @@ export default function AssistantPage(): React.JSX.Element {
   const handleClearConfirm = useCallback((): void => {
     setMessages([]);
     clearPersisted();
+    clearError();
     setClearDialogOpen(false);
     requestAnimationFrame(() => inputRef.current?.focus());
-  }, [setMessages, clearPersisted]);
+  }, [setMessages, clearPersisted, clearError]);
 
   const handleRetry = useCallback((): void => {
     clearError();
@@ -470,132 +565,83 @@ export default function AssistantPage(): React.JSX.Element {
     setDismissedError(error ?? null);
   }, [error]);
 
-  // The error banner shows the current error unless the user already
+  // The error callout shows the current error unless the user already
   // dismissed this exact error instance (a later, distinct error re-shows it).
   const displayedError = error && error !== dismissedError ? error : null;
+
+  const showClear = pageStatus === "ready";
 
   // ---------------------------------------------------------------------------
   // Render
   // ---------------------------------------------------------------------------
 
   return (
-    <div
-      className="flex min-h-[calc(100dvh-8rem)] flex-col"
-      style={{ height: "calc(100dvh - 8rem - 3.5rem)" }}
-    >
-      {/* Header row */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="border-border flex items-center justify-between border-b px-2 py-3"
-      >
-        <div className="flex items-center gap-3">
-          <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-lg">
-            <BotMessageSquare className="text-primary h-4 w-4" />
-          </div>
-          <h2 className="text-foreground text-lg font-semibold">
-            AI Assistant
-          </h2>
+    <div className="bk-as-page" data-fullheight>
+      <header className="bk-as-header bk-as-col">
+        <h1 className="bk-page-title">Assistant</h1>
+        {pageStatus === "not-configured" ? (
+          <Badge variant="warning">Not configured</Badge>
+        ) : profiles.length > 0 ? (
           <ProfileSwitcher profiles={profiles} onSwitched={refreshProfiles} />
-        </div>
-
-        <AlertDialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
-          <AlertDialogTrigger asChild>
+        ) : null}
+        {showClear ? (
+          <div className="bk-as-header-end">
             <Button
+              ref={clearButtonRef}
+              type="button"
               variant="ghost"
               size="sm"
-              className="text-muted-foreground hover:text-destructive"
+              className="bk-as-clear"
               disabled={chatMessages.length === 0}
               aria-label="Clear conversation"
+              onClick={() => setClearDialogOpen(true)}
             >
-              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Clear</span>
+              <Trash2 aria-hidden="true" />
+              <span className="bk-as-clear-label">Clear</span>
             </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Clear this conversation?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This cannot be undone.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleClearConfirm}>
-                Clear
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </motion.div>
-
-      {/* Body */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.35, delay: 0.1 }}
-        className="flex flex-1 flex-col overflow-hidden"
-      >
-        {pageStatus === "loading" && (
-          <div className="flex flex-1 items-center justify-center">
-            <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
           </div>
-        )}
+        ) : null}
+      </header>
 
-        {pageStatus === "not-configured" && <AiNotConfiguredState />}
-        {pageStatus === "no-data" && <NoTransactionDataState />}
+      <ConfirmDialog
+        open={clearDialogOpen}
+        onOpenChange={setClearDialogOpen}
+        title="Clear this conversation?"
+        description="This cannot be undone."
+        confirmLabel="Clear"
+        tone="danger"
+        onConfirm={handleClearConfirm}
+        returnFocusRef={clearButtonRef}
+      />
 
-        {pageStatus === "ready" &&
-          chatMessages.length === 0 &&
-          !showThinkingBubble && (
-            <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.4, delay: 0.1 }}
-                className="bg-primary/10 mb-6 flex h-16 w-16 items-center justify-center rounded-2xl"
-              >
-                <Sparkles className="text-primary h-8 w-8" />
-              </motion.div>
-              <motion.h2
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: 0.15 }}
-                className="text-foreground mb-2 text-center text-xl font-semibold"
-              >
-                What would you like to know?
-              </motion.h2>
-              <motion.p
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: 0.2 }}
-                className="text-muted-foreground mb-8 max-w-md text-center text-sm"
-              >
-                Ask me anything about your finances. I can analyze transactions,
-                spot trends, and show you charts.
-              </motion.p>
-              <StarterChips onSelect={handleStarterClick} />
-            </div>
-          )}
+      {pageStatus === "loading" &&
+        (showRing ? (
+          <div className="bk-as-loading" role="status">
+            <LoadingRing />
+            <span className="bk-sr-only">Loading</span>
+          </div>
+        ) : (
+          <div className="bk-as-loading" />
+        ))}
 
-        {pageStatus === "ready" &&
-          (chatMessages.length > 0 || showThinkingBubble) && (
-            <div
-              ref={scrollContainerRef}
-              onScroll={handleScroll}
-              role="log"
-              aria-live="polite"
-              aria-label="Chat messages"
-              aria-relevant="additions"
-              className="flex-1 space-y-6 overflow-y-auto px-2 py-6 sm:px-4"
-            >
-              {displayedError && (
-                <ChatErrorBanner
-                  error={displayedError}
-                  onRetry={handleRetry}
-                  onDismiss={handleDismissError}
-                />
+      {pageStatus === "not-configured" && <AiNotConfiguredState />}
+      {pageStatus === "no-data" && <NoTransactionDataState />}
+
+      {pageStatus === "ready" && (
+        <>
+          <div
+            ref={scrollContainerRef}
+            onScroll={handleScroll}
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions"
+            aria-label="Conversation"
+            tabIndex={0}
+            className="bk-as-thread"
+          >
+            <div className="bk-as-thread-inner bk-as-col">
+              {!hasThread && (
+                <EmptyConversation onSelect={handleStarterClick} />
               )}
               {chatMessages.map((message) => (
                 <ChatMessageBubble key={message.id} message={message} />
@@ -606,27 +652,27 @@ export default function AssistantPage(): React.JSX.Element {
                   message={THINKING_MESSAGE}
                 />
               )}
-              <div ref={scrollAnchorRef} />
             </div>
-          )}
-      </motion.div>
+          </div>
 
-      {/* Pinned input bar */}
-      {pageStatus === "ready" && (
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.15 }}
-          className="bg-background before:from-background sticky bottom-0 px-2 pt-1 pb-4 before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:to-transparent sm:px-4"
-        >
-          <ChatInput
-            ref={inputRef}
-            value={input}
-            onChange={setInput}
-            onSend={handleSend}
-            disabled={isBusy}
-          />
-        </motion.div>
+          <div className="bk-as-dock bk-as-col">
+            {displayedError && (
+              <ChatErrorBanner
+                error={displayedError}
+                onRetry={handleRetry}
+                onDismiss={handleDismissError}
+              />
+            )}
+            <ChatInput
+              ref={inputRef}
+              value={input}
+              onChange={setInput}
+              onSend={handleSend}
+              onStop={handleStop}
+              busy={isBusy}
+            />
+          </div>
+        </>
       )}
     </div>
   );

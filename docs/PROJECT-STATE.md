@@ -1,9 +1,74 @@
 # Project State: BanKing
 
-**Current Phase:** AI Assistant grounding & trust hardening (multi-turn memory)
-**Current Sprint:** fix/assistant-gemini-free-tier
-**Last Session:** 2026-10-07
-**Branch:** fix/assistant-gemini-free-tier (PR #38, awaiting client functionality check)
+**Current Phase:** Vivid redesign implemented; PR #46 approved by the client and merged to main
+**Current Sprint:** redesign (direction B "Vivid")
+**Last Session:** 2026-12-05
+**Branch:** `claude/relaxed-hypatia-by6eyj`; redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+
+---
+
+## This session changes (2026-12-05) — Redesign PR #46: demo mode, Insights, dashboard period, date range picker
+
+**Summary:** Follow-up work on the open redesign PR (setaman/banking#46). Demo mode now works without a reload and on read-only hosts, Insights shows one verdict line per card, the dashboard has a centred layout with a period section, and one shared date range picker replaces the ad-hoc range controls. The client approved the result and asked to merge PR setaman/banking#46 on 2026-12-05; status: merged to main.
+
+**Commits this session**
+
+- `049787f`: demo-mode cookie fix, so switching demo mode on or off no longer needs a reload.
+- `410dd2b`: Insights cut to one verdict line per card. Figures are computed; the sentences are templates.
+- `7c02928`: demo mode works on read-only hosts. Demo data is in-memory and deterministic; `persistDb` and `DbWriteError` handle failed writes; demo is read-only.
+- `5431a22`: dashboard has a centred layout; the donut is removed and the money flow chart uses the full width; new period section; averages follow the selected range and use complete months only; partial-month comparisons are fair (for example "vs 1–5 Nov").
+- `56b6b08`: shared `DateRangePicker` (`src/components/shared/date-range-picker.tsx`; popover on desktop, bottom sheet below 720 px, future days disabled). Also a global pointer cursor and a 2 px focus ring in `globals.css`, a redesigned switch, a dialog close button, the phone More sheet, and the hero label now names the account.
+- `337d016`: period dates are shown once.
+- `9976085`: the period heading is the control (the period name opens the picker, the "Change period" button is removed, dates use `formatDateRange`); spending charts are azure and use `*-soft` tokens instead of opacity.
+- `1dee8a7`: bottom charts followed the range by month (superseded by `a969c4d`).
+- `a969c4d`: Balance history and Income vs expenses show exactly the selected period, bucketed per day (up to 62 days), per ISO week (up to 186 days) or per month; clicking a bar opens that bucket in Transactions.
+
+**Verification:** production build passes, `npx tsc --noEmit` clean, `npm run lint:design` reports 0, `npm run check:engine` passes 7/7.
+
+**Open follow-up:** when exactly one complete month is selected, averages fall back to the latest complete months (the selected range alone cannot give an average). Still to confirm with the client that this is the wanted behaviour.
+
+**Blockers:** none.
+
+**Next steps**
+
+1. Finish W30: design rules to error in ESLint, final pass over the UI primitives, remove the `motion` dependency if unused, clean empty style stubs.
+2. Final QA sweep: all seven pages and their states at 1440, 1024 and 390 px in dark and light; `npx tsc --noEmit`, `npm run build`, `npm run lint:design` (0), `npm run check:engine`.
+3. Check the assistant against a real AI provider when one is available.
+4. Optional: hide the net line in the day and week chart views (the client said it is fine as is).
+
+---
+
+## This session changes (2026-11-29) — Vivid redesign: design, prototypes, implementation, docs
+
+**Summary:** The visual redesign of the whole app was designed, prototyped for every page, approved by the client (direction B "Vivid") and implemented in waves W01–W29. The polish and enforcement wave W30 is in progress; W31 (this documentation update) is done. The previous translucent look is gone; the rules for the new one are in `docs/design/redesign/DESIGN-SYSTEM.md` (v2.2) and in `CLAUDE.md` / `AGENTS.md`.
+
+**Key files and folders**
+
+- `docs/design/redesign/DESIGN-SYSTEM.md`: the spec (principles, banned mannerisms, colour, type, components, chart language, page templates, engineering notes). `docs/design/redesign/IMPLEMENTATION-PLAN.md`: the wave plan (W01–W31) and risks. `docs/design/redesign/prototype/`: approved static prototypes for every page.
+- `src/app/globals.css`: design tokens (colours, type, radii, shadows, `--bk-*` variables), Sora and DM Sans fonts.
+- `src/styles/bk/*.css`: all `.bk-*` component and page styles; only `--bk-*` variables, no colour literals.
+- `src/components/shared`: shared building blocks (page header, panel, money, delta, empty state, callout, log box, disclosure, loading ring, meter, data table, and so on). `src/components/charts`: `ThemedChart` and `chart-theme.ts` (the only TypeScript file with colour literals).
+- Pages rebuilt: dashboard, insights, transactions, sandbox, assistant, settings, sync history, phone layout.
+- `scripts/check-design.mjs` (`npm run lint:design`) and `scripts/checks/*.check.ts` (`npm run check:engine`): enforcement and engine regression checks. `qa/redesign/shoot.mjs`: screenshot harness (output in `qa/redesign/out`, gitignored).
+
+**Engine fixes shipped with the redesign**
+
+- Sandbox: each investment rule keeps its own pot; only the return changes the total (the ETF overstatement is fixed). Per-rule impacts add up to the hero difference.
+- Complete-months rule: every average, baseline, projection and coverage figure uses complete months only (up to six), the months used are printed ("Jun to Oct 2026"), and the current month is never averaged in.
+- Recurring payments are merged by normalised payee inside `detectRecurring`, sorted by monthly amount; the page-level dedupe was removed.
+- Sync records carry `durationMs` and write `partial` when some accounts synced and others failed.
+- Credentials: the session cookie is write-only; only the saved date and the last 4 characters reach the client.
+- Assistant: Stop button (partial answer kept, marked stopped), live step list, collapsed "How I got this" evidence.
+
+**Documentation updated (W31):** `CLAUDE.md` and `AGENTS.md` (Vivid rules and commands), `README.md`, `docs/PRD.md`, `docs/design/ai-assistant-ui.md` (visual guidance now points to DESIGN-SYSTEM.md §9.5), `.claude/agents/designer-high.md`, DESIGN-SYSTEM.md (off-scale font size decision, §13 status marks).
+
+**Blockers:** none. There is no live AI provider in the dev environment, so assistant streaming (Stop, step list, evidence) was verified with mocked streams only.
+
+**Next steps (as of 2026-11-29; superseded by the 2026-12-05 session above, the PR is now open as #46)**
+
+1. Finish W30: design rules to error in ESLint, final pass over the UI primitives, remove the `motion` dependency if unused, clean empty style stubs.
+2. Final QA sweep: all seven pages and their states at 1440, 1024 and 390 px in dark and light; `npx tsc --noEmit`, `npm run build`, `npm run lint:design` (0), `npm run check:engine`.
+3. Check the assistant against a real provider when one is available.
 
 ---
 

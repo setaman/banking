@@ -1,0 +1,171 @@
+/* bk settings styles. Owner: W27.
+   Connection status block (7.35), cookie field, numbered how-to list, text link.
+   Only --bk-* variables. Rows and panels live in forms.css (W11). */
+
+/* ---- Connection status block (7.35) ---- */
+.bk-conn-head {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-sp-3);
+  min-width: 0;
+}
+.bk-conn-id {
+  min-width: 0;
+}
+.bk-conn-name {
+  font: 600 14px/1.3 var(--bk-font-display);
+  color: var(--bk-text);
+}
+.bk-conn-sub {
+  font: 400 13px/1.4 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-conn-head .bk-conn-badge {
+  margin-left: auto;
+}
+.bk-conn-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--bk-sp-3) var(--bk-sp-6);
+  margin: var(--bk-sp-4) 0 0;
+}
+.bk-conn-facts > div {
+  min-width: 0;
+}
+.bk-fact-k {
+  font: 500 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-fact-v {
+  margin: 2px 0 0;
+  font: 500 13px/1.4 var(--bk-font-body);
+  color: var(--bk-text);
+  font-variant-numeric: tabular-nums;
+}
+.bk-fact-sub {
+  font: 400 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.bk-nowrap {
+  white-space: nowrap;
+}
+.bk-conn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bk-sp-2);
+  margin-top: var(--bk-sp-4);
+}
+.bk-conn-actions .bk-link {
+  margin-left: auto;
+}
+.bk-conn-progress {
+  margin-top: var(--bk-sp-4);
+}
+.bk-conn-progress-text {
+  font: 400 13px/1.4 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.bk-conn .bk-callout {
+  margin-top: var(--bk-sp-4);
+}
+@container (max-width: 520px) {
+  .bk-conn-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .bk-conn-facts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--bk-sp-3);
+    padding: var(--bk-sp-2) 0;
+    border-top: 1px solid var(--bk-border-subtle);
+  }
+  .bk-conn-facts > div:first-child {
+    border-top: 0;
+  }
+  .bk-conn-facts .bk-fact-v {
+    margin-top: 0;
+    text-align: right;
+  }
+  .bk-conn-actions .bk-link {
+    margin-left: 0;
+  }
+}
+
+/* ---- Text link (a quiet navigation link beside actions) ---- */
+.bk-link {
+  font: 500 13px/1.4 var(--bk-font-body);
+  color: var(--bk-primary);
+  text-underline-offset: 2px;
+  border-radius: 4px;
+}
+.bk-link:hover {
+  text-decoration: underline;
+}
+
+/* ---- Cookie field: monospace is for the value only ---- */
+.bk-input-wrap {
+  position: relative;
+}
+.bk-cookie {
+  min-height: 88px;
+  padding-right: 44px;
+  resize: vertical;
+  font: 400 12px/1.5 var(--bk-font-mono);
+}
+.bk-input-wrap > button {
+  position: absolute;
+  top: var(--bk-sp-1);
+  right: var(--bk-sp-1);
+}
+
+/* ---- Numbered how-to list (a real sequence) ---- */
+.bk-ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-sp-2);
+  margin: 0;
+  padding-left: 20px;
+  list-style: decimal;
+  font: 400 13px/1.5 var(--bk-font-body);
+  color: var(--bk-text-secondary);
+}
+.bk-ol li::marker {
+  color: var(--bk-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.bk-ol strong {
+  font-weight: 500;
+  color: var(--bk-text);
+}
+.bk-ol-foot {
+  margin-top: var(--bk-sp-3);
+  font: 400 12px/1.45 var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+.bk-kbd {
+  display: inline-block;
+  padding: 0 4px;
+  border: 1px solid var(--bk-border);
+  border-radius: 4px;
+  background: var(--bk-panel-alt);
+  font: 500 12px/1.4 var(--bk-font-body);
+  color: var(--bk-text);
+}
+
+/* ---- Page: sections 10 apart (8 on phone) ---- */
+.bk-set {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-sp-10);
+  padding-bottom: var(--bk-sp-10);
+}
+@media (max-width: 640px) {
+  .bk-set {
+    gap: var(--bk-sp-8);
+  }
+}

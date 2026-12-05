@@ -1,7 +1,7 @@
 /**
  * What-If Financial Sandbox — simulation engine.
  *
- * Computes monthly balance projections for up to 10 years (120 points) given
+ * Computes monthly balance projections for up to 10 years (121 points incl. month 0) given
  * a set of scenario rules layered on top of the historical baseline. The
  * baseline is derived from the same trailing-window logic used by
  * `calculateBalancePrediction` on the Insights page, so yearly marks are
@@ -29,8 +29,8 @@ import {
  * - `subscription`  — models cancelling a recurring expense; the matched
  *                     counterparty's `averageAmount` is added back (positive)
  *                     for every month as long as the rule is enabled.
- * - `investment`    — compound interest applied to the running balance each
- *                     month at `annualRate / 12`.
+ * - `investment`    — own pot: `amount` moves from balance to pot each month
+ *                     (total unchanged); the pot earns `annualRate / 12`.
  */
 export interface ScenarioRule {
   readonly id: string;
@@ -91,14 +91,11 @@ function roundCents(value: number): number {
 }
 
 /**
- * Compute the net recurring delta contributed by all enabled rules for a
- * given month index `m` (1-based).
+ * Compute the net cash delta contributed by enabled rules for month `m`
+ * (1-based), excluding investments (see `InvestmentPots`).
  *
  * - `recurring` rules contribute `amount` when `m >= startMonthOffset`.
- * - `subscription` rules contribute `amount` (treated as positive) every month.
- * - `investment` rules contribute `amount` as a monthly deposit every month
- *   (the deposit is added to the running balance before interest compounds,
- *   so the yield then applies to the growing principal).
+ * - `subscription` rules contribute `|amount|` every month.
  * - `onetime` rules are NOT handled here (see `computeOneTimeDelta`).
  */
 function computeRecurringDelta(
@@ -116,14 +113,7 @@ function computeRecurringDelta(
 
     if (rule.type === "subscription") {
       // Cancelling a subscription removes an expense, adding the amount back.
-      // `amount` should already be positive (absolute cost per month).
       delta += Math.abs(rule.amount);
-    }
-
-    if (rule.type === "investment") {
-      // Monthly contribution — deposited every month regardless of start offset.
-      // This grows the balance that `computeInterest` then compounds on.
-      delta += rule.amount;
     }
   }
 
@@ -131,25 +121,27 @@ function computeRecurringDelta(
 }
 
 /**
- * Compute the interest earned in month `m` given the balance at the end of
- * the previous month `prevBalance`. Sums contributions from all enabled
- * investment rules.
+ * Advance every enabled investment rule's own pot by one month and return
+ * the total return earned this month.
+ *
+ * Each month the contribution moves from the balance into the pot (the total
+ * does not change), the pot earns `annualRate / 12`, and only that return
+ * changes the total. `pots` is mutated in place (index-aligned with `rules`).
  */
-function computeInterest(
+function advanceInvestmentPots(
   rules: readonly ScenarioRule[],
-  prevBalance: number
+  pots: number[]
 ): number {
-  let interest = 0;
+  let returns = 0;
 
-  for (const rule of rules) {
-    if (!rule.enabled) continue;
-    if (rule.type !== "investment") continue;
+  rules.forEach((rule, i) => {
+    if (!rule.enabled || rule.type !== "investment") return;
+    const earned = pots[i] * ((rule.annualRate ?? 0) / 12);
+    pots[i] += earned + rule.amount;
+    returns += earned;
+  });
 
-    const annualRate = rule.annualRate ?? 0;
-    interest += prevBalance * (annualRate / 12);
-  }
-
-  return interest;
+  return returns;
 }
 
 /**
@@ -181,7 +173,7 @@ function computeOneTimeDelta(
 
 /**
  * Computes a monthly sandbox projection for `years` years (default 10,
- * yielding 120 monthly points).
+ * yielding 121 monthly points incl. month 0).
  *
  * The baseline uses the same mean/stdDev derivation as
  * `calculateBalancePrediction` so that the two are numerically consistent at
@@ -191,7 +183,7 @@ function computeOneTimeDelta(
  * @param totalBalance     Current total portfolio balance (from `getTotalBalance`).
  * @param monthlyCashFlow  Chronological monthly flow array (from `calculateMonthlyFlow`).
  * @param rules            Scenario rules to apply (may be empty — baseline only).
- * @param years            Projection horizon in years. Default 10 (120 monthly points).
+ * @param years            Projection horizon in years. Default 10 (121 monthly points, month 0..120).
  * @param currentMonth     Override for "now" in YYYY-MM format; defaults to today.
  * @returns                `SandboxResult` — either the projection data or an
  *                         insufficient-data indicator with a human-readable reason.
@@ -203,8 +195,7 @@ export function calculateSandboxPrediction(
   years: number = 10,
   currentMonth?: string
 ): SandboxResult {
-  const resolvedCurrentMonth =
-    currentMonth ?? format(new Date(), "yyyy-MM");
+  const resolvedCurrentMonth = currentMonth ?? format(new Date(), "yyyy-MM");
 
   // Derive mean and stdDev using the shared window helper (same as Insights).
   const projectionWindow = selectProjectionWindow(
@@ -226,10 +217,21 @@ export function calculateSandboxPrediction(
   const { mean: meanMonthlyNet, stdDev: stdDevMonthlyNet } = projectionWindow;
 
   const totalMonths = years * 12;
-  const points: SandboxPoint[] = [];
+  const points: SandboxPoint[] = [
+    {
+      month: 0,
+      baseline: roundCents(totalBalance),
+      baselineLower: roundCents(totalBalance),
+      baselineUpper: roundCents(totalBalance),
+      scenario: roundCents(totalBalance),
+      scenarioLower: roundCents(totalBalance),
+      scenarioUpper: roundCents(totalBalance),
+    },
+  ];
 
-  // Scenario running balance — starts at the current total.
+  // Scenario total (cash + all investment pots) — starts at the current total.
   let scenarioBalance = totalBalance;
+  const pots = rules.map(() => 0);
 
   for (let m = 1; m <= totalMonths; m++) {
     // --- Baseline (no rules) ---
@@ -240,26 +242,20 @@ export function calculateSandboxPrediction(
 
     // --- Scenario (iterative) ---
     const recurringDelta = computeRecurringDelta(rules, m);
-    const interest = computeInterest(rules, scenarioBalance);
+    const returns = advanceInvestmentPots(rules, pots);
     const oneTimeDelta = computeOneTimeDelta(rules, m);
 
-    const netForMonth = meanMonthlyNet + recurringDelta + interest + oneTimeDelta;
-    // Keep full floating-point precision during accumulation to avoid
-    // cent-rounding drift vs. the closed-form baseline. Round only on output.
-    scenarioBalance = scenarioBalance + netForMonth;
-
-    const scenarioRounded = roundCents(scenarioBalance);
-    const scenarioLower = roundCents(scenarioBalance - spread);
-    const scenarioUpper = roundCents(scenarioBalance + spread);
+    // Full precision during accumulation; round only on output.
+    scenarioBalance += meanMonthlyNet + recurringDelta + returns + oneTimeDelta;
 
     points.push({
       month: m,
       baseline,
       baselineLower,
       baselineUpper,
-      scenario: scenarioRounded,
-      scenarioLower,
-      scenarioUpper,
+      scenario: roundCents(scenarioBalance),
+      scenarioLower: roundCents(scenarioBalance - spread),
+      scenarioUpper: roundCents(scenarioBalance + spread),
     });
   }
 
@@ -269,4 +265,52 @@ export function calculateSandboxPrediction(
     meanMonthlyNet: roundCents(meanMonthlyNet),
     stdDevMonthlyNet: roundCents(stdDevMonthlyNet),
   };
+}
+
+/**
+ * Per-rule impact at the end of the horizon (default year 10): the final
+ * scenario total with the rule switched on minus the same scenario with it
+ * switched off, everything else unchanged. Disabled rules report what they
+ * would add if switched on. Because investment pots are independent, the
+ * impacts of all enabled rules add up to the hero difference
+ * (`scenario - baseline` at the last point).
+ *
+ * @returns Map of rule id to impact in EUR (unrounded), or `null` when the
+ *          history is insufficient for a projection.
+ */
+export function computeRuleImpacts(
+  totalBalance: number,
+  monthlyCashFlow: readonly MonthlyFlow[],
+  rules: readonly ScenarioRule[],
+  years: number = 10,
+  currentMonth?: string
+): Record<string, number> | null {
+  const resolvedCurrentMonth = currentMonth ?? format(new Date(), "yyyy-MM");
+  const window = selectProjectionWindow(monthlyCashFlow, resolvedCurrentMonth);
+  if (window === null) return null;
+
+  const finalTotal = (list: readonly ScenarioRule[]): number => {
+    let total = totalBalance;
+    const pots = list.map(() => 0);
+    for (let m = 1; m <= years * 12; m++) {
+      total +=
+        window.mean +
+        computeRecurringDelta(list, m) +
+        advanceInvestmentPots(list, pots) +
+        computeOneTimeDelta(list, m);
+    }
+    return total;
+  };
+
+  const impacts: Record<string, number> = {};
+  for (const rule of rules) {
+    const on = rules.map((r) =>
+      r.id === rule.id ? { ...r, enabled: true } : r
+    );
+    const off = rules.map((r) =>
+      r.id === rule.id ? { ...r, enabled: false } : r
+    );
+    impacts[rule.id] = finalTotal(on) - finalTotal(off);
+  }
+  return impacts;
 }

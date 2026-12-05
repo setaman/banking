@@ -1,0 +1,282 @@
+/* bk transactions-filters styles. Owner: W20.
+   Filter bar (7.27), filter trigger (7.28), removable chip (7.29) and the
+   filter popovers. Only --bk-* variables. */
+
+/* ---- Filter bar (7.27) ---- */
+.bk-filterbar {
+  overflow: visible;
+  position: relative;
+  z-index: 5;
+  padding: var(--bk-sp-4);
+}
+.bk-filterbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bk-sp-2);
+  align-items: center;
+}
+.bk-filterbar-search {
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.bk-filterbar-search input::-webkit-search-cancel-button,
+.bk-filterbar-search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.bk-filterbar-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--bk-text-muted);
+  pointer-events: none;
+}
+.bk-filterbar-search-clear {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--bk-r-sm);
+  color: var(--bk-text-muted);
+}
+.bk-filterbar-search-clear:hover {
+  background: var(--bk-panel-alt);
+  color: var(--bk-text);
+}
+.bk-filterbar-search-clear svg {
+  width: 14px;
+  height: 14px;
+}
+.bk-filterbar-triggers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bk-sp-2);
+}
+
+/* ---- Filter trigger (7.28) ---- */
+.bk-filter-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-sp-2);
+  height: 36px;
+  padding: 0 var(--bk-sp-3);
+  border: 1px solid var(--bk-border);
+  border-radius: var(--bk-r-sm);
+  background: var(--bk-panel);
+  font: 500 13px var(--bk-font-body);
+  color: var(--bk-text-secondary);
+  white-space: nowrap;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    border-color 0.15s;
+}
+.bk-filter-trigger:hover,
+.bk-filter-trigger[aria-expanded="true"] {
+  color: var(--bk-text);
+  background: var(--bk-panel-alt);
+}
+.bk-filter-trigger > svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+/* Active: a filter of this kind applies. The whole border changes. */
+.bk-filter-trigger[data-active] {
+  color: var(--bk-text);
+  border-color: var(--bk-primary);
+  background: var(--bk-primary-subtle);
+}
+.bk-filter-trigger-count {
+  color: var(--bk-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Removable chip (7.29) ---- */
+.bk-filterbar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bk-sp-2);
+  margin-top: var(--bk-sp-3);
+}
+.bk-filterbar-chips-label {
+  margin-right: var(--bk-sp-1);
+  font-size: 12px;
+  color: var(--bk-text-muted);
+}
+.bk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  max-width: 100%;
+  padding: 0 var(--bk-sp-1) 0 10px;
+  border: 1px solid var(--bk-border);
+  border-radius: var(--bk-r-sm);
+  background: var(--bk-panel-alt);
+  font: 500 12px var(--bk-font-body);
+  color: var(--bk-text);
+}
+.bk-chip-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* 20px visual, 32px hit area: padding grows the target, the negative margin
+   keeps the chip 28px tall, and the fill is clipped to the 20px content box
+   (radius 10px = 4px + 6px padding, so the fill itself has a 4px radius). */
+.bk-chip-remove {
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  padding: 6px;
+  margin: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background-clip: content-box;
+  color: var(--bk-text-secondary);
+}
+.bk-chip-remove:hover {
+  background: var(--bk-border);
+  color: var(--bk-text);
+}
+.bk-chip-remove svg {
+  width: 12px;
+  height: 12px;
+}
+.bk-filterbar-chips .bk-filterbar-clear {
+  height: 28px;
+}
+
+/* ---- Popovers ---- */
+.bk-filter-pop {
+  width: 288px;
+  max-width: calc(100vw - 32px);
+  padding: var(--bk-sp-4);
+  background: var(--bk-floating);
+  border: 1px solid var(--bk-border);
+  border-radius: var(--bk-r-md);
+  box-shadow: var(--bk-shadow-lg);
+  color: var(--bk-text);
+}
+.bk-filter-pop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--bk-sp-3);
+  margin-bottom: var(--bk-sp-3);
+}
+.bk-filter-pop-title {
+  font: 600 14px/1.3 var(--bk-font-display);
+}
+.bk-filter-pop-link {
+  padding: 2px 4px;
+  border-radius: 4px;
+  font: 500 12px var(--bk-font-body);
+  color: var(--bk-primary);
+}
+.bk-filter-pop-link:hover {
+  background: var(--bk-primary-subtle);
+}
+.bk-filter-pop-help {
+  margin-top: var(--bk-sp-2);
+  font-size: 12px;
+  color: var(--bk-text-muted);
+}
+.bk-filter-pop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bk-sp-3);
+}
+.bk-filter-pop-grid .bk-field-label {
+  font-size: 12px;
+  color: var(--bk-text-secondary);
+}
+.bk-filter-pop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--bk-sp-2);
+  margin-top: var(--bk-sp-4);
+}
+
+/* Checkbox rows */
+.bk-filter-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-sp-3);
+  min-height: 32px;
+  padding: 2px 6px;
+  margin: 0 -6px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.bk-filter-row:hover {
+  background: var(--bk-panel-alt);
+}
+.bk-filter-row-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--bk-sp-2);
+}
+.bk-filter-row-note {
+  color: var(--bk-text-muted);
+}
+.bk-filter-row-count {
+  font-size: 12px;
+  color: var(--bk-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.bk-filter-row[data-empty] .bk-filter-row-name {
+  color: var(--bk-text-muted);
+}
+
+/* ---- Phone ---- */
+@media (max-width: 640px) {
+  .bk-filterbar {
+    padding: var(--bk-sp-3);
+  }
+  .bk-filterbar-search {
+    flex-basis: 100%;
+  }
+  .bk-filterbar-triggers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .bk-filter-trigger {
+    width: 100%;
+    height: 40px;
+    justify-content: space-between;
+  }
+  .bk-filter-trigger > svg {
+    margin-left: auto;
+  }
+  .bk-filter-pop {
+    width: calc(100vw - 32px);
+  }
+  /* 40px hit area on phone */
+  .bk-chip-remove {
+    padding: 10px;
+    margin: -10px;
+    border-radius: 14px;
+  }
+}

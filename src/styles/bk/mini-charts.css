@@ -1,0 +1,229 @@
+/* bk mini-charts styles (dashboard sparklines, rate columns, ratio bar,
+   average columns). Owner: W15. Ported from prototype banking.css, using only
+   --bk-* variables. */
+
+.bk-mini {
+  position: relative;
+  width: 100%;
+}
+.bk-mini > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.bk-mini--slot {
+  height: 64px;
+}
+.bk-mini--avg {
+  height: 84px;
+}
+.bk-mini--hero {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 200px;
+  min-height: 112px;
+}
+@container (max-width: 560px) {
+  .bk-mini--hero {
+    min-width: 0;
+    min-height: 96px;
+  }
+}
+
+/* Motion (spec 10): sparklines draw left to right 500ms, bars rise 400ms.
+   The global prefers-reduced-motion rule in globals.css disables all of it. */
+@keyframes bk-mini-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes bk-mini-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.bk-mini-draw {
+  animation: bk-mini-draw 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.bk-rate-col,
+.bk-avg-bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bk-mini-rise 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.bk-avg-bar--neg {
+  transform-origin: 50% 0;
+}
+
+.bk-mini-hit {
+  fill: transparent;
+}
+.bk-mini-axis {
+  stroke: var(--bk-chart-axis);
+  stroke-width: 1;
+}
+
+/* Hero sparkline (white on the hero fill) */
+.bk-hero-area {
+  fill: var(--bk-hero-fg);
+  fill-opacity: 0.12;
+}
+.bk-hero-line {
+  fill: none;
+  stroke: var(--bk-hero-muted);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.bk-hero-dot {
+  fill: var(--bk-hero-fg);
+}
+.bk-hero-axis-label {
+  font-family: var(--bk-font-body);
+  font-size: 11px;
+  fill: var(--bk-hero-muted);
+}
+
+/* Stat sparklines */
+.bk-spark-line {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.bk-spark-area {
+  opacity: 0.18;
+}
+.bk-spark-line--income {
+  stroke: var(--bk-income);
+}
+.bk-spark-line--spend {
+  stroke: var(--bk-spend);
+}
+.bk-spark-line--net {
+  stroke: var(--bk-net);
+}
+.bk-spark-area--income,
+.bk-spark-dot--income {
+  fill: var(--bk-income);
+}
+.bk-spark-area--spend,
+.bk-spark-dot--spend {
+  fill: var(--bk-spend);
+}
+.bk-spark-area--net,
+.bk-spark-dot--net {
+  fill: var(--bk-net);
+}
+
+/* Savings-rate columns */
+.bk-rate-col {
+  fill: var(--bk-net-soft);
+  opacity: 1;
+}
+.bk-rate-col--now {
+  fill: var(--bk-net);
+  opacity: 1;
+}
+.bk-rate-col--neg {
+  fill: var(--bk-negative);
+}
+
+/* Expense-to-income ratio bar */
+.bk-ratio-bg {
+  fill: var(--bk-panel-alt);
+}
+.bk-ratio-fill {
+  fill: var(--bk-spend);
+}
+.bk-ratio-fill--over {
+  fill: var(--bk-negative);
+}
+.bk-ratio-mark {
+  stroke: var(--bk-text);
+  stroke-width: 2;
+}
+.bk-ratio-label {
+  font-family: var(--bk-font-body);
+  font-size: 11px;
+  fill: var(--bk-chart-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.bk-ratio-label--strong {
+  fill: var(--bk-chart-ink);
+  font-weight: 500;
+}
+
+/* Average columns */
+.bk-avg-bar--income {
+  fill: var(--bk-income-soft);
+  opacity: 1;
+}
+.bk-avg-bar--spend {
+  fill: var(--bk-spend-soft);
+  opacity: 1;
+}
+.bk-avg-bar--net {
+  fill: var(--bk-net-soft);
+  opacity: 1;
+}
+.bk-avg-bar--now.bk-avg-bar--income {
+  fill: var(--bk-income);
+}
+.bk-avg-bar--now.bk-avg-bar--spend {
+  fill: var(--bk-spend);
+}
+.bk-avg-bar--now.bk-avg-bar--net {
+  fill: var(--bk-net);
+}
+.bk-avg-bar--now {
+  opacity: 1;
+}
+.bk-avg-bar--neg {
+  fill: var(--bk-negative);
+  opacity: 1;
+}
+.bk-avg-bar--part {
+  opacity: 1;
+  fill-opacity: 0.16;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+.bk-avg-bar--part-income {
+  fill: var(--bk-income);
+  stroke: var(--bk-income);
+}
+.bk-avg-bar--part-spend {
+  fill: var(--bk-spend);
+  stroke: var(--bk-spend);
+}
+.bk-avg-bar--part-net {
+  fill: var(--bk-net);
+  stroke: var(--bk-net);
+}
+.bk-avg-line {
+  stroke: var(--bk-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.bk-avg-line-label {
+  font-family: var(--bk-font-body);
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--bk-text);
+}
+.bk-avg-month {
+  font-family: var(--bk-font-body);
+  font-size: 11px;
+  fill: var(--bk-chart-ink-secondary);
+}
+.bk-avg-month--now {
+  fill: var(--bk-text);
+  font-weight: 500;
+}

@@ -15,7 +15,7 @@
 - **Privacy-first:** All data stays on the user's machine. No cloud, no external database.
 - **Minimal configuration:** User pastes API credentials into a local config file; no login UI.
 - **Extensible:** Clean unified banking interface allows adding new bank integrations without touching core logic.
-- **Modern UX:** Neo-Glass aesthetic with responsive design (mobile & desktop).
+- **Modern UX:** The Vivid design system (calm dark-first surfaces, one violet accent, colour tied to meaning) with responsive design (mobile & desktop). Spec: [DESIGN-SYSTEM.md](design/redesign/DESIGN-SYSTEM.md).
 
 ---
 
@@ -310,10 +310,12 @@ The following DKB API endpoints are needed (user to provide specifics):
 
 ### 5.3 Design System
 
-- Existing Neo-Glass theme (OKLCH colors, glassmorphism, gradients)
-- shadcn/ui components as base
+- Vivid design system, version 2.2: [DESIGN-SYSTEM.md](design/redesign/DESIGN-SYSTEM.md) (tokens in `src/app/globals.css`, component styles as `.bk-*` classes in `src/styles/bk/`)
+- Typefaces: Sora for display and numbers, DM Sans for body and tables
+- shadcn/ui components as base, restyled to the spec
 - Responsive: Mobile-first, 1-col stacked on small screens
-- Animations: Framer Motion for entrance effects
+- Motion: restrained and functional (see DESIGN-SYSTEM.md §10); no decorative entrance animations
+- Averages and projections use complete months only (§5.5 of the spec)
 
 ### 5.3 App Structure & Navigation
 

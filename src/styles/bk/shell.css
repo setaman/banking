@@ -1,0 +1,302 @@
+/* bk shell styles. Owner: W13. Ported from prototype banking.css sections 5, 43, 44. */
+
+/* ---- Shell ---- */
+.bk-shell {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bk-ground);
+  color: var(--bk-text);
+  position: relative;
+}
+/* The sticky sidebar is one viewport tall; this strip carries its colour and
+   border down the whole page so it never ends mid-page (full-page captures,
+   overscroll). */
+.bk-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--bk-sidebar-w);
+  background: var(--bk-sidebar-bg);
+  border-right: 1px solid var(--bk-sidebar-border);
+  pointer-events: none;
+}
+.bk-sidebar {
+  z-index: 1;
+}
+
+/* ---- Sidebar (220px) ---- */
+.bk-sidebar {
+  flex: 0 0 var(--bk-sidebar-w);
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: var(--bk-sp-5) 0;
+  background: var(--bk-sidebar-bg);
+  border-right: 1px solid var(--bk-sidebar-border);
+}
+.bk-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-sp-3);
+  padding: var(--bk-sp-2) var(--bk-sp-5);
+  margin-bottom: var(--bk-sp-6);
+}
+.bk-logo-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--bk-r-sm);
+  background: var(--bk-primary-fill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bk-primary-fg);
+  font: 700 17px var(--bk-font-display);
+}
+.bk-logo-text {
+  font: 600 17px var(--bk-font-display);
+  letter-spacing: -0.02em;
+  color: var(--bk-text);
+}
+
+/* Nav: the active item uses a filled tint only (no side accent bar) */
+.bk-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 var(--bk-sp-3);
+  list-style: none;
+}
+.bk-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-sp-3);
+  padding: var(--bk-sp-2) var(--bk-sp-3);
+  border-radius: var(--bk-r-sm);
+  font: 400 13.5px/1.4 var(--bk-font-body);
+  color: var(--bk-sidebar-text);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.bk-nav-item:hover {
+  background: var(--bk-sidebar-hover-bg);
+  color: var(--bk-text);
+}
+.bk-nav-item[aria-current="page"] {
+  background: var(--bk-sidebar-active-bg);
+  color: var(--bk-sidebar-active-text);
+  font-weight: 500;
+}
+.bk-nav-item svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+/* Footer */
+.bk-sidebar-spacer {
+  flex: 1;
+}
+.bk-sidebar-foot {
+  padding: 0 var(--bk-sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-sp-3);
+}
+.bk-sidebar-divider {
+  height: 1px;
+  background: var(--bk-sidebar-border);
+  margin: var(--bk-sp-2) 0;
+}
+
+/* ---- Main ---- */
+.bk-main {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--bk-sp-6) var(--bk-sp-8);
+}
+.bk-content {
+  max-width: var(--bk-content-max);
+  margin-inline: auto;
+}
+
+/* ---- Full-height pages (Assistant): only inner regions scroll ---- */
+.bk-shell:has([data-fullheight]) {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.bk-shell:has([data-fullheight]) .bk-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.bk-shell:has([data-fullheight]) .bk-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  max-width: none;
+  /* .bk-main is a flex column here: auto margins would shrink-wrap the page. */
+  width: 100%;
+  margin-inline: 0;
+}
+.bk-shell:has([data-fullheight]) .bk-content > [data-fullheight] {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* ---- Phone tab bar: in flow, sticky, never covers content ---- */
+.bk-bottombar {
+  display: none;
+  position: sticky;
+  bottom: 0;
+  flex: 0 0 auto;
+  background: var(--bk-panel);
+  border-top: 1px solid var(--bk-border);
+  padding: var(--bk-sp-1) 0 max(var(--bk-sp-1), env(safe-area-inset-bottom));
+  z-index: 40;
+}
+.bk-bottombar-items {
+  display: flex;
+  justify-content: space-around;
+  list-style: none;
+}
+.bk-bottombar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--bk-sp-1);
+  min-width: 56px;
+  min-height: 48px;
+  font: 500 11px/1.2 var(--bk-font-body);
+  color: var(--bk-text-muted);
+}
+.bk-bottombar-item:hover {
+  color: var(--bk-text);
+}
+.bk-bottombar-item[aria-current="page"] {
+  color: var(--bk-primary);
+}
+.bk-bottombar-item svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---- More sheet (spec 9.8) ---- */
+.bk-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--bk-overlay);
+}
+.bk-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--bk-sheet-bottom, 56px);
+  z-index: 51;
+  max-height: calc(100dvh - var(--bk-sheet-bottom, 56px));
+  overflow-y: auto;
+  padding: var(--bk-sp-2) var(--bk-sp-4) var(--bk-sp-4);
+  background: var(--bk-floating);
+  border: 1px solid var(--bk-border);
+  border-bottom: none;
+  border-radius: var(--bk-r-md) var(--bk-r-md) 0 0;
+  box-shadow: var(--bk-shadow-lg);
+}
+.bk-sheet-links {
+  list-style: none;
+}
+.bk-sheet-link {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-sp-3);
+  min-height: 48px;
+  padding: 0 var(--bk-sp-2);
+  border-radius: var(--bk-r-sm);
+  font: 400 14px/1.4 var(--bk-font-body);
+  color: var(--bk-text);
+}
+.bk-sheet-link svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--bk-text-secondary);
+}
+.bk-sheet-link[aria-current="page"] {
+  background: var(--bk-sidebar-active-bg);
+  color: var(--bk-sidebar-active-text);
+  font-weight: 500;
+}
+.bk-sheet-link:hover {
+  background: var(--bk-sidebar-hover-bg);
+}
+.bk-sheet-sync {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--bk-sp-2);
+  margin: var(--bk-sp-2) 0;
+  padding: var(--bk-sp-3) var(--bk-sp-2);
+  border-top: 1px solid var(--bk-border);
+  border-bottom: 1px solid var(--bk-border);
+}
+.bk-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- Theme switch: 250ms colour transition (spec 10); reduced motion is
+   disabled globally in globals.css ---- */
+.bk-shell,
+.bk-sidebar,
+.bk-bottombar {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+/* ---- Phone (<= 640px) ---- */
+@media (max-width: 640px) {
+  .bk-shell {
+    flex-direction: column;
+  }
+  .bk-sidebar {
+    display: none;
+  }
+  .bk-shell::before {
+    display: none;
+  }
+  .bk-main {
+    flex: 1 0 auto;
+    padding: var(--bk-sp-4);
+  }
+  .bk-bottombar {
+    display: block;
+  }
+  .bk-shell:has([data-fullheight]) .bk-main {
+    flex: 1 1 0;
+  }
+}
+@media (min-width: 641px) {
+  .bk-sheet,
+  .bk-sheet-overlay {
+    display: none;
+  }
+}
