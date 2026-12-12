@@ -2468,5 +2468,6 @@ User changes filters
 **PROJECT STATUS: Phase 6 Implementation Pending** 🔄
 
 ### PR #47 review fixes
+
 - Cookie validated once (`SessionCookieSchema`: printable ASCII/tab only) for sync and test-connection; DKB network errors now use a fixed message and `syncBank` redacts the cookie before storing or returning errors.
 - Sync dialog: partial syncs stay open with account errors (data still refreshes); focus returns to the launching button; cookie textarea is disabled while a test runs.
