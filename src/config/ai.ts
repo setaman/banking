@@ -3,10 +3,9 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from "fs";
 import { join } from "path";
 import { z } from "zod";
 
-// NOTE: This module intentionally defines its own CONFIG_PATH (identical
-// value to `@/config/credentials`'s `CONFIG_PATH`) rather than importing it,
-// to avoid a circular import: `@/config/credentials` imports from this
-// module to extend its own top-level config schema.
+// NOTE: banking.config.json holds only the `ai` key. Any other (legacy) keys
+// are preserved verbatim as unknown siblings. Bank session cookies are never
+// stored here or anywhere else.
 const CONFIG_PATH = join(process.cwd(), "banking.config.json");
 
 // ---------------------------------------------------------------------------
@@ -188,7 +187,7 @@ function readAiConfig(): AiConfig | null {
 /**
  * Validates and persists the full `ai` key (current multi-profile shape) in
  * banking.config.json. Merges with (and preserves) all existing sibling
- * keys such as `dkb`/`deutscheBank`. Writes atomically via a temp file
+ * (legacy) keys such as `dkb`/`deutscheBank`. Writes atomically via a temp file
  * rename. Never logs API keys.
  */
 function writeAiConfig(config: AiConfig): { success: boolean; error?: string } {

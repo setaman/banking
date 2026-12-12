@@ -1,78 +1,28 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { getCredentialStatus, saveCredentials } from "@/config/credentials";
 import {
   fetchDkbAccounts,
   DkbAuthError,
   DkbNetworkError,
 } from "@/lib/banking/adapters/dkb/api";
-import type { BankCredentials } from "@/lib/banking/types";
+import { SessionCookieSchema, type BankCredentials } from "@/lib/banking/types";
 import { getDbMode } from "@/lib/db";
 
 // --- Input schemas ---
 
-const SaveCredentialInputSchema = z.object({
-  institution: z.enum(["dkb", "deutscheBank"]),
-  cookie: z.string().trim().min(10, "Session cookie looks too short"),
-});
-
 const TestConnectionInputSchema = z.object({
-  cookie: z.string().trim().min(10, "Session cookie looks too short"),
+  cookie: SessionCookieSchema,
 });
 
 // --- Action return types ---
-
-export type CredentialStatusResult = ReturnType<typeof getCredentialStatus>;
-
-export type ActionResult = { success: boolean; error?: string };
 
 export type TestConnectionResult =
   | { success: true; accountCount: number }
   | { success: false; error: string };
 
 // --- Actions ---
-
-/**
- * Returns the credential status for all institutions: configured flag, saved
- * date and the last 4 characters of the cookie. Safe to expose to the client;
- * it never returns the cookie itself or its first characters.
- */
-export async function getCredentialStatusAction(): Promise<CredentialStatusResult> {
-  return getCredentialStatus();
-}
-
-/**
- * Validates and persists credentials for the given institution.
- * Revalidates "/" and "/settings" on success.
- */
-export async function saveCredentialAction(input: {
-  institution: "dkb" | "deutscheBank";
-  cookie: string;
-}): Promise<ActionResult> {
-  const parsed = SaveCredentialInputSchema.safeParse(input);
-  if (!parsed.success) {
-    return {
-      success: false,
-      error: parsed.error.issues.map((i) => i.message).join(", "),
-    };
-  }
-
-  const { institution, cookie } = parsed.data;
-
-  const result = saveCredentials(institution, {
-    cookie,
-  });
-
-  if (result.success) {
-    revalidatePath("/");
-    revalidatePath("/settings");
-  }
-
-  return result;
-}
 
 /**
  * Tests a pasted DKB session cookie by making a real accounts API call.

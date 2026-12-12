@@ -69,10 +69,35 @@ export type Institution = z.infer<typeof InstitutionSchema>;
 
 // --- Bank Adapter Interface ---
 
+/**
+ * Per-request, in-memory bank session. Never persisted, cached or logged.
+ */
 export interface BankCredentials {
   cookie: string;
   xsrfToken?: string;
 }
+
+/** Stable error text for a missing/too-short cookie (UI maps it to the paste dialog). */
+export const COOKIE_REQUIRED_ERROR =
+  "Cookie required: paste your session cookie (at least 10 characters).";
+
+/**
+ * Input of every sync entry point. Validate at the boundary; the cookie is
+ * used in memory for that one sync and then discarded.
+ */
+export const SessionCookieSchema = z
+  .string()
+  .trim()
+  .min(10, COOKIE_REQUIRED_ERROR)
+  // Printable ASCII and tab only: CR/LF or other control characters are not
+  // valid in an HTTP header value. Fixed message, never echoes the value.
+  .refine((v) => /^[\t\x20-\x7E]+$/.test(v), COOKIE_REQUIRED_ERROR);
+
+export const SyncRequestSchema = z.object({
+  institutionId: z.string().trim().min(1).default("dkb"),
+  cookie: SessionCookieSchema,
+});
+export type SyncRequest = z.input<typeof SyncRequestSchema>;
 
 export interface BankAdapter {
   institutionId: string;

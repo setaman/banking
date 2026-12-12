@@ -1,13 +1,18 @@
 "use server";
 
-import { loadCredentials } from "@/config/credentials";
 import { getAdapter, registerAdapter } from "@/lib/banking/adapters";
 import { dkbAdapter } from "@/lib/banking/adapters/dkb";
 import { syncBank } from "@/lib/banking/sync";
 import { getDb, invalidateDbCache, getDbMode } from "@/lib/db";
 import { DB_PATHS } from "@/lib/db/storage";
 import type { OperationResult } from "@/lib/db/backup";
-import type { SyncMetadata } from "@/lib/banking/types";
+import {
+  COOKIE_REQUIRED_ERROR,
+  SyncRequestSchema,
+  type BankCredentials,
+  type SyncMetadata,
+  type SyncRequest,
+} from "@/lib/banking/types";
 import { DatabaseSchema } from "@/lib/db/schema";
 import { copyFile, readFile } from "fs/promises";
 import { revalidatePath } from "next/cache";
@@ -15,62 +20,44 @@ import { revalidatePath } from "next/cache";
 // Register adapters on module load
 registerAdapter(dkbAdapter);
 
-export async function triggerSync(
-  institutionId: string = "dkb"
-): Promise<SyncMetadata> {
+/**
+ * Runs one sync. The cookie is per-request input: it is used in memory for
+ * this sync only and is never stored, logged or put into errors/history.
+ */
+export async function triggerSync(input: SyncRequest): Promise<SyncMetadata> {
+  const rawInstitution =
+    typeof input?.institutionId === "string" && input.institutionId.trim()
+      ? input.institutionId.trim()
+      : "dkb";
+
+  const failure = (error: string): SyncMetadata => ({
+    institutionId: rawInstitution,
+    lastSyncAt: new Date().toISOString(),
+    accountsSynced: 0,
+    transactionsFetched: 0,
+    newTransactions: 0,
+    status: "error",
+    error,
+  });
+
   // Prevent sync in demo mode
   if ((await getDbMode()) === "demo") {
-    return {
-      institutionId,
-      lastSyncAt: new Date().toISOString(),
-      accountsSynced: 0,
-      transactionsFetched: 0,
-      newTransactions: 0,
-      status: "error",
-      error: "Cannot sync in demo mode. Disable demo mode first.",
-    };
+    return failure("Cannot sync in demo mode. Disable demo mode first.");
   }
 
-  const config = loadCredentials();
-
-  if (!config) {
-    return {
-      institutionId,
-      lastSyncAt: new Date().toISOString(),
-      accountsSynced: 0,
-      transactionsFetched: 0,
-      newTransactions: 0,
-      status: "error",
-      error: "No banking.config.json found. Create one in the project root.",
-    };
+  const parsed = SyncRequestSchema.safeParse(input ?? {});
+  if (!parsed.success) {
+    return failure(COOKIE_REQUIRED_ERROR);
   }
+
+  const { institutionId, cookie } = parsed.data;
 
   const adapter = getAdapter(institutionId);
   if (!adapter) {
-    return {
-      institutionId,
-      lastSyncAt: new Date().toISOString(),
-      accountsSynced: 0,
-      transactionsFetched: 0,
-      newTransactions: 0,
-      status: "error",
-      error: `No adapter registered for institution: ${institutionId}`,
-    };
+    return failure(`No adapter registered for institution: ${institutionId}`);
   }
 
-  const credentialKey = institutionId as "dkb" | "deutscheBank";
-  const credentials = config[credentialKey];
-  if (!credentials) {
-    return {
-      institutionId,
-      lastSyncAt: new Date().toISOString(),
-      accountsSynced: 0,
-      transactionsFetched: 0,
-      newTransactions: 0,
-      status: "error",
-      error: `No credentials found for ${institutionId} in banking.config.json`,
-    };
-  }
+  const credentials: BankCredentials = { cookie };
 
   const result = await syncBank(adapter, credentials);
 
@@ -89,10 +76,8 @@ export async function triggerSync(
 export async function getSyncStatus(): Promise<{
   lastSyncAt: string | null;
   syncHistory: SyncMetadata[];
-  hasCredentials: boolean;
 }> {
   const db = await getDb();
-  const config = loadCredentials();
 
   const successfulSyncs = db.data.syncHistory
     .filter((s) => s.status === "success")
@@ -101,7 +86,6 @@ export async function getSyncStatus(): Promise<{
   return {
     lastSyncAt: successfulSyncs[0]?.lastSyncAt ?? null,
     syncHistory: db.data.syncHistory.slice(-10), // Last 10 syncs
-    hasCredentials: !!config,
   };
 }
 

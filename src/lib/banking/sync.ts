@@ -10,6 +10,12 @@ import { createTransactionId } from "@/lib/banking/utils";
 import { reconcilePendingTransactions } from "@/lib/banking/pending-reconciliation";
 import { createBackup } from "@/lib/db/backup";
 
+/** Defensive: strip the session cookie from any message before it is stored or returned. */
+function redactCookie(message: string, credentials: BankCredentials): string {
+  const cookie = credentials.cookie;
+  return cookie ? message.split(cookie).join("[redacted]") : message;
+}
+
 export async function syncBank(
   adapter: BankAdapter,
   credentials: BankCredentials
@@ -211,10 +217,12 @@ export async function syncBank(
         // One failing account must not abort the others. The `since` lookup
         // only considers `success` runs, so this account is refetched next
         // time (dedup makes that safe).
-        const message =
+        const message = redactCookie(
           accountError instanceof Error
             ? accountError.message
-            : String(accountError);
+            : String(accountError),
+          credentials
+        );
         console.error(`[Sync] Account ${account.id} failed:`, message);
         accountErrors.push({
           accountId: account.id,
@@ -274,7 +282,10 @@ export async function syncBank(
       transactionsFetched: 0,
       newTransactions: 0,
       status: "error",
-      error: error instanceof Error ? error.message : String(error),
+      error: redactCookie(
+        error instanceof Error ? error.message : String(error),
+        credentials
+      ),
       durationMs: Date.now() - startTime.getTime(),
     };
 

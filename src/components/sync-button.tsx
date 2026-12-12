@@ -1,25 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
-import { AlertCircle, Check, CloudOff, RefreshCw } from "lucide-react";
-import { useSync } from "@/contexts/sync-context";
-import { useDemoMode } from "@/contexts/demo-context";
+import { AlertCircle, Check, RefreshCw } from "lucide-react";
+
 import { LoadingRing } from "@/components/shared/loading-ring";
+import { SyncDialog } from "@/components/sync-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { useDemoMode } from "@/contexts/demo-context";
+import { useSync } from "@/contexts/sync-context";
 import { cn } from "@/lib/utils";
-import { SyncErrorDetails } from "@/components/sync-error-details";
 
 /**
  * Sidebar "Sync now" button (spec 7.1): bordered, with a loading ring while it
- * runs. A failed sync turns it into "Sync failed" and opens the error dialog.
+ * runs. It opens the paste-cookie dialog; a failed sync turns it into "Sync
+ * failed" and the dialog shows the error.
  */
 export function SyncButton({
   placement = "sidebar",
@@ -27,47 +21,10 @@ export function SyncButton({
   /** `header`: secondary small button for a page header (Sync history). */
   placement?: "sidebar" | "header";
 }) {
-  const {
-    isSyncing,
-    syncStatus,
-    syncError,
-    triggerManualSync,
-    hasCredentials,
-    syncHistory,
-  } = useSync();
+  const { isSyncing, syncStatus, syncError } = useSync();
   const { isDemoMode } = useDemoMode();
-  const router = useRouter();
   const [isOpen, setIsOpen] = React.useState(false);
   const header = placement === "header";
-
-  // Auto-open the details dialog on error
-  React.useEffect(() => {
-    if (syncStatus === "error" && syncError) {
-      setIsOpen(true);
-    }
-  }, [syncStatus, syncError]);
-
-  const handleSync = async () => {
-    if (isSyncing || isDemoMode) return;
-    setIsOpen(false);
-    await triggerManualSync();
-    router.refresh();
-  };
-
-  // No credentials and not in an error state: go to Settings instead of syncing
-  if (!hasCredentials && syncStatus !== "error") {
-    return (
-      <Button
-        variant={header ? "secondary" : "outline"}
-        size="sm"
-        className={cn(!header && "text-text-secondary w-full")}
-        onClick={() => router.push("/settings")}
-      >
-        <CloudOff aria-hidden="true" />
-        Connect bank
-      </Button>
-    );
-  }
 
   const hasError = syncStatus === "error" && !!syncError;
 
@@ -93,9 +50,9 @@ export function SyncButton({
           !header && "text-text-secondary w-full",
           hasError && "text-negative"
         )}
-        onClick={hasError ? () => setIsOpen(true) : handleSync}
+        onClick={() => setIsOpen(true)}
         disabled={isSyncing || isDemoMode}
-        aria-haspopup={hasError ? "dialog" : undefined}
+        aria-haspopup="dialog"
         title={
           isDemoMode ? "Syncing is paused while demo data is on" : undefined
         }
@@ -104,23 +61,7 @@ export function SyncButton({
         {label}
       </Button>
 
-      {hasError && (
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Sync failed</DialogTitle>
-              <DialogDescription>
-                Your accounts were not updated. Nothing was lost.
-              </DialogDescription>
-            </DialogHeader>
-            <SyncErrorDetails
-              error={syncError}
-              onRetry={handleSync}
-              syncHistory={syncHistory}
-            />
-          </DialogContent>
-        </Dialog>
-      )}
+      <SyncDialog open={isOpen} onOpenChange={setIsOpen} />
     </>
   );
 }
