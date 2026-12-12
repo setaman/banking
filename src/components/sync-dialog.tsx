@@ -38,6 +38,14 @@ export function SyncDialog({
   const { isDemoMode } = useDemoMode();
   const router = useRouter();
   const [cookie, setCookie] = React.useState("");
+  // The launcher is outside the Dialog and not a DialogTrigger, so Radix cannot
+  // restore focus to it: remember it when the dialog opens.
+  const launcherRef = React.useRef<HTMLElement | null>(null);
+  React.useLayoutEffect(() => {
+    if (open && document.activeElement instanceof HTMLElement) {
+      launcherRef.current = document.activeElement;
+    }
+  }, [open]);
 
   const handleOpenChange = (next: boolean): void => {
     if (!next) setCookie("");
@@ -58,10 +66,10 @@ export function SyncDialog({
     } finally {
       setCookie("");
     }
-    if (result.status !== "error") {
-      onOpenChange(false);
-      router.refresh();
-    }
+    // Partial: some accounts synced, so refresh the data but keep the dialog
+    // open to show the per-account errors.
+    if (result.status === "success") onOpenChange(false);
+    if (result.status !== "error") router.refresh();
   };
 
   const info =
@@ -69,7 +77,12 @@ export function SyncDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
+      <DialogContent
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          launcherRef.current?.focus();
+        }}
+      >
         <form
           onSubmit={(e) => void handleSubmit(e)}
           className="flex flex-col gap-4"

@@ -7,13 +7,13 @@ import {
   DkbAuthError,
   DkbNetworkError,
 } from "@/lib/banking/adapters/dkb/api";
-import type { BankCredentials } from "@/lib/banking/types";
+import { SessionCookieSchema, type BankCredentials } from "@/lib/banking/types";
 import { getDbMode } from "@/lib/db";
 
 // --- Input schemas ---
 
 const TestConnectionInputSchema = z.object({
-  cookie: z.string().trim().min(10, "Session cookie looks too short"),
+  cookie: SessionCookieSchema,
 });
 
 // --- Action return types ---

@@ -224,8 +224,10 @@ async function fetchWithErrorHandling(
       headers: buildHeaders(credentials),
     });
   } catch (error) {
+    // Never forward the underlying message: fetch can echo header values
+    // (the session cookie) in it. The raw error stays only as `cause`.
     throw new DkbNetworkError(
-      `Network request failed: ${error instanceof Error ? error.message : "Unknown error"}`,
+      "Network request failed. Check your connection and that the session cookie is a valid header value.",
       error
     );
   }

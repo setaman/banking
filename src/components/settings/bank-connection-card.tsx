@@ -315,6 +315,7 @@ export function BankConnectionCard(): React.JSX.Element {
               className="bk-cookie"
               placeholder="Paste your DKB session cookie"
               value={cookie}
+              disabled={isTesting}
               onChange={(e) => {
                 setCookie(e.target.value);
                 setTestMessage(null);
