@@ -14,8 +14,8 @@ interface SyncContextValue {
   syncError: string | null;
   lastSyncResult: SyncMetadata | null;
   syncHistory: SyncMetadata[];
-  hasCredentials: boolean;
-  triggerManualSync: () => Promise<SyncMetadata>;
+  /** The cookie is passed straight to the action and never kept here. */
+  triggerManualSync: (cookie: string) => Promise<SyncMetadata>;
   refreshSyncStatus: () => Promise<void>;
 }
 
@@ -31,13 +31,11 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
   const [lastSyncResult, setLastSyncResult] =
     React.useState<SyncMetadata | null>(null);
   const [syncHistory, setSyncHistory] = React.useState<SyncMetadata[]>([]);
-  const [hasCredentials, setHasCredentials] = React.useState(false);
 
   const refreshSyncStatus = React.useCallback(async () => {
     try {
       const status = await getSyncStatus();
       setLastSyncAt(status.lastSyncAt ? new Date(status.lastSyncAt) : null);
-      setHasCredentials(status.hasCredentials);
       setSyncHistory(status.syncHistory);
     } catch (error) {
       console.error("Failed to fetch sync status:", error);
@@ -51,14 +49,14 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
     refreshSyncStatus();
   }, [refreshSyncStatus, isDemoMode]);
 
-  const triggerManualSync =
-    React.useCallback(async (): Promise<SyncMetadata> => {
+  const triggerManualSync = React.useCallback(
+    async (cookie: string): Promise<SyncMetadata> => {
       setIsSyncing(true);
       setSyncStatus("syncing");
       setSyncError(null);
 
       try {
-        const result = await triggerSync("dkb");
+        const result = await triggerSync({ cookie, institutionId: "dkb" });
         setLastSyncResult(result);
 
         if (result.status === "success") {
@@ -91,7 +89,9 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
       } finally {
         setIsSyncing(false);
       }
-    }, []);
+    },
+    []
+  );
 
   const value = React.useMemo(
     () => ({
@@ -101,7 +101,6 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
       syncError,
       lastSyncResult,
       syncHistory,
-      hasCredentials,
       triggerManualSync,
       refreshSyncStatus,
     }),
@@ -112,7 +111,6 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
       syncError,
       lastSyncResult,
       syncHistory,
-      hasCredentials,
       triggerManualSync,
       refreshSyncStatus,
     ]

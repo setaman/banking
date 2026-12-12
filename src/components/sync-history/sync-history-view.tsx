@@ -43,7 +43,7 @@ export function SyncHistoryView({
             level="page"
             icon={Clock}
             title="No syncs yet"
-            description="Connect your bank in Settings, then run your first sync. Each run will be listed here with its result."
+            description="Run your first sync with Sync now. Each run will be listed here with its result."
             action={
               <Button asChild>
                 <Link href="/settings">Connect your bank</Link>

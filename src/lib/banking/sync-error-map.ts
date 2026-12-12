@@ -7,7 +7,7 @@
 export type SyncErrorKind =
   | "network"
   | "session"
-  | "credentials"
+  | "cookie"
   | "server"
   | "demo"
   | "unknown";
@@ -33,15 +33,15 @@ const INFO: Record<SyncErrorKind, Omit<SyncErrorInfo, "kind">> = {
   },
   session: {
     title: "Session expired",
-    description: "The bank no longer accepts your saved session cookie.",
-    fix: "Paste a fresh session cookie in Settings.",
-    fixInSettings: true,
+    description: "The bank no longer accepts the session cookie.",
+    fix: "Paste a fresh session cookie and sync again.",
+    fixInSettings: false,
   },
-  credentials: {
-    title: "No bank connected",
-    description: "There is no bank connection to sync with yet.",
-    fix: "Connect your DKB account in Settings.",
-    fixInSettings: true,
+  cookie: {
+    title: "Session cookie needed",
+    description: "A sync needs a session cookie, and none was provided.",
+    fix: "Paste a session cookie from your bank to start the sync.",
+    fixInSettings: false,
   },
   server: {
     title: "Bank system error",
@@ -67,14 +67,7 @@ const INFO: Record<SyncErrorKind, Omit<SyncErrorInfo, "kind">> = {
 export function classifySyncError(error: string): SyncErrorKind {
   const err = error.toLowerCase();
   if (err.includes("demo")) return "demo";
-  if (
-    err.includes("credentials") ||
-    err.includes("no bank") ||
-    err.includes("not configured") ||
-    err.includes("config")
-  ) {
-    return "credentials";
-  }
+  if (err.includes("cookie required")) return "cookie";
   if (
     err.includes("401") ||
     err.includes("403") ||

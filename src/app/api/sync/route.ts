@@ -1,63 +1,62 @@
 import { NextResponse } from "next/server";
-import { loadCredentials } from "@/config/credentials";
-import { getAdapter } from "@/lib/banking/adapters";
+
+import { getAdapter, registerAdapter } from "@/lib/banking/adapters";
 import { dkbAdapter } from "@/lib/banking/adapters/dkb";
-import { registerAdapter } from "@/lib/banking/adapters";
 import { syncBank } from "@/lib/banking/sync";
-import type { BankCredentials } from "@/lib/banking/types";
+import {
+  COOKIE_REQUIRED_ERROR,
+  SyncRequestSchema,
+  type BankCredentials,
+} from "@/lib/banking/types";
 
 // Register adapters on module load
 registerAdapter(dkbAdapter);
 
-export async function POST() {
+/**
+ * POST /api/sync with JSON `{ cookie: string, institutionId?: string }`.
+ * The cookie is used in memory for this one sync and never stored or logged.
+ */
+export async function POST(request: Request) {
+  let body: unknown;
   try {
-    // Load credentials from banking.config.json
-    const config = loadCredentials();
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: COOKIE_REQUIRED_ERROR }, { status: 400 });
+  }
 
-    if (!config) {
-      return NextResponse.json(
-        { error: "Banking configuration file not found" },
-        { status: 400 },
-      );
-    }
+  const parsed = SyncRequestSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: COOKIE_REQUIRED_ERROR }, { status: 400 });
+  }
 
-    // Check for DKB credentials
-    if (!config.dkb) {
-      return NextResponse.json(
-        { error: "DKB credentials not found in configuration" },
-        { status: 400 },
-      );
-    }
+  const { institutionId, cookie } = parsed.data;
 
-    // Get the DKB adapter from registry
-    const adapter = getAdapter("dkb");
-
+  try {
+    const adapter = getAdapter(institutionId);
     if (!adapter) {
       return NextResponse.json(
-        { error: "DKB adapter not registered" },
-        { status: 500 },
+        { error: `No adapter registered for institution: ${institutionId}` },
+        { status: 400 }
       );
     }
 
-    // Prepare credentials
-    const credentials: BankCredentials = {
-      cookie: config.dkb.cookie,
-    };
-
-    // Execute sync
+    const credentials: BankCredentials = { cookie };
     const metadata = await syncBank(adapter, credentials);
 
-    // Return sync metadata
     return NextResponse.json(metadata, { status: 200 });
   } catch (error) {
-    console.error("Sync error:", error);
+    // Log the message only; the request body (cookie) is never logged.
+    console.error(
+      "Sync error:",
+      error instanceof Error ? error.message : "unknown"
+    );
 
     return NextResponse.json(
       {
         error: "Sync failed",
         message: error instanceof Error ? error.message : String(error),
       },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

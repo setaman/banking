@@ -2,8 +2,20 @@
 
 **Current Phase:** Vivid redesign implemented; PR #46 approved by the client and merged to main
 **Current Sprint:** redesign (direction B "Vivid")
-**Last Session:** 2026-12-05
+**Last Session:** 2026-12-12
 **Branch:** `claude/relaxed-hypatia-by6eyj`; redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+
+---
+
+## This session changes (2026-12-12) — Bank cookies never persisted (backend)
+
+**Summary:** Bank session cookies are no longer stored anywhere. A sync takes the cookie as per-request input, uses it in memory for that one sync and discards it. Backend only; the UI follow-up is open.
+
+**Changed files:** `src/config/credentials.ts` (deleted; `src/config/ai.ts` keeps its own config read/write and preserves legacy `dkb`/`deutscheBank` keys as unknown siblings, no migration), `src/actions/credentials.actions.ts` (only `testConnectionAction` left), `src/actions/sync.actions.ts` (`triggerSync({ cookie, institutionId? })`, `getSyncStatus` no longer returns `hasCredentials`), `src/app/api/sync/route.ts` (POST JSON `{ cookie, institutionId? }`), `src/lib/banking/types.ts` (`SyncRequestSchema`, `COOKIE_REQUIRED_ERROR`), `src/lib/banking/sync-error-map.ts` (new kind `cookie` replaces `credentials`).
+
+**UI follow-up (same day):** Sync now opens a paste-cookie dialog (`src/components/sync-dialog.tsx`, masked input, shared step-by-step help in `src/components/shared/cookie-help.tsx`). The cookie lives only in the dialog's local state and the `triggerSync` call, and is cleared after the sync resolves and on close. Errors show inline in the dialog through `getSyncErrorInfo`; the dialog stays open on failure. `src/contexts/sync-context.tsx` dropped `hasCredentials`; `triggerManualSync(cookie)` takes the cookie. `src/components/sync-button.tsx` always opens the dialog (disabled in demo mode and while syncing). `src/components/settings/bank-connection-card.tsx` lost all saved-cookie UI; it has a Sync now button that opens the same dialog and a "Test connection" field (local state, cleared after the test). `src/components/sync-history/sync-history-view.tsx` empty-state copy reworded.
+
+**Next actions:** Confirm a real DKB sync with a live cookie end to end. Optionally remove the now-unused `fixInSettings` branches in `sync-error-details.tsx` and `runs-table.tsx`. `npm run check:engine` still fails for the known reasons (missing `data/db-demo.json`, date-dependent checks).
 
 ---
 

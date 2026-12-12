@@ -14,19 +14,16 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import {
-  getCredentialStatusAction,
-  saveCredentialAction,
-  testConnectionAction,
-} from "@/actions/credentials.actions";
+import { testConnectionAction } from "@/actions/credentials.actions";
 import { Callout } from "@/components/shared/callout";
-import { Disclosure } from "@/components/shared/disclosure";
+import { CookieHelp } from "@/components/shared/cookie-help";
 import { LoadingRing } from "@/components/shared/loading-ring";
 import {
   SettingsNote,
   SettingsPanel,
   SettingsRow,
 } from "@/components/shared/settings-section";
+import { SyncDialog } from "@/components/sync-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -37,12 +34,6 @@ import type { SyncMetadata } from "@/lib/banking/types";
 import { formatDate } from "@/lib/format";
 
 type ConnectionState = "not-connected" | "connected" | "syncing" | "failed";
-
-interface CookieStatus {
-  readonly configured: boolean;
-  readonly savedAt: string | null;
-  readonly last4: string | null;
-}
 
 interface TestMessage {
   readonly ok: boolean;
@@ -63,74 +54,27 @@ function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-const STEPS = [
-  {
-    title: "Log in to DKB.",
-    body: "Open banking.dkb.de in Chrome, Firefox or Edge and log in as usual.",
-  },
-  {
-    title: "Open the developer tools.",
-    body: (
-      <>
-        Press <kbd className="bk-kbd">F12</kbd> (or right-click and choose
-        Inspect), then open the Network tab.
-      </>
-    ),
-  },
-  {
-    title: "Load a page in DKB.",
-    body: "Open your account overview so requests appear in the list.",
-  },
-  {
-    title: "Copy the cookie.",
-    body: "Select a request such as “accounts”, find Request Headers, and copy the whole value after “Cookie:”.",
-  },
-  {
-    title: "Paste it here",
-    body: "and choose Save cookie.",
-  },
-] as const;
-
 /**
  * Settings > Bank connection (spec 7.35, 9.6): connection status block with
- * its four states, the write-only cookie field, the how-to disclosure and the
- * privacy note. A failed sync shows a negative callout with the fix first.
+ * its states, a "Test connection" field and the privacy note. The session
+ * cookie is entered in the sync dialog at sync time and is never stored; the
+ * test field keeps it in local state only and clears it after the test.
+ * A failed sync shows a negative callout with the fix first.
  */
 export function BankConnectionCard(): React.JSX.Element {
   const { isSyncing, syncStatus, syncError, lastSyncAt, syncHistory } =
     useSync();
-  const { triggerManualSync, refreshSyncStatus } = useSync();
   const { isDemoMode } = useDemoMode();
 
-  const [cookieStatus, setCookieStatus] = React.useState<CookieStatus | null>(
-    null
-  );
+  const [syncOpen, setSyncOpen] = React.useState(false);
   const [cookie, setCookie] = React.useState("");
-  const [revealed, setRevealed] = React.useState(true);
-  const [touched, setTouched] = React.useState(false);
+  const [revealed, setRevealed] = React.useState(false);
   const [testMessage, setTestMessage] = React.useState<TestMessage | null>(
     null
   );
   const [isTesting, setIsTesting] = React.useState(false);
-  const [isSaving, setIsSaving] = React.useState(false);
-  const cookieRef = React.useRef<HTMLTextAreaElement>(null);
-
-  const loadStatus = React.useCallback(async (): Promise<void> => {
-    try {
-      const result = await getCredentialStatusAction();
-      setCookieStatus(result.dkb);
-    } catch {
-      setCookieStatus({ configured: false, savedAt: null, last4: null });
-    }
-  }, []);
-
-  React.useEffect(() => {
-    void loadStatus();
-  }, [loadStatus]);
 
   // ---- derived state -------------------------------------------------------
-
-  const configured = cookieStatus?.configured ?? false;
 
   const latestRecord = React.useMemo<SyncMetadata | null>(() => {
     if (syncHistory.length === 0) return null;
@@ -151,36 +95,25 @@ export function BankConnectionCard(): React.JSX.Element {
         : null;
 
   let state: ConnectionState = "connected";
-  if (!configured) state = "not-connected";
-  else if (isSyncing) state = "syncing";
+  if (isSyncing) state = "syncing";
   else if (failedMessage) state = "failed";
+  else if (syncHistory.length === 0 && !lastSyncAt) state = "not-connected";
 
   const info = failedMessage ? getSyncErrorInfo(failedMessage) : null;
 
   const cookieEmpty = cookie.trim() === "";
-  const busy = isTesting || isSaving;
-  const showCookieError = touched && cookieEmpty && state === "not-connected";
 
   // ---- handlers --------------------------------------------------------------
 
-  const focusCookie = (): void => {
-    const el = cookieRef.current;
-    if (!el) return;
-    el.scrollIntoView({ block: "center" });
-    el.focus();
-  };
-
-  const handleSync = async (): Promise<void> => {
-    if (isSyncing || isDemoMode) return;
-    await triggerManualSync();
-  };
+  const openSync = (): void => setSyncOpen(true);
 
   const handleTest = async (): Promise<void> => {
-    if (cookieEmpty || busy) return;
+    if (cookieEmpty || isTesting) return;
     setIsTesting(true);
     setTestMessage(null);
     try {
-      const result = await testConnectionAction({ cookie: cookie.trim() });
+      const value = cookie.trim();
+      const result = await testConnectionAction({ cookie: value });
       if (result.success) {
         const text = `Connection works. DKB returned ${plural(result.accountCount, "account", "accounts")}.`;
         setTestMessage({ ok: true, text });
@@ -194,99 +127,44 @@ export function BankConnectionCard(): React.JSX.Element {
       setTestMessage({ ok: false, text });
       toast.error("Test failed", { description: text });
     } finally {
+      setCookie("");
       setIsTesting(false);
-    }
-  };
-
-  const handleSave = async (): Promise<void> => {
-    setTouched(true);
-    if (cookieEmpty || busy) return;
-    setIsSaving(true);
-    setTestMessage(null);
-    try {
-      const result = await saveCredentialAction({
-        institution: "dkb",
-        cookie: cookie.trim(),
-      });
-      if (result.success) {
-        setCookie("");
-        setTouched(false);
-        toast.success("Session cookie saved", {
-          description: "You can now sync your accounts.",
-        });
-        await loadStatus();
-        await refreshSyncStatus();
-      } else {
-        setTestMessage({ ok: false, text: result.error ?? "Save failed" });
-        toast.error("Save failed", { description: result.error });
-      }
-    } catch (err) {
-      const text = err instanceof Error ? err.message : "Unexpected error";
-      setTestMessage({ ok: false, text });
-      toast.error("Save failed", { description: text });
-    } finally {
-      setIsSaving(false);
     }
   };
 
   // ---- render pieces ---------------------------------------------------------
 
-  let badge: React.ReactNode = null;
-  if (cookieStatus) {
-    if (state === "connected")
-      badge = (
-        <Badge variant="positive" className="bk-conn-badge">
-          <Check aria-hidden="true" />
-          Connected
-        </Badge>
-      );
-    else if (state === "syncing")
-      badge = (
-        <Badge variant="info" className="bk-conn-badge">
-          <LoadingRing />
-          Syncing
-        </Badge>
-      );
-    else if (state === "failed")
-      badge = (
-        <Badge variant="negative" className="bk-conn-badge">
-          <XCircle aria-hidden="true" />
-          Sync failed
-        </Badge>
-      );
-    else
-      badge = (
-        <Badge variant="neutral" className="bk-conn-badge">
-          <CloudOff aria-hidden="true" />
-          Not connected
-        </Badge>
-      );
-  }
+  let badge: React.ReactNode;
+  if (state === "connected")
+    badge = (
+      <Badge variant="positive" className="bk-conn-badge">
+        <Check aria-hidden="true" />
+        Connected
+      </Badge>
+    );
+  else if (state === "syncing")
+    badge = (
+      <Badge variant="info" className="bk-conn-badge">
+        <LoadingRing />
+        Syncing
+      </Badge>
+    );
+  else if (state === "failed")
+    badge = (
+      <Badge variant="negative" className="bk-conn-badge">
+        <XCircle aria-hidden="true" />
+        Sync failed
+      </Badge>
+    );
+  else
+    badge = (
+      <Badge variant="neutral" className="bk-conn-badge">
+        <CloudOff aria-hidden="true" />
+        Not connected
+      </Badge>
+    );
 
   const lastSuccessText = lastSyncAt ? formatDateTime(lastSyncAt) : null;
-
-  const cookieFact = ((): string => {
-    if (!cookieStatus?.configured) return "";
-    const parts: string[] = [];
-    if (cookieStatus.savedAt)
-      parts.push(`Saved ${formatDate(cookieStatus.savedAt)}`);
-    else parts.push("Saved");
-    return parts.join(" ");
-  })();
-  const cookieTail = cookieStatus?.last4
-    ? `ends in …${cookieStatus.last4}`
-    : null;
-
-  const cookieFactNode = (
-    <>
-      {cookieFact}
-      {cookieTail ? (
-        <>
-          , <span className="bk-nowrap">{cookieTail}</span>
-        </>
-      ) : null}
-    </>
-  );
 
   const facts =
     state === "failed" ? (
@@ -302,10 +180,6 @@ export function BankConnectionCard(): React.JSX.Element {
         <div>
           <dt className="bk-fact-k">Last successful sync</dt>
           <dd className="bk-fact-v">{lastSuccessText ?? "Never"}</dd>
-        </div>
-        <div>
-          <dt className="bk-fact-k">Session cookie</dt>
-          <dd className="bk-fact-v">{cookieFactNode}</dd>
         </div>
       </dl>
     ) : state === "connected" ? (
@@ -332,10 +206,6 @@ export function BankConnectionCard(): React.JSX.Element {
               : "None yet"}
           </dd>
         </div>
-        <div>
-          <dt className="bk-fact-k">Session cookie</dt>
-          <dd className="bk-fact-v">{cookieFactNode}</dd>
-        </div>
       </dl>
     ) : null;
 
@@ -349,7 +219,7 @@ export function BankConnectionCard(): React.JSX.Element {
     <Button
       type="button"
       size="sm"
-      onClick={() => void handleSync()}
+      onClick={openSync}
       disabled={isSyncing || isDemoMode}
       title={isDemoMode ? "Syncing is paused while demo data is on" : undefined}
     >
@@ -364,7 +234,7 @@ export function BankConnectionCard(): React.JSX.Element {
         title={info.title}
         description={
           <>
-            {info.description} {info.fix.replace(/ in Settings\.$/, " below.")}
+            {info.description} {info.fix}
             {lastSuccessText
               ? ` Your data from the last successful sync on ${lastSuccessText} is still shown.`
               : ""}
@@ -373,11 +243,7 @@ export function BankConnectionCard(): React.JSX.Element {
         technicalDetails={failedMessage}
         detailsOpen
         actions={
-          info.fixInSettings ? (
-            <Button type="button" size="sm" onClick={focusCookie}>
-              Paste new cookie
-            </Button>
-          ) : info.kind === "demo" ? (
+          info.kind === "demo" ? (
             <Button asChild size="sm">
               <a href="#preferences">Open Preferences</a>
             </Button>
@@ -385,16 +251,14 @@ export function BankConnectionCard(): React.JSX.Element {
             <Button
               type="button"
               size="sm"
-              onClick={() => void handleSync()}
+              onClick={openSync}
               disabled={isDemoMode}
             >
               <RefreshCw aria-hidden="true" />
-              Retry sync
+              Sync again
             </Button>
           )
         }
-        onRetry={info.fixInSettings ? () => void handleSync() : undefined}
-        retryLabel="Retry sync"
       />
     ) : null;
 
@@ -409,8 +273,8 @@ export function BankConnectionCard(): React.JSX.Element {
             <div className="bk-conn-id">
               <div className="bk-conn-name">DKB</div>
               <div className="bk-conn-sub">
-                {cookieStatus && !configured
-                  ? "Paste a session cookie to connect."
+                {state === "not-connected"
+                  ? "Paste a session cookie when you sync."
                   : "Deutsche Kreditbank"}
               </div>
             </div>
@@ -430,30 +294,22 @@ export function BankConnectionCard(): React.JSX.Element {
           {callout}
           {facts}
 
-          {state !== "not-connected" && cookieStatus ? (
-            <div className="bk-conn-actions">
-              {state === "connected" ? syncNowButton : null}
-              {state === "syncing" ? syncNowButton : null}
-              {historyLink}
-            </div>
-          ) : null}
+          <div className="bk-conn-actions">
+            {state !== "failed" ? syncNowButton : null}
+            {historyLink}
+          </div>
         </div>
       </div>
 
       <SettingsRow
         stack
         htmlFor="dkb-cookie"
-        label={configured ? "Replace session cookie" : "Session cookie"}
-        description={
-          configured
-            ? "A cookie usually stays valid for a few hours. When a sync fails with “Session expired”, paste a fresh one here."
-            : undefined
-        }
+        label="Test connection"
+        description="Syncing asks for a session cookie each time. To check that a cookie works first, paste it here. It is only used for the test and cleared right after."
       >
         <div className="bk-field">
           <div className="bk-input-wrap">
             <Textarea
-              ref={cookieRef}
               id="dkb-cookie"
               rows={3}
               className="bk-cookie"
@@ -462,9 +318,7 @@ export function BankConnectionCard(): React.JSX.Element {
               onChange={(e) => {
                 setCookie(e.target.value);
                 setTestMessage(null);
-                if (e.target.value.trim()) setTouched(false);
               }}
-              onBlur={() => setTouched(true)}
               style={
                 revealed
                   ? undefined
@@ -474,8 +328,6 @@ export function BankConnectionCard(): React.JSX.Element {
               spellCheck={false}
               data-1p-ignore
               data-lpignore="true"
-              aria-required={!configured ? true : undefined}
-              aria-invalid={showCookieError ? true : undefined}
               aria-describedby="dkb-cookie-help"
             />
             <Button
@@ -493,17 +345,9 @@ export function BankConnectionCard(): React.JSX.Element {
               )}
             </Button>
           </div>
-          {showCookieError ? (
-            <p id="dkb-cookie-help" className="bk-field-error">
-              Paste a session cookie to connect.
-            </p>
-          ) : (
-            <p id="dkb-cookie-help" className="bk-field-help">
-              {configured
-                ? "Write-only: this field stays empty even when a cookie is saved. The saved cookie is never shown again."
-                : "The saved cookie is never shown again."}
-            </p>
-          )}
+          <p id="dkb-cookie-help" className="bk-field-help">
+            The cookie is never saved.
+          </p>
           <p
             role="status"
             className={
@@ -516,19 +360,7 @@ export function BankConnectionCard(): React.JSX.Element {
           </p>
         </div>
 
-        <Disclosure summary="How do I get my session cookie?">
-          <ol className="bk-ol">
-            {STEPS.map((step) => (
-              <li key={step.title}>
-                <strong>{step.title}</strong> {step.body}
-              </li>
-            ))}
-          </ol>
-          <p className="bk-ol-foot">
-            A cookie usually stays valid for a few hours. When it expires,
-            repeat these steps.
-          </p>
-        </Disclosure>
+        <CookieHelp />
 
         <div className="bk-set-actions bk-set-actions--end">
           <Button
@@ -536,24 +368,18 @@ export function BankConnectionCard(): React.JSX.Element {
             variant="secondary"
             size="sm"
             onClick={() => void handleTest()}
-            disabled={cookieEmpty || busy}
+            disabled={cookieEmpty || isTesting}
           >
             {isTesting ? "Testing…" : "Test connection"}
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => void handleSave()}
-            disabled={cookieEmpty || busy}
-          >
-            {isSaving ? "Saving…" : "Save cookie"}
           </Button>
         </div>
       </SettingsRow>
 
       <SettingsNote>
-        Stored on this computer only. BanKing sends it to DKB and nowhere else.
+        Your session cookie is entered when you sync and never stored. BanKing
+        sends it to DKB and nowhere else.
       </SettingsNote>
+      <SyncDialog open={syncOpen} onOpenChange={setSyncOpen} />
     </SettingsPanel>
   );
 }
