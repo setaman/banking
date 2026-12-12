@@ -1,7 +1,7 @@
 {
   "repository_name": ".codeboarding-target",
-  "timestamp": "2026-12-05T19:10:28.069621+00:00",
-  "overall_score": 0.9774834437086092,
+  "timestamp": "2026-12-12T11:50:24.567298+00:00",
+  "overall_score": 0.979564237415477,
   "check_summaries": [
     {
       "check_name": "function_size",
@@ -11,10 +11,10 @@
         "typescript"
       ],
       "check_type": "standard",
-      "total_entities_checked": 1206,
+      "total_entities_checked": 1329,
       "findings_count": 27,
       "warning_count": 27,
-      "score": 0.9776119402985075,
+      "score": 0.9796839729119639,
       "finding_groups": [
         {
           "severity": "warning",
@@ -27,13 +27,6 @@
               "line_start": 173,
               "line_end": 679,
               "metric_value": 506
-            },
-            {
-              "entity_name": "src.components.settings.bank-connection-card.BankConnectionCard",
-              "file_path": "src/components/settings/bank-connection-card.tsx",
-              "line_start": 99,
-              "line_end": 559,
-              "metric_value": 460
             },
             {
               "entity_name": "scripts.checks.assistant-engine.check.main",
@@ -64,6 +57,13 @@
               "metric_value": 333
             },
             {
+              "entity_name": "src.components.settings.bank-connection-card.BankConnectionCard",
+              "file_path": "src/components/settings/bank-connection-card.tsx",
+              "line_start": 64,
+              "line_end": 386,
+              "metric_value": 322
+            },
+            {
               "entity_name": "src.components.shared.date-range-picker.DateRangePicker",
               "file_path": "src/components/shared/date-range-picker.tsx",
               "line_start": 121,
@@ -73,9 +73,9 @@
             {
               "entity_name": "src.lib.banking.sync.syncBank",
               "file_path": "src/lib/banking/sync.ts",
-              "line_start": 13,
-              "line_end": 288,
-              "metric_value": 275
+              "line_start": 19,
+              "line_end": 299,
+              "metric_value": 280
             },
             {
               "entity_name": "src.components.sandbox.comparison-chart.ComparisonChart.buildOption.useCallback() callback",
@@ -215,6 +215,24 @@
       ]
     },
     {
+      "check_name": "circular_dependencies",
+      "description": "Detects circular dependencies between packages",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "check_type": "circular_dependencies",
+      "cycles": [
+        "src.components.transactions -> src.components.shared -> src.components.transactions",
+        "src.lib -> src.lib.stats -> src.lib",
+        "src.lib.stats -> src.lib.banking -> src.lib.db -> src.lib.stats",
+        "src.lib.banking -> src.lib.banking.adapters.dkb -> src.lib.banking",
+        "src.lib.banking -> src.lib.db -> src.lib.banking"
+      ],
+      "packages_checked": 43,
+      "packages_in_cycles": 7
+    },
+    {
       "check_name": "unused_code_diagnostics",
       "description": "Detects unused imports, variables, functions, and dead code via LSP diagnostics",
       "languages": [
@@ -283,12 +301,6 @@
       "composite_risk_score": 15.0
     },
     {
-      "file_path": "src/components/settings/bank-connection-card.tsx",
-      "total_findings": 1,
-      "warning_findings": 1,
-      "composite_risk_score": 15.0
-    },
-    {
       "file_path": "scripts/checks/assistant-engine.check.ts",
       "total_findings": 1,
       "warning_findings": 1,
@@ -302,6 +314,12 @@
     },
     {
       "file_path": "src/components/settings/ai-profile-form.tsx",
+      "total_findings": 1,
+      "warning_findings": 1,
+      "composite_risk_score": 15.0
+    },
+    {
+      "file_path": "src/components/settings/bank-connection-card.tsx",
       "total_findings": 1,
       "warning_findings": 1,
       "composite_risk_score": 15.0
