@@ -20,6 +20,8 @@ import { getTransactions } from "@/actions/transactions.actions";
 import { getActiveAiProfile, getAiProfiles } from "@/config/ai";
 import { resolveModel } from "@/lib/ai/provider";
 import {
+  CLAUDE_CODE_ERROR_STATUS,
+  classifyClaudeCodeError,
   classifyProviderError,
   unwrapProviderError,
 } from "@/lib/ai/provider-errors";
@@ -27,7 +29,10 @@ import { buildSystemPrompt, type DataCoverage } from "@/lib/ai/system-prompt";
 import { dropEmptyAssistantShells } from "@/lib/ai/tool-steps";
 import { financeTools } from "@/lib/ai/tools";
 
-export const maxDuration = 60;
+// The `claude-code` provider spawns the local Claude CLI (Node child process)
+// and its multi-step agent loop is slower than a plain API call.
+export const runtime = "nodejs";
+export const maxDuration = 120;
 
 /**
  * The app's concrete `UIMessage` type, parameterized with `financeTools`'
@@ -686,6 +691,11 @@ export async function POST(request: Request): Promise<Response> {
     ? isLikelyDataQuestion(extractMessageText(latestUserMessage))
     : false;
 
+  // Claude Code runs its own agent loop and executes the finance tools through
+  // an in-process MCP server (see `buildClaudeCodeSettings`), so the AI SDK's
+  // `toolChoice` / step-count controls below have no effect there.
+  const isClaudeCode = profile.provider === "claude-code";
+
   try {
     const model = resolveModel(profile);
     const coverage = await getDataCoverage();
@@ -716,7 +726,7 @@ export async function POST(request: Request): Promise<Response> {
       system: buildSystemPrompt(coverage),
       messages: modelMessages,
       tools: financeTools,
-      stopWhen: stepCountIs(MAX_TOOL_STEPS),
+      stopWhen: isClaudeCode ? undefined : stepCountIs(MAX_TOOL_STEPS),
       // Cancels the provider call when the client aborts (Stop button).
       abortSignal: request.signal,
       // Google's free tier allows only 5 requests/minute, and the SDK's
@@ -753,15 +763,17 @@ export async function POST(request: Request): Promise<Response> {
       // budget's last step is always spent producing an actual answer
       // (honest about any gaps, per the system prompt's grounding rules)
       // instead of ending on a dangling, wasted call.
-      prepareStep: ({ stepNumber }) => {
-        if (stepNumber === 0 && requireToolOnFirstStep) {
-          return { toolChoice: "required" as const };
-        }
-        if (stepNumber === MAX_TOOL_STEPS - 1) {
-          return { toolChoice: "none" as const };
-        }
-        return undefined;
-      },
+      prepareStep: isClaudeCode
+        ? undefined
+        : ({ stepNumber }) => {
+            if (stepNumber === 0 && requireToolOnFirstStep) {
+              return { toolChoice: "required" as const };
+            }
+            if (stepNumber === MAX_TOOL_STEPS - 1) {
+              return { toolChoice: "none" as const };
+            }
+            return undefined;
+          },
       // Dedicated hook for logging tool execution outcomes (Fix B3): unlike
       // `streamText`'s own `onError` below (which only fires for top-level
       // stream errors — a failed provider call — never for an individual
@@ -822,6 +834,14 @@ export async function POST(request: Request): Promise<Response> {
           effective instanceof Error ? effective.message : "unknown error"
         );
 
+        if (isClaudeCode) {
+          const claudeCodeError = classifyClaudeCodeError(effective);
+          if (claudeCodeError) {
+            const { code, ...rest } = claudeCodeError;
+            return JSON.stringify({ error: code, ...rest });
+          }
+        }
+
         const classification = classifyProviderError(
           effective,
           profile.provider
@@ -848,6 +868,17 @@ export async function POST(request: Request): Promise<Response> {
       "Chat API error:",
       effective instanceof Error ? effective.message : "unknown error"
     );
+
+    if (isClaudeCode) {
+      const claudeCodeError = classifyClaudeCodeError(effective);
+      if (claudeCodeError) {
+        const { code, ...rest } = claudeCodeError;
+        return NextResponse.json(
+          { error: code, ...rest },
+          { status: CLAUDE_CODE_ERROR_STATUS[code] }
+        );
+      }
+    }
 
     const classification = classifyProviderError(effective, profile.provider);
     if (classification) {

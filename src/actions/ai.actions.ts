@@ -18,6 +18,16 @@ import {
 import type { AiProfile, AiProvider } from "@/config/ai";
 import { resolveModel } from "@/lib/ai/provider";
 import { FALLBACK_MODELS, listModels } from "@/lib/ai/model-catalog";
+import {
+  LoginCodeSchema,
+  cancelClaudeCodeLoginProcess,
+  readClaudeCodeStatus,
+  startClaudeCodeLoginProcess,
+  submitClaudeCodeLoginCodeToProcess,
+  type ClaudeCodeLoginStart,
+  type ClaudeCodeStatus,
+} from "@/lib/ai/claude-code/cli";
+import { classifyClaudeCodeError } from "@/lib/ai/provider-errors";
 
 // ---------------------------------------------------------------------------
 // Return types
@@ -31,6 +41,8 @@ export interface AiProfileStatus {
   provider: AiProvider;
   model: string;
   baseUrl?: string;
+  /** `claude-code` only: custom path to the `claude` binary, if set. */
+  executablePath?: string;
   keyPreview?: string;
   isActive: boolean;
 }
@@ -60,6 +72,11 @@ export interface SaveAiProfileInput {
    * - Pass a non-empty absolute URL to set/replace it.
    */
   baseUrl?: string;
+  /**
+   * `claude-code` only. Same merge semantics as `baseUrl`: omit to keep the
+   * saved path, `""` to clear it, or a non-empty path to set it.
+   */
+  executablePath?: string;
 }
 
 export type SaveAiProfileResult =
@@ -72,7 +89,14 @@ export type DeleteAiProfileResult =
 
 export type ListAvailableModelsInput =
   | { profileId: string }
-  | { draft: { provider: AiProvider; apiKey?: string; baseUrl?: string } };
+  | {
+      draft: {
+        provider: AiProvider;
+        apiKey?: string;
+        baseUrl?: string;
+        executablePath?: string;
+      };
+    };
 
 export type ListAvailableModelsResult =
   | { success: true; models: string[] }
@@ -84,6 +108,18 @@ export type TestAiConnectionResult =
 
 /** Max time to wait for a provider response before treating it as failed. */
 const TEST_CONNECTION_TIMEOUT_MS = 15_000;
+
+const CLAUDE_CODE_ERROR_MESSAGES = {
+  claude_code_not_installed:
+    "Claude Code is not installed. Install it, then try again.",
+  claude_code_not_logged_in:
+    "Claude Code is not logged in. Sign in with your Claude account first.",
+  claude_code_rate_limit:
+    "Your Claude usage limit has been reached. Try again later.",
+} as const;
+
+/** Spawning the local Claude Code CLI is much slower than an HTTP call. */
+const CLAUDE_CODE_TEST_TIMEOUT_MS = 45_000;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -99,6 +135,7 @@ function toProfileStatus(
     provider: profile.provider,
     model: profile.model,
     baseUrl: profile.baseUrl,
+    executablePath: profile.executablePath,
     keyPreview: profile.apiKey ? maskApiKey(profile.apiKey) : undefined,
     isActive: profile.id === activeProfileId,
   };
@@ -135,6 +172,11 @@ const SaveAiProfileInputSchema = z.object({
     (value) => (typeof value === "string" ? value.trim() : value),
     z.union([z.literal(""), z.string().url()]).optional()
   ),
+  // Same omit/clear/set semantics as `baseUrl` (`""` clears).
+  executablePath: z.preprocess(
+    (value) => (typeof value === "string" ? value.trim() : value),
+    z.string().optional()
+  ),
 });
 
 /**
@@ -169,6 +211,13 @@ export async function saveAiProfile(
         ? undefined
         : data.baseUrl;
 
+  const executablePath =
+    data.executablePath === undefined
+      ? existing?.executablePath
+      : data.executablePath === ""
+        ? undefined
+        : data.executablePath;
+
   const profile: AiProfile = {
     id: data.id ?? randomUUID(),
     name:
@@ -179,6 +228,7 @@ export async function saveAiProfile(
     model: data.model,
     apiKey: data.apiKey ?? existing?.apiKey,
     baseUrl,
+    executablePath,
   };
 
   const result = saveAiProfileToDisk(profile);
@@ -235,6 +285,7 @@ const DraftProfileSchema = z.object({
   provider: AiProviderSchema,
   apiKey: z.string().trim().min(1).optional(),
   baseUrl: z.string().trim().url().optional(),
+  executablePath: z.string().trim().min(1).optional(),
 });
 
 /**
@@ -248,7 +299,12 @@ export async function listAvailableModels(
   input: ListAvailableModelsInput
 ): Promise<ListAvailableModelsResult> {
   let provider: AiProvider;
-  let profileInput: { provider: AiProvider; apiKey?: string; baseUrl?: string };
+  let profileInput: {
+    provider: AiProvider;
+    apiKey?: string;
+    baseUrl?: string;
+    executablePath?: string;
+  };
 
   if ("profileId" in input) {
     const profile = getAiProfileById(input.profileId);
@@ -311,7 +367,11 @@ export async function testAiConnection(
     await generateText({
       model,
       prompt: "Reply with OK",
-      abortSignal: AbortSignal.timeout(TEST_CONNECTION_TIMEOUT_MS),
+      abortSignal: AbortSignal.timeout(
+        profile.provider === "claude-code"
+          ? CLAUDE_CODE_TEST_TIMEOUT_MS
+          : TEST_CONNECTION_TIMEOUT_MS
+      ),
     });
 
     return { success: true, latencyMs: Date.now() - startedAt };
@@ -330,6 +390,14 @@ export async function testAiConnection(
  * other sensitive details) in the returned string.
  */
 function describeAiError(error: unknown, provider: AiProvider): string {
+  if (provider === "claude-code") {
+    const classified = classifyClaudeCodeError(error);
+    if (classified) {
+      return CLAUDE_CODE_ERROR_MESSAGES[classified.code];
+    }
+    return "Claude Code did not respond. Check that it is installed and you are logged in.";
+  }
+
   const message = error instanceof Error ? error.message : String(error);
   const lower = message.toLowerCase();
 
@@ -377,4 +445,102 @@ function describeAiError(error: unknown, provider: AiProvider): string {
   }
 
   return "Connection test failed. Check your provider, model, and API key.";
+}
+
+// ---------------------------------------------------------------------------
+// Claude Code (local CLI) actions
+//
+// These never read, log or return credentials: the CLI keeps its own login,
+// and the one-time login code is passed straight to the CLI process.
+// ---------------------------------------------------------------------------
+
+export type ClaudeCodeActionResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: string };
+
+const ExecutablePathSchema = z.string().trim().min(1).max(1024).optional();
+const LoginIdSchema = z.string().uuid();
+
+/**
+ * Reports whether the Claude Code CLI is installed and logged in.
+ * `executablePath` overrides the `claude` found on PATH.
+ */
+export async function getClaudeCodeStatus(
+  executablePath?: string
+): Promise<ClaudeCodeActionResult<ClaudeCodeStatus>> {
+  const path = ExecutablePathSchema.safeParse(executablePath);
+  if (!path.success) {
+    return { success: false, error: "Invalid path to the Claude Code CLI." };
+  }
+  try {
+    return { success: true, data: await readClaudeCodeStatus(path.data) };
+  } catch {
+    return { success: false, error: "Could not check Claude Code." };
+  }
+}
+
+/**
+ * Starts the Claude subscription login. Open `data.url` in a browser, sign
+ * in, then pass the code shown there to `submitClaudeCodeLoginCode`.
+ */
+export async function startClaudeCodeLogin(
+  executablePath?: string
+): Promise<ClaudeCodeActionResult<ClaudeCodeLoginStart>> {
+  const path = ExecutablePathSchema.safeParse(executablePath);
+  if (!path.success) {
+    return { success: false, error: "Invalid path to the Claude Code CLI." };
+  }
+  try {
+    const started = await startClaudeCodeLoginProcess(path.data);
+    if (!started) {
+      return {
+        success: false,
+        error: "Could not start Claude Code. Is it installed?",
+      };
+    }
+    return { success: true, data: started };
+  } catch {
+    return { success: false, error: "Could not start the Claude Code login." };
+  }
+}
+
+/** Completes a login started with `startClaudeCodeLogin`; one try per login. */
+export async function submitClaudeCodeLoginCode(
+  loginId: string,
+  code: string
+): Promise<ClaudeCodeActionResult<ClaudeCodeStatus>> {
+  const id = LoginIdSchema.safeParse(loginId);
+  const parsedCode = LoginCodeSchema.safeParse(code);
+  if (!id.success || !parsedCode.success) {
+    return {
+      success: false,
+      error: "That code does not look right. Copy it again without spaces.",
+    };
+  }
+  try {
+    const status = await submitClaudeCodeLoginCodeToProcess(
+      id.data,
+      parsedCode.data
+    );
+    if (!status) {
+      return {
+        success: false,
+        error: "This login has expired. Start the login again.",
+      };
+    }
+    return { success: true, data: status };
+  } catch {
+    return { success: false, error: "Could not complete the login." };
+  }
+}
+
+/** Cancels a pending login. Always succeeds. */
+export async function cancelClaudeCodeLogin(
+  loginId: string
+): Promise<{ success: boolean }> {
+  const id = LoginIdSchema.safeParse(loginId);
+  if (id.success) {
+    cancelClaudeCodeLoginProcess(id.data);
+  }
+  return { success: true };
 }

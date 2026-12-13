@@ -2,9 +2,11 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
 import type { LanguageModel } from "ai";
+import { claudeCode } from "ai-sdk-provider-claude-code";
 import { createOllama } from "ollama-ai-provider-v2";
 
 import type { AiProfile } from "@/config/ai";
+import { buildClaudeCodeSettings } from "@/lib/ai/claude-code/options";
 import { ollamaApiBaseUrl } from "@/lib/ai/ollama-base-url";
 
 /**
@@ -43,6 +45,11 @@ export function resolveModel(profile: AiProfile): LanguageModel {
         baseURL: ollamaApiBaseUrl(profile.baseUrl),
       });
       return ollama(profile.model);
+    }
+    case "claude-code": {
+      // Runs the user's local, logged-in Claude Code CLI (no API key). All
+      // safety-relevant options live in `buildClaudeCodeSettings`.
+      return claudeCode(profile.model, buildClaudeCodeSettings(profile));
     }
   }
 }

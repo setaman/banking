@@ -28,6 +28,7 @@ import {
 } from "@/components/shared/entity-row";
 import { FormField } from "@/components/shared/form-field";
 import { LoadingRing } from "@/components/shared/loading-ring";
+import { ClaudeCodeStatus } from "@/components/settings/claude-code-status";
 import { AiModelCombobox } from "@/components/settings/ai-model-combobox";
 import {
   MODEL_PLACEHOLDER,
@@ -79,6 +80,9 @@ export function AiProfileForm({
   const [apiKey, setApiKey] = React.useState("");
   const [apiKeyVisible, setApiKeyVisible] = React.useState(false);
   const [baseUrl, setBaseUrl] = React.useState(initialProfile?.baseUrl ?? "");
+  const [executablePath, setExecutablePath] = React.useState(
+    initialProfile?.executablePath ?? ""
+  );
   const [touched, setTouched] = React.useState(false);
   const [keyPreview, setKeyPreview] = React.useState<string | undefined>(
     initialProfile?.keyPreview
@@ -96,7 +100,8 @@ export function AiProfileForm({
   const modelEmpty = model.trim() === "";
   const apiKeyEmpty = apiKey.trim() === "";
   const hasStoredKey = Boolean(keyPreview);
-  const keyRequired = !isOllama && !hasStoredKey;
+  const isClaudeCode = provider === "claude-code";
+  const keyRequired = !isOllama && !isClaudeCode && !hasStoredKey;
   const showModelError = touched && modelEmpty;
   const showKeyError = touched && keyRequired && apiKeyEmpty;
   const canSave = !modelEmpty && !(keyRequired && apiKeyEmpty);
@@ -108,6 +113,7 @@ export function AiProfileForm({
       provider !== initialProfile?.provider ||
       model.trim() !== (initialProfile?.model ?? "") ||
       baseUrl.trim() !== (initialProfile?.baseUrl ?? "") ||
+      executablePath.trim() !== (initialProfile?.executablePath ?? "") ||
       !apiKeyEmpty);
 
   const handleProviderChange = (value: string): void => {
@@ -119,6 +125,7 @@ export function AiProfileForm({
     setApiKey("");
     setApiKeyVisible(false);
     setBaseUrl(returning ? (initialProfile?.baseUrl ?? "") : "");
+    setExecutablePath(returning ? (initialProfile?.executablePath ?? "") : "");
   };
 
   const handleSave = async (): Promise<void> => {
@@ -136,6 +143,8 @@ export function AiProfileForm({
         // Blank means "clear" for providers whose field is shown; omitted for
         // the others so a stored value is left alone.
         baseUrl: supportsBaseUrl ? baseUrl.trim() : undefined,
+        // Blank clears a stored path; omitted for other providers.
+        executablePath: isClaudeCode ? executablePath.trim() : undefined,
       };
 
       const result = await saveAiProfile(input);
@@ -264,7 +273,7 @@ export function AiProfileForm({
               />
             )}
           </FormField>
-        ) : (
+        ) : isClaudeCode ? null : (
           <FormField
             label="API key"
             required={keyRequired}
@@ -363,6 +372,39 @@ export function AiProfileForm({
           title="Runs on this computer"
           description="Nothing leaves this computer while the URL points at your own machine."
         />
+      ) : null}
+
+      {isClaudeCode ? (
+        <>
+          <Callout
+            tone="info"
+            title="Runs on this computer"
+            description="Uses your Claude subscription through the `claude` program. Only your question and the lookup results leave this machine, sent to Anthropic under your own subscription and its usage limits. This uses an unofficial community connector, not endorsed by Anthropic."
+          />
+          <ClaudeCodeStatus executablePath={executablePath} />
+          <Disclosure
+            key={`path-${initialProfile?.id ?? "new"}`}
+            summary="Advanced"
+            open={Boolean(initialProfile?.executablePath) || undefined}
+          >
+            <FormField
+              label="Path to claude"
+              optional
+              help="Leave blank to use the claude program found on this computer."
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  placeholder="/usr/local/bin/claude"
+                  value={executablePath}
+                  onChange={(e) => setExecutablePath(e.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+              )}
+            </FormField>
+          </Disclosure>
+        </>
       ) : null}
 
       <EntityFormFooter

@@ -524,3 +524,61 @@
     margin-left: auto;
   }
 }
+
+/* ---- Claude Code connection status (settings > AI) ---- */
+.bk-cc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bk-sp-3);
+  min-width: 0;
+}
+.bk-cc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-sp-1);
+}
+.bk-cc-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-sp-2);
+  font: 400 14px/1.4 var(--bk-font-body);
+  color: var(--bk-text);
+}
+.bk-cc-row svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.bk-cc-row--ok svg {
+  color: var(--bk-positive);
+}
+.bk-cc-row--bad svg {
+  color: var(--bk-text-muted);
+}
+.bk-cc-login {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--bk-sp-3);
+  width: 100%;
+  max-width: 420px;
+}
+.bk-cc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-sp-1);
+  font: 500 14px/1.4 var(--bk-font-body);
+  color: var(--bk-primary);
+  text-decoration: underline;
+  align-self: flex-start;
+}
+.bk-cc-link svg {
+  width: 14px;
+  height: 14px;
+}
+.bk-cc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bk-sp-2);
+}

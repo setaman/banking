@@ -1,4 +1,11 @@
-import { Bot, HardDrive, Sparkles, Zap, type LucideIcon } from "lucide-react";
+import {
+  Bot,
+  HardDrive,
+  Sparkles,
+  Terminal,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 
 import type { AiProvider } from "@/config/ai";
 
@@ -15,6 +22,7 @@ export const PROVIDER_LABELS: Readonly<Record<AiProvider, string>> = {
   anthropic: "Anthropic",
   google: "Google",
   ollama: "Ollama",
+  "claude-code": "Claude Code",
 };
 
 export const PROVIDER_ICONS: Readonly<Record<AiProvider, LucideIcon>> = {
@@ -22,6 +30,7 @@ export const PROVIDER_ICONS: Readonly<Record<AiProvider, LucideIcon>> = {
   anthropic: Bot,
   google: Zap,
   ollama: HardDrive,
+  "claude-code": Terminal,
 };
 
 export const PROVIDER_OPTIONS: ReadonlyArray<{
@@ -32,6 +41,7 @@ export const PROVIDER_OPTIONS: ReadonlyArray<{
   { value: "anthropic", label: "Anthropic" },
   { value: "google", label: "Google (Gemini)" },
   { value: "ollama", label: "Ollama (local)" },
+  { value: "claude-code", label: "Claude Code (your subscription)" },
 ];
 
 export const MODEL_PLACEHOLDER: Readonly<Record<AiProvider, string>> = {
@@ -39,6 +49,7 @@ export const MODEL_PLACEHOLDER: Readonly<Record<AiProvider, string>> = {
   anthropic: "claude-sonnet-4-5",
   google: "gemini-2.5-flash",
   ollama: "llama3.2",
+  "claude-code": "sonnet",
 };
 
 export const OLLAMA_DEFAULT_BASE_URL = "http://localhost:11434";

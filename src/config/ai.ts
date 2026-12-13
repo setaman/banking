@@ -17,6 +17,7 @@ export const AiProviderSchema = z.enum([
   "anthropic",
   "google",
   "ollama",
+  "claude-code",
 ]);
 
 export type AiProvider = z.infer<typeof AiProviderSchema>;
@@ -33,6 +34,11 @@ export const AiProfileSchema = z.object({
   model: z.string().trim().min(1, "Model is required"),
   apiKey: z.string().trim().min(1).optional(),
   baseUrl: z.string().trim().url().optional(),
+  /**
+   * `claude-code` only: optional absolute path to the `claude` binary, used
+   * when it is not on the server's PATH. Not a secret.
+   */
+  executablePath: z.string().trim().min(1).optional(),
 });
 
 export type AiProfile = z.infer<typeof AiProfileSchema>;
@@ -90,6 +96,7 @@ const PROVIDER_LABELS: Record<AiProvider, string> = {
   anthropic: "Anthropic",
   google: "Google",
   ollama: "Ollama",
+  "claude-code": "Claude Code",
 };
 
 /** Builds a human-friendly default profile name, e.g. "Google — gemini-2.5-flash". */

@@ -7,6 +7,16 @@
 
 ---
 
+## This session changes (2026-12-13) — Claude Code provider, backend (group 1)
+
+**Summary:** New AI provider `claude-code` that runs the user's local, logged-in Claude Code CLI (no API key). Backend only; the settings/login UI is group 2.
+
+**Changed files:** `src/config/ai.ts` (provider enum, label, optional `executablePath`), `src/actions/ai.actions.ts` (executablePath merge, `getClaudeCodeStatus`, `startClaudeCodeLogin`, `submitClaudeCodeLoginCode`, `cancelClaudeCodeLogin`, 45 s test timeout), `src/lib/ai/claude-code/options.ts` (locked-down settings), `src/lib/ai/claude-code/cli.ts` (status and login process handling), `src/lib/ai/provider.ts`, `src/lib/ai/provider-errors.ts` (`classifyClaudeCodeError`), `src/lib/ai/model-catalog.ts`, `src/lib/ai/tool-steps.ts` (strips `mcp__finance__`), `src/app/api/chat/route.ts`, `next.config.ts`, `package.json` (new dep, `ai` bumped to ^7.0.66, engines node >=22).
+
+**Safety:** no settings sources, empty temp cwd, no built-in tools, only `mcp__finance__*` allowed, permission mode `default` with prompts off, no session persistence, API-key env vars stripped.
+
+---
+
 ## This session changes (2026-12-12) — Bank cookies never persisted (backend)
 
 **Summary:** Bank session cookies are no longer stored anywhere. A sync takes the cookie as per-request input, uses it in memory for that one sync and discards it. Backend only; the UI follow-up is open.
