@@ -203,7 +203,7 @@ export type ClaudeCodeErrorClassification =
   | { readonly code: "claude_code_not_logged_in" }
   | {
       readonly code: "claude_code_rate_limit";
-      /** Seconds until the usage limit resets, when the message says so. */
+      /** Seconds until a retry is possible, when the message says so. */
       readonly retryAfterSeconds?: number;
     };
 

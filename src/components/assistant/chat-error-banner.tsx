@@ -150,17 +150,14 @@ function describeChatError(
   }
 
   if (parsed.code === "claude_code_rate_limit") {
-    // Only a known reset time is a usage-limit signal; a plain rate limit
-    // must not be blamed on the subscription.
-    const base =
-      parsed.retryAfterSeconds === undefined
-        ? "Claude Code hit a rate or usage limit."
-        : "Claude Code hit a usage limit of your subscription.";
+    // Always neutral: a known retry time does not prove a subscription limit
+    // (e.g. "Rate limit exceeded. Retry in 5 minutes").
+    const base = "Claude Code hit a rate or usage limit.";
     if (secondsRemaining === null) {
       return `${base} Wait a while, then try again, or switch to another AI profile.`;
     }
     return secondsRemaining > 0
-      ? `${base} You can try again in ${formatWait(secondsRemaining)}, or switch to another AI profile.`
+      ? `${base} Try again in about ${formatWait(secondsRemaining)}, or switch to another AI profile.`
       : `${base} You can try again now.`;
   }
 

@@ -2521,4 +2521,4 @@ User changes filters
 - Most plausible cause: `maxDuration = 120` on `/api/chat` (main uses 60). Reset to 60. Not provable without Vercel's log.
 - Chat grounding gate now drops any text emitted before the first finance tool result (or before an error); only text after the result streams.
 - `executablePath` must be an absolute path or a bare command name (resolved on PATH); relative paths are rejected on save, draft test, status and sign-in.
-- Without a structured `errorKind`, plain "Rate limit exceeded" maps to `claude_code_rate_limit`; the banner says "rate or usage limit" and mentions the subscription only when a reset time is known.
+- Without a structured `errorKind`, plain "Rate limit exceeded" maps to `claude_code_rate_limit`; the banner always says "Claude Code hit a rate or usage limit." and, when a retry time is known, "Try again in about N min". It never claims the subscription's limit, because a retry time does not prove one.
