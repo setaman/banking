@@ -73,7 +73,7 @@ export default function SettingsPage() {
         <SettingsSection
           id="ai-assistant"
           title="AI assistant"
-          description="Connect one or more AI providers with your own API key, or run a model on this computer with Ollama. The active profile answers in Assistant."
+          description="Connect one or more AI providers with your own API key, run a model on this computer with Ollama, or use your Claude subscription through Claude Code on this computer. The active profile answers in Assistant."
         >
           <AiProviderCard />
         </SettingsSection>

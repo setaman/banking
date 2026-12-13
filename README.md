@@ -201,6 +201,15 @@ and tables rendered directly in the chat.
 | Google (Gemini) | `gemini-2.5-flash`, `gemini-2.5-pro`                                   | Requires an API key.                                                                                                                                                                                                                                                                                                                                                            |
 | Ollama (local)  | Any locally pulled function-calling-capable model (e.g. `llama3.1:8b`) | Zero-egress **only when the Base URL points to a local Ollama instance** (e.g. `http://localhost:11434`) — everything then runs entirely on your machine, no API key needed. If the Base URL is a remote Ollama server, requests (including transaction data) are sent to that server over the network. The model must support tool/function calling for the assistant to work. |
 
+### Claude Code provider
+
+Choose **Claude Code** to run the assistant on your Claude subscription through the Claude Code CLI installed on this
+computer. No API key is stored. Install Claude Code, sign in from the settings card (or run `claude auth login` in a
+terminal) and pick a model such as `haiku`, `sonnet` or `opus`. If `claude` is not on the server's PATH, set its full path
+as the executable path. It uses the community package `ai-sdk-provider-claude-code`, which is not an official Anthropic
+connector, and needs Node 22 or newer. The agent only gets the read-only banking tools: no files, shell or web, and
+`ANTHROPIC_API_KEY` in the environment is ignored. Question and tool results are sent to Anthropic like any Claude chat.
+
 ### Example Questions
 
 - "How much did I spend on groceries last month?"
