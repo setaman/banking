@@ -265,7 +265,7 @@ Generated:
 ## 📚 Resources
 
 - [Full Documentation](./SYNC-ERROR-UI.md)
-- [Design Specification](../CLAUDE.md)
+- [Project rules](../AGENTS.md)
 - [Project Requirements](../PRD.md)
 - [Radix Popover](https://www.radix-ui.com/docs/primitives/components/popover)
 - [Sonner Toasts](https://sonner.emilkowal.ski/)
