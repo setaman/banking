@@ -1,18 +1,18 @@
 {
  "metadata":{
-  "generated_at":"2026-12-13T14:48:23.474557+00:00",
-  "source_tree_hash":"119a8f965bad0b5bd7cc7107f6ead4ecbd936e0fd2ca82aad15b34322b274535",
+  "generated_at":"2026-12-13T15:19:52.985227+00:00",
+  "source_tree_hash":"39d495c8e4d28cd73a34a5ac7097779cb69284fe4687189ccc515c00a6688334",
   "repo_name":".codeboarding-target",
   "depth_level":2,
   "depth_cap":2,
-  "file_coverage_summary":{"total_files":293,"analyzed":225,"not_analyzed":68,"not_analyzed_by_reason":{"other":64,"codeboardingignore":4}},
+  "file_coverage_summary":{"total_files":297,"analyzed":229,"not_analyzed":68,"not_analyzed_by_reason":{"other":64,"codeboardingignore":4}},
   "tree_spec":{
    "version":5,
    "scopes":{
     "root":{
      "rung":"frontier",
      "leaf_reason":"",
-     "last_id":12,
+     "last_id":13,
      "rules":[
       {"id":"1","name":"components (residual)","origin":"residual","fallback_prefixes":[["src","components"]]},
       {"id":"2","name":"lib (residual)","origin":"residual","fallback_prefixes":[["src","lib"]]},
@@ -31,7 +31,8 @@
       {"id":"9","name":"contexts (residual)","origin":"residual","terms":["context"],"fallback_prefixes":[["src","contexts"]]},
       {"id":"10","name":"hooks (residual)","origin":"residual","fallback_prefixes":[["src","hooks"]]},
       {"id":"11","name":"Loose files","origin":"loose","fallback_prefixes":[[]]},
-      {"id":"12","name":"config (residual)","origin":"residual","fallback_prefixes":[["src","config"]]}
+      {"id":"12","name":"config (residual)","origin":"residual","fallback_prefixes":[["src","config"]]},
+      {"id":"13","name":"claude-code","origin":"new_scope","prefixes":[["src","lib","ai","claude-code"]]}
      ]
     },
     "1":{
@@ -141,6 +142,7 @@
     },
     "11":{"rung":"leaf","leaf_reason":"one file","last_id":0,"rules":[]},
     "12":{"rung":"leaf","leaf_reason":"one file","last_id":0,"rules":[]},
+    "13":{"rung":"leaf","leaf_reason":"one part: the files split's second-largest child holds 7 functions","last_id":0,"rules":[]},
     "1.1":{
      "rung":"files",
      "leaf_reason":"",
@@ -272,7 +274,11 @@
        "id":"1.5.2",
        "name":"ai-profile-form.tsx",
        "origin":"files",
-       "prefixes":[["src","components","settings","ai-profile-form.tsx"],["src","components","settings","ai-provider-constants.ts"]]
+       "prefixes":[
+        ["src","components","settings","ai-profile-form.tsx"],
+        ["src","components","settings","ai-provider-constants.ts"],
+        ["src","components","settings","claude-code-status.tsx"]
+       ]
       },
       {"id":"1.5.3","name":"ai-provider-card.tsx","origin":"files","prefixes":[["src","components","settings","ai-provider-card.tsx"]]},
       {"id":"1.5.4","name":"ai-model-combobox.tsx","origin":"files","prefixes":[["src","components","settings","ai-model-combobox.tsx"]]},
@@ -455,26 +461,27 @@
   },
   "format_version":"v1"
  },
- "description":"A personal finance dashboard and AI financial assistant application. It provides transaction aggregation, banking synchronization, visual spending analytics, predictive sandbox forecasting, and an LLM-powered conversational assistant with tool calling.",
+ "description":"The personal finance application coordinates transaction synchronization, financial analytics, interactive dashboard views, and an AI chat assistant with local CLI execution. Next.js application routes dispatch requests to server actions and AI processing modules, which read configuration profiles, communicate with the database, and execute Claude Code CLI operations or external language model providers.",
  "files":{
   "src/components/assistant/chat-error-banner.tsx":{
-   "content_hash":"792b72bb9eb38000",
-   "module_hash":"9be7f2974c2a33be",
+   "content_hash":"fb84dc1367842d0c",
+   "module_hash":"08b4df5e2b831797",
    "methods":{
-    "src.components.assistant.chat-error-banner.ParsedChatError":[47,53,"INTERFACE","63aedbe8699f860c","DvyZ0FgANFna"],
-    "src.components.assistant.chat-error-banner.classifyChatError":[60,89,"FUNCTION","1153e3c29b45efa3","gABpq4m4W26u"],
-    "src.components.assistant.chat-error-banner.describeChatError":[116,146,"FUNCTION","19303ec41e9c5cc6","1Xa4lZixTUHW"],
-    "src.components.assistant.chat-error-banner.titleForChatError":[149,157,"FUNCTION","2170e728bac0aed6","jdzeIOlLUFe8"],
-    "src.components.assistant.chat-error-banner.ChatErrorBannerProps":[163,167,"INTERFACE","8b8dd3b0e5d2e87f","taMA_FITXrMj"],
-    "src.components.assistant.chat-error-banner.ChatErrorBanner":[169,249,"FUNCTION","452652bcfc08b371","OtPYfognVsWQ"],
-    "src.components.assistant.chat-error-banner.ChatErrorBanner.parsed":[174,174,"CLASS","334313cbaabfbe43","F4enQtq6ghF8"],
-    "src.components.assistant.chat-error-banner.ChatErrorBanner.parsed.useMemo() callback":[174,174,"FUNCTION","334313cbaabfbe43","NtR-ceQHJS8Z"],
-    "src.components.assistant.chat-error-banner.ChatErrorBanner.setRetryDeadline() callback":[214,217,"FUNCTION","c47ca9dca210bbf6","N5rIJ6SBSS2-"],
-    "src.components.assistant.chat-error-banner.ChatErrorBanner.useEffect() callback":[222,236,"FUNCTION","2bd61946fa35e9b6","3WRWRSi-WZDk"],
-    "src.components.assistant.chat-error-banner.ChatErrorBanner.useEffect() callback.timer":[230,234,"CLASS","01e8488649f293f5","0QmGCoyZB1YW"],
+    "src.components.assistant.chat-error-banner.ParsedChatError":[55,61,"INTERFACE","63aedbe8699f860c","DvyZ0FgANFna"],
+    "src.components.assistant.chat-error-banner.classifyChatError":[68,97,"FUNCTION","1153e3c29b45efa3","gABpq4m4W26u"],
+    "src.components.assistant.chat-error-banner.describeChatError":[131,173,"FUNCTION","4beb5c01b5934c01","1Xa4lZixTUHW"],
+    "src.components.assistant.chat-error-banner.formatWait":[176,184,"FUNCTION","be936089e1c3490e","ageQAa7o3U4G"],
+    "src.components.assistant.chat-error-banner.titleForChatError":[187,204,"FUNCTION","808ca24374b121cc","jdzeIOlLUFe8"],
+    "src.components.assistant.chat-error-banner.ChatErrorBannerProps":[210,214,"INTERFACE","8b8dd3b0e5d2e87f","taMA_FITXrMj"],
+    "src.components.assistant.chat-error-banner.ChatErrorBanner":[216,304,"FUNCTION","3c71c401dda35b79","OtPYfognVsWQ"],
+    "src.components.assistant.chat-error-banner.ChatErrorBanner.parsed":[221,221,"CLASS","334313cbaabfbe43","F4enQtq6ghF8"],
+    "src.components.assistant.chat-error-banner.ChatErrorBanner.parsed.useMemo() callback":[221,221,"FUNCTION","334313cbaabfbe43","NtR-ceQHJS8Z"],
+    "src.components.assistant.chat-error-banner.ChatErrorBanner.setRetryDeadline() callback":[261,264,"FUNCTION","c47ca9dca210bbf6","N5rIJ6SBSS2-"],
+    "src.components.assistant.chat-error-banner.ChatErrorBanner.useEffect() callback":[269,283,"FUNCTION","2bd61946fa35e9b6","3WRWRSi-WZDk"],
+    "src.components.assistant.chat-error-banner.ChatErrorBanner.useEffect() callback.timer":[277,281,"CLASS","01e8488649f293f5","0QmGCoyZB1YW"],
     "src.components.assistant.chat-error-banner.ChatErrorBanner.useEffect() callback.timer.setTimeout() callback":[
-     230,
-     234,
+     277,
+     281,
      "FUNCTION",
      "01e8488649f293f5",
      "y6j6Q-svlDRL"
@@ -1145,49 +1152,49 @@
    }
   },
   "src/components/settings/ai-profile-form.tsx":{
-   "content_hash":"363b31ceddf55015",
-   "module_hash":"099dbaede1d56436",
+   "content_hash":"57629fd39f40e557",
+   "module_hash":"8160553da04a3d1a",
    "methods":{
-    "src.components.settings.ai-profile-form.AiProfileFormProps":[54,63,"INTERFACE","61a4b1e32f7f2b9e","-jehtV19fErO"],
-    "src.components.settings.ai-profile-form.AiProfileForm":[65,398,"FUNCTION","b812923de31e9cda","SqMXv3x9FfTJ"],
-    "src.components.settings.ai-profile-form.AiProfileForm.handleProviderChange":[113,122,"FUNCTION","48a436d7d64480f8","Kr937xlO0_GY"],
-    "src.components.settings.ai-profile-form.AiProfileForm.handleSave":[124,158,"FUNCTION","be515548cbac81f7","mYz2KiqBn4Cq"],
-    "src.components.settings.ai-profile-form.AiProfileForm.handleTest":[160,179,"FUNCTION","7ef7a6b8c2ab0e13","lS_P-f-7mU4r"],
-    "src.components.settings.ai-profile-form.<function>":[213,226,"FUNCTION","3c8896ca6471461d","JPN8sJhyzx8V"],
-    "src.components.settings.ai-profile-form.AiProfileForm.<function>.PROVIDER_OPTIONS.map() callback":[219,223,"FUNCTION","fcf7419c07bd3f6f","Mx8qPa22NIwq"],
-    "src.components.settings.ai-profile-form.AiProfileForm.<function>":[282,313,"FUNCTION","832f6c8aec553384","vEWmoB3F3aEM"],
-    "src.components.settings.ai-profile-form.AiProfileForm.<function>.<function>":[304,304,"FUNCTION","51480a73275ac8b3","0S2m9gBnUVRH"],
+    "src.components.settings.ai-profile-form.AiProfileFormProps":[55,64,"INTERFACE","61a4b1e32f7f2b9e","-jehtV19fErO"],
+    "src.components.settings.ai-profile-form.AiProfileForm":[66,447,"FUNCTION","0190a9a6ebef41b5","SqMXv3x9FfTJ"],
+    "src.components.settings.ai-profile-form.AiProfileForm.handleProviderChange":[119,129,"FUNCTION","85e8469ec88ce7d5","Kr937xlO0_GY"],
+    "src.components.settings.ai-profile-form.AiProfileForm.handleSave":[131,167,"FUNCTION","97872bd3e24ca89a","mYz2KiqBn4Cq"],
+    "src.components.settings.ai-profile-form.AiProfileForm.handleTest":[169,188,"FUNCTION","7ef7a6b8c2ab0e13","lS_P-f-7mU4r"],
+    "src.components.settings.ai-profile-form.<function>":[222,235,"FUNCTION","3c8896ca6471461d","JPN8sJhyzx8V"],
+    "src.components.settings.ai-profile-form.AiProfileForm.<function>.PROVIDER_OPTIONS.map() callback":[228,232,"FUNCTION","fcf7419c07bd3f6f","Mx8qPa22NIwq"],
+    "src.components.settings.ai-profile-form.AiProfileForm.<function>":[295,326,"FUNCTION","832f6c8aec553384","vEWmoB3F3aEM"],
+    "src.components.settings.ai-profile-form.AiProfileForm.<function>.<function>":[317,317,"FUNCTION","51480a73275ac8b3","0S2m9gBnUVRH"],
     "src.components.settings.ai-profile-form.AiProfileForm.<function>.<function>.setApiKeyVisible() callback":[
-     304,
-     304,
+     317,
+     317,
      "FUNCTION",
      "51480a73275ac8b3",
      "3__NywvUf4U_"
     ],
-    "src.components.settings.ai-profile-form.providerName":[400,402,"FUNCTION","e2a3b0a9993df008","0JWyQA59hqq7"],
-    "src.components.settings.ai-profile-form.providerName.PROVIDER_OPTIONS.find() callback":[401,401,"FUNCTION","58643be64e5e1069","WOcfs-1HQcCU"]
+    "src.components.settings.ai-profile-form.providerName":[449,451,"FUNCTION","e2a3b0a9993df008","0JWyQA59hqq7"],
+    "src.components.settings.ai-profile-form.providerName.PROVIDER_OPTIONS.find() callback":[450,450,"FUNCTION","58643be64e5e1069","WOcfs-1HQcCU"]
    }
   },
   "src/components/settings/ai-provider-card.tsx":{
-   "content_hash":"6dc1463848e2add6",
+   "content_hash":"d54ae6590acd74c2",
    "module_hash":"b93aeda000d99caa",
    "methods":{
     "src.components.settings.ai-provider-card.shortUrl":[42,44,"FUNCTION","002b2dcb1f7ff093","ToXTpJV3kXx0"],
-    "src.components.settings.ai-provider-card.profileMeta":[47,61,"FUNCTION","705f7cd5ae9158f9","9KIz1mv3-3EW"],
-    "src.components.settings.ai-provider-card.profileMeta.parts.map() callback":[55,60,"FUNCTION","b4a0fffc1c2918ea","Vf-s8JaDR_iK"],
-    "src.components.settings.ai-provider-card.PanelProps":[67,76,"INTERFACE","e3440af62e0e27f4","eOEeuWW3ZAqz"],
-    "src.components.settings.ai-provider-card.ProfilesPanel":[78,226,"FUNCTION","fb2d25146447f2e3","mQQkA9FzRs0L"],
-    "src.components.settings.ai-provider-card.ProfilesPanel.profiles.map() callback":[147,218,"FUNCTION","e9aa33d9d4631ae6","g0_cIPG54i-C"],
-    "src.components.settings.ai-provider-card.AiProviderCard":[233,367,"FUNCTION","4f78aa1f217b7e54","LiBZDBCuNhZq"],
-    "src.components.settings.ai-provider-card.AiProviderCard.refresh":[244,255,"CLASS","796b9aed39bd42eb","TkvU9q97FUD0"],
-    "src.components.settings.ai-provider-card.AiProviderCard.refresh.React.useCallback() callback":[244,255,"FUNCTION","796b9aed39bd42eb","sVO39d3VOk0F"],
-    "src.components.settings.ai-provider-card.AiProviderCard.React.useEffect() callback":[257,259,"FUNCTION","59ffe410a213b115","klIvMLz6VOD4"],
-    "src.components.settings.ai-provider-card.AiProviderCard.handleSetActive":[261,281,"FUNCTION","97efa030ec26bce6","GHXrbtdUUo8L"],
-    "src.components.settings.ai-provider-card.AiProviderCard.handleTestRow":[283,302,"FUNCTION","92bbba84b5103903","43rMfeiiXC3d"],
-    "src.components.settings.ai-provider-card.AiProviderCard.handleDeleteConfirm":[304,329,"FUNCTION","62ee27a2a2d4dd7a","qzHArPw_KMrc"],
+    "src.components.settings.ai-provider-card.profileMeta":[47,62,"FUNCTION","41fc6571138429e4","9KIz1mv3-3EW"],
+    "src.components.settings.ai-provider-card.profileMeta.parts.map() callback":[56,61,"FUNCTION","b4a0fffc1c2918ea","Vf-s8JaDR_iK"],
+    "src.components.settings.ai-provider-card.PanelProps":[68,77,"INTERFACE","e3440af62e0e27f4","eOEeuWW3ZAqz"],
+    "src.components.settings.ai-provider-card.ProfilesPanel":[79,227,"FUNCTION","fb2d25146447f2e3","mQQkA9FzRs0L"],
+    "src.components.settings.ai-provider-card.ProfilesPanel.profiles.map() callback":[148,219,"FUNCTION","e9aa33d9d4631ae6","g0_cIPG54i-C"],
+    "src.components.settings.ai-provider-card.AiProviderCard":[234,368,"FUNCTION","4f78aa1f217b7e54","LiBZDBCuNhZq"],
+    "src.components.settings.ai-provider-card.AiProviderCard.refresh":[245,256,"CLASS","796b9aed39bd42eb","TkvU9q97FUD0"],
+    "src.components.settings.ai-provider-card.AiProviderCard.refresh.React.useCallback() callback":[245,256,"FUNCTION","796b9aed39bd42eb","sVO39d3VOk0F"],
+    "src.components.settings.ai-provider-card.AiProviderCard.React.useEffect() callback":[258,260,"FUNCTION","59ffe410a213b115","klIvMLz6VOD4"],
+    "src.components.settings.ai-provider-card.AiProviderCard.handleSetActive":[262,282,"FUNCTION","97efa030ec26bce6","GHXrbtdUUo8L"],
+    "src.components.settings.ai-provider-card.AiProviderCard.handleTestRow":[284,303,"FUNCTION","92bbba84b5103903","43rMfeiiXC3d"],
+    "src.components.settings.ai-provider-card.AiProviderCard.handleDeleteConfirm":[305,330,"FUNCTION","62ee27a2a2d4dd7a","qzHArPw_KMrc"],
     "src.components.settings.ai-provider-card.AiProviderCard.handleDeleteConfirm.requestAnimationFrame() callback":[
-     315,
-     317,
+     316,
+     318,
      "FUNCTION",
      "9ca298fff34a298e",
      "Esnoz6fHnwve"
@@ -1195,11 +1202,39 @@
    }
   },
   "src/components/settings/ai-provider-constants.ts":{
-   "content_hash":"5b952d3118d399d7",
-   "module_hash":"74faf522bbe7a800",
+   "content_hash":"dd0e668c8d8173bd",
+   "module_hash":"8fb397f8a6533a22",
    "methods":{
-    "src.components.settings.ai-provider-constants.previewProfileName":[47,52,"FUNCTION","7fba3cbda637cd9b","bfjHMkPlcXUo"],
-    "src.components.settings.ai-provider-constants.describeSavedKey":[59,64,"FUNCTION","b4c5dcfbc7d1ea5b","0SnpYyX1VNtW"]
+    "src.components.settings.ai-provider-constants.previewProfileName":[58,63,"FUNCTION","7fba3cbda637cd9b","bfjHMkPlcXUo"],
+    "src.components.settings.ai-provider-constants.describeSavedKey":[70,75,"FUNCTION","b4c5dcfbc7d1ea5b","0SnpYyX1VNtW"]
+   }
+  },
+  "src/components/settings/claude-code-status.tsx":{
+   "content_hash":"68189756b6d2b9ec",
+   "module_hash":"d1564c9308fa9c62",
+   "methods":{
+    "src.components.settings.claude-code-status.ClaudeCodeStatusProps":[32,35,"INTERFACE","31493b628cf82f9b","fAJT25puyk4A"],
+    "src.components.settings.claude-code-status.ClaudeCodeStatus":[37,352,"FUNCTION","bdb80582040caf76","ypRzBEDMODl0"],
+    "src.components.settings.claude-code-status.React.useEffect() callback":[53,55,"FUNCTION","c3e5b0a2eb785483","e2rasIuU88e7"],
+    "src.components.settings.claude-code-status.ClaudeCodeStatus.check":[70,83,"CLASS","0deefbcf4e518477","mnHznq4OmXq_"],
+    "src.components.settings.claude-code-status.ClaudeCodeStatus.check.React.useCallback() callback":[70,83,"FUNCTION","0deefbcf4e518477","aIwuHWMJERoC"],
+    "src.components.settings.claude-code-status.ClaudeCodeStatus.React.useEffect() callback.<function>":[87,102,"FUNCTION","15cd5ca2f98e4af5","8Hjk8jnN2bSq"],
+    "src.components.settings.claude-code-status.ClaudeCodeStatus.React.useEffect() callback":[109,113,"FUNCTION","600584726dc25671","5pJvLwzS7YtI"],
+    "src.components.settings.claude-code-status.ClaudeCodeStatus.React.useEffect() callback.timer":[111,111,"CLASS","b4f762aeeb7f4f9b","n5cchQoWbzvd"],
+    "src.components.settings.claude-code-status.ClaudeCodeStatus.React.useEffect() callback.timer.setTimeout() callback":[
+     111,
+     111,
+     "FUNCTION",
+     "b4f762aeeb7f4f9b",
+     "pc7UE-82t2-p"
+    ],
+    "src.components.settings.claude-code-status.ClaudeCodeStatus.endLogin":[115,119,"FUNCTION","a51d4793db1974e4","IaYZyjWUVwXp"],
+    "src.components.settings.claude-code-status.ClaudeCodeStatus.handleStart":[121,148,"FUNCTION","388f4c93bffb4201","Y6WhxtNd421E"],
+    "src.components.settings.claude-code-status.ClaudeCodeStatus.handleStart.catch() callback":[132,132,"FUNCTION","a8e925e722645a09","LSUOhRqAjEBx"],
+    "src.components.settings.claude-code-status.ClaudeCodeStatus.handleCancel":[150,154,"FUNCTION","4f202b46312639a2","O14ZldOpSh_K"],
+    "src.components.settings.claude-code-status.ClaudeCodeStatus.handleCancel.catch() callback":[153,153,"FUNCTION","be1c4d1047ac1890","eo_4TFEoKKuu"],
+    "src.components.settings.claude-code-status.ClaudeCodeStatus.handleSubmit":[156,186,"FUNCTION","c0ba8dec8c919dee","tlsapD8m9XpW"],
+    "src.components.settings.claude-code-status.StatusRow":[354,368,"FUNCTION","04dbd8ef73d1971e","sXy2dsJ2Zc8E"]
    }
   },
   "src/components/settings/preferences-panel.tsx":{
@@ -1681,32 +1716,33 @@
    }
   },
   "src/lib/ai/model-catalog.ts":{
-   "content_hash":"da8e643e749034e3",
-   "module_hash":"256f6d12c7716986",
+   "content_hash":"cd6711c3d7861086",
+   "module_hash":"88599f1ba6128db1",
    "methods":{
     "src.lib.ai.model-catalog.ModelCatalogSuccess":[8,10,"INTERFACE","afa09652b78bc0c8","FCNpm4Mspbxz"],
     "src.lib.ai.model-catalog.ModelCatalogError":[12,14,"INTERFACE","bdf3be7e7de66d52","JqbiZhPbN-EV"],
-    "src.lib.ai.model-catalog.listModels":[66,83,"FUNCTION","00bf31ffed79eb96","LivPZO3mRPQU"],
-    "src.lib.ai.model-catalog.listOpenAiModels":[89,131,"FUNCTION","570b8baab4551dff","b97tiw8IMU6v"],
-    "src.lib.ai.model-catalog.listOpenAiModels.models.filter() callback":[126,126,"FUNCTION","55a9c4c46c81067c","9DzDnzgEbrAC"],
-    "src.lib.ai.model-catalog.listOpenAiModels.models.sort() callback":[127,127,"FUNCTION","07ea7b6ed9d5b14b","m-r8dmVcZ3w9"],
-    "src.lib.ai.model-catalog.listOpenAiModels.models.map() callback":[128,128,"FUNCTION","53d9dfb706e4f69f","GHfW0lXrrliF"],
-    "src.lib.ai.model-catalog.listAnthropicModels":[133,170,"FUNCTION","d8e0b9f04265741b","Vgbbg-6MZy6B"],
-    "src.lib.ai.model-catalog.models":[158,167,"CLASS","f67b1830ed05345a","nbp6YEMt3kQl"],
-    "src.lib.ai.model-catalog.listAnthropicModels.models.filter() callback":[160,160,"FUNCTION","098b14f2439c9d2b","0zCLndPBpZDH"],
-    "src.lib.ai.model-catalog.listAnthropicModels.models.sort() callback":[162,166,"FUNCTION","6bb41bad9cd7e368","pByPs1DS7LKi"],
-    "src.lib.ai.model-catalog.listAnthropicModels.models.map() callback":[167,167,"FUNCTION","53d9dfb706e4f69f","sw6bg5ckkEIP"],
-    "src.lib.ai.model-catalog.listGoogleModels":[172,221,"FUNCTION","038ad08f6c32db16","SHUDBvAEO8xO"],
-    "src.lib.ai.model-catalog.listGoogleModels.models.map() callback":[208,208,"FUNCTION","25a9ac3c7285f57b","PdE0C__CMbtI"],
-    "src.lib.ai.model-catalog.listGoogleModels.models.filter() callback":[214,214,"FUNCTION","d993acf5402c044a","PF-gwjdhy5Nv"],
-    "src.lib.ai.model-catalog.listGoogleModels.models.sort() callback":[218,218,"FUNCTION","5e1fb776c8b80222","4aq9TQ3HxCg4"],
-    "src.lib.ai.model-catalog.listOllamaModels":[223,259,"FUNCTION","1c5c7740f2108622","wY7zghFFsol6"],
-    "src.lib.ai.model-catalog.listOllamaModels.models.filter() callback":[248,249,"FUNCTION","40d6692487728cc9","nJyi0GtRiSfT"],
-    "src.lib.ai.model-catalog.listOllamaModels.models.sort() callback":[251,255,"FUNCTION","e41de294ffa1c6bf","6gOvUUQgnZrd"],
-    "src.lib.ai.model-catalog.listOllamaModels.models.map() callback":[256,256,"FUNCTION","31c14a983b0ba822","t5TibWLjwUtS"],
-    "src.lib.ai.model-catalog.fetchWithTimeout":[265,273,"FUNCTION","cdb85d320a227cb2","sFF9aAy7q6U3"],
-    "src.lib.ai.model-catalog.describeHttpError":[275,286,"FUNCTION","ce99828e19649630","jkQi-LCyeK-d"],
-    "src.lib.ai.model-catalog.describeCatalogError":[293,322,"FUNCTION","36c91d07c1f2a9e3","pAbZfOF-QY7Y"]
+    "src.lib.ai.model-catalog.listModels":[70,89,"FUNCTION","d8361a2f416a9740","LivPZO3mRPQU"],
+    "src.lib.ai.model-catalog.listClaudeCodeModels":[99,101,"FUNCTION","29803f07777cbd86","ZDl27adk9GTw"],
+    "src.lib.ai.model-catalog.listOpenAiModels":[103,145,"FUNCTION","570b8baab4551dff","b97tiw8IMU6v"],
+    "src.lib.ai.model-catalog.listOpenAiModels.models.filter() callback":[140,140,"FUNCTION","55a9c4c46c81067c","9DzDnzgEbrAC"],
+    "src.lib.ai.model-catalog.listOpenAiModels.models.sort() callback":[141,141,"FUNCTION","07ea7b6ed9d5b14b","m-r8dmVcZ3w9"],
+    "src.lib.ai.model-catalog.listOpenAiModels.models.map() callback":[142,142,"FUNCTION","53d9dfb706e4f69f","GHfW0lXrrliF"],
+    "src.lib.ai.model-catalog.listAnthropicModels":[147,184,"FUNCTION","d8e0b9f04265741b","Vgbbg-6MZy6B"],
+    "src.lib.ai.model-catalog.models":[172,181,"CLASS","f67b1830ed05345a","nbp6YEMt3kQl"],
+    "src.lib.ai.model-catalog.listAnthropicModels.models.filter() callback":[174,174,"FUNCTION","098b14f2439c9d2b","0zCLndPBpZDH"],
+    "src.lib.ai.model-catalog.listAnthropicModels.models.sort() callback":[176,180,"FUNCTION","6bb41bad9cd7e368","pByPs1DS7LKi"],
+    "src.lib.ai.model-catalog.listAnthropicModels.models.map() callback":[181,181,"FUNCTION","53d9dfb706e4f69f","sw6bg5ckkEIP"],
+    "src.lib.ai.model-catalog.listGoogleModels":[186,235,"FUNCTION","038ad08f6c32db16","SHUDBvAEO8xO"],
+    "src.lib.ai.model-catalog.listGoogleModels.models.map() callback":[222,222,"FUNCTION","25a9ac3c7285f57b","PdE0C__CMbtI"],
+    "src.lib.ai.model-catalog.listGoogleModels.models.filter() callback":[228,228,"FUNCTION","d993acf5402c044a","PF-gwjdhy5Nv"],
+    "src.lib.ai.model-catalog.listGoogleModels.models.sort() callback":[232,232,"FUNCTION","5e1fb776c8b80222","4aq9TQ3HxCg4"],
+    "src.lib.ai.model-catalog.listOllamaModels":[237,273,"FUNCTION","1c5c7740f2108622","wY7zghFFsol6"],
+    "src.lib.ai.model-catalog.listOllamaModels.models.filter() callback":[262,263,"FUNCTION","40d6692487728cc9","nJyi0GtRiSfT"],
+    "src.lib.ai.model-catalog.listOllamaModels.models.sort() callback":[265,269,"FUNCTION","e41de294ffa1c6bf","6gOvUUQgnZrd"],
+    "src.lib.ai.model-catalog.listOllamaModels.models.map() callback":[270,270,"FUNCTION","31c14a983b0ba822","t5TibWLjwUtS"],
+    "src.lib.ai.model-catalog.fetchWithTimeout":[279,287,"FUNCTION","cdb85d320a227cb2","sFF9aAy7q6U3"],
+    "src.lib.ai.model-catalog.describeHttpError":[289,300,"FUNCTION","ce99828e19649630","jkQi-LCyeK-d"],
+    "src.lib.ai.model-catalog.describeCatalogError":[307,336,"FUNCTION","36c91d07c1f2a9e3","pAbZfOF-QY7Y"]
    }
   },
   "src/lib/ai/ollama-base-url.ts":{
@@ -1718,23 +1754,27 @@
    }
   },
   "src/lib/ai/provider-errors.ts":{
-   "content_hash":"b05fac04503bbb6a",
-   "module_hash":"14d63d3b9d87adcc",
+   "content_hash":"e8f85ef358070aeb",
+   "module_hash":"1045cc4a2ffc8811",
    "methods":{
-    "src.lib.ai.provider-errors.unwrapProviderError":[19,21,"FUNCTION","ceca8e2f0b383978","QQnVJ0PwExuO"],
-    "src.lib.ai.provider-errors.parseRetryDelaySeconds":[61,71,"FUNCTION","e523f318b57b313e","mC_dpzoLWy8j"],
-    "src.lib.ai.provider-errors.getHeaderCaseInsensitive":[79,88,"FUNCTION","7866853b78ab74d4","TX0G4OIpidBt"],
-    "src.lib.ai.provider-errors.getHeaderCaseInsensitive.key":[86,86,"CLASS","89739ee1899f263c","Bd2Kz9ZvbxC1"],
-    "src.lib.ai.provider-errors.getHeaderCaseInsensitive.key.find() callback":[86,86,"FUNCTION","89739ee1899f263c","F8SYz3M5Nny0"],
-    "src.lib.ai.provider-errors.parseRetryAfterHeader":[98,130,"FUNCTION","da87cf0452f661e6","obIwluIkgOEL"],
-    "src.lib.ai.provider-errors.stringifyResponseBody":[133,145,"FUNCTION","78c9b59963a25a00","mfBiSnI9BD24"],
-    "src.lib.ai.provider-errors.classifyProviderError":[160,189,"FUNCTION","c31273016c70495c","0_5LSUrWkL9G"]
+    "src.lib.ai.provider-errors.unwrapProviderError":[20,22,"FUNCTION","ceca8e2f0b383978","QQnVJ0PwExuO"],
+    "src.lib.ai.provider-errors.parseRetryDelaySeconds":[62,72,"FUNCTION","e523f318b57b313e","mC_dpzoLWy8j"],
+    "src.lib.ai.provider-errors.getHeaderCaseInsensitive":[80,89,"FUNCTION","7866853b78ab74d4","TX0G4OIpidBt"],
+    "src.lib.ai.provider-errors.getHeaderCaseInsensitive.key":[87,87,"CLASS","89739ee1899f263c","Bd2Kz9ZvbxC1"],
+    "src.lib.ai.provider-errors.getHeaderCaseInsensitive.key.find() callback":[87,87,"FUNCTION","89739ee1899f263c","F8SYz3M5Nny0"],
+    "src.lib.ai.provider-errors.parseRetryAfterHeader":[99,131,"FUNCTION","da87cf0452f661e6","obIwluIkgOEL"],
+    "src.lib.ai.provider-errors.stringifyResponseBody":[134,146,"FUNCTION","78c9b59963a25a00","mfBiSnI9BD24"],
+    "src.lib.ai.provider-errors.classifyProviderError":[161,190,"FUNCTION","c31273016c70495c","0_5LSUrWkL9G"],
+    "src.lib.ai.provider-errors.claudeCodeErrorData":[232,240,"FUNCTION","7f6dbe9f75b0ec89","I3_6LLFhnxIy"],
+    "src.lib.ai.provider-errors.claudeCodeErrorText":[243,260,"FUNCTION","d4bb945e65a60daa","MNVsXfspPfHc"],
+    "src.lib.ai.provider-errors.parseClaudeCodeResetSeconds":[266,300,"FUNCTION","bf938f251187650b","vdFyzA-u8sxz"],
+    "src.lib.ai.provider-errors.classifyClaudeCodeError":[308,353,"FUNCTION","4b7fd22c5ecd94a3","fR1N28d2tpNJ"]
    }
   },
   "src/lib/ai/provider.ts":{
-   "content_hash":"cf6a390b7c3d2e08",
-   "module_hash":"61eb3d92a69b948f",
-   "methods":{"src.lib.ai.provider.resolveModel":[16,48,"FUNCTION","fbdc833cf2cf41b3","JdgCgknPMXTR"]}
+   "content_hash":"a9ddd1e22907809e",
+   "module_hash":"79a663a50bf54fdd",
+   "methods":{"src.lib.ai.provider.resolveModel":[18,55,"FUNCTION","f281be61cb99299e","JdgCgknPMXTR"]}
   },
   "src/lib/ai/system-prompt.ts":{
    "content_hash":"91a469aab35ddad1",
@@ -1746,7 +1786,7 @@
    }
   },
   "src/lib/ai/tool-steps.ts":{
-   "content_hash":"604aed297016b72b",
+   "content_hash":"16b3d090e70f4b9b",
    "module_hash":"ef42ed7c762c39fc",
    "methods":{
     "src.lib.ai.tool-steps.AssistantMessageMetadata":[29,38,"INTERFACE","22f63508391e9b22","o_tRJgIN3Guf"],
@@ -1756,22 +1796,22 @@
     "src.lib.ai.tool-steps.AssistantStep":[99,112,"INTERFACE","a5a734bfce0dd8ef","PjSkUuvanPTD"],
     "src.lib.ai.tool-steps.ToolStepLabels":[117,121,"INTERFACE","aa77b0b7daa7592e","AjeGzeOxn_NR"],
     "src.lib.ai.tool-steps.getStepDoneLabel":[208,210,"FUNCTION","32c2f814968286d2","2XNtW2FHoIji"],
-    "src.lib.ai.tool-steps.getPartToolName":[213,217,"FUNCTION","0ae398db6493417c","kCWGGE9qT9Ww"],
-    "src.lib.ai.tool-steps.isRecord":[219,221,"FUNCTION","924e991c36396934","d-0IqFbEy0SB"],
-    "src.lib.ai.tool-steps.inputPeriodDetail":[224,229,"FUNCTION","ccc7f3b03412eb0f","oiQglnzpTIVd"],
-    "src.lib.ai.tool-steps.buildDoneStep":[231,258,"FUNCTION","1d4eab88636b69c6","oNAGHJw31hGU"],
-    "src.lib.ai.tool-steps.deriveSteps":[272,336,"FUNCTION","6c4e76301d46d4c0","3A1-rVqDihw3"],
-    "src.lib.ai.tool-steps.deriveSteps.hasText":[317,319,"CLASS","dbd5c0060ba35545","ePsWlYroPsoA"],
-    "src.lib.ai.tool-steps.deriveSteps.hasText.parts.some() callback":[318,318,"FUNCTION","786a53dce644cca5","qLqVzqo_2skV"],
-    "src.lib.ai.tool-steps.collectFirstSeen":[343,361,"FUNCTION","1fd48a10723743ae","VsseoRxWJSl7"],
-    "src.lib.ai.tool-steps.collectFirstSeen.parts.some() callback":[353,353,"FUNCTION","cb3899c32a77caa0","t2NWjf3pN1DT"],
-    "src.lib.ai.tool-steps.collectFirstSeen.missing":[356,356,"CLASS","e5e47a14a38d12b9","B7HCp6Kbt_et"],
-    "src.lib.ai.tool-steps.collectFirstSeen.missing.ids.filter() callback":[356,356,"FUNCTION","e5e47a14a38d12b9","7pysZVYMYojy"],
-    "src.lib.ai.tool-steps.finishedLookups":[368,379,"FUNCTION","0e555a2d450bfbbd","yRtICoKRs042"],
-    "src.lib.ai.tool-steps.isRawRecord":[385,387,"FUNCTION","fcc5129d57650753","mP9O_58g46i5"],
-    "src.lib.ai.tool-steps.isUsableRawPart":[390,403,"FUNCTION","411a33ddcf1e00ff","ALReCvMFZS65"],
-    "src.lib.ai.tool-steps.dropEmptyAssistantShells":[410,421,"FUNCTION","387fdb7e05bc1686","pG5BPqT-xZMg"],
-    "src.lib.ai.tool-steps.dropEmptyAssistantShells.rawMessages.filter() callback":[413,419,"FUNCTION","fe350d017c9dc082","g7vSCW5r3Bka"]
+    "src.lib.ai.tool-steps.getPartToolName":[213,221,"FUNCTION","37b8b7a7b7f9e777","kCWGGE9qT9Ww"],
+    "src.lib.ai.tool-steps.isRecord":[223,225,"FUNCTION","924e991c36396934","d-0IqFbEy0SB"],
+    "src.lib.ai.tool-steps.inputPeriodDetail":[228,233,"FUNCTION","ccc7f3b03412eb0f","oiQglnzpTIVd"],
+    "src.lib.ai.tool-steps.buildDoneStep":[235,262,"FUNCTION","1d4eab88636b69c6","oNAGHJw31hGU"],
+    "src.lib.ai.tool-steps.deriveSteps":[276,340,"FUNCTION","6c4e76301d46d4c0","3A1-rVqDihw3"],
+    "src.lib.ai.tool-steps.deriveSteps.hasText":[321,323,"CLASS","dbd5c0060ba35545","ePsWlYroPsoA"],
+    "src.lib.ai.tool-steps.deriveSteps.hasText.parts.some() callback":[322,322,"FUNCTION","786a53dce644cca5","qLqVzqo_2skV"],
+    "src.lib.ai.tool-steps.collectFirstSeen":[347,365,"FUNCTION","1fd48a10723743ae","VsseoRxWJSl7"],
+    "src.lib.ai.tool-steps.collectFirstSeen.parts.some() callback":[357,357,"FUNCTION","cb3899c32a77caa0","t2NWjf3pN1DT"],
+    "src.lib.ai.tool-steps.collectFirstSeen.missing":[360,360,"CLASS","e5e47a14a38d12b9","B7HCp6Kbt_et"],
+    "src.lib.ai.tool-steps.collectFirstSeen.missing.ids.filter() callback":[360,360,"FUNCTION","e5e47a14a38d12b9","7pysZVYMYojy"],
+    "src.lib.ai.tool-steps.finishedLookups":[372,383,"FUNCTION","0e555a2d450bfbbd","yRtICoKRs042"],
+    "src.lib.ai.tool-steps.isRawRecord":[389,391,"FUNCTION","fcc5129d57650753","mP9O_58g46i5"],
+    "src.lib.ai.tool-steps.isUsableRawPart":[394,407,"FUNCTION","411a33ddcf1e00ff","ALReCvMFZS65"],
+    "src.lib.ai.tool-steps.dropEmptyAssistantShells":[414,425,"FUNCTION","387fdb7e05bc1686","pG5BPqT-xZMg"],
+    "src.lib.ai.tool-steps.dropEmptyAssistantShells.rawMessages.filter() callback":[417,423,"FUNCTION","fe350d017c9dc082","g7vSCW5r3Bka"]
    }
   },
   "src/lib/ai/tools/get-accounts.ts":{
@@ -4297,24 +4337,29 @@
    }
   },
   "src/actions/ai.actions.ts":{
-   "content_hash":"8495e54fce1e32be",
-   "module_hash":"a1ecb0d173e49a6b",
+   "content_hash":"9ae9e48623d3f2f2",
+   "module_hash":"e56f81d445a38b27",
    "methods":{
-    "src.actions.ai.actions.AiProfileStatus":[28,36,"INTERFACE","7e108cb8e8f83fa6","nIVS_--WDnSL"],
-    "src.actions.ai.actions.AiProfilesStatus":[38,41,"INTERFACE","0c7c332874e2c632","sNlBDFiigZqs"],
-    "src.actions.ai.actions.SaveAiProfileInput":[43,63,"INTERFACE","fe61cb79e710c288","Y26LwuweaVnS"],
-    "src.actions.ai.actions.toProfileStatus":[92,105,"FUNCTION","b5fca9b8012a873e","Z698muZ_nRF6"],
-    "src.actions.ai.actions.getAiProfilesStatus":[115,123,"FUNCTION","0e1d8e9871243714","ezzDNUsDzRx-"],
-    "src.actions.ai.actions.getAiProfilesStatus.profiles.profiles.map() callback":[120,120,"FUNCTION","7a28eddea5d7335a","auPl0i9Frzhq"],
-    "src.actions.ai.actions.SaveAiProfileInputSchema.baseUrl.z.preprocess() callback":[135,135,"FUNCTION","73d9671251516afb","spUFuCRQnE9p"],
-    "src.actions.ai.actions.saveAiProfile":[151,194,"FUNCTION","93854ab230f3facb","s9Zu0zmU9vrn"],
-    "src.actions.ai.actions.saveAiProfile.error.parsed.error.issues.map() callback":[158,158,"FUNCTION","9cf2cb98c2d19c32","NIMi0CxB2W0Z"],
-    "src.actions.ai.actions.deleteAiProfile":[205,222,"FUNCTION","25acf891d31cabd3","B-vlSEtC9Y7D"],
-    "src.actions.ai.actions.setActiveAiProfile":[225,232,"FUNCTION","89946efb8793701a","ewUpfgIQIkzs"],
-    "src.actions.ai.actions.listAvailableModels":[247,283,"FUNCTION","fbcbf4c2e138dd70","y-ad0zzFjDn2"],
-    "src.actions.ai.actions.listAvailableModels.error.parsed.error.issues.map() callback":[265,265,"FUNCTION","7791f850b5a60bd4","3MgpurfJXBw2"],
-    "src.actions.ai.actions.testAiConnection":[291,321,"FUNCTION","d021a930cb6923fa","85FS5wZ7sAQf"],
-    "src.actions.ai.actions.describeAiError":[332,380,"FUNCTION","d97180dddf3d023a","u8TNjfrtuTsd"]
+    "src.actions.ai.actions.AiProfileStatus":[39,49,"INTERFACE","e39e02e3f9315465","nIVS_--WDnSL"],
+    "src.actions.ai.actions.AiProfilesStatus":[51,54,"INTERFACE","0c7c332874e2c632","sNlBDFiigZqs"],
+    "src.actions.ai.actions.SaveAiProfileInput":[56,81,"INTERFACE","1a350ce2a5829487","Y26LwuweaVnS"],
+    "src.actions.ai.actions.toProfileStatus":[129,143,"FUNCTION","1e8c2275f241af4d","Z698muZ_nRF6"],
+    "src.actions.ai.actions.getAiProfilesStatus":[153,161,"FUNCTION","0e1d8e9871243714","ezzDNUsDzRx-"],
+    "src.actions.ai.actions.getAiProfilesStatus.profiles.profiles.map() callback":[158,158,"FUNCTION","7a28eddea5d7335a","auPl0i9Frzhq"],
+    "src.actions.ai.actions.SaveAiProfileInputSchema.baseUrl.z.preprocess() callback":[173,173,"FUNCTION","73d9671251516afb","spUFuCRQnE9p"],
+    "src.actions.ai.actions.SaveAiProfileInputSchema.executablePath.z.preprocess() callback":[178,178,"FUNCTION","73d9671251516afb","gslrGYui9vjs"],
+    "src.actions.ai.actions.saveAiProfile":[194,250,"FUNCTION","61787b9ccb6ee332","s9Zu0zmU9vrn"],
+    "src.actions.ai.actions.saveAiProfile.error.parsed.error.issues.map() callback":[201,201,"FUNCTION","9cf2cb98c2d19c32","NIMi0CxB2W0Z"],
+    "src.actions.ai.actions.deleteAiProfile":[261,278,"FUNCTION","25acf891d31cabd3","B-vlSEtC9Y7D"],
+    "src.actions.ai.actions.setActiveAiProfile":[281,288,"FUNCTION","89946efb8793701a","ewUpfgIQIkzs"],
+    "src.actions.ai.actions.listAvailableModels":[304,345,"FUNCTION","f14facf542afdb96","y-ad0zzFjDn2"],
+    "src.actions.ai.actions.listAvailableModels.error.parsed.error.issues.map() callback":[327,327,"FUNCTION","7791f850b5a60bd4","3MgpurfJXBw2"],
+    "src.actions.ai.actions.testAiConnection":[353,387,"FUNCTION","0deb6e1322064110","85FS5wZ7sAQf"],
+    "src.actions.ai.actions.describeAiError":[398,454,"FUNCTION","24f6129ee34083d2","u8TNjfrtuTsd"],
+    "src.actions.ai.actions.getClaudeCodeStatus":[481,497,"FUNCTION","0777c2eecf51ede7","SnqcWoMoMWlP"],
+    "src.actions.ai.actions.startClaudeCodeLogin":[503,527,"FUNCTION","fe611a70a833f3cf","Fy_-cTZmnRC_"],
+    "src.actions.ai.actions.submitClaudeCodeLoginCode":[530,564,"FUNCTION","70203f104b0b2b5f","fP6TTExtVeUG"],
+    "src.actions.ai.actions.cancelClaudeCodeLogin":[567,575,"FUNCTION","6ac144de151b7e25","RZniUPQAyGE9"]
    }
   },
   "src/actions/credentials.actions.ts":{
@@ -4842,151 +4887,152 @@
    }
   },
   "src/app/(dashboard)/assistant/page.tsx":{
-   "content_hash":"6e804a134920c75c",
-   "module_hash":"0bb341321973b4d3",
+   "content_hash":"58113eceaa8889a0",
+   "module_hash":"b801f492f9ee63f3",
    "methods":{
-    "src.app.(dashboard).assistant.page.extractText":[63,68,"FUNCTION","0016c493c7b0a87f","hIaLWoMSruNj"],
-    "src.app.(dashboard).assistant.page.extractText.message.parts.filter() callback":[65,65,"FUNCTION","17bbe587c8c9ddee","1CAFbP8GcxPE"],
-    "src.app.(dashboard).assistant.page.extractText.map() callback":[66,66,"FUNCTION","6ddf9ad7d6e6f230","RT6PDY5qGYSf"],
-    "src.app.(dashboard).assistant.page.isUserOrAssistant":[70,74,"FUNCTION","91fe6ab4f638591c","OPiOulF-EYC8"],
-    "src.app.(dashboard).assistant.page.stripToTextParts":[101,106,"FUNCTION","3b06ad4670d9e463","AKzKKQdcP_0n"],
-    "src.app.(dashboard).assistant.page.stripToTextParts.parts.message.parts.filter() callback":[104,104,"FUNCTION","54ada0e37b5439e5","teLKik_kNdla"],
-    "src.app.(dashboard).assistant.page.buildOutgoingMessages":[118,143,"FUNCTION","df67bae676203ecb","t2WkQXT83T_h"],
-    "src.app.(dashboard).assistant.page.buildOutgoingMessages.assistantIndices":[129,132,"CLASS","148e010d4be43a30","ihXXBDLSzttL"],
+    "src.app.(dashboard).assistant.page.stripToolPrefix":[59,61,"FUNCTION","55c234851a927620","OaFcpW-alxmK"],
+    "src.app.(dashboard).assistant.page.extractText":[68,73,"FUNCTION","0016c493c7b0a87f","hIaLWoMSruNj"],
+    "src.app.(dashboard).assistant.page.extractText.message.parts.filter() callback":[70,70,"FUNCTION","17bbe587c8c9ddee","1CAFbP8GcxPE"],
+    "src.app.(dashboard).assistant.page.extractText.map() callback":[71,71,"FUNCTION","6ddf9ad7d6e6f230","RT6PDY5qGYSf"],
+    "src.app.(dashboard).assistant.page.isUserOrAssistant":[75,79,"FUNCTION","91fe6ab4f638591c","OPiOulF-EYC8"],
+    "src.app.(dashboard).assistant.page.stripToTextParts":[106,111,"FUNCTION","3b06ad4670d9e463","AKzKKQdcP_0n"],
+    "src.app.(dashboard).assistant.page.stripToTextParts.parts.message.parts.filter() callback":[109,109,"FUNCTION","54ada0e37b5439e5","teLKik_kNdla"],
+    "src.app.(dashboard).assistant.page.buildOutgoingMessages":[123,148,"FUNCTION","df67bae676203ecb","t2WkQXT83T_h"],
+    "src.app.(dashboard).assistant.page.buildOutgoingMessages.assistantIndices":[134,137,"CLASS","148e010d4be43a30","ihXXBDLSzttL"],
     "src.app.(dashboard).assistant.page.buildOutgoingMessages.assistantIndices.relevant.reduce() callback":[
-     129,
-     132,
+     134,
+     137,
      "FUNCTION",
      "148e010d4be43a30",
      "6zmxsZBvphT-"
     ],
-    "src.app.(dashboard).assistant.page.buildOutgoingMessages.relevant.map() callback":[137,142,"FUNCTION","8e24ba5b423dc52f","lYi8F2TvXigk"],
-    "src.app.(dashboard).assistant.page.deriveToolStatus":[145,149,"FUNCTION","de4a854c8142eff7","kizsv0NF_qHh"],
-    "src.app.(dashboard).assistant.page.AssistantPage":[173,679,"FUNCTION","77897d037229bc79","LnB9Vg7aHw2j"],
-    "src.app.(dashboard).assistant.page.AssistantPage.transport":[205,216,"CLASS","9e6e3107781f2dfd","bZl3jUBDCZWa"],
-    "src.app.(dashboard).assistant.page.AssistantPage.transport.useMemo() callback":[206,214,"FUNCTION","b68d142de6d459b6","LMRSK7bp6hot"],
+    "src.app.(dashboard).assistant.page.buildOutgoingMessages.relevant.map() callback":[142,147,"FUNCTION","8e24ba5b423dc52f","lYi8F2TvXigk"],
+    "src.app.(dashboard).assistant.page.deriveToolStatus":[150,154,"FUNCTION","de4a854c8142eff7","kizsv0NF_qHh"],
+    "src.app.(dashboard).assistant.page.AssistantPage":[178,684,"FUNCTION","85971b3089c62244","LnB9Vg7aHw2j"],
+    "src.app.(dashboard).assistant.page.AssistantPage.transport":[210,221,"CLASS","9e6e3107781f2dfd","bZl3jUBDCZWa"],
+    "src.app.(dashboard).assistant.page.AssistantPage.transport.useMemo() callback":[211,219,"FUNCTION","b68d142de6d459b6","LMRSK7bp6hot"],
     "src.app.(dashboard).assistant.page.AssistantPage.transport.useMemo() callback.prepareSendMessagesRequest":[
-     209,
-     213,
+     214,
+     218,
      "METHOD",
      "c7b5f0b323d88e8a",
      "ZctgFOGu0d3h"
     ],
-    "src.app.(dashboard).assistant.page.useEffect() callback":[246,252,"FUNCTION","0504c9aabbd0c153","fqid4EiWjhGy"],
-    "src.app.(dashboard).assistant.page.AssistantPage.useEffect() callback.load":[261,284,"FUNCTION","9af486d4bfa2ddb9","msqSU9I9h134"],
-    "src.app.(dashboard).assistant.page.AssistantPage.useEffect() callback.timer":[295,295,"CLASS","a6f6e9b0bd81167c","S2eKuE8Ryt29"],
-    "src.app.(dashboard).assistant.page.AssistantPage.useEffect() callback.timer.setTimeout() callback":[295,295,"FUNCTION","a6f6e9b0bd81167c","Cij31aziecyb"],
-    "src.app.(dashboard).assistant.page.AssistantPage.refreshProfiles":[304,311,"CLASS","a2c430de7ad83c01","e_TACW5RC67y"],
-    "src.app.(dashboard).assistant.page.AssistantPage.refreshProfiles.useCallback() callback":[304,311,"FUNCTION","a2c430de7ad83c01","Jd-sY_BuMGeh"],
-    "src.app.(dashboard).assistant.page.AssistantPage.patchLastAssistantMetadata":[345,366,"CLASS","a915200b74860515","Jnl1Ue-rR6wM"],
-    "src.app.(dashboard).assistant.page.AssistantPage.patchLastAssistantMetadata.useCallback() callback":[346,364,"FUNCTION","157aca029228627f","Nn8kbAuvMg-Z"],
+    "src.app.(dashboard).assistant.page.useEffect() callback":[251,257,"FUNCTION","0504c9aabbd0c153","fqid4EiWjhGy"],
+    "src.app.(dashboard).assistant.page.AssistantPage.useEffect() callback.load":[266,289,"FUNCTION","9af486d4bfa2ddb9","msqSU9I9h134"],
+    "src.app.(dashboard).assistant.page.AssistantPage.useEffect() callback.timer":[300,300,"CLASS","a6f6e9b0bd81167c","S2eKuE8Ryt29"],
+    "src.app.(dashboard).assistant.page.AssistantPage.useEffect() callback.timer.setTimeout() callback":[300,300,"FUNCTION","a6f6e9b0bd81167c","Cij31aziecyb"],
+    "src.app.(dashboard).assistant.page.AssistantPage.refreshProfiles":[309,316,"CLASS","a2c430de7ad83c01","e_TACW5RC67y"],
+    "src.app.(dashboard).assistant.page.AssistantPage.refreshProfiles.useCallback() callback":[309,316,"FUNCTION","a2c430de7ad83c01","Jd-sY_BuMGeh"],
+    "src.app.(dashboard).assistant.page.AssistantPage.patchLastAssistantMetadata":[350,371,"CLASS","a915200b74860515","Jnl1Ue-rR6wM"],
+    "src.app.(dashboard).assistant.page.AssistantPage.patchLastAssistantMetadata.useCallback() callback":[351,369,"FUNCTION","157aca029228627f","Nn8kbAuvMg-Z"],
     "src.app.(dashboard).assistant.page.AssistantPage.patchLastAssistantMetadata.useCallback() callback.setMessages() callback":[
-     347,
-     363,
+     352,
+     368,
      "FUNCTION",
      "c2a20345026fc667",
      "z2ylyNsmLn1i"
     ],
-    "src.app.(dashboard).assistant.page.AssistantPage.useEffect() callback.setMessages() callback":[381,392,"FUNCTION","6189e9ff566cf8ff","-Iyq1a6xkPHA"],
-    "src.app.(dashboard).assistant.page.AssistantPage.useEffect() callback.setMessages() callback.index":[382,382,"CLASS","00af8bfaac880381","uJXPyrsknjbI"],
+    "src.app.(dashboard).assistant.page.AssistantPage.useEffect() callback.setMessages() callback":[386,397,"FUNCTION","6189e9ff566cf8ff","-Iyq1a6xkPHA"],
+    "src.app.(dashboard).assistant.page.AssistantPage.useEffect() callback.setMessages() callback.index":[387,387,"CLASS","00af8bfaac880381","uJXPyrsknjbI"],
     "src.app.(dashboard).assistant.page.AssistantPage.useEffect() callback.setMessages() callback.index.prev.findIndex() callback":[
-     382,
-     382,
+     387,
+     387,
      "FUNCTION",
      "00af8bfaac880381",
      "JS2QJWGbjfCj"
     ],
-    "src.app.(dashboard).assistant.page.AssistantPage.chatMessages":[406,454,"CLASS","9e69f8751d700ff2","2g8f_dMP1FUF"],
-    "src.app.(dashboard).assistant.page.AssistantPage.chatMessages.useMemo() callback":[406,454,"FUNCTION","9e69f8751d700ff2","qUHYnAUMfv38"],
+    "src.app.(dashboard).assistant.page.AssistantPage.chatMessages":[411,459,"CLASS","acedb906683b4051","2g8f_dMP1FUF"],
+    "src.app.(dashboard).assistant.page.AssistantPage.chatMessages.useMemo() callback":[411,459,"FUNCTION","acedb906683b4051","qUHYnAUMfv38"],
     "src.app.(dashboard).assistant.page.AssistantPage.chatMessages.useMemo() callback.filtered.map() callback":[
-     408,
-     453,
+     413,
+     458,
      "FUNCTION",
-     "e7d248fb4cb301ed",
+     "0a41c39f10a3a491",
      "madR3jehb9Ta"
     ],
     "src.app.(dashboard).assistant.page.AssistantPage.chatMessages.useMemo() callback.filtered.map() callback.toolActivities.toolParts.map() callback":[
-     413,
-     424,
+     418,
+     429,
      "FUNCTION",
-     "2d0344a3637c3f20",
+     "7cc1db8e83a535c3",
      "1heZN63_IgHr"
     ],
     "src.app.(dashboard).assistant.page.chatMessages.useMemo() callback.filtered.map() callback.toolActivities":[
-     413,
-     424,
+     418,
+     429,
      "CLASS",
-     "2d0344a3637c3f20",
+     "7cc1db8e83a535c3",
      "jZG6ADmvmAHX"
     ],
     "src.app.(dashboard).assistant.page.chatMessages.useMemo() callback.filtered.map() callback.toolOutputs":[
-     425,
-     431,
+     430,
+     436,
      "CLASS",
-     "751ffae433984bdf",
+     "a5a4421f889c6a23",
      "VQAj-IyMyQQV"
     ],
     "src.app.(dashboard).assistant.page.AssistantPage.chatMessages.useMemo() callback.filtered.map() callback.toolOutputs.toolParts.filter() callback":[
-     426,
-     426,
+     431,
+     431,
      "FUNCTION",
      "31eb02dd7d304d06",
      "Od3ymyMPUrUv"
     ],
     "src.app.(dashboard).assistant.page.AssistantPage.chatMessages.useMemo() callback.filtered.map() callback.toolOutputs.map() callback":[
-     427,
-     431,
+     432,
+     436,
      "FUNCTION",
-     "81a7c20dee397777",
+     "4012324619bc786c",
      "sWOagDIdgk_5"
     ],
-    "src.app.(dashboard).assistant.page.useLayoutEffect() callback":[465,478,"FUNCTION","9e68cb379271c13f","cXYrqo8uGWZE"],
-    "src.app.(dashboard).assistant.page.AssistantPage.useLayoutEffect() callback.measure":[468,473,"FUNCTION","ea061eb57a3842f1","HyLChGdUFJau"],
-    "src.app.(dashboard).assistant.page.AssistantPage.useLayoutEffect() callback":[487,499,"FUNCTION","5ce544f8657ce071","MbJq95adM5_O"],
-    "src.app.(dashboard).assistant.page.AssistantPage.useEffect() callback":[508,513,"FUNCTION","325c30570f917b7b","AX6tHM0jPNEG"],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleScroll":[515,520,"CLASS","6c49e0ec0900e5a6","Jea1fZsYVx5E"],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleScroll.useCallback() callback":[515,520,"FUNCTION","6c49e0ec0900e5a6","xzqcSetOisNN"],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleSend":[526,533,"CLASS","ef175c9002f3e825","khAxNByputFB"],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleSend.useCallback() callback":[526,533,"FUNCTION","ef175c9002f3e825","73ytGUIGyI2_"],
+    "src.app.(dashboard).assistant.page.useLayoutEffect() callback":[470,483,"FUNCTION","9e68cb379271c13f","cXYrqo8uGWZE"],
+    "src.app.(dashboard).assistant.page.AssistantPage.useLayoutEffect() callback.measure":[473,478,"FUNCTION","ea061eb57a3842f1","HyLChGdUFJau"],
+    "src.app.(dashboard).assistant.page.AssistantPage.useLayoutEffect() callback":[492,504,"FUNCTION","5ce544f8657ce071","MbJq95adM5_O"],
+    "src.app.(dashboard).assistant.page.AssistantPage.useEffect() callback":[513,518,"FUNCTION","325c30570f917b7b","AX6tHM0jPNEG"],
+    "src.app.(dashboard).assistant.page.AssistantPage.handleScroll":[520,525,"CLASS","6c49e0ec0900e5a6","Jea1fZsYVx5E"],
+    "src.app.(dashboard).assistant.page.AssistantPage.handleScroll.useCallback() callback":[520,525,"FUNCTION","6c49e0ec0900e5a6","xzqcSetOisNN"],
+    "src.app.(dashboard).assistant.page.AssistantPage.handleSend":[531,538,"CLASS","ef175c9002f3e825","khAxNByputFB"],
+    "src.app.(dashboard).assistant.page.AssistantPage.handleSend.useCallback() callback":[531,538,"FUNCTION","ef175c9002f3e825","73ytGUIGyI2_"],
     "src.app.(dashboard).assistant.page.AssistantPage.handleSend.useCallback() callback.requestAnimationFrame() callback":[
-     532,
-     532,
+     537,
+     537,
      "FUNCTION",
      "be112d9d3b889306",
      "5Ta9jcxf4shw"
     ],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleStop":[535,539,"CLASS","32ef16c4abe87e53","nYYj4hC58lY8"],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleStop.useCallback() callback":[535,539,"FUNCTION","32ef16c4abe87e53","URZ2mQ6q5AkT"],
+    "src.app.(dashboard).assistant.page.AssistantPage.handleStop":[540,544,"CLASS","32ef16c4abe87e53","nYYj4hC58lY8"],
+    "src.app.(dashboard).assistant.page.AssistantPage.handleStop.useCallback() callback":[540,544,"FUNCTION","32ef16c4abe87e53","URZ2mQ6q5AkT"],
     "src.app.(dashboard).assistant.page.AssistantPage.handleStop.useCallback() callback.requestAnimationFrame() callback":[
-     538,
-     538,
+     543,
+     543,
      "FUNCTION",
      "be112d9d3b889306",
      "hKGKulvhrsW9"
     ],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleStarterClick":[541,549,"CLASS","275339d2ea7c61e8","CbnMvzebLNsu"],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleStarterClick.useCallback() callback":[542,547,"FUNCTION","97e3c7556a8fdbce","V1dOF552-m43"],
+    "src.app.(dashboard).assistant.page.AssistantPage.handleStarterClick":[546,554,"CLASS","275339d2ea7c61e8","CbnMvzebLNsu"],
+    "src.app.(dashboard).assistant.page.AssistantPage.handleStarterClick.useCallback() callback":[547,552,"FUNCTION","97e3c7556a8fdbce","V1dOF552-m43"],
     "src.app.(dashboard).assistant.page.AssistantPage.handleStarterClick.useCallback() callback.requestAnimationFrame() callback":[
-     546,
-     546,
+     551,
+     551,
      "FUNCTION",
      "0669c083c68ef33f",
      "TOgcgjdejYZn"
     ],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleClearConfirm":[551,557,"CLASS","f5592062e070d0d0","cEPeJ-k2sjqM"],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleClearConfirm.useCallback() callback":[551,557,"FUNCTION","f5592062e070d0d0","Dd5d3Mdb9D01"],
+    "src.app.(dashboard).assistant.page.AssistantPage.handleClearConfirm":[556,562,"CLASS","f5592062e070d0d0","cEPeJ-k2sjqM"],
+    "src.app.(dashboard).assistant.page.AssistantPage.handleClearConfirm.useCallback() callback":[556,562,"FUNCTION","f5592062e070d0d0","Dd5d3Mdb9D01"],
     "src.app.(dashboard).assistant.page.AssistantPage.handleClearConfirm.useCallback() callback.requestAnimationFrame() callback":[
-     556,
-     556,
+     561,
+     561,
      "FUNCTION",
      "be112d9d3b889306",
      "PYMS1TncklD7"
     ],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleRetry":[559,562,"CLASS","7215add8ff27fd1a","HSXZ-QoRuvWb"],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleRetry.useCallback() callback":[559,562,"FUNCTION","7215add8ff27fd1a","KuTA5tWCr9Tm"],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleDismissError":[564,566,"CLASS","18e6898abbd3d8ae","1lzYA0xZBHCa"],
-    "src.app.(dashboard).assistant.page.AssistantPage.handleDismissError.useCallback() callback":[564,566,"FUNCTION","18e6898abbd3d8ae","by2lOPuC25R_"],
-    "src.app.(dashboard).assistant.page.AssistantPage.chatMessages.map() callback":[646,648,"FUNCTION","9992c62144128998","vr9NvGyzLzKO"]
+    "src.app.(dashboard).assistant.page.AssistantPage.handleRetry":[564,567,"CLASS","7215add8ff27fd1a","HSXZ-QoRuvWb"],
+    "src.app.(dashboard).assistant.page.AssistantPage.handleRetry.useCallback() callback":[564,567,"FUNCTION","7215add8ff27fd1a","KuTA5tWCr9Tm"],
+    "src.app.(dashboard).assistant.page.AssistantPage.handleDismissError":[569,571,"CLASS","18e6898abbd3d8ae","1lzYA0xZBHCa"],
+    "src.app.(dashboard).assistant.page.AssistantPage.handleDismissError.useCallback() callback":[569,571,"FUNCTION","18e6898abbd3d8ae","by2lOPuC25R_"],
+    "src.app.(dashboard).assistant.page.AssistantPage.chatMessages.map() callback":[651,653,"FUNCTION","9992c62144128998","vr9NvGyzLzKO"]
    }
   },
   "src/app/(dashboard)/insights/page.tsx":{
@@ -5003,56 +5049,65 @@
    }
   },
   "src/app/api/chat/route.ts":{
-   "content_hash":"6c200b45492379c2",
-   "module_hash":"bcdf801c3fd05698",
+   "content_hash":"95464c6daff9ea99",
+   "module_hash":"daf181ce348f0e6f",
    "methods":{
-    "src.app.api.chat.route.getClientKey":[121,125,"FUNCTION","76fe7723f734ad3a","eHm9-3Kub94B"],
-    "src.app.api.chat.route.checkRateLimit":[132,150,"FUNCTION","c102c62b3a33363f","AyErHE5dCX3D"],
-    "src.app.api.chat.route.checkRateLimit.recent":[135,137,"CLASS","7fe223c1019403b4","0LUkgjd_z-nJ"],
-    "src.app.api.chat.route.checkRateLimit.recent.filter() callback":[136,136,"FUNCTION","9bb18f07a8ba2e74","hue9av3QnLW-"],
-    "src.app.api.chat.route.extractMessageText":[157,162,"FUNCTION","5f90a9e191bd02b9","fG5xF5GxmP5r"],
-    "src.app.api.chat.route.extractMessageText.map() callback":[160,160,"FUNCTION","77a95c8cd6e5c599","9S_Abn_gkFsr"],
-    "src.app.api.chat.route.trimToRecentPairs":[204,217,"FUNCTION","55f15aa0c4a47c7f","SYZE_mYzsIu7"],
-    "src.app.api.chat.route.isAbortError":[241,247,"FUNCTION","deeb4c691963c707","1H3f7dNPPdAr"],
-    "src.app.api.chat.route.isConnectionRefused":[257,270,"FUNCTION","e785f26f4f88e5a7","iEjE__3zui65"],
-    "src.app.api.chat.route.peekThenResume":[300,344,"FUNCTION","d1e42470c34da2da","12A9BzWZPu6Y"],
-    "src.app.api.chat.route.peekThenResume.pull":[324,339,"METHOD","76432759bf54b8c3","jzIrd3ap-4_t"],
-    "src.app.api.chat.route.peekThenResume.cancel":[340,342,"METHOD","2b562b5085632716","BrqocJ3WBf2t"],
-    "src.app.api.chat.route.peekThenResume.cancel.catch() callback":[341,341,"FUNCTION","27efae7695dbf9d0","-fOwX-0X3ySw"],
-    "src.app.api.chat.route.isLikelyDataQuestion":[424,442,"FUNCTION","caee63f1a465ba62","wnP1PlrFN3as"],
-    "src.app.api.chat.route.getDataCoverage":[453,463,"FUNCTION","b253d559b4c3acb1","jLjUjYNFGOTJ"],
-    "src.app.api.chat.route.POST":[465,874,"FUNCTION","64234d4657ade4b9","uXjT5LuXiqNl"],
-    "src.app.api.chat.route.POST.validated.data.some() callback":[545,545,"FUNCTION","2525f0c30032d069","AnPi-8PNnePT"],
-    "src.app.api.chat.route.POST.hasUnsupportedToolApprovalState.validated.data.some() callback":[564,570,"FUNCTION","770e3447b941b0d7","jGWMl_VjBVFj"],
-    "src.app.api.chat.route.POST.hasUnsupportedToolApprovalState":[564,571,"CLASS","40b33412d0a61000","ajL2Fq7c8gaT"],
+    "src.app.api.chat.route.getClientKey":[128,132,"FUNCTION","76fe7723f734ad3a","eHm9-3Kub94B"],
+    "src.app.api.chat.route.checkRateLimit":[139,157,"FUNCTION","c102c62b3a33363f","AyErHE5dCX3D"],
+    "src.app.api.chat.route.checkRateLimit.recent":[142,144,"CLASS","7fe223c1019403b4","0LUkgjd_z-nJ"],
+    "src.app.api.chat.route.checkRateLimit.recent.filter() callback":[143,143,"FUNCTION","9bb18f07a8ba2e74","hue9av3QnLW-"],
+    "src.app.api.chat.route.extractMessageText":[164,169,"FUNCTION","5f90a9e191bd02b9","fG5xF5GxmP5r"],
+    "src.app.api.chat.route.extractMessageText.map() callback":[167,167,"FUNCTION","77a95c8cd6e5c599","9S_Abn_gkFsr"],
+    "src.app.api.chat.route.trimToRecentPairs":[211,224,"FUNCTION","55f15aa0c4a47c7f","SYZE_mYzsIu7"],
+    "src.app.api.chat.route.isAbortError":[248,254,"FUNCTION","deeb4c691963c707","1H3f7dNPPdAr"],
+    "src.app.api.chat.route.isConnectionRefused":[264,277,"FUNCTION","e785f26f4f88e5a7","iEjE__3zui65"],
+    "src.app.api.chat.route.peekThenResume":[307,351,"FUNCTION","d1e42470c34da2da","12A9BzWZPu6Y"],
+    "src.app.api.chat.route.peekThenResume.pull":[331,346,"METHOD","76432759bf54b8c3","jzIrd3ap-4_t"],
+    "src.app.api.chat.route.peekThenResume.cancel":[347,349,"METHOD","2b562b5085632716","BrqocJ3WBf2t"],
+    "src.app.api.chat.route.peekThenResume.cancel.catch() callback":[348,348,"FUNCTION","27efae7695dbf9d0","-fOwX-0X3ySw"],
+    "src.app.api.chat.route.isLikelyDataQuestion":[431,449,"FUNCTION","caee63f1a465ba62","wnP1PlrFN3as"],
+    "src.app.api.chat.route.isFinanceToolResult":[480,490,"FUNCTION","399243f846cb473e","_upTXJ25IaoS"],
+    "src.app.api.chat.route.requireToolResult":[498,569,"FUNCTION","56be66fea0e080f7","TiG4jph9_8Z2"],
+    "src.app.api.chat.route.requireToolResult.start":[505,564,"METHOD","5247d2f51e4f3cb2","rjlRRr5NEtkH"],
+    "src.app.api.chat.route.requireToolResult.start.held.filter() callback":[534,534,"FUNCTION","72daf22c7e9a2e06","Ap9M0jTK3fqd"],
+    "src.app.api.chat.route.requireToolResult.start.forEach() callback":[535,535,"FUNCTION","320aafc43a1fecf2","eQz7yri0v0pf"],
+    "src.app.api.chat.route.requireToolResult.cancel":[565,567,"METHOD","5ff666f25eece7e6","FIhkaw6K-MLc"],
+    "src.app.api.chat.route.requireToolResult.cancel.catch() callback":[566,566,"FUNCTION","c9136f06d96a48b0","vJjew0v3_gW5"],
+    "src.app.api.chat.route.getDataCoverage":[580,590,"FUNCTION","b253d559b4c3acb1","jLjUjYNFGOTJ"],
+    "src.app.api.chat.route.POST":[592,1040,"FUNCTION","fc4cd445905d8ede","uXjT5LuXiqNl"],
+    "src.app.api.chat.route.POST.validated.data.some() callback":[672,672,"FUNCTION","2525f0c30032d069","AnPi-8PNnePT"],
+    "src.app.api.chat.route.POST.hasUnsupportedToolApprovalState.validated.data.some() callback":[691,697,"FUNCTION","770e3447b941b0d7","jGWMl_VjBVFj"],
+    "src.app.api.chat.route.POST.hasUnsupportedToolApprovalState":[691,698,"CLASS","40b33412d0a61000","ajL2Fq7c8gaT"],
     "src.app.api.chat.route.POST.hasUnsupportedToolApprovalState.validated.data.some() callback.m.parts.some() callback":[
-     566,
-     569,
+     693,
+     696,
      "FUNCTION",
      "0be63f066e964561",
      "8QY3Mt_0Wh3S"
     ],
-    "src.app.api.chat.route.POST.hasDisallowedPart.validated.data.some() callback":[608,617,"FUNCTION","622bf4e1b3a047b5","xUrT8rZGgxUr"],
-    "src.app.api.chat.route.POST.hasDisallowedPart":[608,618,"CLASS","4e85d13f71544d99","BweKjiQOyR0t"],
+    "src.app.api.chat.route.POST.hasDisallowedPart.validated.data.some() callback":[735,744,"FUNCTION","622bf4e1b3a047b5","xUrT8rZGgxUr"],
+    "src.app.api.chat.route.POST.hasDisallowedPart":[735,745,"CLASS","4e85d13f71544d99","BweKjiQOyR0t"],
     "src.app.api.chat.route.POST.hasDisallowedPart.validated.data.some() callback.m.parts.some() callback":[
-     610,
-     616,
+     737,
+     743,
      "FUNCTION",
      "4a28fae63dd72358",
      "rmD098uaB4Xm"
     ],
-    "src.app.api.chat.route.POST.hasOversizedMessage":[631,633,"CLASS","fb43881a6e676200","GWMNPPsebFjk"],
-    "src.app.api.chat.route.POST.hasOversizedMessage.validated.data.some() callback":[632,632,"FUNCTION","e447e0e08b2227b9","Lly3oFluiVIV"],
-    "src.app.api.chat.route.POST.profile":[671,673,"CLASS","b201a624963182bd","eErbsp1c6NYU"],
-    "src.app.api.chat.route.POST.profile.profiles.find() callback":[672,672,"FUNCTION","98392c7a942e49ec","ao2azrAfYlVQ"],
-    "src.app.api.chat.route.POST.latestUserMessage":[682,684,"CLASS","02e85ed3b9ef5b12","zJyqZ6YQaLcR"],
-    "src.app.api.chat.route.POST.latestUserMessage.find() callback":[684,684,"FUNCTION","248c7fc50e43fb2a","8r0EUzEeQ4yp"],
-    "src.app.api.chat.route.POST.result":[714,800,"CLASS","c74071ca60c0eb92","K4vpAcl6Ok3n"],
-    "src.app.api.chat.route.POST.result.prepareStep":[756,764,"METHOD","ee3399e48598d7dd","x1sNWLTuVc1a"],
-    "src.app.api.chat.route.POST.result.onToolExecutionEnd":[780,791,"METHOD","ac2fd0717ea7840a","9Z_IrC-G8FNF"],
-    "src.app.api.chat.route.POST.result.onError":[799,799,"METHOD","e72fdd857fe065c0","fleybZL3QY5M"],
-    "src.app.api.chat.route.POST.uiStream":[804,835,"CLASS","085eaeae32e00929","JJAzg9vYtZw3"],
-    "src.app.api.chat.route.POST.uiStream.onError":[813,834,"METHOD","104d0035e4ea8ada","u8vB2Nolmfge"]
+    "src.app.api.chat.route.POST.hasOversizedMessage":[758,760,"CLASS","fb43881a6e676200","GWMNPPsebFjk"],
+    "src.app.api.chat.route.POST.hasOversizedMessage.validated.data.some() callback":[759,759,"FUNCTION","e447e0e08b2227b9","Lly3oFluiVIV"],
+    "src.app.api.chat.route.POST.profile":[798,800,"CLASS","b201a624963182bd","eErbsp1c6NYU"],
+    "src.app.api.chat.route.POST.profile.profiles.find() callback":[799,799,"FUNCTION","98392c7a942e49ec","ao2azrAfYlVQ"],
+    "src.app.api.chat.route.POST.latestUserMessage":[809,811,"CLASS","02e85ed3b9ef5b12","zJyqZ6YQaLcR"],
+    "src.app.api.chat.route.POST.latestUserMessage.find() callback":[811,811,"FUNCTION","248c7fc50e43fb2a","8r0EUzEeQ4yp"],
+    "src.app.api.chat.route.POST.runStream":[846,935,"FUNCTION","24898902064256d9","t3E9x5KjhQBO"],
+    "src.app.api.chat.route.POST.runStream.prepareStep.<function>":[891,899,"FUNCTION","1d32e751eed2cb19","JlVjLj3wv2P9"],
+    "src.app.api.chat.route.POST.runStream.onToolExecutionEnd":[915,926,"METHOD","07bb8784167727ea","3PXywh2fMlbg"],
+    "src.app.api.chat.route.POST.runStream.onError":[934,934,"METHOD","af0846b9897a7aa8","Bfl3vItI1PO4"],
+    "src.app.api.chat.route.POST.sourceStream":[939,947,"CLASS","744e5ba075536abb","jezafZGcavi-"],
+    "src.app.api.chat.route.POST.sourceStream.requireToolResult() callback":[942,943,"FUNCTION","decae74c4a23ffb4","reBmYPgnSamj"],
+    "src.app.api.chat.route.POST.uiStream":[951,990,"CLASS","7dabfed307f152f8","JJAzg9vYtZw3"],
+    "src.app.api.chat.route.POST.uiStream.onError":[960,989,"METHOD","3c34a5466e8beebd","u8vB2Nolmfge"]
    }
   },
   "src/app/layout.tsx":{
@@ -5079,10 +5134,10 @@
    }
   },
   "src/app/settings/page.tsx":{
-   "content_hash":"d511721ae28a6b23",
+   "content_hash":"8d175bdc3a1f8871",
    "module_hash":"f81c9d1b9f232c42",
    "methods":{
-    "src.app.settings.page.SettingsPage":[18,91,"FUNCTION","7c425cf1f2851ee2","ghYv67GFJaXH"],
+    "src.app.settings.page.SettingsPage":[18,91,"FUNCTION","8f2981c610af0ed6","ghYv67GFJaXH"],
     "src.app.settings.page.SettingsPage.useEffect() callback":[25,44,"FUNCTION","b9b70ebeb8cf9939","6wUzunV5c3ul"],
     "src.app.settings.page.useEffect() callback.then() callback":[28,30,"FUNCTION","59e6113b23536751","1tZvFJMuFFzB"],
     "src.app.settings.page.useEffect() callback.catch() callback":[31,32,"FUNCTION","8ffce0959042b0ab","SdYcMvC9nhhr"],
@@ -5344,36 +5399,107 @@
    }
   },
   "src/config/ai.ts":{
-   "content_hash":"148a9bb414500259",
-   "module_hash":"9beadd252e93902c",
+   "content_hash":"3c903133ebdee978",
+   "module_hash":"96ba8f9107ec7cca",
    "methods":{
-    "src.config.ai.deriveAiProfileName":[96,101,"FUNCTION","3219cb899182af73","dVE1eTXNp-Z3"],
-    "src.config.ai.deriveLegacyProfileId":[115,123,"FUNCTION","29a4023227d0af46","QoXPVH9wuNbU"],
-    "src.config.ai.migrateLegacyConfig":[130,141,"FUNCTION","86439f238c16470c","VFn2EkeH9odu"],
-    "src.config.ai.readAiConfig":[158,185,"FUNCTION","6e1ef032c33106c9","0EPXPFu1bV26"],
-    "src.config.ai.writeAiConfig":[193,232,"FUNCTION","b7cb4aab4a627d7b","2x737qeLnfqn"],
-    "src.config.ai.writeAiConfig.error.validation.error.issues.map() callback":[199,199,"FUNCTION","9ab038db164e5c06","kChnZJnNkmm9"],
-    "src.config.ai.getAiProfiles":[239,241,"FUNCTION","09dee109eb281707","UzfVdrfm8x2m"],
-    "src.config.ai.getActiveAiProfile":[249,259,"FUNCTION","98b9369c0b81200d","yFMD8cyWTIu2"],
-    "src.config.ai.getActiveAiProfile.config.profiles.find() callback":[255,255,"FUNCTION","1fd4d6234d0acb67","4k8wQ92VF0cW"],
-    "src.config.ai.getActiveAiProfileId":[262,264,"FUNCTION","cf96c893787a441e","iNBPZgYsfvH5"],
-    "src.config.ai.getAiProfileById":[267,269,"FUNCTION","ed5f4c8d1349c16c","4LwME-1jpr7c"],
-    "src.config.ai.getAiProfileById.profiles.find() callback":[268,268,"FUNCTION","f04f49be0c78e14f","CRT0LIuv_ugE"],
-    "src.config.ai.SaveAiProfileDiskResult":[275,280,"INTERFACE","730a7911beb47f21","gZ8z7M_fNVzJ"],
-    "src.config.ai.saveAiProfile":[291,319,"FUNCTION","3fc004c6dc77021b","oTNvFehZ8rRg"],
-    "src.config.ai.saveAiProfile.error.validation.error.issues.map() callback":[296,296,"FUNCTION","9ab038db164e5c06","BLoe4LxbTqMx"],
-    "src.config.ai.saveAiProfile.index":[304,304,"CLASS","712094d4c23e0fc5","iYrBbjkxXUZ9"],
-    "src.config.ai.saveAiProfile.index.existingProfiles.findIndex() callback":[304,304,"FUNCTION","712094d4c23e0fc5","fYenQldPISGK"],
-    "src.config.ai.saveAiProfile.profiles":[305,308,"CLASS","e1f7a789107aed35","IYh0UXhUuh59"],
-    "src.config.ai.saveAiProfile.profiles.existingProfiles.map() callback":[307,307,"FUNCTION","5e5f0cd997f48774","WVDS1CnB9Kyt"],
-    "src.config.ai.saveAiProfile.activeProfileId.current.profiles.some() callback":[311,311,"FUNCTION","23aad20bf64f9cdd","Exvu5hLxMA2p"],
-    "src.config.ai.DeleteAiProfileResult":[321,326,"INTERFACE","2a68e6e3ba103ed7","QxX8RD9sdCAN"],
-    "src.config.ai.deleteAiProfile":[340,366,"FUNCTION","abaf33241beccae4","bvksXEl00N4M"],
-    "src.config.ai.deleteAiProfile.profiles":[354,354,"CLASS","084180b7c4327bdd","M3HToZT637CF"],
-    "src.config.ai.deleteAiProfile.profiles.current.profiles.filter() callback":[354,354,"FUNCTION","084180b7c4327bdd","25YDLT38SY9Q"],
-    "src.config.ai.setActiveAiProfile":[369,382,"FUNCTION","4b08cbb10ad37f77","GsnYoC2vRzlH"],
-    "src.config.ai.setActiveAiProfile.current.profiles.some() callback":[377,377,"FUNCTION","e55b56a0d75fd976","p8tH0_CNXsDR"],
-    "src.config.ai.maskApiKey":[389,394,"FUNCTION","e80bafa95e690bd2","4qbcw_-sz65p"]
+    "src.config.ai.ExecutablePathSchema":[38,51,"CLASS","9a4c5d162f4acdea","MIornb3ipQvr"],
+    "src.config.ai.ExecutablePathSchema.refine() callback":[44,49,"FUNCTION","f4bbde620028d40c","F3-SNv9H_mXF"],
+    "src.config.ai.deriveAiProfileName":[126,131,"FUNCTION","3219cb899182af73","dVE1eTXNp-Z3"],
+    "src.config.ai.deriveLegacyProfileId":[145,153,"FUNCTION","29a4023227d0af46","QoXPVH9wuNbU"],
+    "src.config.ai.migrateLegacyConfig":[160,171,"FUNCTION","86439f238c16470c","VFn2EkeH9odu"],
+    "src.config.ai.readAiConfig":[188,215,"FUNCTION","6e1ef032c33106c9","0EPXPFu1bV26"],
+    "src.config.ai.writeAiConfig":[223,262,"FUNCTION","b7cb4aab4a627d7b","2x737qeLnfqn"],
+    "src.config.ai.writeAiConfig.error.validation.error.issues.map() callback":[229,229,"FUNCTION","9ab038db164e5c06","kChnZJnNkmm9"],
+    "src.config.ai.getAiProfiles":[269,271,"FUNCTION","09dee109eb281707","UzfVdrfm8x2m"],
+    "src.config.ai.getActiveAiProfile":[279,289,"FUNCTION","98b9369c0b81200d","yFMD8cyWTIu2"],
+    "src.config.ai.getActiveAiProfile.config.profiles.find() callback":[285,285,"FUNCTION","1fd4d6234d0acb67","4k8wQ92VF0cW"],
+    "src.config.ai.getActiveAiProfileId":[292,294,"FUNCTION","cf96c893787a441e","iNBPZgYsfvH5"],
+    "src.config.ai.getAiProfileById":[297,299,"FUNCTION","ed5f4c8d1349c16c","4LwME-1jpr7c"],
+    "src.config.ai.getAiProfileById.profiles.find() callback":[298,298,"FUNCTION","f04f49be0c78e14f","CRT0LIuv_ugE"],
+    "src.config.ai.SaveAiProfileDiskResult":[305,310,"INTERFACE","730a7911beb47f21","gZ8z7M_fNVzJ"],
+    "src.config.ai.saveAiProfile":[321,349,"FUNCTION","3fc004c6dc77021b","oTNvFehZ8rRg"],
+    "src.config.ai.saveAiProfile.error.validation.error.issues.map() callback":[326,326,"FUNCTION","9ab038db164e5c06","BLoe4LxbTqMx"],
+    "src.config.ai.saveAiProfile.index":[334,334,"CLASS","712094d4c23e0fc5","iYrBbjkxXUZ9"],
+    "src.config.ai.saveAiProfile.index.existingProfiles.findIndex() callback":[334,334,"FUNCTION","712094d4c23e0fc5","fYenQldPISGK"],
+    "src.config.ai.saveAiProfile.profiles":[335,338,"CLASS","e1f7a789107aed35","IYh0UXhUuh59"],
+    "src.config.ai.saveAiProfile.profiles.existingProfiles.map() callback":[337,337,"FUNCTION","5e5f0cd997f48774","WVDS1CnB9Kyt"],
+    "src.config.ai.saveAiProfile.activeProfileId.current.profiles.some() callback":[341,341,"FUNCTION","23aad20bf64f9cdd","Exvu5hLxMA2p"],
+    "src.config.ai.DeleteAiProfileResult":[351,356,"INTERFACE","2a68e6e3ba103ed7","QxX8RD9sdCAN"],
+    "src.config.ai.deleteAiProfile":[370,396,"FUNCTION","abaf33241beccae4","bvksXEl00N4M"],
+    "src.config.ai.deleteAiProfile.profiles":[384,384,"CLASS","084180b7c4327bdd","M3HToZT637CF"],
+    "src.config.ai.deleteAiProfile.profiles.current.profiles.filter() callback":[384,384,"FUNCTION","084180b7c4327bdd","25YDLT38SY9Q"],
+    "src.config.ai.setActiveAiProfile":[399,412,"FUNCTION","4b08cbb10ad37f77","GsnYoC2vRzlH"],
+    "src.config.ai.setActiveAiProfile.current.profiles.some() callback":[407,407,"FUNCTION","e55b56a0d75fd976","p8tH0_CNXsDR"],
+    "src.config.ai.maskApiKey":[419,424,"FUNCTION","e80bafa95e690bd2","4qbcw_-sz65p"]
+   }
+  },
+  "src/lib/ai/claude-code/cli.ts":{
+   "content_hash":"9f0748cd98537f5b",
+   "module_hash":"65e2acb32ebbba08",
+   "methods":{
+    "src.lib.ai.claude-code.cli.ClaudeCodeStatus":[27,32,"INTERFACE","5f53548232ecf41d","Dp39_8N9CjW2"],
+    "src.lib.ai.claude-code.cli.ClaudeCodeLoginStart":[34,38,"INTERFACE","e34bf77ff5dfa15c","gN1Nle9g0fhN"],
+    "src.lib.ai.claude-code.cli.restrictedEnv":[78,88,"FUNCTION","0ec587efb5aab9c8","41iqRnfpQrZy"],
+    "src.lib.ai.claude-code.cli.ExecResult":[90,94,"INTERFACE","a6a53bc5f40fce4f","RMXXW3607gJ5"],
+    "src.lib.ai.claude-code.cli.run":[96,115,"FUNCTION","7d8184ea6b58d2d7","q0IBRTGJ9EER"],
+    "src.lib.ai.claude-code.cli.run.<function>":[97,114,"FUNCTION","1e94b14b588a8599","VWOH5sJA8gLX"],
+    "src.lib.ai.claude-code.cli.run.<function>.execFile() callback":[107,112,"FUNCTION","f75c59ee357de62a","r1zbGyalxRIC"],
+    "src.lib.ai.claude-code.cli.readClaudeCodeStatus":[130,160,"FUNCTION","810dcd5b063d5b1c","zdHukk_uFKqt"],
+    "src.lib.ai.claude-code.cli.LoginSession":[166,172,"INTERFACE","a06c6d0977f47803","VOfu0Q5-BXBf"],
+    "src.lib.ai.claude-code.cli.extractLoginUrl":[192,217,"FUNCTION","627a8c0617f084fa","1xfJTJ40vHzp"],
+    "src.lib.ai.claude-code.cli.extractLoginUrl.allowed":[201,203,"CLASS","145dacfa7c48963e","vG5w6MkJsxXo"],
+    "src.lib.ai.claude-code.cli.extractLoginUrl.allowed.ALLOWED_LOGIN_HOSTS.some() callback":[202,202,"FUNCTION","ec1b80d956f5829a","WCnLVke3HMFq"],
+    "src.lib.ai.claude-code.cli.endLogin":[219,229,"FUNCTION","c21484ef3891fa3f","9oNjhp5So-Rr"],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess":[237,329,"FUNCTION","1f55153cc227572a","B_nnuoJuKQRJ"],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess.exited.<function>":[256,259,"FUNCTION","1a5278ac5d16ee92","ZzJ6S2c0fXWS"],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess.exited.<function>.child.once(\"exit\") callback":[
+     257,
+     257,
+     "FUNCTION",
+     "4fb543ae4e8dcda7",
+     "cehOMEUSmlNK"
+    ],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess.exited.<function>.child.once(\"error\") callback":[
+     258,
+     258,
+     "FUNCTION",
+     "9bc3f94d8c41ad6b",
+     "V5HrypmwlHRF"
+    ],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess.lifetimeTimer.setTimeout() callback":[261,261,"FUNCTION","5dc8b28560bee71c","vFXHioADGdZ9"],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess.exited.then() callback":[273,278,"FUNCTION","52fa02ef63c9c2bd","MjoCOUj3DYKE"],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess.child.once(\"error\") callback":[281,283,"FUNCTION","741956791e374d20","mkyFfXwUodK-"],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess.child.stdin.on(\"error\") callback":[286,286,"FUNCTION","f64abfcc602a2efb","NFarWQMvr5HF"],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess.url.<function>":[288,315,"FUNCTION","ac0dc5fead7f157e","SXkUQ-C3ICgy"],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess.url.<function>.finish":[291,297,"FUNCTION","1dd7317284c37c37","8GlIKUWFbR10"],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess.url.<function>.onData":[298,306,"FUNCTION","ee4e126f0a33db6a","K-P81Rzy3t7G"],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess.url.<function>.exited.then() callback":[309,313,"FUNCTION","c0ee45de35c7e77e","UWZLtQiyH03i"],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess.url.<function>.timer":[314,314,"CLASS","9b36e3d276bd6ac8","72PTmtFuX_WV"],
+    "src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess.url.<function>.timer.setTimeout() callback":[314,314,"FUNCTION","9b36e3d276bd6ac8","GUkXzTuEGc9y"],
+    "src.lib.ai.claude-code.cli.submitClaudeCodeLoginCodeToProcess":[336,361,"FUNCTION","2d37f1a2b42dc552","GR24wIWnXbm0"],
+    "src.lib.ai.claude-code.cli.cancelClaudeCodeLoginProcess":[364,366,"FUNCTION","1bf3c84753f9e0d5","8YDb7W8T9QsQ"]
+   }
+  },
+  "src/lib/ai/claude-code/executable.ts":{
+   "content_hash":"791ccbd223d9641c",
+   "module_hash":"8bc1abaa74474bb7",
+   "methods":{
+    "src.lib.ai.claude-code.executable.isExecutableFile":[24,34,"FUNCTION","2364bf26609db19d","_f38bZ49hRGX"],
+    "src.lib.ai.claude-code.executable.findOnPath":[36,54,"FUNCTION","cbc261ef524236f7","yhsA4zxzZPs0"],
+    "src.lib.ai.claude-code.executable.resolveClaudeExecutable":[60,76,"FUNCTION","a2f10a99915a70f7","i28OtfqF29Dp"]
+   }
+  },
+  "src/lib/ai/claude-code/options.ts":{
+   "content_hash":"6d87f60e5e5eec56",
+   "module_hash":"088fe4fa7bb3ea8c",
+   "methods":{
+    "src.lib.ai.claude-code.options.buildSubscriptionOnlyEnv":[65,94,"FUNCTION","9de755ee24d845f6","Z3Ae04pKKwQ-"],
+    "src.lib.ai.claude-code.options.buildSubscriptionOnlyEnv.blank":[69,73,"FUNCTION","d0fcdb526a24f53d","WzXOmK93aIXt"],
+    "src.lib.ai.claude-code.options.buildSubscriptionOnlyEnv.INHERITED_ENV_PREFIXES.some() callback":[75,75,"FUNCTION","1d96e5f8bd07dfda","2zyNwD6NfHCe"],
+    "src.lib.ai.claude-code.options.getSandboxCwd":[104,107,"FUNCTION","23239d9fb2d834fe","h0VHFcXRApgG"],
+    "src.lib.ai.claude-code.options.getFinanceToolNames":[110,114,"FUNCTION","925577ac222d26f0","fDQVQCHYKj4-"],
+    "src.lib.ai.claude-code.options.getFinanceToolNames.map() callback":[112,112,"FUNCTION","794711357a35608b","kUHqXDJtPvgt"],
+    "src.lib.ai.claude-code.options.buildClaudeCodeSettings":[124,194,"FUNCTION","66751bb2cbe0a7b7","EovrjA38Kg0o"]
    }
   }
  },
@@ -5610,13 +5736,13 @@
     {
      "name":"AI Assistant Interface",
      "component_id":"1.2",
-     "description":"Renders conversational assistant interactions, reasoning steps, tool execution evidence, and starter suggestions.",
+     "description":"Renders conversational assistant interactions, reasoning steps, tool execution evidence, and error callout banners.",
      "key_entities":[
       {
        "qualified_name":"src.components.assistant.chat-error-banner.ChatErrorBanner",
        "reference_file":"src/components/assistant/chat-error-banner.tsx",
-       "reference_start_line":169,
-       "reference_end_line":249
+       "reference_start_line":216,
+       "reference_end_line":304
       },
       {
        "qualified_name":"src.components.assistant.starter-chips.StarterChips",
@@ -5643,6 +5769,7 @@
       "DvyZ0FgANFna",
       "gABpq4m4W26u",
       "1Xa4lZixTUHW",
+      "ageQAa7o3U4G",
       "jdzeIOlLUFe8",
       "taMA_FITXrMj",
       "OtPYfognVsWQ",
@@ -6065,16 +6192,22 @@
        "reference_end_line":350
       },
       {
-       "qualified_name":"src.components.settings.ai-model-combobox.AiModelCombobox",
-       "reference_file":"src/components/settings/ai-model-combobox.tsx",
-       "reference_start_line":56,
-       "reference_end_line":231
+       "qualified_name":"src.components.settings.ai-provider-card.AiProviderCard",
+       "reference_file":"src/components/settings/ai-provider-card.tsx",
+       "reference_start_line":234,
+       "reference_end_line":368
       },
       {
        "qualified_name":"src.components.settings.ai-profile-form.AiProfileForm",
        "reference_file":"src/components/settings/ai-profile-form.tsx",
-       "reference_start_line":65,
-       "reference_end_line":398
+       "reference_start_line":66,
+       "reference_end_line":447
+      },
+      {
+       "qualified_name":"src.components.settings.claude-code-status.ClaudeCodeStatus",
+       "reference_file":"src/components/settings/claude-code-status.tsx",
+       "reference_start_line":37,
+       "reference_end_line":352
       }
      ],
      "source_cluster_ids":["1.31","1.32","1.33","1.34","1.35","1.36"],
@@ -6137,6 +6270,22 @@
       "Esnoz6fHnwve",
       "bfjHMkPlcXUo",
       "0SnpYyX1VNtW",
+      "fAJT25puyk4A",
+      "ypRzBEDMODl0",
+      "e2rasIuU88e7",
+      "mnHznq4OmXq_",
+      "aIwuHWMJERoC",
+      "8Hjk8jnN2bSq",
+      "5pJvLwzS7YtI",
+      "n5cchQoWbzvd",
+      "pc7UE-82t2-p",
+      "IaYZyjWUVwXp",
+      "Y6WhxtNd421E",
+      "LSUOhRqAjEBx",
+      "O14ZldOpSh_K",
+      "eo_4TFEoKKuu",
+      "tlsapD8m9XpW",
+      "sXy2dsJ2Zc8E",
       "T7O2IUmqDt4v",
       "rNpH18MK_hrF"
      ],
@@ -6361,19 +6510,6 @@
    ],
    "components_relations":[
     {
-     "relation":"renders shared UI widgets",
-     "src_name":"AI Assistant Interface",
-     "dst_name":"Shared Application Widgets",
-     "evidence":"",
-     "src_id":"1.2",
-     "dst_id":"1.3",
-     "is_static":true,
-     "key_edges":[
-      ["OtPYfognVsWQ","rvGgs7AtLJGg","Displays banner alerts using shared callout components"],
-      ["nFKusHYsTYXh","RVuC00EjoQKC","Renders tool execution tables with compact data tables"]
-     ]
-    },
-    {
      "relation":"composes base primitives",
      "src_name":"Shared Application Widgets",
      "dst_name":"Base UI Primitives",
@@ -6407,29 +6543,6 @@
      "key_edges":[
       ["07EShfam6tbC","FGe2HEtU5RGD","Structures rules workspace inside shared panels"],
       ["Cy6SJ3KdHiWB","0VN3pGr31DNQ","Displays comparative safety net metrics using shared meter rows"]
-     ]
-    },
-    {
-     "relation":"renders base buttons and dropdowns",
-     "src_name":"Settings and Profile Configuration",
-     "dst_name":"Base UI Primitives",
-     "evidence":"",
-     "src_id":"1.5",
-     "dst_id":"1.1",
-     "is_static":true,
-     "key_edges":[["pI5sf0uRaZKJ","0JWivr6wmBFi","Renders status indicators and triggers using base badge and button primitives"]]
-    },
-    {
-     "relation":"uses shared dialogs and panels",
-     "src_name":"Settings and Profile Configuration",
-     "dst_name":"Shared Application Widgets",
-     "evidence":"",
-     "src_id":"1.5",
-     "dst_id":"1.3",
-     "is_static":true,
-     "key_edges":[
-      ["pI5sf0uRaZKJ","bbKE6j28plXW","Prompts user confirmations with shared confirm dialogs"],
-      ["pI5sf0uRaZKJ","qq25wD0-iLGT","Renders settings cards within structured shared panels"]
      ]
     },
     {
@@ -6481,6 +6594,55 @@
      "dst_id":"1.1",
      "is_static":true,
      "key_edges":[["Ya9Cw50mElya","2BBacam6ZVWz","Renders toggle control using base switch primitive"]]
+    },
+    {
+     "relation":"renders action buttons",
+     "src_name":"AI Assistant Interface",
+     "dst_name":"Base UI Primitives",
+     "evidence":"",
+     "src_id":"1.2",
+     "dst_id":"1.1",
+     "is_static":true,
+     "key_edges":[["OtPYfognVsWQ","RoRGZzkIApa2","Chat error banner renders actionable retry and settings buttons"]]
+    },
+    {
+     "relation":"renders shared widgets and callouts",
+     "src_name":"AI Assistant Interface",
+     "dst_name":"Shared Application Widgets",
+     "evidence":"",
+     "src_id":"1.2",
+     "dst_id":"1.3",
+     "is_static":true,
+     "key_edges":[
+      ["iO2PYQUuols9","3VZO3jO12Nbq","Step list displays a loading ring spinner during active execution steps"],
+      ["OtPYfognVsWQ","rvGgs7AtLJGg","Chat error banner formats error messages inside a callout component"]
+     ]
+    },
+    {
+     "relation":"renders base controls and dialogs",
+     "src_name":"Settings and Profile Configuration",
+     "dst_name":"Base UI Primitives",
+     "evidence":"",
+     "src_id":"1.5",
+     "dst_id":"1.1",
+     "is_static":true,
+     "key_edges":[
+      ["pI5sf0uRaZKJ","0JWivr6wmBFi","Account management card renders status badges"],
+      ["pI5sf0uRaZKJ","RoRGZzkIApa2","Account management card renders action buttons"]
+     ]
+    },
+    {
+     "relation":"embeds shared panels and dialogs",
+     "src_name":"Settings and Profile Configuration",
+     "dst_name":"Shared Application Widgets",
+     "evidence":"",
+     "src_id":"1.5",
+     "dst_id":"1.3",
+     "is_static":true,
+     "key_edges":[
+      ["pI5sf0uRaZKJ","bbKE6j28plXW","Account management card triggers confirm dialogs for account actions"],
+      ["pI5sf0uRaZKJ","qq25wD0-iLGT","Account management card organizes sections within settings panels"]
+     ]
     }
    ]
   },
@@ -6489,10 +6651,11 @@
    "component_id":"2",
    "description":"Core database utilities, formatting helpers, AI tool definitions, and statistical baseline routines.",
    "key_entities":[
-    {"qualified_name":"src.lib.ai.tool-steps.deriveSteps","reference_file":"src/lib/ai/tool-steps.ts","reference_start_line":272,"reference_end_line":336},
+    {"qualified_name":"src.lib.ai.tool-steps.deriveSteps","reference_file":"src/lib/ai/tool-steps.ts","reference_start_line":276,"reference_end_line":340},
     {"qualified_name":"src.lib.db.index.getDb","reference_file":"src/lib/db/index.ts","reference_start_line":118,"reference_end_line":129},
     {"qualified_name":"src.lib.format.formatCurrency","reference_file":"src/lib/format.ts","reference_start_line":37,"reference_end_line":39},
-    {"qualified_name":"src.lib.utils.cn","reference_file":"src/lib/utils.ts","reference_start_line":4,"reference_end_line":6}
+    {"qualified_name":"src.lib.utils.cn","reference_file":"src/lib/utils.ts","reference_start_line":4,"reference_end_line":6},
+    {"qualified_name":"src.lib.ai.provider.resolveModel","reference_file":"src/lib/ai/provider.ts","reference_start_line":18,"reference_end_line":55}
    ],
    "source_cluster_ids":[
     "163",
@@ -6532,33 +6695,24 @@
    "can_expand":true,
    "components":[
     {
-     "name":"AI Tools and Providers",
+     "name":"AI Provider and Tooling Services",
      "component_id":"2.1",
-     "description":"Provides LLM provider configurations, system prompts, and financial analysis tools for conversational queries.",
+     "description":"Provides LLM provider configuration, model cataloging, error handling, tool steps derivation, and financial query tools.",
      "key_entities":[
+      {"qualified_name":"src.lib.ai.model-catalog.listModels","reference_file":"src/lib/ai/model-catalog.ts","reference_start_line":70,"reference_end_line":89},
+      {"qualified_name":"src.lib.ai.provider.resolveModel","reference_file":"src/lib/ai/provider.ts","reference_start_line":18,"reference_end_line":55},
+      {
+       "qualified_name":"src.lib.ai.provider-errors.classifyProviderError",
+       "reference_file":"src/lib/ai/provider-errors.ts",
+       "reference_start_line":161,
+       "reference_end_line":190
+      },
+      {"qualified_name":"src.lib.ai.tool-steps.deriveSteps","reference_file":"src/lib/ai/tool-steps.ts","reference_start_line":276,"reference_end_line":340},
       {
        "qualified_name":"src.lib.ai.tools.get-balance-prediction.getBalancePredictionTool",
        "reference_file":"src/lib/ai/tools/get-balance-prediction.ts",
        "reference_start_line":53,
        "reference_end_line":93
-      },
-      {
-       "qualified_name":"src.lib.ai.tools.get-budget-split.getBudgetSplitTool",
-       "reference_file":"src/lib/ai/tools/get-budget-split.ts",
-       "reference_start_line":51,
-       "reference_end_line":85
-      },
-      {
-       "qualified_name":"src.lib.ai.tools.get-emergency-fund.getEmergencyFundTool",
-       "reference_file":"src/lib/ai/tools/get-emergency-fund.ts",
-       "reference_start_line":23,
-       "reference_end_line":43
-      },
-      {
-       "qualified_name":"src.lib.ai.tools.get-expense-volatility.getExpenseVolatilityTool",
-       "reference_file":"src/lib/ai/tools/get-expense-volatility.ts",
-       "reference_start_line":29,
-       "reference_end_line":57
       }
      ],
      "source_cluster_ids":[
@@ -6589,6 +6743,7 @@
       "FCNpm4Mspbxz",
       "JqbiZhPbN-EV",
       "LivPZO3mRPQU",
+      "ZDl27adk9GTw",
       "b97tiw8IMU6v",
       "9DzDnzgEbrAC",
       "m-r8dmVcZ3w9",
@@ -6619,6 +6774,10 @@
       "obIwluIkgOEL",
       "mfBiSnI9BD24",
       "0_5LSUrWkL9G",
+      "I3_6LLFhnxIy",
+      "MNVsXfspPfHc",
+      "vdFyzA-u8sxz",
+      "fR1N28d2tpNJ",
       "JdgCgknPMXTR",
       "VuDQvQ8TqlnM",
       "Iuzs8EsGyWao",
@@ -6896,21 +7055,6 @@
    ],
    "components_relations":[
     {
-     "relation":"queries statistical metrics",
-     "src_name":"AI Tools and Providers",
-     "dst_name":"Financial Statistics and Analytics",
-     "evidence":"",
-     "src_id":"2.1",
-     "dst_id":"2.2",
-     "is_static":true,
-     "key_edges":[
-      ["TxAIHrMbsnW7","hO-J4NbDku-F","AI tools retrieve formatted month span labels for analysis windows."],
-      ["EMU6UxvUojpS","hO-J4NbDku-F","AI tools retrieve formatted month span labels for budget calculations."],
-      ["E72Rhx9km_kH","hO-J4NbDku-F","AI tools retrieve formatted month span labels for emergency fund evaluations."],
-      ["ejdU7_OSaOWA","hO-J4NbDku-F","AI tools retrieve formatted month span labels for volatility computations."]
-     ]
-    },
-    {
      "relation":"formats metric values",
      "src_name":"Financial Statistics and Analytics",
      "dst_name":"Formatting and General Utilities",
@@ -6933,6 +7077,16 @@
      "dst_id":"2.5",
      "is_static":true,
      "key_edges":[["clkeCSlHiMOg","4qckoKc_5rJG","Category spend aggregation checks whether transactions are internal transfers to exclude them."]]
+    },
+    {
+     "relation":"queries statistical metrics",
+     "src_name":"AI Provider and Tooling Services",
+     "dst_name":"Financial Statistics and Analytics",
+     "evidence":"",
+     "src_id":"2.1",
+     "dst_id":"2.2",
+     "is_static":true,
+     "key_edges":[["TxAIHrMbsnW7","hO-J4NbDku-F","Tool implementations format month spans using complete months analytics"]]
     }
    ]
   },
@@ -8623,8 +8777,8 @@
     {
      "qualified_name":"src.actions.ai.actions.getAiProfilesStatus",
      "reference_file":"src/actions/ai.actions.ts",
-     "reference_start_line":115,
-     "reference_end_line":123
+     "reference_start_line":153,
+     "reference_end_line":161
     },
     {"qualified_name":"src.actions.sync.actions.triggerSync","reference_file":"src/actions/sync.actions.ts","reference_start_line":27,"reference_end_line":74},
     {
@@ -8632,15 +8786,21 @@
      "reference_file":"src/actions/transactions.actions.ts",
      "reference_start_line":122,
      "reference_end_line":218
+    },
+    {
+     "qualified_name":"src.actions.ai.actions.getClaudeCodeStatus",
+     "reference_file":"src/actions/ai.actions.ts",
+     "reference_start_line":481,
+     "reference_end_line":497
     }
    ],
    "source_cluster_ids":["10","11","12","13","14","15","16","17","60","82","108","136","140"],
    "can_expand":true,
    "components":[
     {
-     "name":"Financial Data Actions",
+     "name":"Financial and AI Actions",
      "component_id":"6.1",
-     "description":"Executes server-side mutations and queries for accounts, transactions, sync processes, credentials, and demo mode.",
+     "description":"Executes server-side mutations and queries for accounts, transactions, sync processes, credentials, AI configuration, and demo mode.",
      "key_entities":[
       {
        "qualified_name":"src.actions.accounts.actions.getAccounts",
@@ -8653,6 +8813,18 @@
        "reference_file":"src/actions/accounts.actions.ts",
        "reference_start_line":150,
        "reference_end_line":179
+      },
+      {
+       "qualified_name":"src.actions.ai.actions.saveAiProfile",
+       "reference_file":"src/actions/ai.actions.ts",
+       "reference_start_line":194,
+       "reference_end_line":250
+      },
+      {
+       "qualified_name":"src.actions.ai.actions.getAiProfilesStatus",
+       "reference_file":"src/actions/ai.actions.ts",
+       "reference_start_line":153,
+       "reference_end_line":161
       },
       {
        "qualified_name":"src.actions.demo.actions.enableDemoMode",
@@ -8698,6 +8870,7 @@
       "ezzDNUsDzRx-",
       "auPl0i9Frzhq",
       "spUFuCRQnE9p",
+      "gslrGYui9vjs",
       "s9Zu0zmU9vrn",
       "NIMi0CxB2W0Z",
       "B-vlSEtC9Y7D",
@@ -8706,6 +8879,10 @@
       "3MgpurfJXBw2",
       "85FS5wZ7sAQf",
       "u8TNjfrtuTsd",
+      "SnqcWoMoMWlP",
+      "Fy_-cTZmnRC_",
+      "fP6TTExtVeUG",
+      "RZniUPQAyGE9",
       "H4oHRN9yFtRz",
       "8fEYqem3pXeR",
       "dxhMqrJNJ2Xl",
@@ -9033,12 +9210,13 @@
     {
      "qualified_name":"src.app.(dashboard).assistant.page.AssistantPage",
      "reference_file":"src/app/(dashboard)/assistant/page.tsx",
-     "reference_start_line":173,
-     "reference_end_line":679
+     "reference_start_line":178,
+     "reference_end_line":684
     },
-    {"qualified_name":"src.app.api.chat.route.POST","reference_file":"src/app/api/chat/route.ts","reference_start_line":465,"reference_end_line":874},
+    {"qualified_name":"src.app.api.chat.route.POST","reference_file":"src/app/api/chat/route.ts","reference_start_line":592,"reference_end_line":1040},
     {"qualified_name":"src.app.layout.RootLayout","reference_file":"src/app/layout.tsx","reference_start_line":31,"reference_end_line":69},
-    {"qualified_name":"src.app.page.Home","reference_file":"src/app/page.tsx","reference_start_line":68,"reference_end_line":328}
+    {"qualified_name":"src.app.page.Home","reference_file":"src/app/page.tsx","reference_start_line":68,"reference_end_line":328},
+    {"qualified_name":"src.app.settings.page.SettingsPage","reference_file":"src/app/settings/page.tsx","reference_start_line":18,"reference_end_line":91}
    ],
    "source_cluster_ids":["18","19","21","23","24","25"],
    "can_expand":true,
@@ -9051,8 +9229,8 @@
       {
        "qualified_name":"src.app.(dashboard).assistant.page.AssistantPage",
        "reference_file":"src/app/(dashboard)/assistant/page.tsx",
-       "reference_start_line":173,
-       "reference_end_line":679
+       "reference_start_line":178,
+       "reference_end_line":684
       },
       {
        "qualified_name":"src.app.(dashboard).insights.page.InsightsPage",
@@ -9064,6 +9242,7 @@
      "source_cluster_ids":["8.0","8.1"],
      "can_expand":true,
      "file_methods":[
+      "OaFcpW-alxmK",
       "hIaLWoMSruNj",
       "1CAFbP8GcxPE",
       "RT6PDY5qGYSf",
@@ -9138,7 +9317,7 @@
      "component_id":"8.2",
      "description":"Handles incoming chat requests with sliding-window rate limiting, AI provider routing, and multi-step tool execution.",
      "key_entities":[
-      {"qualified_name":"src.app.api.chat.route.POST","reference_file":"src/app/api/chat/route.ts","reference_start_line":465,"reference_end_line":874}
+      {"qualified_name":"src.app.api.chat.route.POST","reference_file":"src/app/api/chat/route.ts","reference_start_line":592,"reference_end_line":1040}
      ],
      "source_cluster_ids":["8.2"],
      "can_expand":false,
@@ -9157,6 +9336,13 @@
       "BrqocJ3WBf2t",
       "-fOwX-0X3ySw",
       "wnP1PlrFN3as",
+      "_upTXJ25IaoS",
+      "TiG4jph9_8Z2",
+      "rjlRRr5NEtkH",
+      "Ap9M0jTK3fqd",
+      "eQz7yri0v0pf",
+      "FIhkaw6K-MLc",
+      "vJjew0v3_gW5",
       "jLjUjYNFGOTJ",
       "uXjT5LuXiqNl",
       "AnPi-8PNnePT",
@@ -9172,10 +9358,12 @@
       "ao2azrAfYlVQ",
       "zJyqZ6YQaLcR",
       "8r0EUzEeQ4yp",
-      "K4vpAcl6Ok3n",
-      "x1sNWLTuVc1a",
-      "9Z_IrC-G8FNF",
-      "fleybZL3QY5M",
+      "t3E9x5KjhQBO",
+      "JlVjLj3wv2P9",
+      "3PXywh2fMlbg",
+      "Bfl3vItI1PO4",
+      "jezafZGcavi-",
+      "reBmYPgnSamj",
       "JJAzg9vYtZw3",
       "u8vB2Nolmfge"
      ],
@@ -9224,7 +9412,18 @@
      "components_relations":[]
     }
    ],
-   "components_relations":[]
+   "components_relations":[
+    {
+     "relation":"sends chat completions to",
+     "src_name":"Interactive Assistant And Insights",
+     "dst_name":"Chat Streaming API Route",
+     "evidence":"DefaultChatTransport in AssistantPage targets /api/chat with streaming requests",
+     "src_id":"8.1",
+     "dst_id":"8.2",
+     "is_static":false,
+     "key_edges":[["LnB9Vg7aHw2j","uXjT5LuXiqNl","AssistantPage configures DefaultChatTransport targeting the /api/chat endpoint handled by POST"]]
+    }
+   ]
   },
   {
    "name":"Client Context Providers",
@@ -9624,12 +9823,14 @@
    "component_id":"12",
    "description":"Persistent configuration profiles for language models, providers, and assistant system prompts.",
    "key_entities":[
-    {"qualified_name":"src.config.ai.getActiveAiProfile","reference_file":"src/config/ai.ts","reference_start_line":249,"reference_end_line":259},
-    {"qualified_name":"src.config.ai.getAiProfiles","reference_file":"src/config/ai.ts","reference_start_line":239,"reference_end_line":241}
+    {"qualified_name":"src.config.ai.getActiveAiProfile","reference_file":"src/config/ai.ts","reference_start_line":279,"reference_end_line":289},
+    {"qualified_name":"src.config.ai.getAiProfiles","reference_file":"src/config/ai.ts","reference_start_line":269,"reference_end_line":271}
    ],
    "source_cluster_ids":["157"],
    "can_expand":false,
    "file_methods":[
+    "MIornb3ipQvr",
+    "F3-SNv9H_mXF",
     "dVE1eTXNp-Z3",
     "QoXPVH9wuNbU",
     "VFn2EkeH9odu",
@@ -9660,6 +9861,82 @@
    ],
    "components":[],
    "components_relations":[]
+  },
+  {
+   "name":"Claude Code CLI Integration",
+   "component_id":"13",
+   "description":"Claude Code CLI process execution, authentication management, and MCP sandbox configuration.",
+   "key_entities":[
+    {
+     "qualified_name":"src.lib.ai.claude-code.cli.readClaudeCodeStatus",
+     "reference_file":"src/lib/ai/claude-code/cli.ts",
+     "reference_start_line":130,
+     "reference_end_line":160
+    },
+    {
+     "qualified_name":"src.lib.ai.claude-code.cli.startClaudeCodeLoginProcess",
+     "reference_file":"src/lib/ai/claude-code/cli.ts",
+     "reference_start_line":237,
+     "reference_end_line":329
+    },
+    {
+     "qualified_name":"src.lib.ai.claude-code.executable.resolveClaudeExecutable",
+     "reference_file":"src/lib/ai/claude-code/executable.ts",
+     "reference_start_line":60,
+     "reference_end_line":76
+    },
+    {
+     "qualified_name":"src.lib.ai.claude-code.options.buildClaudeCodeSettings",
+     "reference_file":"src/lib/ai/claude-code/options.ts",
+     "reference_start_line":124,
+     "reference_end_line":194
+    }
+   ],
+   "source_cluster_ids":["164","165","166"],
+   "can_expand":false,
+   "file_methods":[
+    "Dp39_8N9CjW2",
+    "gN1Nle9g0fhN",
+    "41iqRnfpQrZy",
+    "RMXXW3607gJ5",
+    "q0IBRTGJ9EER",
+    "VWOH5sJA8gLX",
+    "r1zbGyalxRIC",
+    "zdHukk_uFKqt",
+    "VOfu0Q5-BXBf",
+    "1xfJTJ40vHzp",
+    "vG5w6MkJsxXo",
+    "WCnLVke3HMFq",
+    "9oNjhp5So-Rr",
+    "B_nnuoJuKQRJ",
+    "ZzJ6S2c0fXWS",
+    "cehOMEUSmlNK",
+    "V5HrypmwlHRF",
+    "vFXHioADGdZ9",
+    "MjoCOUj3DYKE",
+    "mkyFfXwUodK-",
+    "NFarWQMvr5HF",
+    "SXkUQ-C3ICgy",
+    "8GlIKUWFbR10",
+    "K-P81Rzy3t7G",
+    "UWZLtQiyH03i",
+    "72PTmtFuX_WV",
+    "GUkXzTuEGc9y",
+    "GR24wIWnXbm0",
+    "8YDb7W8T9QsQ",
+    "_f38bZ49hRGX",
+    "yhsA4zxzZPs0",
+    "i28OtfqF29Dp",
+    "Z3Ae04pKKwQ-",
+    "WzXOmK93aIXt",
+    "2zyNwD6NfHCe",
+    "h0VHFcXRApgG",
+    "fDQVQCHYKj4-",
+    "kUHqXDJtPvgt",
+    "EovrjA38Kg0o"
+   ],
+   "components":[],
+   "components_relations":[]
   }
  ],
  "components_relations":[
@@ -9674,6 +9951,16 @@
    "key_edges":[]
   },
   {
+   "relation":"renders action buttons",
+   "src_name":"AI Assistant Interface",
+   "dst_name":"Base UI Primitives",
+   "evidence":"",
+   "src_id":"1.2",
+   "dst_id":"1.1",
+   "is_static":true,
+   "key_edges":[["OtPYfognVsWQ","RoRGZzkIApa2","Chat error banner renders actionable retry and settings buttons"]]
+  },
+  {
    "relation":"renders shared UI widgets",
    "src_name":"AI Assistant Interface",
    "dst_name":"Shared Application Widgets",
@@ -9682,6 +9969,7 @@
    "dst_id":"1.3",
    "is_static":true,
    "key_edges":[
+    ["iO2PYQUuols9","3VZO3jO12Nbq","Step list displays a loading ring spinner during active execution steps"],
     ["OtPYfognVsWQ","rvGgs7AtLJGg","Displays banner alerts using shared callout components"],
     ["nFKusHYsTYXh","RVuC00EjoQKC","Renders tool execution tables with compact data tables"]
    ]
@@ -9689,7 +9977,7 @@
   {
    "relation":"formats values and reads tool metadata using",
    "src_name":"AI Assistant Interface",
-   "dst_name":"AI Tools and Providers",
+   "dst_name":"AI Provider and Tooling Services",
    "evidence":"",
    "src_id":"1.2",
    "dst_id":"2.1",
@@ -9729,7 +10017,7 @@
   {
    "relation":"invokes server actions for mutations via",
    "src_name":"AI Assistant Interface",
-   "dst_name":"Financial Data Actions",
+   "dst_name":"Financial and AI Actions",
    "evidence":"",
    "src_id":"1.2",
    "dst_id":"6.1",
@@ -9823,17 +10111,20 @@
    "key_edges":[]
   },
   {
-   "relation":"renders base buttons and dropdowns",
+   "relation":"renders base controls and dialogs",
    "src_name":"Settings and Profile Configuration",
    "dst_name":"Base UI Primitives",
    "evidence":"",
    "src_id":"1.5",
    "dst_id":"1.1",
    "is_static":true,
-   "key_edges":[["pI5sf0uRaZKJ","0JWivr6wmBFi","Renders status indicators and triggers using base badge and button primitives"]]
+   "key_edges":[
+    ["pI5sf0uRaZKJ","0JWivr6wmBFi","Account management card renders status badges"],
+    ["pI5sf0uRaZKJ","RoRGZzkIApa2","Account management card renders action buttons"]
+   ]
   },
   {
-   "relation":"uses shared dialogs and panels",
+   "relation":"embeds shared panels and dialogs",
    "src_name":"Settings and Profile Configuration",
    "dst_name":"Shared Application Widgets",
    "evidence":"",
@@ -9841,8 +10132,8 @@
    "dst_id":"1.3",
    "is_static":true,
    "key_edges":[
-    ["pI5sf0uRaZKJ","bbKE6j28plXW","Prompts user confirmations with shared confirm dialogs"],
-    ["pI5sf0uRaZKJ","qq25wD0-iLGT","Renders settings cards within structured shared panels"]
+    ["pI5sf0uRaZKJ","bbKE6j28plXW","Account management card triggers confirm dialogs for account actions"],
+    ["pI5sf0uRaZKJ","qq25wD0-iLGT","Account management card organizes sections within settings panels"]
    ]
   },
   {
@@ -9856,9 +10147,9 @@
    "key_edges":[]
   },
   {
-   "relation":"invokes server actions for mutations via",
+   "relation":"calls",
    "src_name":"Settings and Profile Configuration",
-   "dst_name":"Financial Data Actions",
+   "dst_name":"Financial and AI Actions",
    "evidence":"",
    "src_id":"1.5",
    "dst_id":"6.1",
@@ -10048,7 +10339,7 @@
   {
    "relation":"serializes chat metadata using",
    "src_name":"Assistant Conversation Persistence",
-   "dst_name":"AI Tools and Providers",
+   "dst_name":"AI Provider and Tooling Services",
    "evidence":"",
    "src_id":"10.1",
    "dst_id":"2.1",
@@ -10056,8 +10347,18 @@
    "key_edges":[["PEAbcomyVj2W","rrl_tjNMu6TP","Persistence hook reads and merges tool step metadata"]]
   },
   {
+   "relation":"configures execution options in",
+   "src_name":"AI Provider and Tooling Services",
+   "dst_name":"Claude Code CLI Integration",
+   "evidence":"",
+   "src_id":"2.1",
+   "dst_id":"13",
+   "is_static":true,
+   "key_edges":[["JdgCgknPMXTR","EovrjA38Kg0o","Configures Claude Code execution options when resolving the AI model"]]
+  },
+  {
    "relation":"queries statistical metrics",
-   "src_name":"AI Tools and Providers",
+   "src_name":"AI Provider and Tooling Services",
    "dst_name":"Financial Statistics and Analytics",
    "evidence":"",
    "src_id":"2.1",
@@ -10072,7 +10373,7 @@
   },
   {
    "relation":"evaluates transaction stats and parses evidence through",
-   "src_name":"AI Tools and Providers",
+   "src_name":"AI Provider and Tooling Services",
    "dst_name":"Financial Analytics Engine",
    "evidence":"",
    "src_id":"2.1",
@@ -10082,8 +10383,8 @@
   },
   {
    "relation":"queries accounts and transactions via",
-   "src_name":"AI Tools and Providers",
-   "dst_name":"Financial Data Actions",
+   "src_name":"AI Provider and Tooling Services",
+   "dst_name":"Financial and AI Actions",
    "evidence":"",
    "src_id":"2.1",
    "dst_id":"6.1",
@@ -10137,7 +10438,7 @@
   {
    "relation":"formats dates and performs stats calculations using",
    "src_name":"Financial Analytics Engine",
-   "dst_name":"AI Tools and Providers",
+   "dst_name":"AI Provider and Tooling Services",
    "evidence":"",
    "src_id":"3.1",
    "dst_id":"2.1",
@@ -10187,7 +10488,7 @@
   {
    "relation":"loads transaction records and scenarios via",
    "src_name":"Financial Analytics Engine",
-   "dst_name":"Financial Data Actions",
+   "dst_name":"Financial and AI Actions",
    "evidence":"",
    "src_id":"3.1",
    "dst_id":"6.1",
@@ -10353,7 +10654,7 @@
   {
    "relation":"loads transaction records and scenarios via",
    "src_name":"Transaction Route Pages",
-   "dst_name":"Financial Data Actions",
+   "dst_name":"Financial and AI Actions",
    "evidence":"",
    "src_id":"3.3",
    "dst_id":"6.1",
@@ -10520,7 +10821,7 @@
   {
    "relation":"triggers sync jobs and verifies credentials via",
    "src_name":"Bank Sync User Interface",
-   "dst_name":"Financial Data Actions",
+   "dst_name":"Financial and AI Actions",
    "evidence":"",
    "src_id":"5.1",
    "dst_id":"6.1",
@@ -10590,7 +10891,7 @@
   {
    "relation":"triggers sync jobs and verifies credentials via",
    "src_name":"Bank Sync Route Handlers",
-   "dst_name":"Financial Data Actions",
+   "dst_name":"Financial and AI Actions",
    "evidence":"",
    "src_id":"5.3",
    "dst_id":"6.1",
@@ -10599,18 +10900,31 @@
   },
   {
    "relation":"reads and writes AI profile configurations using",
-   "src_name":"Financial Data Actions",
+   "src_name":"Financial and AI Actions",
    "dst_name":"AI Profile Configuration",
    "evidence":"",
    "src_id":"6.1",
    "dst_id":"12",
    "is_static":true,
-   "key_edges":[["ezzDNUsDzRx-","UzfVdrfm8x2m","AI actions read and write active profile configs"]]
+   "key_edges":[
+    ["ezzDNUsDzRx-","yFMD8cyWTIu2","Reads active profile configuration to verify AI provider status"],
+    ["ezzDNUsDzRx-","UzfVdrfm8x2m","AI actions read and write active profile configs"]
+   ]
   },
   {
-   "relation":"queries and persists database records via",
-   "src_name":"Financial Data Actions",
-   "dst_name":"AI Tools and Providers",
+   "relation":"executes CLI operations via",
+   "src_name":"Financial and AI Actions",
+   "dst_name":"Claude Code CLI Integration",
+   "evidence":"",
+   "src_id":"6.1",
+   "dst_id":"13",
+   "is_static":true,
+   "key_edges":[["SnqcWoMoMWlP","zdHukk_uFKqt","Queries CLI status and manages interactive login workflows"]]
+  },
+  {
+   "relation":"calls",
+   "src_name":"Financial and AI Actions",
+   "dst_name":"AI Provider and Tooling Services",
    "evidence":"",
    "src_id":"6.1",
    "dst_id":"2.1",
@@ -10619,7 +10933,7 @@
   },
   {
    "relation":"queries and persists database records via",
-   "src_name":"Financial Data Actions",
+   "src_name":"Financial and AI Actions",
    "dst_name":"Database Persistence and Backup",
    "evidence":"",
    "src_id":"6.1",
@@ -10629,7 +10943,7 @@
   },
   {
    "relation":"queries and persists database records via",
-   "src_name":"Financial Data Actions",
+   "src_name":"Financial and AI Actions",
    "dst_name":"Banking Adapters and Operations",
    "evidence":"",
    "src_id":"6.1",
@@ -10639,7 +10953,7 @@
   },
   {
    "relation":"executes account and insight computations using",
-   "src_name":"Financial Data Actions",
+   "src_name":"Financial and AI Actions",
    "dst_name":"Financial Analytics Engine",
    "evidence":"",
    "src_id":"6.1",
@@ -10649,7 +10963,7 @@
   },
   {
    "relation":"initiates banking sync processes through",
-   "src_name":"Financial Data Actions",
+   "src_name":"Financial and AI Actions",
    "dst_name":"Bank Sync Execution Logic",
    "evidence":"",
    "src_id":"6.1",
@@ -10710,7 +11024,7 @@
   {
    "relation":"exercises AI tool step processing against",
    "src_name":"Engine Calculation Verification Scripts",
-   "dst_name":"AI Tools and Providers",
+   "dst_name":"AI Provider and Tooling Services",
    "evidence":"",
    "src_id":"7.1",
    "dst_id":"2.1",
@@ -10820,7 +11134,7 @@
   {
    "relation":"processes chat errors and tool steps using",
    "src_name":"Interactive Assistant And Insights",
-   "dst_name":"AI Tools and Providers",
+   "dst_name":"AI Provider and Tooling Services",
    "evidence":"",
    "src_id":"8.1",
    "dst_id":"2.1",
@@ -10850,12 +11164,22 @@
   {
    "relation":"fetches page data and invokes actions via",
    "src_name":"Interactive Assistant And Insights",
-   "dst_name":"Financial Data Actions",
+   "dst_name":"Financial and AI Actions",
    "evidence":"",
    "src_id":"8.1",
    "dst_id":"6.1",
    "is_static":true,
    "key_edges":[["GeakrT-DxO0O","wnZCwT6C-oSj","Insights page fetches categorized trends via server action"]]
+  },
+  {
+   "relation":"sends chat completions to",
+   "src_name":"Interactive Assistant And Insights",
+   "dst_name":"Chat Streaming API Route",
+   "evidence":"DefaultChatTransport in AssistantPage targets /api/chat with streaming requests",
+   "src_id":"8.1",
+   "dst_id":"8.2",
+   "is_static":false,
+   "key_edges":[["LnB9Vg7aHw2j","uXjT5LuXiqNl","AssistantPage configures DefaultChatTransport targeting the /api/chat endpoint handled by POST"]]
   },
   {
    "relation":"loads AI profile configurations using",
@@ -10868,19 +11192,19 @@
    "key_edges":[["uXjT5LuXiqNl","yFMD8cyWTIu2","Chat API endpoint resolves configured AI provider profile"]]
   },
   {
-   "relation":"processes chat errors and tool steps using",
+   "relation":"calls",
    "src_name":"Chat Streaming API Route",
-   "dst_name":"AI Tools and Providers",
+   "dst_name":"AI Provider and Tooling Services",
    "evidence":"",
    "src_id":"8.2",
    "dst_id":"2.1",
    "is_static":true,
-   "key_edges":[["uXjT5LuXiqNl","0_5LSUrWkL9G","Chat route categorizes provider-specific API exceptions"]]
+   "key_edges":[]
   },
   {
    "relation":"fetches page data and invokes actions via",
    "src_name":"Chat Streaming API Route",
-   "dst_name":"Financial Data Actions",
+   "dst_name":"Financial and AI Actions",
    "evidence":"",
    "src_id":"8.2",
    "dst_id":"6.1",
@@ -10970,7 +11294,7 @@
   {
    "relation":"fetches page data and invokes actions via",
    "src_name":"Root Shell And Dashboard",
-   "dst_name":"Financial Data Actions",
+   "dst_name":"Financial and AI Actions",
    "evidence":"",
    "src_id":"8.3",
    "dst_id":"6.1",
@@ -11020,7 +11344,7 @@
   {
    "relation":"fetches page data and invokes actions via",
    "src_name":"Application Settings Configuration",
-   "dst_name":"Financial Data Actions",
+   "dst_name":"Financial and AI Actions",
    "evidence":"",
    "src_id":"8.4",
    "dst_id":"6.1",
@@ -11030,7 +11354,7 @@
   {
    "relation":"dispatches sync and demo toggle actions to",
    "src_name":"Demo And Sync State",
-   "dst_name":"Financial Data Actions",
+   "dst_name":"Financial and AI Actions",
    "evidence":"",
    "src_id":"9.1",
    "dst_id":"6.1",
@@ -11111,19 +11435,24 @@
   ["73wmQLYPqWdV","OLmlgzXo7WoY",[[189,14]]],
   ["73wmQLYPqWdV","PJw9PRS7HIrG",[[207,3]]],
   ["73wmQLYPqWdV","XaXbKafGgAu6",[[206,23]]],
-  ["B-vlSEtC9Y7D","bvksXEl00N4M",[[213,18]]],
-  ["ezzDNUsDzRx-","yFMD8cyWTIu2",[[117,27]]],
-  ["ezzDNUsDzRx-","UzfVdrfm8x2m",[[116,20]]],
-  ["y-ad0zzFjDn2","4LwME-1jpr7c",[[254,21]]],
-  ["y-ad0zzFjDn2","LivPZO3mRPQU",[[273,24]]],
-  ["s9Zu0zmU9vrn","dVE1eTXNp-Z3",[[177,7]]],
-  ["s9Zu0zmU9vrn","4LwME-1jpr7c",[[163,30]]],
-  ["s9Zu0zmU9vrn","oTNvFehZ8rRg",[[184,18]]],
-  ["ewUpfgIQIkzs","GsnYoC2vRzlH",[[231,10]]],
-  ["85FS5wZ7sAQf","yFMD8cyWTIu2",[[296,7]]],
-  ["85FS5wZ7sAQf","4LwME-1jpr7c",[[295,7]]],
-  ["85FS5wZ7sAQf","JdgCgknPMXTR",[[310,19]]],
-  ["Z698muZ_nRF6","4qbcw_-sz65p",[[102,34]]],
+  ["RZniUPQAyGE9","8YDb7W8T9QsQ",[[572,5]]],
+  ["B-vlSEtC9Y7D","bvksXEl00N4M",[[269,18]]],
+  ["u8TNjfrtuTsd","fR1N28d2tpNJ",[[400,24]]],
+  ["ezzDNUsDzRx-","yFMD8cyWTIu2",[[155,27]]],
+  ["ezzDNUsDzRx-","UzfVdrfm8x2m",[[154,20]]],
+  ["SnqcWoMoMWlP","zdHukk_uFKqt",[[493,41]]],
+  ["y-ad0zzFjDn2","4LwME-1jpr7c",[[316,21]]],
+  ["y-ad0zzFjDn2","LivPZO3mRPQU",[[335,24]]],
+  ["s9Zu0zmU9vrn","dVE1eTXNp-Z3",[[229,7]]],
+  ["s9Zu0zmU9vrn","4LwME-1jpr7c",[[206,30]]],
+  ["s9Zu0zmU9vrn","oTNvFehZ8rRg",[[240,18]]],
+  ["ewUpfgIQIkzs","GsnYoC2vRzlH",[[287,10]]],
+  ["Fy_-cTZmnRC_","B_nnuoJuKQRJ",[[515,27]]],
+  ["fP6TTExtVeUG","GR24wIWnXbm0",[[550,26]]],
+  ["85FS5wZ7sAQf","yFMD8cyWTIu2",[[358,7]]],
+  ["85FS5wZ7sAQf","4LwME-1jpr7c",[[357,7]]],
+  ["85FS5wZ7sAQf","JdgCgknPMXTR",[[372,19]]],
+  ["Z698muZ_nRF6","4qbcw_-sz65p",[[140,34]]],
   ["H4oHRN9yFtRz","CIm643cada-m",[[59,26]]],
   ["H4oHRN9yFtRz","MBTWjpZGUm0w",[[66,26]]],
   ["H4oHRN9yFtRz","gF1z1kiquSe4",[[56,28]]],
@@ -11143,26 +11472,27 @@
   ["HqW4dXuEcDIz","4qckoKc_5rJG",[[212,48]]],
   ["HqW4dXuEcDIz","62K7en_QgRoq",[[126,20]]],
   ["HqW4dXuEcDIz","v7-Jwiy6XeJW",[[160,25]]],
-  ["LnB9Vg7aHw2j","ezzDNUsDzRx-",[[306,28]]],
-  ["LnB9Vg7aHw2j","OtPYfognVsWQ",[[660,16]]],
-  ["LnB9Vg7aHw2j","sJUCqh1GgqtT",[[666,14]]],
-  ["LnB9Vg7aHw2j","0kQOZ_oUIsUS",[[647,18],[650,18]]],
-  ["LnB9Vg7aHw2j","boj7nMJxPmTC",[[415,24]]],
-  ["LnB9Vg7aHw2j","ohF4pp3QOE-a",[[627,44]]],
-  ["LnB9Vg7aHw2j","ZR_ejAfFTOoH",[[644,18]]],
-  ["LnB9Vg7aHw2j","VeJeflEQtjk5",[[628,37]]],
-  ["LnB9Vg7aHw2j","CJLruMu1qEYe",[[585,12]]],
-  ["LnB9Vg7aHw2j","bbKE6j28plXW",[[606,8]]],
-  ["LnB9Vg7aHw2j","3VZO3jO12Nbq",[[620,14]]],
-  ["LnB9Vg7aHw2j","0JWivr6wmBFi",[[583,12]]],
-  ["LnB9Vg7aHw2j","RoRGZzkIApa2",[[589,14]]],
-  ["LnB9Vg7aHw2j","B8q_2lIP2FMR",[[203,7]]],
-  ["LnB9Vg7aHw2j","VsseoRxWJSl7",[[337,18]]],
-  ["LnB9Vg7aHw2j","rrl_tjNMu6TP",[[357,23],[387,19]]],
-  ["LnB9Vg7aHw2j","VVqIT3N7HBP2",[[432,20]]],
-  ["msqSU9I9h134","ezzDNUsDzRx-",[[264,11]]],
-  ["msqSU9I9h134","W3dWt1VYXs8e",[[265,11]]],
-  ["t2WkQXT83T_h","5p9-2B022Vb4",[[119,20]]],
+  ["LnB9Vg7aHw2j","ezzDNUsDzRx-",[[311,28]]],
+  ["LnB9Vg7aHw2j","uXjT5LuXiqNl",[[213,14]],"AssistantPage configures DefaultChatTransport targeting the /api/chat endpoint handled by POST"],
+  ["LnB9Vg7aHw2j","OtPYfognVsWQ",[[665,16]]],
+  ["LnB9Vg7aHw2j","sJUCqh1GgqtT",[[671,14]]],
+  ["LnB9Vg7aHw2j","0kQOZ_oUIsUS",[[652,18],[655,18]]],
+  ["LnB9Vg7aHw2j","boj7nMJxPmTC",[[420,24]]],
+  ["LnB9Vg7aHw2j","ohF4pp3QOE-a",[[632,44]]],
+  ["LnB9Vg7aHw2j","ZR_ejAfFTOoH",[[649,18]]],
+  ["LnB9Vg7aHw2j","VeJeflEQtjk5",[[633,37]]],
+  ["LnB9Vg7aHw2j","CJLruMu1qEYe",[[590,12]]],
+  ["LnB9Vg7aHw2j","bbKE6j28plXW",[[611,8]]],
+  ["LnB9Vg7aHw2j","3VZO3jO12Nbq",[[625,14]]],
+  ["LnB9Vg7aHw2j","0JWivr6wmBFi",[[588,12]]],
+  ["LnB9Vg7aHw2j","RoRGZzkIApa2",[[594,14]]],
+  ["LnB9Vg7aHw2j","B8q_2lIP2FMR",[[208,7]]],
+  ["LnB9Vg7aHw2j","VsseoRxWJSl7",[[342,18]]],
+  ["LnB9Vg7aHw2j","rrl_tjNMu6TP",[[362,23],[392,19]]],
+  ["LnB9Vg7aHw2j","VVqIT3N7HBP2",[[437,20]]],
+  ["msqSU9I9h134","ezzDNUsDzRx-",[[269,11]]],
+  ["msqSU9I9h134","W3dWt1VYXs8e",[[270,11]]],
+  ["t2WkQXT83T_h","5p9-2B022Vb4",[[124,20]]],
   ["GeakrT-DxO0O","wnZCwT6C-oSj",[[96,5]]],
   ["GeakrT-DxO0O","AZIVG0TI3Hxc",[[158,10]]],
   ["GeakrT-DxO0O","AH-1kG-7jchp",[[165,10]]],
@@ -11207,16 +11537,18 @@
   ["-0sRDbU6qbK_","kOJnwb5AYEG-",[[72,10]]],
   ["-0sRDbU6qbK_","ERyLvdMx28-r",[[71,44]]],
   ["AdF0xvIWYCHM","l49RJ2Ft-2St",[[58,25]]],
-  ["uXjT5LuXiqNl","yFMD8cyWTIu2",[[673,7]]],
-  ["uXjT5LuXiqNl","UzfVdrfm8x2m",[[466,20]]],
-  ["uXjT5LuXiqNl","0_5LSUrWkL9G",[[852,28]]],
-  ["uXjT5LuXiqNl","QQnVJ0PwExuO",[[839,23]]],
-  ["uXjT5LuXiqNl","JdgCgknPMXTR",[[690,19]]],
-  ["uXjT5LuXiqNl","Q-LDXM2gHzJO",[[716,15]]],
-  ["uXjT5LuXiqNl","pG5BPqT-xZMg",[[523,15]]],
-  ["u8vB2Nolmfge","0_5LSUrWkL9G",[[825,32]]],
-  ["u8vB2Nolmfge","QQnVJ0PwExuO",[[814,27]]],
-  ["jLjUjYNFGOTJ","HqW4dXuEcDIz",[[454,30]]],
+  ["uXjT5LuXiqNl","yFMD8cyWTIu2",[[800,7]]],
+  ["uXjT5LuXiqNl","UzfVdrfm8x2m",[[593,20]]],
+  ["uXjT5LuXiqNl","fR1N28d2tpNJ",[[1008,31]]],
+  ["uXjT5LuXiqNl","0_5LSUrWkL9G",[[1018,28]]],
+  ["uXjT5LuXiqNl","QQnVJ0PwExuO",[[994,23]]],
+  ["uXjT5LuXiqNl","JdgCgknPMXTR",[[822,19]]],
+  ["uXjT5LuXiqNl","pG5BPqT-xZMg",[[650,15]]],
+  ["t3E9x5KjhQBO","Q-LDXM2gHzJO",[[849,17]]],
+  ["u8vB2Nolmfge","fR1N28d2tpNJ",[[973,35]]],
+  ["u8vB2Nolmfge","0_5LSUrWkL9G",[[980,32]]],
+  ["u8vB2Nolmfge","QQnVJ0PwExuO",[[961,27]]],
+  ["jLjUjYNFGOTJ","HqW4dXuEcDIz",[[581,30]]],
   ["LXCyE4F0G_8_","DLon5Cj3cRFL",[[35,21]]],
   ["LXCyE4F0G_8_","hnfLdJVuoX4a",[[44,28]]],
   ["JYGeDVbxLaHC","Bfq6lwGlVbS3",[[54,18]]],
@@ -11277,7 +11609,8 @@
   ["YrtJbt3jT8Jf","zDN8Pbwkp4gb",[[25,10]]],
   ["4C3VXGDud24O","fS2SXpEJO7lG",[[38,23]]],
   ["QSwiE6lo7beP","RVuC00EjoQKC",[[60,6]]],
-  ["OtPYfognVsWQ","rvGgs7AtLJGg",[[239,6]]],
+  ["OtPYfognVsWQ","rvGgs7AtLJGg",[[286,6]]],
+  ["OtPYfognVsWQ","RoRGZzkIApa2",[[293,12]]],
   ["3gFgeb9QGPFW","fS2SXpEJO7lG",[[134,26]]],
   ["tQgWTi4-4gfj","VsseoRxWJSl7",[[669,18]]],
   ["tQgWTi4-4gfj","3A1-rVqDihw3",[[682,11]]],
@@ -11532,41 +11865,41 @@
   ["V1zMtboa6l3A","_TUrfLOMVZQn",[[169,10]]],
   ["V1zMtboa6l3A","ilnCKPXtvscw",[[157,10]]],
   ["V1zMtboa6l3A","fS2SXpEJO7lG",[[211,38]]],
-  ["SqMXv3x9FfTJ","s9Zu0zmU9vrn",[[141,28]]],
-  ["SqMXv3x9FfTJ","85FS5wZ7sAQf",[[164,28]]],
-  ["SqMXv3x9FfTJ","rvGgs7AtLJGg",[[361,10]]],
-  ["SqMXv3x9FfTJ","iGlg57kKslbL",[[336,10]]],
-  ["SqMXv3x9FfTJ","yGfg8jfbaXFJ",[[378,10]]],
-  ["SqMXv3x9FfTJ","t_7I5-0xZ-a_",[[208,6]]],
-  ["SqMXv3x9FfTJ","tWFHc7jf39J6",[[368,8]]],
-  ["SqMXv3x9FfTJ","XXtw9BPXO3FH",[[71,25]]],
-  ["SqMXv3x9FfTJ","KCTv4SDNq2Nr",[[212,10],[229,10],[251,12],[268,12],[317,10],[341,12]]],
-  ["SqMXv3x9FfTJ","3VZO3jO12Nbq",[[387,27],[392,24]]],
-  ["SqMXv3x9FfTJ","RoRGZzkIApa2",[[185,12],[298,18],[380,12],[391,10]]],
-  ["SqMXv3x9FfTJ","traMcnBUhtBI",[[257,16],[284,18],[323,14],[347,16]]],
-  ["SqMXv3x9FfTJ","S1za0Y4dU_po",[[214,14]]],
-  ["SqMXv3x9FfTJ","4s0StkDz9RFg",[[218,16]]],
-  ["SqMXv3x9FfTJ","gbIeGHFZa56v",[[220,20]]],
-  ["SqMXv3x9FfTJ","Ti0IekqcalnK",[[215,16]]],
-  ["SqMXv3x9FfTJ","R_1ib5l_vxhX",[[216,18]]],
-  ["SqMXv3x9FfTJ","Eu4mbNHaTNKr",[[183,8]]],
-  ["SqMXv3x9FfTJ","2UfYb_JSJbwG",[[199,10]]],
-  ["SqMXv3x9FfTJ","o9FOsgvX0OPw",[[184,10]]],
-  ["LiBZDBCuNhZq","ezzDNUsDzRx-",[[246,28]]],
-  ["LiBZDBCuNhZq","ewUpfgIQIkzs",[[265,28]]],
-  ["LiBZDBCuNhZq","85FS5wZ7sAQf",[[287,28]]],
-  ["LiBZDBCuNhZq","bbKE6j28plXW",[[353,8]]],
-  ["LiBZDBCuNhZq","rTFcMawikZR0",[[333,8]]],
-  ["qzHArPw_KMrc","B-vlSEtC9Y7D",[[309,28]]],
-  ["mQQkA9FzRs0L","68ABhLXTLaX9",[[108,10]]],
-  ["mQQkA9FzRs0L","0yVCwkarZiL9",[[146,8]]],
-  ["mQQkA9FzRs0L","ev6MyxRlzC4A",[[151,14]]],
-  ["mQQkA9FzRs0L","XXtw9BPXO3FH",[[88,32]]],
-  ["mQQkA9FzRs0L","3VZO3jO12Nbq",[[96,12],[176,54],[189,24]]],
-  ["mQQkA9FzRs0L","bsacyTaK0ACw",[[220,8]]],
-  ["mQQkA9FzRs0L","qq25wD0-iLGT",[[94,8],[107,8],[130,6]]],
-  ["mQQkA9FzRs0L","0JWivr6wmBFi",[[158,20]]],
-  ["mQQkA9FzRs0L","RoRGZzkIApa2",[[114,14],[133,10],[168,22],[180,20],[195,20]]],
+  ["SqMXv3x9FfTJ","s9Zu0zmU9vrn",[[150,28]]],
+  ["SqMXv3x9FfTJ","85FS5wZ7sAQf",[[173,28]]],
+  ["SqMXv3x9FfTJ","rvGgs7AtLJGg",[[374,10],[383,12]]],
+  ["SqMXv3x9FfTJ","iGlg57kKslbL",[[349,10],[392,12]]],
+  ["SqMXv3x9FfTJ","yGfg8jfbaXFJ",[[427,10]]],
+  ["SqMXv3x9FfTJ","t_7I5-0xZ-a_",[[217,6]]],
+  ["SqMXv3x9FfTJ","tWFHc7jf39J6",[[417,8]]],
+  ["SqMXv3x9FfTJ","XXtw9BPXO3FH",[[72,25]]],
+  ["SqMXv3x9FfTJ","KCTv4SDNq2Nr",[[221,10],[238,10],[264,12],[281,12],[330,10],[354,12],[397,14]]],
+  ["SqMXv3x9FfTJ","3VZO3jO12Nbq",[[436,27],[441,24]]],
+  ["SqMXv3x9FfTJ","RoRGZzkIApa2",[[194,12],[311,18],[429,12],[440,10]]],
+  ["SqMXv3x9FfTJ","traMcnBUhtBI",[[270,16],[297,18],[336,14],[360,16],[403,18]]],
+  ["SqMXv3x9FfTJ","S1za0Y4dU_po",[[223,14]]],
+  ["SqMXv3x9FfTJ","4s0StkDz9RFg",[[227,16]]],
+  ["SqMXv3x9FfTJ","gbIeGHFZa56v",[[229,20]]],
+  ["SqMXv3x9FfTJ","Ti0IekqcalnK",[[224,16]]],
+  ["SqMXv3x9FfTJ","R_1ib5l_vxhX",[[225,18]]],
+  ["SqMXv3x9FfTJ","Eu4mbNHaTNKr",[[192,8]]],
+  ["SqMXv3x9FfTJ","2UfYb_JSJbwG",[[208,10]]],
+  ["SqMXv3x9FfTJ","o9FOsgvX0OPw",[[193,10]]],
+  ["LiBZDBCuNhZq","ezzDNUsDzRx-",[[247,28]]],
+  ["LiBZDBCuNhZq","ewUpfgIQIkzs",[[266,28]]],
+  ["LiBZDBCuNhZq","85FS5wZ7sAQf",[[288,28]]],
+  ["LiBZDBCuNhZq","bbKE6j28plXW",[[354,8]]],
+  ["LiBZDBCuNhZq","rTFcMawikZR0",[[334,8]]],
+  ["qzHArPw_KMrc","B-vlSEtC9Y7D",[[310,28]]],
+  ["mQQkA9FzRs0L","68ABhLXTLaX9",[[109,10]]],
+  ["mQQkA9FzRs0L","0yVCwkarZiL9",[[147,8]]],
+  ["mQQkA9FzRs0L","ev6MyxRlzC4A",[[152,14]]],
+  ["mQQkA9FzRs0L","XXtw9BPXO3FH",[[89,32]]],
+  ["mQQkA9FzRs0L","3VZO3jO12Nbq",[[97,12],[177,54],[190,24]]],
+  ["mQQkA9FzRs0L","bsacyTaK0ACw",[[221,8]]],
+  ["mQQkA9FzRs0L","qq25wD0-iLGT",[[95,8],[108,8],[131,6]]],
+  ["mQQkA9FzRs0L","0JWivr6wmBFi",[[159,20]]],
+  ["mQQkA9FzRs0L","RoRGZzkIApa2",[[115,14],[134,10],[169,22],[181,20],[196,20]]],
   ["qEKai2onKGao","H4oHRN9yFtRz",[[116,28]]],
   ["qEKai2onKGao","rvGgs7AtLJGg",[[233,8]]],
   ["qEKai2onKGao","Mz-3sTkZug8A",[[364,10]]],
@@ -11581,6 +11914,17 @@
   ["qEKai2onKGao","6RfDowFFztDi",[[66,5]]],
   ["qEKai2onKGao","qMbaZiIC0lk0",[[102,32]]],
   ["NEE7nuE7MycC","ws-ARm0DTusZ",[[50,13]]],
+  ["ypRzBEDMODl0","RZniUPQAyGE9",[[66,36]]],
+  ["ypRzBEDMODl0","SnqcWoMoMWlP",[[74,28],[89,30]]],
+  ["ypRzBEDMODl0","fP6TTExtVeUG",[[161,28]]],
+  ["ypRzBEDMODl0","rvGgs7AtLJGg",[[228,10]]],
+  ["ypRzBEDMODl0","KCTv4SDNq2Nr",[[251,16]]],
+  ["ypRzBEDMODl0","3VZO3jO12Nbq",[[196,14],[277,16],[291,32],[327,28],[338,26]]],
+  ["ypRzBEDMODl0","RoRGZzkIApa2",[[285,16],[296,16],[307,14],[321,14],[331,12]]],
+  ["ypRzBEDMODl0","traMcnBUhtBI",[[256,20]]],
+  ["O14ZldOpSh_K","RZniUPQAyGE9",[[153,19]]],
+  ["Y6WhxtNd421E","RZniUPQAyGE9",[[131,16]]],
+  ["Y6WhxtNd421E","Fy_-cTZmnRC_",[[127,28]]],
   ["T7O2IUmqDt4v","B1Tso5JEY3K2",[[57,18]]],
   ["T7O2IUmqDt4v","mC-3ukQ-10GM",[[43,12]]],
   ["T7O2IUmqDt4v","qq25wD0-iLGT",[[37,6]]],
@@ -11836,8 +12180,9 @@
   ["SWpOz2LN8BPV","3PYDRE10paFy",[[59,30]]],
   ["PEAbcomyVj2W","rrl_tjNMu6TP",[[483,22]]],
   ["lexJMmxnBrwn","VVqIT3N7HBP2",[[726,22]]],
-  ["oNAGHJw31hGU","gBocaFj_ilRa",[[237,20]]],
-  ["oiQglnzpTIVd","tuv50mvDzSRJ",[[228,10]]],
+  ["JdgCgknPMXTR","EovrjA38Kg0o",[[52,40]]],
+  ["oNAGHJw31hGU","gBocaFj_ilRa",[[241,20]]],
+  ["oiQglnzpTIVd","tuv50mvDzSRJ",[[232,10]]],
   ["RIvcuOCVwI3u","HqW4dXuEcDIz",[[104,7],[108,7]]],
   ["RIvcuOCVwI3u","5w9o3ewjZv0c",[[121,23],[122,24],[123,20]]],
   ["RIvcuOCVwI3u","KbU-N9Hpz1Ck",[[124,28]]],

@@ -1,7 +1,7 @@
 {
   "repository_name": ".codeboarding-target",
-  "timestamp": "2026-12-13T14:48:18.493316+00:00",
-  "overall_score": 0.979564237415477,
+  "timestamp": "2026-12-13T15:17:44.681157+00:00",
+  "overall_score": 0.9796242774566474,
   "check_summaries": [
     {
       "check_name": "function_size",
@@ -11,10 +11,10 @@
         "typescript"
       ],
       "check_type": "standard",
-      "total_entities_checked": 1329,
-      "findings_count": 27,
-      "warning_count": 27,
-      "score": 0.9796839729119639,
+      "total_entities_checked": 1382,
+      "findings_count": 28,
+      "warning_count": 28,
+      "score": 0.9797395079594791,
       "finding_groups": [
         {
           "severity": "warning",
@@ -24,9 +24,16 @@
             {
               "entity_name": "src.app.(dashboard).assistant.page.AssistantPage",
               "file_path": "src/app/(dashboard)/assistant/page.tsx",
-              "line_start": 173,
-              "line_end": 679,
+              "line_start": 178,
+              "line_end": 684,
               "metric_value": 506
+            },
+            {
+              "entity_name": "src.app.api.chat.route.POST",
+              "file_path": "src/app/api/chat/route.ts",
+              "line_start": 592,
+              "line_end": 1040,
+              "metric_value": 448
             },
             {
               "entity_name": "scripts.checks.assistant-engine.check.main",
@@ -36,11 +43,11 @@
               "metric_value": 425
             },
             {
-              "entity_name": "src.app.api.chat.route.POST",
-              "file_path": "src/app/api/chat/route.ts",
-              "line_start": 465,
-              "line_end": 874,
-              "metric_value": 409
+              "entity_name": "src.components.settings.ai-profile-form.AiProfileForm",
+              "file_path": "src/components/settings/ai-profile-form.tsx",
+              "line_start": 66,
+              "line_end": 447,
+              "metric_value": 381
             },
             {
               "entity_name": "src.components.sandbox.comparison-chart.ComparisonChart",
@@ -50,18 +57,18 @@
               "metric_value": 337
             },
             {
-              "entity_name": "src.components.settings.ai-profile-form.AiProfileForm",
-              "file_path": "src/components/settings/ai-profile-form.tsx",
-              "line_start": 65,
-              "line_end": 398,
-              "metric_value": 333
-            },
-            {
               "entity_name": "src.components.settings.bank-connection-card.BankConnectionCard",
               "file_path": "src/components/settings/bank-connection-card.tsx",
               "line_start": 64,
               "line_end": 386,
               "metric_value": 322
+            },
+            {
+              "entity_name": "src.components.settings.claude-code-status.ClaudeCodeStatus",
+              "file_path": "src/components/settings/claude-code-status.tsx",
+              "line_start": 37,
+              "line_end": 352,
+              "metric_value": 315
             },
             {
               "entity_name": "src.components.shared.date-range-picker.DateRangePicker",
@@ -224,12 +231,12 @@
       "check_type": "circular_dependencies",
       "cycles": [
         "src.components.shared -> src.components.transactions -> src.components.shared",
-        "src.lib.banking -> src.lib.banking.adapters.dkb -> src.lib.banking",
-        "src.lib.banking -> src.lib.db -> src.lib.banking",
-        "src.lib.banking -> src.lib.db -> src.lib.stats -> src.lib.banking",
-        "src.lib -> src.lib.stats -> src.lib"
+        "src.lib.db -> src.lib.banking -> src.lib.db",
+        "src.lib.db -> src.lib.stats -> src.lib.banking -> src.lib.db",
+        "src.lib.stats -> src.lib -> src.lib.stats",
+        "src.lib.banking.adapters.dkb -> src.lib.banking -> src.lib.banking.adapters.dkb"
       ],
-      "packages_checked": 43,
+      "packages_checked": 44,
       "packages_in_cycles": 7
     },
     {
@@ -301,13 +308,13 @@
       "composite_risk_score": 15.0
     },
     {
-      "file_path": "scripts/checks/assistant-engine.check.ts",
+      "file_path": "src/app/api/chat/route.ts",
       "total_findings": 1,
       "warning_findings": 1,
       "composite_risk_score": 15.0
     },
     {
-      "file_path": "src/app/api/chat/route.ts",
+      "file_path": "scripts/checks/assistant-engine.check.ts",
       "total_findings": 1,
       "warning_findings": 1,
       "composite_risk_score": 15.0
@@ -320,6 +327,12 @@
     },
     {
       "file_path": "src/components/settings/bank-connection-card.tsx",
+      "total_findings": 1,
+      "warning_findings": 1,
+      "composite_risk_score": 15.0
+    },
+    {
+      "file_path": "src/components/settings/claude-code-status.tsx",
       "total_findings": 1,
       "warning_findings": 1,
       "composite_risk_score": 15.0
@@ -380,12 +393,6 @@
     },
     {
       "file_path": "src/lib/ai/system-prompt.ts",
-      "total_findings": 1,
-      "warning_findings": 1,
-      "composite_risk_score": 15.0
-    },
-    {
-      "file_path": "src/components/settings/ai-model-combobox.tsx",
       "total_findings": 1,
       "warning_findings": 1,
       "composite_risk_score": 15.0
