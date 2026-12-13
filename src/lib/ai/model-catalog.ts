@@ -49,6 +49,10 @@ export const FALLBACK_MODELS: Readonly<Record<AiProvider, readonly string[]>> =
       "gemini-2.5-flash-lite",
     ],
     ollama: ["llama3.2", "llama3.1", "mistral", "qwen2.5"],
+    // Aliases understood by the local Claude Code CLI; it resolves them to
+    // the newest model of that family on the user's subscription. Full model
+    // ids can still be typed by hand in the combobox.
+    "claude-code": ["sonnet", "opus", "haiku"],
   };
 
 // ---------------------------------------------------------------------------
@@ -76,6 +80,8 @@ export async function listModels(
         return await listGoogleModels(profile);
       case "ollama":
         return await listOllamaModels(profile);
+      case "claude-code":
+        return listClaudeCodeModels();
     }
   } catch (error) {
     return { error: describeCatalogError(error, profile.provider) };
@@ -85,6 +91,14 @@ export async function listModels(
 // ---------------------------------------------------------------------------
 // Provider implementations
 // ---------------------------------------------------------------------------
+
+/**
+ * Claude Code has no models endpoint the app can reach without spawning the
+ * CLI, so this returns the static alias list: no key, no network.
+ */
+function listClaudeCodeModels(): ModelCatalogResult {
+  return { models: [...FALLBACK_MODELS["claude-code"]] };
+}
 
 async function listOpenAiModels(
   profile: ModelCatalogInput

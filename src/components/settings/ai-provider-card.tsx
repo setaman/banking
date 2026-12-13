@@ -52,6 +52,7 @@ function profileMeta(profile: AiProfileStatus): React.ReactNode {
   const key = describeSavedKey(profile.keyPreview);
   if (key) parts.push(<span className="whitespace-nowrap">{key}</span>);
   else if (profile.baseUrl) parts.push(shortUrl(profile.baseUrl));
+  else if (profile.provider === "claude-code") parts.push("subscription login");
   return parts.map((part, i) => (
     <React.Fragment key={i}>
       {i > 0 ? ", " : null}

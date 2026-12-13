@@ -201,6 +201,15 @@ and tables rendered directly in the chat.
 | Google (Gemini) | `gemini-2.5-flash`, `gemini-2.5-pro`                                   | Requires an API key.                                                                                                                                                                                                                                                                                                                                                            |
 | Ollama (local)  | Any locally pulled function-calling-capable model (e.g. `llama3.1:8b`) | Zero-egress **only when the Base URL points to a local Ollama instance** (e.g. `http://localhost:11434`) — everything then runs entirely on your machine, no API key needed. If the Base URL is a remote Ollama server, requests (including transaction data) are sent to that server over the network. The model must support tool/function calling for the assistant to work. |
 
+### Claude Code provider
+
+Choose **Claude Code** to run the assistant on your Claude subscription through the Claude Code CLI installed on this
+computer. No API key is needed, and converting an existing API-key profile to Claude Code deletes its stored key. Install Claude Code, sign in from the settings card (or run `claude auth login` in a
+terminal) and pick a model such as `haiku`, `sonnet` or `opus`. The `claude` program is the one on the server's PATH (or the executable path you set); the same
+program is used for the status check, sign-in and chat. If it is not on PATH, set its full path (absolute, or just a command name; relative paths such as `./bin/claude` are rejected). It uses the community package `ai-sdk-provider-claude-code`, which is not an official Anthropic
+connector, and needs Node 22 or newer. The agent only gets the read-only banking tools: no files, shell or web, and
+API keys, auth tokens and cloud-backend settings (Bedrock, Vertex, Foundry) in the server environment are ignored so the subscription login is always used. Each question sends Anthropic the system instructions (including the transactions' date range), the earlier chat messages, your question and the lookup results. For a data question, the answer is only shown after a lookup ran in the current turn.
+
 ### Example Questions
 
 - "How much did I spend on groceries last month?"

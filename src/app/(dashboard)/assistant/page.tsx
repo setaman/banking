@@ -55,6 +55,11 @@ import {
   readMessageMetadata,
 } from "@/lib/ai/tool-steps";
 
+/** Claude Code runs the finance tools through MCP: `mcp__finance__<tool>`. */
+function stripToolPrefix(toolName: string): string {
+  return toolName.replace(/^mcp__finance__/, "");
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -411,7 +416,7 @@ export default function AssistantPage(): React.JSX.Element {
         m.role === "assistant" && isLast && status === "streaming";
       const toolParts = m.parts.filter(isToolUIPart);
       const toolActivities: ToolActivity[] = toolParts.map((part) => {
-        const toolName = getToolName(part);
+        const toolName = stripToolPrefix(getToolName(part));
         const labels = getToolLabels(toolName);
         return {
           toolCallId: part.toolCallId,
@@ -426,7 +431,7 @@ export default function AssistantPage(): React.JSX.Element {
         .filter((part) => part.state === "output-available")
         .map((part) => ({
           toolCallId: part.toolCallId,
-          toolName: getToolName(part),
+          toolName: stripToolPrefix(getToolName(part)),
           output: part.output,
         }));
       const meta = readMessageMetadata(m.metadata);

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 
+import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/shared/callout";
 
 // ---------------------------------------------------------------------------
@@ -24,6 +26,9 @@ export type ChatErrorCode =
   | "rate_limit"
   | "rate_limit_local"
   | "ollama_unreachable"
+  | "claude_code_not_installed"
+  | "claude_code_not_logged_in"
+  | "claude_code_rate_limit"
   | "provider_overloaded"
   | "provider_error"
   | "invalid_request"
@@ -36,6 +41,9 @@ const KNOWN_CODES = new Set<ChatErrorCode>([
   "rate_limit",
   "rate_limit_local",
   "ollama_unreachable",
+  "claude_code_not_installed",
+  "claude_code_not_logged_in",
+  "claude_code_rate_limit",
   "provider_overloaded",
   "provider_error",
   "invalid_request",
@@ -90,7 +98,10 @@ export function classifyChatError(error: Error): ParsedChatError {
 
 /** Messages that never vary with a countdown — every other code goes through `describeChatError` below. */
 const STATIC_ERROR_MESSAGES: Record<
-  Exclude<ChatErrorCode, "rate_limit" | "provider_overloaded">,
+  Exclude<
+    ChatErrorCode,
+    "rate_limit" | "provider_overloaded" | "claude_code_rate_limit"
+  >,
   string
 > = {
   not_configured:
@@ -100,6 +111,10 @@ const STATIC_ERROR_MESSAGES: Record<
     "You're sending messages too quickly. Please wait a minute and try again.",
   ollama_unreachable:
     "Could not reach your local Ollama server. Make sure it's running and the model is pulled.",
+  claude_code_not_installed:
+    "Claude Code isn't installed on this computer. Install it, then check the connection in Settings.",
+  claude_code_not_logged_in:
+    "Claude Code isn't signed in. Sign in to your Claude account in Settings.",
   provider_error: "The AI provider returned an error. Please try again.",
   invalid_request: "That message couldn't be processed. Try rephrasing it.",
   stream_error: "The response was interrupted by an error. Please try again.",
@@ -134,6 +149,18 @@ function describeChatError(
       : "Rate limited by the AI provider. You can try again now.";
   }
 
+  if (parsed.code === "claude_code_rate_limit") {
+    // Always neutral: a known retry time does not prove a subscription limit
+    // (e.g. "Rate limit exceeded. Retry in 5 minutes").
+    const base = "Claude Code hit a rate or usage limit.";
+    if (secondsRemaining === null) {
+      return `${base} Wait a while, then try again, or switch to another AI profile.`;
+    }
+    return secondsRemaining > 0
+      ? `${base} Try again in about ${formatWait(secondsRemaining)}, or switch to another AI profile.`
+      : `${base} You can try again now.`;
+  }
+
   if (parsed.code === "provider_overloaded") {
     // Deliberately generic rather than naming "Gemini": unlike `rate_limit`'s
     // `freeTier` flag, `provider_overloaded` carries no signal that this was
@@ -145,6 +172,17 @@ function describeChatError(
   return STATIC_ERROR_MESSAGES[parsed.code];
 }
 
+/** "45 s", "12 min" or "2 h 5 min" for a wait that can run to hours. */
+function formatWait(seconds: number): string {
+  if (seconds < 90) return `${seconds} s`;
+  const minutes = Math.ceil(seconds / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const rest = minutes % 60;
+  return rest === 0
+    ? `${Math.floor(minutes / 60)} h`
+    : `${Math.floor(minutes / 60)} h ${rest} min`;
+}
+
 /** Title shown above the message — most codes share the generic default. */
 function titleForChatError(code: ChatErrorCode): string {
   if (code === "rate_limit") {
@@ -152,6 +190,15 @@ function titleForChatError(code: ChatErrorCode): string {
   }
   if (code === "provider_overloaded") {
     return "AI provider busy";
+  }
+  if (code === "claude_code_rate_limit") {
+    return "Claude Code limit reached";
+  }
+  if (code === "claude_code_not_installed") {
+    return "Claude Code not installed";
+  }
+  if (code === "claude_code_not_logged_in") {
+    return "Claude Code not signed in";
   }
   return "Failed to get a response";
 }
@@ -240,6 +287,14 @@ export function ChatErrorBanner({
       tone="negative"
       title={titleForChatError(parsed.code)}
       description={describeChatError(parsed, secondsRemaining)}
+      actions={
+        parsed.code === "claude_code_not_installed" ||
+        parsed.code === "claude_code_not_logged_in" ? (
+          <Button asChild size="sm">
+            <Link href="/settings">Open Settings</Link>
+          </Button>
+        ) : undefined
+      }
       onRetry={onRetry}
       retryAfterSeconds={secondsRemaining ?? undefined}
       onDismiss={onDismiss}

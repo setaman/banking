@@ -18,8 +18,11 @@ import { z } from "zod";
 
 import { getTransactions } from "@/actions/transactions.actions";
 import { getActiveAiProfile, getAiProfiles } from "@/config/ai";
+import { CLAUDE_CODE_TOOL_PREFIX } from "@/lib/ai/claude-code/options";
 import { resolveModel } from "@/lib/ai/provider";
 import {
+  CLAUDE_CODE_ERROR_STATUS,
+  classifyClaudeCodeError,
   classifyProviderError,
   unwrapProviderError,
 } from "@/lib/ai/provider-errors";
@@ -27,6 +30,10 @@ import { buildSystemPrompt, type DataCoverage } from "@/lib/ai/system-prompt";
 import { dropEmptyAssistantShells } from "@/lib/ai/tool-steps";
 import { financeTools } from "@/lib/ai/tools";
 
+// The `claude-code` provider spawns the local Claude CLI (Node child process).
+// Keep maxDuration at 60 s: higher values are rejected at deploy time on
+// Vercel plans without the extended limit (main deploys with 60).
+export const runtime = "nodejs";
 export const maxDuration = 60;
 
 /**
@@ -442,6 +449,126 @@ function isLikelyDataQuestion(latestUserText: string): boolean {
 }
 
 // ---------------------------------------------------------------------------
+// Grounding gate for Claude Code
+//
+// Claude Code runs its own agent loop, so `toolChoice: "required"` cannot be
+// forced. Instead the stream itself is checked: for a data question (same
+// `isLikelyDataQuestion` heuristic as above) the answer is only released to
+// the client once this run has produced at least one finance tool RESULT.
+// Earlier tool results sitting in the chat history do not count, because
+// every attempt is a fresh run of the CLI and only parts of that run are
+// inspected. Text before the first result is held back, not shown.
+//
+// If a run ends without any tool result, it is discarded and re-run once with
+// a reminder (the same effect as the forced first-step tool call of the other
+// providers). If the retry again has no tool result, the text is replaced
+// with a plain "could not look this up" message instead of an ungrounded
+// answer. Greetings and conceptual questions skip all of this.
+//
+// Limit: this proves that a lookup happened in this turn, not that every
+// figure in the answer comes from it; that remains the job of the system
+// prompt's grounding rules, as for the other providers.
+// ---------------------------------------------------------------------------
+
+const CLAUDE_CODE_RETRY_REMINDER =
+  "\n\nReminder for this question: it concerns the user's own banking data. Call at least one finance lookup tool first and answer only from its results. Do not answer from memory or from earlier messages.";
+
+const CLAUDE_CODE_UNGROUNDED_ANSWER =
+  "I could not look this up in your data just now, so I will not guess. Please ask again.";
+
+/** A finished finance tool result in a Claude Code stream part. */
+function isFinanceToolResult(part: {
+  type: string;
+  toolName?: unknown;
+}): boolean {
+  return (
+    part.type === "tool-result" &&
+    typeof part.toolName === "string" &&
+    (part.toolName.startsWith(CLAUDE_CODE_TOOL_PREFIX) ||
+      part.toolName in financeTools)
+  );
+}
+
+/**
+ * Forwards `start(attempt)` streams, holding every part back until the first
+ * finance tool result (or error) of the attempt, then passes everything
+ * through live. Text held back at that point is dropped, never released. An attempt that ends without one is dropped; after `maxAttempts`
+ * the last attempt is released with its text replaced by `fallbackText`.
+ */
+function requireToolResult<T extends { type: string }>(
+  start: (attempt: number) => ReadableStream<T>,
+  maxAttempts: number,
+  fallbackText: string
+): ReadableStream<T> {
+  let active: ReadableStreamDefaultReader<T> | undefined;
+  return new ReadableStream<T>({
+    async start(controller) {
+      try {
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          const lastAttempt = attempt === maxAttempts - 1;
+          const reader = start(attempt).getReader();
+          active = reader;
+          const held: T[] = [];
+          let released = false;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) {
+              break;
+            }
+            if (released) {
+              controller.enqueue(value);
+              continue;
+            }
+            held.push(value);
+            if (
+              isFinanceToolResult(
+                value as { type: string; toolName?: unknown }
+              ) ||
+              value.type === "error"
+            ) {
+              released = true;
+              // Text emitted before the first lookup result (or before an
+              // error) cannot be grounded by it, so it never reaches the
+              // client; tool calls and other non-text parts are kept.
+              held
+                .filter((part) => !part.type.startsWith("text-"))
+                .forEach((part) => controller.enqueue(part));
+              held.length = 0;
+            }
+          }
+          if (released) {
+            controller.close();
+            return;
+          }
+          if (lastAttempt) {
+            let replaced = false;
+            for (const part of held) {
+              if (part.type === "text-delta") {
+                if (!replaced) {
+                  replaced = true;
+                  controller.enqueue({ ...part, text: fallbackText } as T);
+                }
+                continue;
+              }
+              controller.enqueue(part);
+            }
+            controller.close();
+            return;
+          }
+          // No tool result: drop this attempt's parts and run again.
+        }
+        controller.close();
+      } catch (error) {
+        controller.error(error);
+      }
+    },
+    async cancel(reason) {
+      await active?.cancel(reason).catch(() => {});
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Data coverage (Fix B4-e): the earliest/latest transaction date, injected
 // into the system prompt so the model can tell whether a time-based question
 // is even answerable instead of silently assuming data exists. Computed here
@@ -686,6 +813,11 @@ export async function POST(request: Request): Promise<Response> {
     ? isLikelyDataQuestion(extractMessageText(latestUserMessage))
     : false;
 
+  // Claude Code runs its own agent loop and executes the finance tools through
+  // an in-process MCP server (see `buildClaudeCodeSettings`), so the AI SDK's
+  // `toolChoice` / step-count controls below have no effect there.
+  const isClaudeCode = profile.provider === "claude-code";
+
   try {
     const model = resolveModel(profile);
     const coverage = await getDataCoverage();
@@ -711,95 +843,110 @@ export async function POST(request: Request): Promise<Response> {
       throw conversionError;
     }
 
-    const result = streamText({
-      model,
-      system: buildSystemPrompt(coverage),
-      messages: modelMessages,
-      tools: financeTools,
-      stopWhen: stepCountIs(MAX_TOOL_STEPS),
-      // Cancels the provider call when the client aborts (Stop button).
-      abortSignal: request.signal,
-      // Google's free tier allows only 5 requests/minute, and the SDK's
-      // default `maxRetries: 2` backs off just 2s then 4s — nowhere near
-      // Google's actual ~17s+ post-429 cooldown (see
-      // `classifyProviderError`'s `retryAfterSeconds` parsing). Retrying
-      // there only burns two more requests of an already-exhausted budget
-      // before failing anyway, which is strictly worse than failing once,
-      // fast, and telling the user how long to actually wait. Other
-      // providers keep the SDK default: they don't share this free-tier
-      // constraint, and their own transient failures (e.g. a brief network
-      // blip) are genuinely worth one retry.
-      maxRetries: profile.provider === "google" ? 0 : undefined,
-      // Lowered from 0.3: this is a factual assistant that reports numbers
-      // out of tool results, not a creative writer — less sampling variance
-      // reduces the odds of the model drifting into confident-sounding but
-      // ungrounded phrasing around a number. Not 0: a small amount of
-      // temperature keeps phrasing natural and avoids the occasional
-      // degenerate/repetitive output some providers exhibit at strict
-      // greedy decoding, and grounding here is enforced structurally (B1/B4)
-      // rather than by temperature alone.
-      temperature: 0.1,
-      // See the grounding-gate block comment above `isLikelyDataQuestion`:
-      // require a tool call on step 0 only when the turn plausibly concerns
-      // the user's data, then hand control back to the default "auto" so
-      // the model can compose its final answer once it has facts in hand.
-      //
-      // On the LAST allowed step, force `toolChoice: "none"` instead: with
-      // `MAX_TOOL_STEPS` now lowered to 5 (see that constant's doc comment),
-      // letting the model attempt one more tool call there would just have
-      // `stopWhen` cut the run off mid-tool-call — spending this request's
-      // final step on a call whose result the model never gets to see or
-      // compose an answer from. Forbidding tools on that step guarantees the
-      // budget's last step is always spent producing an actual answer
-      // (honest about any gaps, per the system prompt's grounding rules)
-      // instead of ending on a dangling, wasted call.
-      prepareStep: ({ stepNumber }) => {
-        if (stepNumber === 0 && requireToolOnFirstStep) {
-          return { toolChoice: "required" as const };
-        }
-        if (stepNumber === MAX_TOOL_STEPS - 1) {
-          return { toolChoice: "none" as const };
-        }
-        return undefined;
-      },
-      // Dedicated hook for logging tool execution outcomes (Fix B3): unlike
-      // `streamText`'s own `onError` below (which only fires for top-level
-      // stream errors — a failed provider call — never for an individual
-      // tool's `execute` throwing), `onToolExecutionEnd` fires for every
-      // tool call, success or failure, and is the SDK's documented
-      // mechanism for exactly this. A concise, tool-scoped log line here is
-      // the only piece actually missing: the SDK already turns a thrown
-      // tool error into an explicit `tool-result` with `errorMode: "text"`
-      // that's fed back to the model on the next step (see
-      // `createToolModelOutput`/the `"tool-error"` case in
-      // `node_modules/ai/dist/index.js`), so the model already sees the
-      // failure and can report it honestly per the system prompt's Hard
-      // Rules — no code change was needed for that part, only for surfacing
-      // it in the server logs. No secrets are logged: only the tool name
-      // and the error's `message`.
-      onToolExecutionEnd: (event) => {
-        if (event.toolOutput.type === "tool-error") {
-          const message =
-            event.toolOutput.error instanceof Error
-              ? event.toolOutput.error.message
-              : "unknown tool error";
-          console.error(
-            `Tool execution failed (${event.toolOutput.toolName}):`,
-            message
-          );
-        }
-      },
-      // Errors are handled explicitly via `peekThenResume` / the outer
-      // try/catch and the `toUIMessageStream` `onError` below. Suppress the
-      // SDK's own default `console.error` (which dumps full stack traces
-      // and request bodies) to avoid duplicate, noisier server logs. This
-      // only affects top-level stream errors (e.g. a failed provider call)
-      // — it never receives tool execution errors (see `onToolExecutionEnd`
-      // above), so it does not regress B3.
-      onError: () => {},
-    });
+    const runStream = (systemSuffix = "") =>
+      streamText({
+        model,
+        system: buildSystemPrompt(coverage) + systemSuffix,
+        messages: modelMessages,
+        tools: financeTools,
+        stopWhen: isClaudeCode ? undefined : stepCountIs(MAX_TOOL_STEPS),
+        // Cancels the provider call when the client aborts (Stop button).
+        abortSignal: request.signal,
+        // Google's free tier allows only 5 requests/minute, and the SDK's
+        // default `maxRetries: 2` backs off just 2s then 4s — nowhere near
+        // Google's actual ~17s+ post-429 cooldown (see
+        // `classifyProviderError`'s `retryAfterSeconds` parsing). Retrying
+        // there only burns two more requests of an already-exhausted budget
+        // before failing anyway, which is strictly worse than failing once,
+        // fast, and telling the user how long to actually wait. Other
+        // providers keep the SDK default: they don't share this free-tier
+        // constraint, and their own transient failures (e.g. a brief network
+        // blip) are genuinely worth one retry.
+        maxRetries: profile.provider === "google" ? 0 : undefined,
+        // Lowered from 0.3: this is a factual assistant that reports numbers
+        // out of tool results, not a creative writer — less sampling variance
+        // reduces the odds of the model drifting into confident-sounding but
+        // ungrounded phrasing around a number. Not 0: a small amount of
+        // temperature keeps phrasing natural and avoids the occasional
+        // degenerate/repetitive output some providers exhibit at strict
+        // greedy decoding, and grounding here is enforced structurally (B1/B4)
+        // rather than by temperature alone.
+        temperature: 0.1,
+        // See the grounding-gate block comment above `isLikelyDataQuestion`:
+        // require a tool call on step 0 only when the turn plausibly concerns
+        // the user's data, then hand control back to the default "auto" so
+        // the model can compose its final answer once it has facts in hand.
+        //
+        // On the LAST allowed step, force `toolChoice: "none"` instead: with
+        // `MAX_TOOL_STEPS` now lowered to 5 (see that constant's doc comment),
+        // letting the model attempt one more tool call there would just have
+        // `stopWhen` cut the run off mid-tool-call — spending this request's
+        // final step on a call whose result the model never gets to see or
+        // compose an answer from. Forbidding tools on that step guarantees the
+        // budget's last step is always spent producing an actual answer
+        // (honest about any gaps, per the system prompt's grounding rules)
+        // instead of ending on a dangling, wasted call.
+        prepareStep: isClaudeCode
+          ? undefined
+          : ({ stepNumber }) => {
+              if (stepNumber === 0 && requireToolOnFirstStep) {
+                return { toolChoice: "required" as const };
+              }
+              if (stepNumber === MAX_TOOL_STEPS - 1) {
+                return { toolChoice: "none" as const };
+              }
+              return undefined;
+            },
+        // Dedicated hook for logging tool execution outcomes (Fix B3): unlike
+        // `streamText`'s own `onError` below (which only fires for top-level
+        // stream errors — a failed provider call — never for an individual
+        // tool's `execute` throwing), `onToolExecutionEnd` fires for every
+        // tool call, success or failure, and is the SDK's documented
+        // mechanism for exactly this. A concise, tool-scoped log line here is
+        // the only piece actually missing: the SDK already turns a thrown
+        // tool error into an explicit `tool-result` with `errorMode: "text"`
+        // that's fed back to the model on the next step (see
+        // `createToolModelOutput`/the `"tool-error"` case in
+        // `node_modules/ai/dist/index.js`), so the model already sees the
+        // failure and can report it honestly per the system prompt's Hard
+        // Rules — no code change was needed for that part, only for surfacing
+        // it in the server logs. No secrets are logged: only the tool name
+        // and the error's `message`.
+        onToolExecutionEnd: (event) => {
+          if (event.toolOutput.type === "tool-error") {
+            const message =
+              event.toolOutput.error instanceof Error
+                ? event.toolOutput.error.message
+                : "unknown tool error";
+            console.error(
+              `Tool execution failed (${event.toolOutput.toolName}):`,
+              message
+            );
+          }
+        },
+        // Errors are handled explicitly via `peekThenResume` / the outer
+        // try/catch and the `toUIMessageStream` `onError` below. Suppress the
+        // SDK's own default `console.error` (which dumps full stack traces
+        // and request bodies) to avoid duplicate, noisier server logs. This
+        // only affects top-level stream errors (e.g. a failed provider call)
+        // — it never receives tool execution errors (see `onToolExecutionEnd`
+        // above), so it does not regress B3.
+        onError: () => {},
+      });
 
-    const resumedStream = await peekThenResume(result.stream);
+    // Claude Code: hold the answer to a data question until this run has made
+    // a finance lookup (see the grounding gate comment above).
+    const sourceStream =
+      isClaudeCode && requireToolOnFirstStep
+        ? requireToolResult(
+            (attempt) =>
+              runStream(attempt === 0 ? "" : CLAUDE_CODE_RETRY_REMINDER).stream,
+            2,
+            CLAUDE_CODE_UNGROUNDED_ANSWER
+          )
+        : runStream().stream;
+
+    const resumedStream = await peekThenResume(sourceStream);
 
     const uiStream = toUIMessageStream({
       stream: resumedStream,
@@ -821,6 +968,14 @@ export async function POST(request: Request): Promise<Response> {
           "Chat stream error (mid-stream):",
           effective instanceof Error ? effective.message : "unknown error"
         );
+
+        if (isClaudeCode) {
+          const claudeCodeError = classifyClaudeCodeError(effective);
+          if (claudeCodeError) {
+            const { code, ...rest } = claudeCodeError;
+            return JSON.stringify({ error: code, ...rest });
+          }
+        }
 
         const classification = classifyProviderError(
           effective,
@@ -848,6 +1003,17 @@ export async function POST(request: Request): Promise<Response> {
       "Chat API error:",
       effective instanceof Error ? effective.message : "unknown error"
     );
+
+    if (isClaudeCode) {
+      const claudeCodeError = classifyClaudeCodeError(effective);
+      if (claudeCodeError) {
+        const { code, ...rest } = claudeCodeError;
+        return NextResponse.json(
+          { error: code, ...rest },
+          { status: CLAUDE_CODE_ERROR_STATUS[code] }
+        );
+      }
+    }
 
     const classification = classifyProviderError(effective, profile.provider);
     if (classification) {

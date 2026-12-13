@@ -1,4 +1,5 @@
 import { APICallError, RetryError } from "ai";
+import { isAuthenticationError } from "ai-sdk-provider-claude-code";
 
 import type { AiProvider } from "@/config/ai";
 
@@ -185,5 +186,168 @@ export function classifyProviderError(
     return { code: "provider_overloaded" };
   }
 
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Claude Code (local CLI) error classification
+//
+// The `claude-code` provider has no HTTP API of its own: failures surface as
+// process errors (binary missing), CLI login problems or subscription usage
+// limits. They arrive as an `APICallError` whose `data` carries the spawn
+// error `code`, `stderr` and the SDK's `errorKind`, or as a plain `Error`.
+// ---------------------------------------------------------------------------
+
+export type ClaudeCodeErrorClassification =
+  | { readonly code: "claude_code_not_installed" }
+  | { readonly code: "claude_code_not_logged_in" }
+  | {
+      readonly code: "claude_code_rate_limit";
+      /** Seconds until a retry is possible, when the message says so. */
+      readonly retryAfterSeconds?: number;
+    };
+
+/** HTTP status the chat route answers with for each Claude Code error code. */
+export const CLAUDE_CODE_ERROR_STATUS: Readonly<
+  Record<ClaudeCodeErrorClassification["code"], number>
+> = {
+  claude_code_not_installed: 503,
+  claude_code_not_logged_in: 401,
+  claude_code_rate_limit: 429,
+};
+
+const CLAUDE_CODE_NOT_INSTALLED_RE =
+  /ENOENT|command not found|spawn .*claude.* (?:failed|ENOENT)|executable not found|not found in path/i;
+const CLAUDE_CODE_NOT_LOGGED_IN_RE =
+  /not logged in|invalid api key|please run .*login|authentication_failed/i;
+const CLAUDE_CODE_RATE_LIMIT_RE =
+  /usage limit|limit reached|resets at|rate.?limit/i;
+
+/**
+ * The provider's structured metadata (`errorKind`, `code`, `stderr`, ...).
+ * It sits on `data` of an `APICallError` (spawn/CLI failures) AND of a
+ * `LoadAPIKeyError` (authentication failures), which is not an
+ * `APICallError`, so `data` is read from any error object.
+ */
+function claudeCodeErrorData(error: unknown): Record<string, unknown> {
+  if (typeof error === "object" && error !== null) {
+    const data: unknown = (error as { data?: unknown }).data;
+    if (typeof data === "object" && data !== null) {
+      return data as Record<string, unknown>;
+    }
+  }
+  return {};
+}
+
+/** Collects the searchable text of a Claude Code provider error. */
+function claudeCodeErrorText(error: unknown): string {
+  if (!(error instanceof Error)) {
+    return typeof error === "string" ? error : "";
+  }
+  const parts: string[] = [error.message];
+  const code = (error as { code?: unknown }).code;
+  if (typeof code === "string") {
+    parts.push(code);
+  }
+  const data = claudeCodeErrorData(error);
+  for (const key of ["code", "stderr", "errorKind"] as const) {
+    const value = data[key];
+    if (typeof value === "string") {
+      parts.push(value);
+    }
+  }
+  return parts.join(" ");
+}
+
+/**
+ * Parses "resets at 3pm" style text or "in 5 hours/minutes" into seconds
+ * from now. Best effort: returns `undefined` when nothing parses.
+ */
+function parseClaudeCodeResetSeconds(text: string): number | undefined {
+  const relative = text.match(
+    /(?:resets?|try again|retry)\s+in\s+(\d+)\s*(second|minute|hour)s?/i
+  );
+  if (relative) {
+    const unit = relative[2].toLowerCase();
+    const factor = unit === "hour" ? 3600 : unit === "minute" ? 60 : 1;
+    return Number(relative[1]) * factor;
+  }
+
+  // Unix epoch seconds, as in "Claude AI usage limit reached|1760000000".
+  const epoch = text.match(/limit reached\|(\d{10})\b/i);
+  if (epoch) {
+    const delta = Number(epoch[1]) - Math.floor(Date.now() / 1000);
+    return delta > 0 ? delta : undefined;
+  }
+
+  const clock = text.match(
+    /resets?\s+(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i
+  );
+  if (clock) {
+    let hours = Number(clock[1]) % 12;
+    if (clock[3].toLowerCase() === "pm") {
+      hours += 12;
+    }
+    const target = new Date();
+    target.setHours(hours, clock[2] ? Number(clock[2]) : 0, 0, 0);
+    let delta = Math.ceil((target.getTime() - Date.now()) / 1000);
+    if (delta <= 0) {
+      delta += 24 * 3600;
+    }
+    return delta;
+  }
+  return undefined;
+}
+
+/**
+ * Classifies an error from the `claude-code` provider (pass it through
+ * `unwrapProviderError` first). Returns `null` when it is none of: CLI
+ * missing, not logged in, subscription usage limit. Call it BEFORE
+ * `classifyProviderError` for provider `claude-code`.
+ */
+export function classifyClaudeCodeError(
+  error: unknown
+): ClaudeCodeErrorClassification | null {
+  const text = claudeCodeErrorText(error);
+  if (!text) {
+    return null;
+  }
+
+  // The provider's structured kind is more reliable than message wording
+  // (a rate-limit error can read just "Rate limit exceeded" and carries no
+  // HTTP status), so it is checked first. Billing/account-hold kinds are
+  // neither: signing in again would not help, so they stay generic.
+  const kind = claudeCodeErrorData(error).errorKind;
+  if (kind === "account_on_hold" || kind === "billing_error") {
+    return null;
+  }
+  if (kind === "rate_limit") {
+    return {
+      code: "claude_code_rate_limit",
+      retryAfterSeconds: parseClaudeCodeResetSeconds(text),
+    };
+  }
+  if (
+    kind === "authentication_failed" ||
+    kind === "oauth_org_not_allowed" ||
+    isAuthenticationError(error)
+  ) {
+    return { code: "claude_code_not_logged_in" };
+  }
+
+  // Order matters: a usage-limit message can mention "login"; a missing
+  // binary never carries the other two.
+  if (CLAUDE_CODE_RATE_LIMIT_RE.test(text)) {
+    return {
+      code: "claude_code_rate_limit",
+      retryAfterSeconds: parseClaudeCodeResetSeconds(text),
+    };
+  }
+  if (CLAUDE_CODE_NOT_LOGGED_IN_RE.test(text)) {
+    return { code: "claude_code_not_logged_in" };
+  }
+  if (CLAUDE_CODE_NOT_INSTALLED_RE.test(text)) {
+    return { code: "claude_code_not_installed" };
+  }
   return null;
 }

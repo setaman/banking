@@ -211,7 +211,11 @@ export function getStepDoneLabel(toolName: string): string {
 
 /** Tool name of a tool part (`tool-<name>` or `dynamic-tool`), else `null`. */
 export function getPartToolName(part: StepPartLike): string | null {
-  if (part.type === "dynamic-tool") return part.toolName ?? "unknown_tool";
+  // Claude Code executes the finance tools through an MCP server, so its
+  // (dynamic) tool parts are named `mcp__finance__<tool>`.
+  if (part.type === "dynamic-tool") {
+    return (part.toolName ?? "unknown_tool").replace(/^mcp__finance__/, "");
+  }
   if (part.type.startsWith("tool-")) return part.type.slice("tool-".length);
   return null;
 }
