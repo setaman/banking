@@ -1,6 +1,6 @@
 {
   "repository_name": ".codeboarding-target",
-  "timestamp": "2026-12-12T11:50:24.567298+00:00",
+  "timestamp": "2026-12-13T14:48:18.493316+00:00",
   "overall_score": 0.979564237415477,
   "check_summaries": [
     {
@@ -223,11 +223,11 @@
       ],
       "check_type": "circular_dependencies",
       "cycles": [
-        "src.components.transactions -> src.components.shared -> src.components.transactions",
-        "src.lib -> src.lib.stats -> src.lib",
-        "src.lib.stats -> src.lib.banking -> src.lib.db -> src.lib.stats",
+        "src.components.shared -> src.components.transactions -> src.components.shared",
         "src.lib.banking -> src.lib.banking.adapters.dkb -> src.lib.banking",
-        "src.lib.banking -> src.lib.db -> src.lib.banking"
+        "src.lib.banking -> src.lib.db -> src.lib.banking",
+        "src.lib.banking -> src.lib.db -> src.lib.stats -> src.lib.banking",
+        "src.lib -> src.lib.stats -> src.lib"
       ],
       "packages_checked": 43,
       "packages_in_cycles": 7
