@@ -11,7 +11,7 @@
 
 **Summary:** New AI provider `claude-code` (5th provider) that runs the user's local, logged-in Claude Code CLI, so the assistant can use their Claude subscription with no API key stored. Backend, settings UI, chat error banners and a real end-to-end test are done.
 
-**Backend files:** `src/config/ai.ts` (provider enum, label, optional `executablePath`), `src/actions/ai.actions.ts` (executablePath merge, `getClaudeCodeStatus`, `startClaudeCodeLogin`, `submitClaudeCodeLoginCode`, `cancelClaudeCodeLogin`, 45 s test timeout), `src/lib/ai/claude-code/options.ts` (locked-down settings), `src/lib/ai/claude-code/cli.ts` (status and login process handling), `src/lib/ai/provider.ts`, `src/lib/ai/provider-errors.ts` (`classifyClaudeCodeError`), `src/lib/ai/model-catalog.ts`, `src/lib/ai/tool-steps.ts` (strips `mcp__finance__`), `src/app/api/chat/route.ts` (nodejs runtime, 120 s max duration, no AI SDK step/toolChoice controls for this provider), `next.config.ts`, `package.json`.
+**Backend files:** `src/config/ai.ts` (provider enum, label, optional `executablePath`), `src/actions/ai.actions.ts` (executablePath merge, `getClaudeCodeStatus`, `startClaudeCodeLogin`, `submitClaudeCodeLoginCode`, `cancelClaudeCodeLogin`, 45 s test timeout), `src/lib/ai/claude-code/options.ts` (locked-down settings), `src/lib/ai/claude-code/cli.ts` (status and login process handling), `src/lib/ai/provider.ts`, `src/lib/ai/provider-errors.ts` (`classifyClaudeCodeError`), `src/lib/ai/model-catalog.ts`, `src/lib/ai/tool-steps.ts` (strips `mcp__finance__`), `src/app/api/chat/route.ts` (nodejs runtime, 60 s max duration, no AI SDK step/toolChoice controls for this provider), `next.config.ts`, `package.json`.
 
 **UI files:** `src/components/settings/claude-code-status.tsx` (install/sign-in status and sign-in flow), `src/components/settings/ai-profile-form.tsx`, `ai-provider-card.tsx`, `ai-provider-constants.ts`, `src/components/assistant/chat-error-banner.tsx` (not installed, not signed in, usage limit), `src/app/(dashboard)/assistant/page.tsx`, `src/styles/bk/forms.css`, `src/app/settings/page.tsx` (AI section intro now mentions Claude Code).
 
@@ -2514,3 +2514,11 @@ User changes filters
 
 - Cookie validated once (`SessionCookieSchema`: printable ASCII/tab only) for sync and test-connection; DKB network errors now use a fixed message and `syncBank` redacts the cookie before storing or returning errors.
 - Sync dialog: partial syncs stay open with account errors (data still refreshes); focus returns to the launching button; cookie textarea is disabled while a test runs.
+
+## PR #48 note: Vercel failure investigation (latest session)
+
+- Measured `.next/server/**/*.nft.json` after `npm run build`: largest route traces are 10.3 MB (assistant), 8.7 MB (settings), 8.3 MB (api/chat); no `claude-agent-sdk-*` platform binary is traced, `npm ci` is in sync with the lockfile, `engines.node` is new but not restrictive for Vercel. Function size is not the cause.
+- Most plausible cause: `maxDuration = 120` on `/api/chat` (main uses 60). Reset to 60. Not provable without Vercel's log.
+- Chat grounding gate now drops any text emitted before the first finance tool result (or before an error); only text after the result streams.
+- `executablePath` must be an absolute path or a bare command name (resolved on PATH); relative paths are rejected on save, draft test, status and sign-in.
+- Without a structured `errorKind`, plain "Rate limit exceeded" maps to `claude_code_rate_limit`; the banner says "rate or usage limit" and mentions the subscription only when a reset time is known.

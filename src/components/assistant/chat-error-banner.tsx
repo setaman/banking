@@ -150,8 +150,12 @@ function describeChatError(
   }
 
   if (parsed.code === "claude_code_rate_limit") {
+    // Only a known reset time is a usage-limit signal; a plain rate limit
+    // must not be blamed on the subscription.
     const base =
-      "Claude is limiting requests, most likely because your subscription's usage limit is reached.";
+      parsed.retryAfterSeconds === undefined
+        ? "Claude Code hit a rate or usage limit."
+        : "Claude Code hit a usage limit of your subscription.";
     if (secondsRemaining === null) {
       return `${base} Wait a while, then try again, or switch to another AI profile.`;
     }
@@ -191,7 +195,7 @@ function titleForChatError(code: ChatErrorCode): string {
     return "AI provider busy";
   }
   if (code === "claude_code_rate_limit") {
-    return "Usage limit reached";
+    return "Claude Code limit reached";
   }
   if (code === "claude_code_not_installed") {
     return "Claude Code not installed";

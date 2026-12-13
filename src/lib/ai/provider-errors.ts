@@ -220,7 +220,8 @@ const CLAUDE_CODE_NOT_INSTALLED_RE =
   /ENOENT|command not found|spawn .*claude.* (?:failed|ENOENT)|executable not found|not found in path/i;
 const CLAUDE_CODE_NOT_LOGGED_IN_RE =
   /not logged in|invalid api key|please run .*login|authentication_failed/i;
-const CLAUDE_CODE_RATE_LIMIT_RE = /usage limit|limit reached|resets at/i;
+const CLAUDE_CODE_RATE_LIMIT_RE =
+  /usage limit|limit reached|resets at|rate.?limit/i;
 
 /**
  * The provider's structured metadata (`errorKind`, `code`, `stderr`, ...).

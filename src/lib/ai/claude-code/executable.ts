@@ -6,7 +6,8 @@ import { delimiter, isAbsolute, join } from "path";
  * check, sign-in and chat), so the settings card can never describe a
  * different program than the one that answers questions:
  *
- *   1. The "Path to claude" the user set on the profile, as written.
+ *   1. The "Path to claude" the user set on the profile: an absolute path,
+ *      or a bare command name looked up on PATH (relative paths are refused).
  *   2. Otherwise the first `claude` found on the server's PATH.
  *
  * The Agent SDK's own bundled binary is deliberately NOT used: without an
@@ -64,7 +65,12 @@ export function resolveClaudeExecutable(
     if (trimmed.length > MAX_PATH_CHARS || trimmed.includes("\0")) {
       return null;
     }
-    return trimmed;
+    // Relative paths (./bin/claude) are rejected at save time; refuse them
+    // here too so every caller resolves the same program.
+    if (/[\\/]/.test(trimmed) && !isAbsolute(trimmed)) {
+      return null;
+    }
+    return isAbsolute(trimmed) ? trimmed : (findOnPath(trimmed) ?? trimmed);
   }
   return findOnPath(DEFAULT_BINARY) ?? DEFAULT_BINARY;
 }

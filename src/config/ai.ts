@@ -27,6 +27,29 @@ export type AiProvider = z.infer<typeof AiProviderSchema>;
  * (e.g. "Work OpenAI", "Home Ollama") saved side by side, one of which is
  * marked active at any time.
  */
+/**
+ * Path to the `claude` program: an absolute path, or a bare command name
+ * (looked up on the server's PATH). Relative paths such as `./bin/claude` are
+ * rejected because status, sign-in and chat run in different working
+ * directories and would disagree about what they point to.
+ */
+export const EXECUTABLE_PATH_MESSAGE =
+  "Use a full path such as /usr/local/bin/claude, or just the command name (claude). Relative paths are not supported.";
+export const ExecutablePathSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(1024)
+  .refine(
+    (value) =>
+      !value.includes("\0") &&
+      (/^[^\\/]+$/.test(value) ||
+        value.startsWith("/") ||
+        /^[A-Za-z]:[\\/]/.test(value) ||
+        value.startsWith("\\\\")),
+    EXECUTABLE_PATH_MESSAGE
+  );
+
 export const AiProfileSchema = z.object({
   id: z.string().trim().min(1),
   name: z.string().trim().min(1),
@@ -38,7 +61,7 @@ export const AiProfileSchema = z.object({
    * `claude-code` only: optional absolute path to the `claude` binary, used
    * when it is not on the server's PATH. Not a secret.
    */
-  executablePath: z.string().trim().min(1).optional(),
+  executablePath: ExecutablePathSchema.optional(),
 });
 
 export type AiProfile = z.infer<typeof AiProfileSchema>;

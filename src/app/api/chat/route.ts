@@ -30,10 +30,11 @@ import { buildSystemPrompt, type DataCoverage } from "@/lib/ai/system-prompt";
 import { dropEmptyAssistantShells } from "@/lib/ai/tool-steps";
 import { financeTools } from "@/lib/ai/tools";
 
-// The `claude-code` provider spawns the local Claude CLI (Node child process)
-// and its multi-step agent loop is slower than a plain API call.
+// The `claude-code` provider spawns the local Claude CLI (Node child process).
+// Keep maxDuration at 60 s: higher values are rejected at deploy time on
+// Vercel plans without the extended limit (main deploys with 60).
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 60;
 
 /**
  * The app's concrete `UIMessage` type, parameterized with `financeTools`'
@@ -490,8 +491,8 @@ function isFinanceToolResult(part: {
 
 /**
  * Forwards `start(attempt)` streams, holding every part back until the first
- * finance tool result of the attempt (then it passes everything through
- * live). An attempt that ends without one is dropped; after `maxAttempts`
+ * finance tool result (or error) of the attempt, then passes everything
+ * through live. Text held back at that point is dropped, never released. An attempt that ends without one is dropped; after `maxAttempts`
  * the last attempt is released with its text replaced by `fallbackText`.
  */
 function requireToolResult<T extends { type: string }>(
@@ -526,7 +527,12 @@ function requireToolResult<T extends { type: string }>(
               value.type === "error"
             ) {
               released = true;
-              held.forEach((part) => controller.enqueue(part));
+              // Text emitted before the first lookup result (or before an
+              // error) cannot be grounded by it, so it never reaches the
+              // client; tool calls and other non-text parts are kept.
+              held
+                .filter((part) => !part.type.startsWith("text-"))
+                .forEach((part) => controller.enqueue(part));
               held.length = 0;
             }
           }

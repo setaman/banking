@@ -15,6 +15,7 @@ import {
   saveAiProfile as saveAiProfileToDisk,
   setActiveAiProfile as setActiveAiProfileOnDisk,
 } from "@/config/ai";
+import { ExecutablePathSchema } from "@/config/ai";
 import type { AiProfile, AiProvider } from "@/config/ai";
 import { resolveModel } from "@/lib/ai/provider";
 import { FALLBACK_MODELS, listModels } from "@/lib/ai/model-catalog";
@@ -115,7 +116,7 @@ const CLAUDE_CODE_ERROR_MESSAGES = {
   claude_code_not_logged_in:
     "Claude Code is not logged in. Sign in with your Claude account first.",
   claude_code_rate_limit:
-    "Your Claude usage limit has been reached. Try again later.",
+    "Claude Code hit a rate or usage limit. Try again later.",
 } as const;
 
 /** Spawning the local Claude Code CLI is much slower than an HTTP call. */
@@ -175,7 +176,7 @@ const SaveAiProfileInputSchema = z.object({
   // Same omit/clear/set semantics as `baseUrl` (`""` clears).
   executablePath: z.preprocess(
     (value) => (typeof value === "string" ? value.trim() : value),
-    z.string().optional()
+    z.union([z.literal(""), ExecutablePathSchema]).optional()
   ),
 });
 
@@ -290,7 +291,7 @@ const DraftProfileSchema = z.object({
   provider: AiProviderSchema,
   apiKey: z.string().trim().min(1).optional(),
   baseUrl: z.string().trim().url().optional(),
-  executablePath: z.string().trim().min(1).optional(),
+  executablePath: ExecutablePathSchema.optional(),
 });
 
 /**
@@ -471,7 +472,6 @@ export type ClaudeCodeActionResult<T> =
       retryable?: boolean;
     };
 
-const ExecutablePathSchema = z.string().trim().min(1).max(1024).optional();
 const LoginIdSchema = z.string().uuid();
 
 /**
@@ -481,9 +481,13 @@ const LoginIdSchema = z.string().uuid();
 export async function getClaudeCodeStatus(
   executablePath?: string
 ): Promise<ClaudeCodeActionResult<ClaudeCodeStatus>> {
-  const path = ExecutablePathSchema.safeParse(executablePath);
+  const path = ExecutablePathSchema.optional().safeParse(executablePath);
   if (!path.success) {
-    return { success: false, error: "Invalid path to the Claude Code CLI." };
+    return {
+      success: false,
+      error:
+        path.error.issues[0]?.message ?? "Invalid path to the Claude Code CLI.",
+    };
   }
   try {
     return { success: true, data: await readClaudeCodeStatus(path.data) };
@@ -499,9 +503,13 @@ export async function getClaudeCodeStatus(
 export async function startClaudeCodeLogin(
   executablePath?: string
 ): Promise<ClaudeCodeActionResult<ClaudeCodeLoginStart>> {
-  const path = ExecutablePathSchema.safeParse(executablePath);
+  const path = ExecutablePathSchema.optional().safeParse(executablePath);
   if (!path.success) {
-    return { success: false, error: "Invalid path to the Claude Code CLI." };
+    return {
+      success: false,
+      error:
+        path.error.issues[0]?.message ?? "Invalid path to the Claude Code CLI.",
+    };
   }
   try {
     const started = await startClaudeCodeLoginProcess(path.data);
