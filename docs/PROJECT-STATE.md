@@ -2,7 +2,7 @@
 
 **Current Phase:** Vivid redesign implemented; PR #46 approved by the client and merged to main
 **Current Sprint:** redesign (direction B "Vivid")
-**Last Session:** 2026-12-12
+**Last Session:** 2026-12-13
 **Branch:** `claude/relaxed-hypatia-by6eyj`; redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
 
 ---
@@ -41,6 +41,12 @@
 **Still unverified:** the browser sign-in flow (`claude auth login` via the settings card, including pasting the code), the settings and banner UI in a real browser, and a "not signed in" and usage-limit run against the real CLI.
 
 **Next actions:** Try the sign-in flow in a browser with a signed-out CLI. Review the settings card visually. Decide whether to silence the AI SDK warnings. Open the PR (lead).
+
+---
+
+## This session changes (2026-12-13) — CLAUDE.md removed
+
+**Summary:** `CLAUDE.md` was removed to reduce baseline session context; it was byte-identical to `AGENTS.md`. `AGENTS.md` is now the only project rules file. References in `AGENTS.md` and `docs/` were updated to point to `AGENTS.md`.
 
 ---
 
@@ -89,7 +95,7 @@
 
 ## This session changes (2026-11-29) — Vivid redesign: design, prototypes, implementation, docs
 
-**Summary:** The visual redesign of the whole app was designed, prototyped for every page, approved by the client (direction B "Vivid") and implemented in waves W01–W29. The polish and enforcement wave W30 is in progress; W31 (this documentation update) is done. The previous translucent look is gone; the rules for the new one are in `docs/design/redesign/DESIGN-SYSTEM.md` (v2.2) and in `CLAUDE.md` / `AGENTS.md`.
+**Summary:** The visual redesign of the whole app was designed, prototyped for every page, approved by the client (direction B "Vivid") and implemented in waves W01–W29. The polish and enforcement wave W30 is in progress; W31 (this documentation update) is done. The previous translucent look is gone; the rules for the new one are in `docs/design/redesign/DESIGN-SYSTEM.md` (v2.2) and in `AGENTS.md`.
 
 **Key files and folders**
 
@@ -109,7 +115,7 @@
 - Credentials: the session cookie is write-only; only the saved date and the last 4 characters reach the client.
 - Assistant: Stop button (partial answer kept, marked stopped), live step list, collapsed "How I got this" evidence.
 
-**Documentation updated (W31):** `CLAUDE.md` and `AGENTS.md` (Vivid rules and commands), `README.md`, `docs/PRD.md`, `docs/design/ai-assistant-ui.md` (visual guidance now points to DESIGN-SYSTEM.md §9.5), `.claude/agents/designer-high.md`, DESIGN-SYSTEM.md (off-scale font size decision, §13 status marks).
+**Documentation updated (W31):** `AGENTS.md` (Vivid rules and commands), `README.md`, `docs/PRD.md`, `docs/design/ai-assistant-ui.md` (visual guidance now points to DESIGN-SYSTEM.md §9.5), `.claude/agents/designer-high.md`, DESIGN-SYSTEM.md (off-scale font size decision, §13 status marks).
 
 **Blockers:** none. There is no live AI provider in the dev environment, so assistant streaming (Stop, step list, evidence) was verified with mocked streams only.
 
@@ -2315,7 +2321,7 @@ docs/
     └── dkb-transactions-sample.json               - Sample transactions response
 
 Config Files:
-├── CLAUDE.md                                      - Claude Code instructions
+├── AGENTS.md                                      - Project rules for coding agents
 ├── next.config.ts                                 - Next.js configuration
 ├── tsconfig.json                                  - TypeScript configuration
 ├── eslint.config.mjs                              - ESLint flat config

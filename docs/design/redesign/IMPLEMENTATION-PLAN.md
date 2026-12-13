@@ -17,7 +17,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 
 - **Branching:** one integration branch `redesign/vivid`. One branch and one PR per workstream. Within a wave, merge in the order listed.
 - **Project state:** only the lead (at the end of each wave) and W31 edit `docs/PROJECT-STATE.md`. Executors report their changed files to the lead.
-- **Executor limits:** only `react-specialist` executors edit source (per CLAUDE.md). Each task is 5–8 counted files; one-line CSS stubs are not counted.
+- **Executor limits:** only `react-specialist` executors edit source (per AGENTS.md). Each task is 5–8 counted files; one-line CSS stubs are not counted.
 - **Figures:** where the spec's example numbers and figures.md differ, figures.md wins, because it is computed from `data/db-demo.json`. Examples: regular payments are 1.582,98 € (spec 1.582,48 €). Other includes Entertainment 23,98 € and Healthcare 29,99 € (the spec example swaps the amounts). The change since 30 Jun is +5.389,92 € (spec +4.718,56 €).
 
 ### Acceptance blocks (referenced below)
@@ -68,7 +68,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 | `src/app/page.tsx` | W16 |
 | `src/hooks/use-scenarios.ts` | W22 |
 | `src/lib/ai/visualization-mapper.ts` | W26 |
-| Docs (`CLAUDE.md`, `AGENTS.md`, `docs/*`, `README.md`, `.claude/agents/designer-high.md`) | W31 |
+| Docs (`AGENTS.md`, `docs/*`, `README.md`, `.claude/agents/designer-high.md`) | W31 |
 
 ## 3. Behaviours that must not break
 
@@ -550,7 +550,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Files:**
   - `docs/PROJECT-STATE.md`: summary, files, blockers, next steps.
   - `docs/PRD.md`: lines 18 and 313–316.
-  - `CLAUDE.md` and `AGENTS.md`: replace the "Neo-Glass theme specifics" passage with Vivid rules — panel construction, `.bk-*` classes in `src/styles/bk`, `lint:design`, `check:engine`, no colour literals outside `chart-theme.ts` and the token blocks.
+  - `AGENTS.md`: replace the "Neo-Glass theme specifics" passage with Vivid rules — panel construction, `.bk-*` classes in `src/styles/bk`, `lint:design`, `check:engine`, no colour literals outside `chart-theme.ts` and the token blocks.
   - `docs/design/ai-assistant-ui.md`: lines 30, 298, 1481–1485.
   - `README.md`: fonts, design system, scripts.
   - `.claude/agents/designer-high.md`: lines 36–43 and 55–60+, aligned to §1/§2 principles.

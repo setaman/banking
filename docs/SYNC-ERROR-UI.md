@@ -304,7 +304,7 @@ Provides:
 
 - [Radix Popover Docs](https://www.radix-ui.com/docs/primitives/components/popover)
 - [Sonner Toast Docs](https://sonner.emilkowal.ski/)
-- [Neo-Glass Design System](../CLAUDE.md)
+- [Project rules](../AGENTS.md)
 - [Sync Architecture](../PRD.md)
 
 ---

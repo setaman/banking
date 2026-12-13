@@ -18,12 +18,12 @@ This project simulates a **professional software engineering agency** working wi
 - **Version control**: Use GitHub for all collaboration (branching strategy, commits, PRs, issues, project boards)
 - **Technology decisions**: Agents decide the stack autonomously (already established: Next.js 16, TypeScript, Tailwind)
 - **Code quality**: Document all code and maintain user-facing documentation
-- **Cleanup discipline**: Remove unused code/artifacts (preserve agent config: `.opencode`, `AGENTS.md`, `CLAUDE.md`, `.claude/`)
+- **Cleanup discipline**: Remove unused code/artifacts (preserve agent config: `.opencode`, `AGENTS.md`, `.claude/`)
 
 ### Session Protocol 
 
 This file documents how agentic coding agents (including Claude Code instances) should operate in this repository.
-It synthesizes conventions from `CLAUDE.md`, the `.claude/agents/` folder and repo config.
+It synthesizes conventions from the `.claude/agents/` folder and repo config.
 
 - Keep sessions consistent: always read `docs/PROJECT-STATE.md` at session start and update it before finishing.
 
@@ -40,7 +40,7 @@ Commands
 
 Notes about tests
 
-- There is no test framework configured in this repository yet (see `CLAUDE.md`).
+- There is no test framework configured in this repository yet.
 - Recommended quick path to add tests (suggested, not applied):
   - Preferred: `vitest` for fast, Vite/Node friendly runs.
     - Install: `npm i -D vitest @testing-library/react @testing-library/jest-dom` (optional helpers)
@@ -142,11 +142,11 @@ Cursor / Copilot rules
 
 - No Cursor rules found in `.cursor/rules/` or `.cursorrules`.
 - No Copilot instructions file found at `.github/copilot-instructions.md`.
-- If you rely on Copilot/AI completions, prefer to follow the project's explicit rules in `CLAUDE.md` and `.claude/agents/` before accepting suggestions.
+- If you rely on Copilot/AI completions, prefer to follow the project's explicit rules in `AGENTS.md` and `.claude/agents/` before accepting suggestions.
 
 Files & references
 
-- Main docs: `CLAUDE.md`, `docs/PROJECT-STATE.md`, `docs/ROADMAP.md`, `docs/PRD.md`.
+- Main docs: `docs/PROJECT-STATE.md`, `docs/ROADMAP.md`, `docs/PRD.md`.
   - Read `@PRD` (see `docs/PRD.md`) regularly to keep track of project context, decisions, and requirements.
 - Config & scripts: `package.json`, `.prettierrc`, `eslint.config.mjs`, `tsconfig.json`.
 
@@ -165,7 +165,7 @@ If you add tests or CI
 
 Where to get help
 
-- Use `.claude/agents/*` for agent behavior guidance and `CLAUDE.md` for project-wide rules.
+- Use `.claude/agents/*` for agent behavior guidance and `AGENTS.md` for project-wide rules.
 
 Opencode agent
 
