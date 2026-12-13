@@ -2,6 +2,8 @@ import { execFile, spawn, type ChildProcess } from "child_process";
 import { randomUUID } from "crypto";
 import { z } from "zod";
 
+import { resolveClaudeExecutable } from "@/lib/ai/claude-code/executable";
+
 /**
  * Thin server-only wrapper around the local `claude` CLI: install/login
  * status and the `claude auth login` flow. Credentials never pass through
@@ -10,7 +12,6 @@ import { z } from "zod";
  * CLI's stdin and never logged, stored or returned.
  */
 
-const DEFAULT_BINARY = "claude";
 const STATUS_TIMEOUT_MS = 5_000;
 const LOGIN_URL_TIMEOUT_MS = 15_000;
 const LOGIN_CODE_TIMEOUT_MS = 60_000;
@@ -18,7 +19,6 @@ const LOGIN_CODE_TIMEOUT_MS = 60_000;
 const LOGIN_MAX_LIFETIME_MS = 5 * 60_000;
 const MAX_OUTPUT_CHARS = 16_000;
 const MAX_CODE_CHARS = 4_096;
-const MAX_PATH_CHARS = 1_024;
 
 // ---------------------------------------------------------------------------
 // Types
@@ -87,18 +87,6 @@ function restrictedEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
-/** Returns a safe binary name/path, or `null` if the input is unusable. */
-function resolveBinary(executablePath?: string): string | null {
-  const trimmed = executablePath?.trim();
-  if (!trimmed) {
-    return DEFAULT_BINARY;
-  }
-  if (trimmed.length > MAX_PATH_CHARS || trimmed.includes("\0")) {
-    return null;
-  }
-  return trimmed;
-}
-
 interface ExecResult {
   stdout: string;
   /** Spawn error code (e.g. `ENOENT`) or numeric exit code. */
@@ -142,7 +130,7 @@ const AuthStatusSchema = z.object({
 export async function readClaudeCodeStatus(
   executablePath?: string
 ): Promise<ClaudeCodeStatus> {
-  const bin = resolveBinary(executablePath);
+  const bin = resolveClaudeExecutable(executablePath);
   if (!bin) {
     return { installed: false, loggedIn: false };
   }
@@ -194,10 +182,19 @@ const ALLOWED_LOGIN_HOSTS: readonly string[] = [
   "anthropic.com",
 ];
 
-/** Returns the first sign-in URL in `text` that passes the safety checks. */
-function extractLoginUrl(text: string): string | undefined {
+/**
+ * Returns the first sign-in URL in `text` that passes the safety checks.
+ * Output arrives in arbitrary pipe chunks, so a URL only counts as complete
+ * once something follows it (a space or line break). Pass `complete: true`
+ * when no more output will come (the process exited) to accept a URL that
+ * ends the text.
+ */
+function extractLoginUrl(text: string, complete = false): string | undefined {
   const clean = text.replace(ANSI_RE, "");
   for (const match of clean.matchAll(LOGIN_URL_RE)) {
+    if (!complete && match.index + match[0].length >= clean.length) {
+      continue;
+    }
     try {
       const url = new URL(match[0]);
       const host = url.hostname.toLowerCase();
@@ -234,12 +231,13 @@ function endLogin(loginId: string): void {
 /**
  * Starts `claude auth login --claudeai` and waits up to 15 s for the sign-in
  * URL it prints. Only one login runs at a time; starting another ends the
- * previous one. Returns `null` if the CLI cannot be started.
+ * previous one. Returns `null` if the CLI cannot be started or exits before
+ * printing a sign-in link.
  */
 export async function startClaudeCodeLoginProcess(
   executablePath?: string
 ): Promise<ClaudeCodeLoginStart | null> {
-  const bin = resolveBinary(executablePath);
+  const bin = resolveClaudeExecutable(executablePath);
   if (!bin) {
     return null;
   }
@@ -283,6 +281,7 @@ export async function startClaudeCodeLoginProcess(
   child.once("error", () => {
     spawnFailed = true;
   });
+  let exitedEarly = false;
   // Stdin errors (e.g. EPIPE after the CLI exits) must not crash the server.
   child.stdin?.on("error", () => {});
 
@@ -307,11 +306,17 @@ export async function startClaudeCodeLoginProcess(
     };
     child.stdout?.on("data", onData);
     child.stderr?.on("data", onData);
-    void exited.then(() => finish(undefined));
+    void exited.then(() => {
+      // The process is gone: no more output, so a URL ending the text is whole.
+      exitedEarly = true;
+      finish(extractLoginUrl(output, true));
+    });
     const timer = setTimeout(() => finish(undefined), LOGIN_URL_TIMEOUT_MS);
   });
 
-  if (spawnFailed) {
+  // Spawn error, or `auth login` already quit (e.g. failed before printing a
+  // link): there is no session left to wait on, so report a failed start.
+  if (spawnFailed || exitedEarly) {
     endLogin(loginId);
     return null;
   }

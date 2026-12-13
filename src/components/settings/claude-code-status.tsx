@@ -54,25 +54,31 @@ export function ClaudeCodeStatus({
     loginIdRef.current = login?.loginId ?? null;
   }, [login]);
 
-  // A sign-in left open when the form closes is cancelled on the server.
-  React.useEffect(
-    () => () => {
+  // This component is mounted per executable path (the parent keys it by
+  // path), so everything below belongs to one path. `activeRef` is false once
+  // it is unmounted (form closed or path changed); results that arrive after
+  // that are dropped, and a sign-in they started is cancelled on the server.
+  const activeRef = React.useRef(true);
+  React.useEffect(() => {
+    activeRef.current = true;
+    return () => {
+      activeRef.current = false;
       if (loginIdRef.current) void cancelClaudeCodeLogin(loginIdRef.current);
-    },
-    []
-  );
+    };
+  }, []);
 
   const check = React.useCallback(async (): Promise<void> => {
     setChecking(true);
     setError(null);
     try {
       const result = await getClaudeCodeStatus(path);
+      if (!activeRef.current) return;
       if (result.success) setStatus(result.data);
       else setError(result.error);
     } catch {
-      setError("Could not check Claude Code.");
+      if (activeRef.current) setError("Could not check Claude Code.");
     } finally {
-      setChecking(false);
+      if (activeRef.current) setChecking(false);
     }
   }, [path]);
 
@@ -119,6 +125,15 @@ export function ClaudeCodeStatus({
     setSlow(false);
     try {
       const result = await startClaudeCodeLogin(path);
+      if (!activeRef.current) {
+        // Closed (or path changed) while starting: nobody owns this sign-in.
+        if (result.success) {
+          void cancelClaudeCodeLogin(result.data.loginId).catch(
+            () => undefined
+          );
+        }
+        return;
+      }
       if (result.success) {
         setLogin(result.data);
         setCode("");
@@ -126,9 +141,9 @@ export function ClaudeCodeStatus({
         setError(result.error);
       }
     } catch {
-      setError("Could not start the sign-in.");
+      if (activeRef.current) setError("Could not start the sign-in.");
     } finally {
-      setStarting(false);
+      if (activeRef.current) setStarting(false);
     }
   };
 
@@ -147,6 +162,7 @@ export function ClaudeCodeStatus({
         login.loginId,
         code.trim()
       );
+      if (!activeRef.current) return;
       if (result.success) {
         setStatus(result.data);
         // One attempt per login: the process is finished either way.
@@ -156,13 +172,16 @@ export function ClaudeCodeStatus({
         }
       } else {
         setError(result.error);
-        endLogin();
+        // A code rejected before it reached the CLI (e.g. it has a space)
+        // leaves the login waiting: keep the input so it can be corrected.
+        if (!result.retryable) endLogin();
       }
     } catch {
+      if (!activeRef.current) return;
       setError("Could not submit the code.");
       endLogin();
     } finally {
-      setSubmitting(false);
+      if (activeRef.current) setSubmitting(false);
     }
   };
 

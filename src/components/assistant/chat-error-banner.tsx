@@ -150,7 +150,8 @@ function describeChatError(
   }
 
   if (parsed.code === "claude_code_rate_limit") {
-    const base = "You've reached your Claude subscription's usage limit.";
+    const base =
+      "Claude is limiting requests, most likely because your subscription's usage limit is reached.";
     if (secondsRemaining === null) {
       return `${base} Wait a while, then try again, or switch to another AI profile.`;
     }

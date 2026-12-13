@@ -248,7 +248,11 @@ export function AiProfileForm({
               value={model}
               onChange={setModel}
               onBlur={() => setTouched(true)}
-              profileId={initialProfile?.id}
+              profileId={
+                provider === initialProfile?.provider
+                  ? initialProfile.id
+                  : undefined
+              }
               draftApiKey={apiKey}
               draftBaseUrl={baseUrl}
               placeholder={MODEL_PLACEHOLDER[provider]}
@@ -379,9 +383,12 @@ export function AiProfileForm({
           <Callout
             tone="info"
             title="Runs on this computer"
-            description="Uses your Claude subscription through the `claude` program. Only your question and the lookup results leave this machine, sent to Anthropic under your own subscription and its usage limits. This uses an unofficial community connector, not endorsed by Anthropic."
+            description="Uses your Claude subscription through the `claude` program. Each question sends Anthropic the assistant's system instructions (including the date range of your transactions), the earlier messages of this chat, your question and the results of the lookups it runs on your data. This happens under your own subscription and its usage limits. This uses an unofficial community connector, not endorsed by Anthropic."
           />
-          <ClaudeCodeStatus executablePath={executablePath} />
+          <ClaudeCodeStatus
+            key={executablePath.trim()}
+            executablePath={executablePath}
+          />
           <Disclosure
             key={`path-${initialProfile?.id ?? "new"}`}
             summary="Advanced"

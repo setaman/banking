@@ -204,11 +204,11 @@ and tables rendered directly in the chat.
 ### Claude Code provider
 
 Choose **Claude Code** to run the assistant on your Claude subscription through the Claude Code CLI installed on this
-computer. No API key is stored. Install Claude Code, sign in from the settings card (or run `claude auth login` in a
-terminal) and pick a model such as `haiku`, `sonnet` or `opus`. If `claude` is not on the server's PATH, set its full path
-as the executable path. It uses the community package `ai-sdk-provider-claude-code`, which is not an official Anthropic
+computer. No API key is needed, and converting an existing API-key profile to Claude Code deletes its stored key. Install Claude Code, sign in from the settings card (or run `claude auth login` in a
+terminal) and pick a model such as `haiku`, `sonnet` or `opus`. The `claude` program is the one on the server's PATH (or the executable path you set); the same
+program is used for the status check, sign-in and chat. If it is not on PATH, set its full path. It uses the community package `ai-sdk-provider-claude-code`, which is not an official Anthropic
 connector, and needs Node 22 or newer. The agent only gets the read-only banking tools: no files, shell or web, and
-`ANTHROPIC_API_KEY` in the environment is ignored. Question and tool results are sent to Anthropic like any Claude chat.
+API keys, auth tokens and cloud-backend settings (Bedrock, Vertex, Foundry) in the server environment are ignored so the subscription login is always used. Each question sends Anthropic the system instructions (including the transactions' date range), the earlier chat messages, your question and the lookup results. For a data question, the answer is only shown after a lookup ran in the current turn.
 
 ### Example Questions
 

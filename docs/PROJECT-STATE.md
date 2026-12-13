@@ -20,8 +20,16 @@
 - Uses the community package `ai-sdk-provider-claude-code` (not an Anthropic-official connector). The settings copy says so.
 - `ai` bumped to ^7.1.5 and `engines.node` to >=22, both required by the package.
 - Safety lockdown: no settings sources, empty temp cwd, `tools: []`, all built-ins denied, only `mcp__finance__*` allowed, permission mode `default` with prompts off, no session persistence, slash commands and `@path` expansion off.
-- API-key env vars (e.g. `ANTHROPIC_API_KEY`) are stripped from the child process so the subscription login is always used.
-- No credentials are stored for this provider; only an optional `executablePath`.
+- All inherited `ANTHROPIC_*`, `CLAUDE_*` (except `CLAUDE_CONFIG_DIR`), `AWS_*`, `GOOGLE_*` and cloud-region env vars are blanked in the child process (API keys, tokens, `CLAUDE_CODE_USE_BEDROCK/VERTEX/FOUNDRY`, base URL, OAuth token), so the subscription login is always used.
+- No credentials are stored for this provider; only an optional `executablePath`. Saving a profile as `claude-code` clears any previous `apiKey` and `baseUrl` server-side.
+- One executable rule (`src/lib/ai/claude-code/executable.ts`): profile path, else `claude` on PATH; used by status, login and chat (the SDK's bundled binary is not used).
+
+**CodeRabbit follow-up (PR #48)**
+
+- Grounding gate for Claude Code (`requireToolResult` in `route.ts`): for a data question the answer is held until the current run has a finance `tool-result`; otherwise one retry with a reminder, then a fixed "could not look this up" text. Limit: proves a lookup happened this turn, not that each figure matches it.
+- Settings card is keyed by executable path (stale results dropped, pending sign-in cancelled on path change or close); a code with spaces keeps the sign-in open (`retryable`); login link waits for a complete URL; `auth login` exiting early is reported as a failed start.
+- Errors: provider `errorKind` (`rate_limit`, `authentication_failed`, also on `LoadAPIKeyError`) is checked before text matching; billing kinds stay generic.
+- Model combobox only uses the saved profile id when the provider is unchanged.
 
 **Test results (dev server, demo cookie `bk-demo-mode=demo`, model `haiku`, temporary profile, removed afterwards)**
 

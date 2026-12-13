@@ -218,6 +218,8 @@ export async function saveAiProfile(
         ? undefined
         : data.executablePath;
 
+  const isClaudeCodeProfile = data.provider === "claude-code";
+
   const profile: AiProfile = {
     id: data.id ?? randomUUID(),
     name:
@@ -226,8 +228,11 @@ export async function saveAiProfile(
       deriveAiProfileName(data.provider, data.model),
     provider: data.provider,
     model: data.model,
-    apiKey: data.apiKey ?? existing?.apiKey,
-    baseUrl,
+    // Claude Code signs in with the user's own Claude account and never reads
+    // a key or base URL, so converting an API-key profile drops the old ones
+    // instead of leaving a stale secret on disk.
+    apiKey: isClaudeCodeProfile ? undefined : (data.apiKey ?? existing?.apiKey),
+    baseUrl: isClaudeCodeProfile ? undefined : baseUrl,
     executablePath,
   };
 
@@ -456,7 +461,15 @@ function describeAiError(error: unknown, provider: AiProvider): string {
 
 export type ClaudeCodeActionResult<T> =
   | { success: true; data: T }
-  | { success: false; error: string };
+  | {
+      success: false;
+      error: string;
+      /**
+       * The input was rejected before anything reached the CLI, so the same
+       * login can still be completed with corrected input.
+       */
+      retryable?: boolean;
+    };
 
 const ExecutablePathSchema = z.string().trim().min(1).max(1024).optional();
 const LoginIdSchema = z.string().uuid();
@@ -495,7 +508,8 @@ export async function startClaudeCodeLogin(
     if (!started) {
       return {
         success: false,
-        error: "Could not start Claude Code. Is it installed?",
+        error:
+          "Could not start the Claude Code sign-in. Check that Claude Code is installed, or run claude auth login in a terminal.",
       };
     }
     return { success: true, data: started };
@@ -511,10 +525,17 @@ export async function submitClaudeCodeLoginCode(
 ): Promise<ClaudeCodeActionResult<ClaudeCodeStatus>> {
   const id = LoginIdSchema.safeParse(loginId);
   const parsedCode = LoginCodeSchema.safeParse(code);
-  if (!id.success || !parsedCode.success) {
+  if (!id.success) {
+    return {
+      success: false,
+      error: "This login has expired. Start the login again.",
+    };
+  }
+  if (!parsedCode.success) {
     return {
       success: false,
       error: "That code does not look right. Copy it again without spaces.",
+      retryable: true,
     };
   }
   try {

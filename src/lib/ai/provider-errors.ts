@@ -1,4 +1,5 @@
 import { APICallError, RetryError } from "ai";
+import { isAuthenticationError } from "ai-sdk-provider-claude-code";
 
 import type { AiProvider } from "@/config/ai";
 
@@ -221,6 +222,22 @@ const CLAUDE_CODE_NOT_LOGGED_IN_RE =
   /not logged in|invalid api key|please run .*login|authentication_failed/i;
 const CLAUDE_CODE_RATE_LIMIT_RE = /usage limit|limit reached|resets at/i;
 
+/**
+ * The provider's structured metadata (`errorKind`, `code`, `stderr`, ...).
+ * It sits on `data` of an `APICallError` (spawn/CLI failures) AND of a
+ * `LoadAPIKeyError` (authentication failures), which is not an
+ * `APICallError`, so `data` is read from any error object.
+ */
+function claudeCodeErrorData(error: unknown): Record<string, unknown> {
+  if (typeof error === "object" && error !== null) {
+    const data: unknown = (error as { data?: unknown }).data;
+    if (typeof data === "object" && data !== null) {
+      return data as Record<string, unknown>;
+    }
+  }
+  return {};
+}
+
 /** Collects the searchable text of a Claude Code provider error. */
 function claudeCodeErrorText(error: unknown): string {
   if (!(error instanceof Error)) {
@@ -231,15 +248,11 @@ function claudeCodeErrorText(error: unknown): string {
   if (typeof code === "string") {
     parts.push(code);
   }
-  if (APICallError.isInstance(error) && error.data) {
-    const data: unknown = error.data;
-    if (typeof data === "object" && data !== null) {
-      for (const key of ["code", "stderr", "errorKind"] as const) {
-        const value = (data as Record<string, unknown>)[key];
-        if (typeof value === "string") {
-          parts.push(value);
-        }
-      }
+  const data = claudeCodeErrorData(error);
+  for (const key of ["code", "stderr", "errorKind"] as const) {
+    const value = data[key];
+    if (typeof value === "string") {
+      parts.push(value);
     }
   }
   return parts.join(" ");
@@ -297,6 +310,28 @@ export function classifyClaudeCodeError(
   const text = claudeCodeErrorText(error);
   if (!text) {
     return null;
+  }
+
+  // The provider's structured kind is more reliable than message wording
+  // (a rate-limit error can read just "Rate limit exceeded" and carries no
+  // HTTP status), so it is checked first. Billing/account-hold kinds are
+  // neither: signing in again would not help, so they stay generic.
+  const kind = claudeCodeErrorData(error).errorKind;
+  if (kind === "account_on_hold" || kind === "billing_error") {
+    return null;
+  }
+  if (kind === "rate_limit") {
+    return {
+      code: "claude_code_rate_limit",
+      retryAfterSeconds: parseClaudeCodeResetSeconds(text),
+    };
+  }
+  if (
+    kind === "authentication_failed" ||
+    kind === "oauth_org_not_allowed" ||
+    isAuthenticationError(error)
+  ) {
+    return { code: "claude_code_not_logged_in" };
   }
 
   // Order matters: a usage-limit message can mention "login"; a missing
