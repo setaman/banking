@@ -29,6 +29,7 @@ export function MobileTabBar(): React.JSX.Element {
 
   // Close on navigation, and when the viewport grows past the phone layout.
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: effect syncs local state on mount or dependency change
     setOpen(false);
   }, [pathname]);
 

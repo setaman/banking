@@ -26,14 +26,7 @@ export interface TxUrlState {
 
 /** Period presets of the Period popover. The preset is derived, never stored. */
 export type TxPeriodPreset =
-  | "all"
-  | "7d"
-  | "30d"
-  | "month"
-  | "lastMonth"
-  | "year"
-  | "lastYear"
-  | "custom";
+  "all" | "7d" | "30d" | "month" | "lastMonth" | "year" | "lastYear" | "custom";
 
 export const PERIOD_PRESETS: readonly { key: TxPeriodPreset; label: string }[] =
   [

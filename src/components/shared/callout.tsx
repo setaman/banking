@@ -74,6 +74,7 @@ export function Callout({
   });
 
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: effect syncs local state on mount or dependency change
     setRemaining(Math.max(0, Math.ceil(retryAfterSeconds ?? 0)));
   }, [retryAfterSeconds]);
 

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { getDb, getDbMode, invalidateDbCache, persistDb } from "@/lib/db";
+import { getDb, getDbMode, toPlain, updateDb } from "@/lib/db";
 import { isAccountCurrent } from "@/lib/banking/account-utils";
 import type { UnifiedAccount, UnifiedBalance } from "@/lib/banking/types";
 
@@ -35,14 +35,14 @@ async function buildLatestSyncMap(): Promise<Map<string, string>> {
 
 export async function getAccounts(): Promise<UnifiedAccount[]> {
   const db = await getDb();
-  return db.data.accounts;
+  return toPlain(db.data.accounts);
 }
 
 export async function getAccountById(
   id: string
 ): Promise<UnifiedAccount | undefined> {
   const db = await getDb();
-  return db.data.accounts.find((a) => a.id === id);
+  return toPlain(db.data.accounts.find((a) => a.id === id));
 }
 
 /**
@@ -72,7 +72,7 @@ export async function getLatestBalances(options?: {
   for (const balance of db.data.balances) {
     const existing = latest.get(balance.accountId);
     if (!existing || balance.fetchedAt > existing.fetchedAt) {
-      latest.set(balance.accountId, balance);
+      latest.set(balance.accountId, { ...balance });
     }
   }
 
@@ -131,9 +131,11 @@ export async function getBalanceHistory(
   const db = await getDb();
   const balances = accountId
     ? db.data.balances.filter((b) => b.accountId === accountId)
-    : db.data.balances;
+    : [...db.data.balances];
 
-  return balances.sort((a, b) => a.fetchedAt.localeCompare(b.fetchedAt));
+  return toPlain(balances).sort((a, b) =>
+    a.fetchedAt.localeCompare(b.fetchedAt)
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -165,10 +167,12 @@ export async function closeAccount(
     return { success: false, error: "Account is already closed." };
   }
 
-  account.status = "closed";
-  db.data.meta.lastModifiedAt = new Date().toISOString();
-  const saved = await persistDb(db);
-  invalidateDbCache();
+  const saved = await updateDb((draft) => {
+    const target = draft.accounts.find((a) => a.id === accountId);
+    if (!target) throw new Error(`Account not found: ${accountId}`);
+    target.status = "closed";
+    draft.meta.lastModifiedAt = new Date().toISOString();
+  });
   if (!saved.success) return saved;
 
   revalidatePath("/");
@@ -201,10 +205,12 @@ export async function reactivateAccount(
     return { success: false, error: "Account is not closed." };
   }
 
-  account.status = "active";
-  db.data.meta.lastModifiedAt = new Date().toISOString();
-  const saved = await persistDb(db);
-  invalidateDbCache();
+  const saved = await updateDb((draft) => {
+    const target = draft.accounts.find((a) => a.id === accountId);
+    if (!target) throw new Error(`Account not found: ${accountId}`);
+    target.status = "active";
+    draft.meta.lastModifiedAt = new Date().toISOString();
+  });
   if (!saved.success) return saved;
 
   revalidatePath("/");

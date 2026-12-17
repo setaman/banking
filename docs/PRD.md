@@ -237,7 +237,7 @@ src/
 1. **Credential entry via local Settings UI only** - The `/settings` page allows the user to paste a fresh DKB session cookie and optional XSRF token, which a server action writes to the local `banking.config.json`. The privacy posture is fully preserved: the app runs on localhost only, the config file is gitignored and never leaves the machine, credentials are never transmitted to any cloud service, and the stored cookie is never read back into the UI (the field is write-only; only a masked status indicator is displayed).
 2. **Server-side only sync** - DKB API calls happen exclusively in server actions/route handlers
 3. **No data transmission** - Zero network calls except to DKB API during sync and during server-side connection testing (Test Connection)
-4. **Local storage only** - LowDB writes to project-local `data/db.json`
+4. **Local storage only** - LowDB 8 writes to project-local `data/db.jsonl` (an existing lowdb 7 `data/db.json` is migrated once and kept as `data/db.json.lowdb7-backup`)
 5. **No cloud deployment** - App runs on `localhost` only
 
 ---
@@ -260,7 +260,7 @@ The following DKB API endpoints are needed (user to provide specifics):
 ### 4.3 Sync Strategy
 
 1. On app start (or manual trigger), fetch all accounts
-2. **Create backup of current DB state** (flush in-memory data, copy file to `data/db-backup.json`)
+2. **Create backup of current DB state** (snapshot the in-memory data to `data/db-backup.jsonl`)
 3. For each account, fetch transactions since last sync date
 4. Map responses through DKB adapter (Zod validation)
 5. Deduplicate by SHA256 hash of key fields
@@ -268,7 +268,7 @@ The following DKB API endpoints are needed (user to provide specifics):
 
 ### 4.4 Backup & Recovery
 
-- **Automatic pre-sync backup**: Before each sync, the current DB file is copied to `data/db-backup.json`
+- **Automatic pre-sync backup**: Before each sync, the current database is snapshotted to `data/db-backup.jsonl` (a lowdb 7 `data/db-backup.json` is still accepted by restore)
 - **Schema-validated restore**: `restoreFromBackup()` server action validates backup against `DatabaseSchema` before accepting
 - **Non-blocking**: Backup failures log a warning but never prevent sync from proceeding
 - **Single-slot**: Only the most recent pre-sync state is preserved (last sync's backup)

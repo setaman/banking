@@ -5,7 +5,8 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { DemoModeBoundary, DemoProvider } from "@/contexts/demo-context";
 import { SyncProvider } from "@/contexts/sync-context";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { getDbMode } from "@/lib/db";
+import { getDbMode, getDbProblem } from "@/lib/db";
+import { Callout } from "@/components/shared/callout";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 
 const sora = Sora({
@@ -34,6 +35,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const initialDemoMode = (await getDbMode()) === "demo";
+  const dbProblem = initialDemoMode ? null : await getDbProblem();
 
   return (
     <html
@@ -54,6 +56,13 @@ export default async function RootLayout({
                 <AppSidebar />
                 <main className="bk-main">
                   <div className="bk-content">
+                    {dbProblem ? (
+                      <Callout
+                        title="Your saved data could not be opened"
+                        description={dbProblem.message}
+                        technicalDetails={dbProblem.details}
+                      />
+                    ) : null}
                     <DemoModeBoundary>{children}</DemoModeBoundary>
                   </div>
                 </main>

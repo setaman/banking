@@ -109,19 +109,17 @@ The `8rem` accounts for the fixed header offset (`pt-32` = 8rem from `layout.tsx
 ### Header Row
 
 ```tsx
-<div className="flex items-center justify-between border-b border-border px-2 py-3">
+<div className="border-border flex items-center justify-between border-b px-2 py-3">
   {/* Left cluster */}
   <div className="flex items-center gap-3">
-    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-      <BotMessageSquare className="h-4 w-4 text-primary" />
+    <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-lg">
+      <BotMessageSquare className="text-primary h-4 w-4" />
     </div>
-    <h1 className="text-lg font-semibold text-foreground">
-      AI Assistant
-    </h1>
+    <h1 className="text-foreground text-lg font-semibold">AI Assistant</h1>
     {/* Model badge -- desktop only */}
     <Badge
       variant="secondary"
-      className="hidden text-[11px] font-mono md:inline-flex"
+      className="hidden font-mono text-[11px] md:inline-flex"
     >
       {modelName}
     </Badge>
@@ -163,18 +161,16 @@ The `8rem` accounts for the fixed header offset (`pt-32` = 8rem from `layout.tsx
 ### Pinned Input Bar
 
 ```tsx
-<div className="sticky bottom-0 border-t border-border bg-background/80 px-2 py-3 sm:px-4">
+<div className="border-border bg-background/80 sticky bottom-0 border-t px-2 py-3 sm:px-4">
   <div className="relative">
     <Textarea
       ref={inputRef}
       value={input}
-      onChange={e => setInput(e.target.value)}
+      onChange={(e) => setInput(e.target.value)}
       onKeyDown={handleKeyDown}
       placeholder="Ask about your finances..."
       rows={1}
-      className="min-h-[44px] max-h-[160px] resize-none pr-12 text-sm
-                 bg-card border-border focus:border-primary/40
-                 rounded-xl"
+      className="bg-card border-border focus:border-primary/40 max-h-[160px] min-h-[44px] resize-none rounded-xl pr-12 text-sm"
       disabled={isStreaming}
       aria-label="Message input"
     />
@@ -182,9 +178,7 @@ The `8rem` accounts for the fixed header offset (`pt-32` = 8rem from `layout.tsx
       size="icon"
       onClick={handleSend}
       disabled={input.trim() === "" || isStreaming}
-      className="absolute right-2 bottom-2 h-8 w-8 rounded-lg
-                 bg-primary text-primary-foreground
-                 hover:bg-primary/90 disabled:opacity-40"
+      className="bg-primary text-primary-foreground hover:bg-primary/90 absolute right-2 bottom-2 h-8 w-8 rounded-lg disabled:opacity-40"
       aria-label="Send message"
     >
       {isStreaming ? (
@@ -194,7 +188,7 @@ The `8rem` accounts for the fixed header offset (`pt-32` = 8rem from `layout.tsx
       )}
     </Button>
   </div>
-  <p className="mt-1.5 text-center text-[11px] text-muted-foreground">
+  <p className="text-muted-foreground mt-1.5 text-center text-[11px]">
     Answers are AI-generated and may be inaccurate. Verify important figures.
   </p>
 </div>
@@ -213,18 +207,18 @@ The `8rem` accounts for the fixed header offset (`pt-32` = 8rem from `layout.tsx
 
 ```typescript
 interface ChatMessage {
-  readonly id: string;              // crypto.randomUUID()
+  readonly id: string; // crypto.randomUUID()
   readonly role: "user" | "assistant";
-  readonly content: string;         // Markdown text
-  readonly timestamp: string;       // ISO 8601
-  readonly visualizations?: VisualizationSpec[];  // Inline charts/tables
-  readonly isStreaming?: boolean;    // True while tokens are arriving
+  readonly content: string; // Markdown text
+  readonly timestamp: string; // ISO 8601
+  readonly visualizations?: VisualizationSpec[]; // Inline charts/tables
+  readonly isStreaming?: boolean; // True while tokens are arriving
   readonly toolActivity?: ToolActivity | null;
 }
 
 interface ToolActivity {
-  readonly toolName: string;        // e.g., "query_transactions", "calculate_stats"
-  readonly displayLabel: string;    // e.g., "Analyzing your spending data"
+  readonly toolName: string; // e.g., "query_transactions", "calculate_stats"
+  readonly displayLabel: string; // e.g., "Analyzing your spending data"
   readonly status: "running" | "complete" | "error";
 }
 ```
@@ -234,11 +228,10 @@ interface ToolActivity {
 ```tsx
 <div className="flex justify-end">
   <div className="max-w-[85%] sm:max-w-[75%] md:max-w-[65%]">
-    <div className="rounded-2xl rounded-br-md bg-primary px-4 py-2.5
-                    text-sm text-primary-foreground leading-relaxed">
+    <div className="bg-primary text-primary-foreground rounded-2xl rounded-br-md px-4 py-2.5 text-sm leading-relaxed">
       {message.content}
     </div>
-    <p className="mt-1 text-right text-[10px] text-muted-foreground tabular-nums">
+    <p className="text-muted-foreground mt-1 text-right text-[10px] tabular-nums">
       {formatTime(message.timestamp)}
     </p>
   </div>
@@ -255,23 +248,19 @@ interface ToolActivity {
 ```tsx
 <div className="flex gap-3">
   {/* Avatar */}
-  <div className="flex h-7 w-7 shrink-0 items-center justify-center
-                  rounded-lg bg-primary/10 mt-0.5">
-    <Sparkles className="h-3.5 w-3.5 text-primary" />
+  <div className="bg-primary/10 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg">
+    <Sparkles className="text-primary h-3.5 w-3.5" />
   </div>
 
   {/* Content column */}
-  <div className="max-w-[85%] sm:max-w-[80%] md:max-w-[75%] min-w-0">
+  <div className="max-w-[85%] min-w-0 sm:max-w-[80%] md:max-w-[75%]">
     {/* Tool activity indicator (shown above text while tool is running) */}
     {message.toolActivity && (
       <ToolActivityIndicator activity={message.toolActivity} />
     )}
 
     {/* Text body */}
-    <div className="rounded-2xl rounded-tl-md border border-border
-                    bg-card px-4 py-3 text-sm leading-relaxed
-                    text-card-foreground
-                    dark:bg-card/80">
+    <div className="border-border bg-card text-card-foreground dark:bg-card/80 rounded-2xl rounded-tl-md border px-4 py-3 text-sm leading-relaxed">
       <MarkdownRenderer content={message.content} />
 
       {/* Inline visualizations */}
@@ -282,13 +271,12 @@ interface ToolActivity {
 
     {/* Footer row: timestamp + copy */}
     <div className="mt-1 flex items-center gap-2">
-      <p className="text-[10px] text-muted-foreground tabular-nums">
+      <p className="text-muted-foreground text-[10px] tabular-nums">
         {formatTime(message.timestamp)}
       </p>
       <button
         onClick={() => copyToClipboard(message.content)}
-        className="text-muted-foreground hover:text-foreground
-                   rounded p-0.5 transition-colors"
+        className="text-muted-foreground hover:text-foreground rounded p-0.5 transition-colors"
         aria-label="Copy message"
       >
         <Copy className="h-3 w-3" />
@@ -308,7 +296,7 @@ interface ToolActivity {
 
 The `MarkdownRenderer` component renders assistant text as rich Markdown. Use a lightweight renderer (e.g., `react-markdown` with `remark-gfm`) or a simple custom parser for the subset needed:
 
-- **Bold** and *italic* text
+- **Bold** and _italic_ text
 - Inline `code` with `font-mono text-[13px] bg-muted/50 px-1 py-0.5 rounded` styling
 - Bullet and numbered lists
 - Currency values: render amounts matching `EUR` or euro patterns in `tabular-nums font-medium` so numbers align cleanly
@@ -320,10 +308,11 @@ Do NOT render headings (h1-h6) inside bubbles -- the assistant should speak in f
 While `message.isStreaming === true`, append a blinking cursor after the last token:
 
 ```tsx
-{message.isStreaming && (
-  <span className="ml-0.5 inline-block h-4 w-[2px] animate-pulse
-                   rounded-full bg-primary align-middle" />
-)}
+{
+  message.isStreaming && (
+    <span className="bg-primary ml-0.5 inline-block h-4 w-[2px] animate-pulse rounded-full align-middle" />
+  );
+}
 ```
 
 This is a thin 2px-wide primary-colored bar that pulses, positioned inline at the end of the streamed text. It disappears when streaming completes.
@@ -332,10 +321,10 @@ If no text has arrived yet (streaming just started), show three pulsing dots ins
 
 ```tsx
 <div className="flex items-center gap-1 px-4 py-3">
-  {[0, 1, 2].map(i => (
+  {[0, 1, 2].map((i) => (
     <div
       key={i}
-      className="h-1.5 w-1.5 rounded-full bg-muted-foreground/50 animate-pulse"
+      className="bg-muted-foreground/50 h-1.5 w-1.5 animate-pulse rounded-full"
       style={{ animationDelay: `${i * 150}ms` }}
     />
   ))}
@@ -349,16 +338,16 @@ When the assistant invokes a tool (e.g., querying transaction data), show an act
 ```tsx
 function ToolActivityIndicator({ activity }: { activity: ToolActivity }) {
   return (
-    <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+    <div className="text-muted-foreground mb-2 flex items-center gap-2 text-xs">
       {activity.status === "running" ? (
-        <Loader2 className="h-3 w-3 animate-spin text-primary" />
+        <Loader2 className="text-primary h-3 w-3 animate-spin" />
       ) : activity.status === "complete" ? (
         <CheckCircle2 className="h-3 w-3 text-emerald-500" />
       ) : (
-        <XCircle className="h-3 w-3 text-destructive" />
+        <XCircle className="text-destructive h-3 w-3" />
       )}
       <span className="italic">{activity.displayLabel}</span>
-      <span className="font-mono text-[10px] text-muted-foreground/60">
+      <span className="text-muted-foreground/60 font-mono text-[10px]">
         {activity.toolName}
       </span>
     </div>
@@ -373,14 +362,14 @@ function ToolActivityIndicator({ activity }: { activity: ToolActivity }) {
 
 Tool display labels (map from tool names):
 
-| Tool Name              | Display Label                       |
-| ---------------------- | ----------------------------------- |
-| `query_transactions`   | "Searching your transactions..."    |
-| `calculate_stats`      | "Crunching the numbers..."          |
-| `get_balances`         | "Checking your balances..."         |
-| `get_categories`       | "Analyzing categories..."           |
-| `get_recurring`        | "Looking at recurring payments..."  |
-| `get_monthly_flow`     | "Reviewing monthly cash flow..."    |
+| Tool Name            | Display Label                      |
+| -------------------- | ---------------------------------- |
+| `query_transactions` | "Searching your transactions..."   |
+| `calculate_stats`    | "Crunching the numbers..."         |
+| `get_balances`       | "Checking your balances..."        |
+| `get_categories`     | "Analyzing categories..."          |
+| `get_recurring`      | "Looking at recurring payments..." |
+| `get_monthly_flow`   | "Reviewing monthly cash flow..."   |
 
 ---
 
@@ -392,11 +381,7 @@ The assistant can embed visualizations inside its messages. The spec is a constr
 
 ```typescript
 type VisualizationSpec =
-  | BarChartSpec
-  | LineChartSpec
-  | PieChartSpec
-  | StatCardSpec
-  | TableSpec;
+  BarChartSpec | LineChartSpec | PieChartSpec | StatCardSpec | TableSpec;
 
 interface BarChartSpec {
   readonly type: "bar";
@@ -420,15 +405,15 @@ interface PieChartSpec {
   readonly type: "pie";
   readonly title?: string;
   readonly data: readonly { label: string; value: number }[];
-  readonly donut?: boolean;  // defaults true
+  readonly donut?: boolean; // defaults true
 }
 
 interface StatCardSpec {
   readonly type: "stat";
   readonly label: string;
-  readonly value: string;           // Pre-formatted (e.g., "1.234,56 EUR")
+  readonly value: string; // Pre-formatted (e.g., "1.234,56 EUR")
   readonly trend?: "up" | "down" | "neutral";
-  readonly trendValue?: string;     // e.g., "+12.3%"
+  readonly trendValue?: string; // e.g., "+12.3%"
   readonly description?: string;
 }
 
@@ -477,36 +462,38 @@ Reuse the exact same palette from `category-breakdown-chart.tsx`:
 ```typescript
 // Dark mode
 const CHART_COLORS_DARK = [
-  "rgb(139, 92, 246)",   // chart-1: Violet
-  "rgb(217, 70, 239)",   // chart-2: Magenta
-  "rgb(20, 184, 166)",   // chart-3: Teal
-  "rgb(251, 146, 60)",   // chart-4: Orange
-  "rgb(244, 114, 182)",  // chart-5: Pink
-  "rgb(167, 139, 250)",  // Violet-light
-  "rgb(74, 222, 128)",   // Green
-  "rgb(251, 191, 36)",   // Amber
+  "rgb(139, 92, 246)", // chart-1: Violet
+  "rgb(217, 70, 239)", // chart-2: Magenta
+  "rgb(20, 184, 166)", // chart-3: Teal
+  "rgb(251, 146, 60)", // chart-4: Orange
+  "rgb(244, 114, 182)", // chart-5: Pink
+  "rgb(167, 139, 250)", // Violet-light
+  "rgb(74, 222, 128)", // Green
+  "rgb(251, 191, 36)", // Amber
 ];
 
 // Light mode
 const CHART_COLORS_LIGHT = [
-  "rgb(109, 40, 217)",   // chart-1: Deeper Violet
-  "rgb(192, 38, 211)",   // chart-2: Deeper Magenta
-  "rgb(13, 148, 136)",   // chart-3: Deeper Teal
-  "rgb(234, 88, 12)",    // chart-4: Deeper Orange
-  "rgb(219, 39, 119)",   // chart-5: Deeper Pink
-  "rgb(124, 58, 237)",   // Deeper Violet-light
-  "rgb(22, 163, 74)",    // Deeper Green
-  "rgb(217, 119, 6)",    // Deeper Amber
+  "rgb(109, 40, 217)", // chart-1: Deeper Violet
+  "rgb(192, 38, 211)", // chart-2: Deeper Magenta
+  "rgb(13, 148, 136)", // chart-3: Deeper Teal
+  "rgb(234, 88, 12)", // chart-4: Deeper Orange
+  "rgb(219, 39, 119)", // chart-5: Deeper Pink
+  "rgb(124, 58, 237)", // Deeper Violet-light
+  "rgb(22, 163, 74)", // Deeper Green
+  "rgb(217, 119, 6)", // Deeper Amber
 ];
 ```
 
 Special color modes for bar charts:
+
 - `"income"`: Teal (all bars)
 - `"expense"`: Rose-red (all bars)
 - `"primary"`: Primary violet (all bars)
 - `"mixed"`: Bars colored individually from the palette above
 
 Income/expense colors match `income-expenses-chart.tsx`:
+
 - Income: `isDark ? "rgba(20, 184, 166, 1)" : "rgba(13, 148, 136, 1)"`
 - Expense: `isDark ? "rgba(244, 63, 94, 1)" : "rgba(225, 29, 72, 1)"`
 
@@ -543,27 +530,34 @@ All inline charts share these ECharts option defaults:
 A single stat card renders as a compact inline element, not a full dashboard card:
 
 ```tsx
-<div className="mt-3 flex items-center gap-4 rounded-xl border border-border
-                bg-card p-4 dark:bg-card/80">
-  <div className="flex-1 min-w-0">
-    <p className="text-xs font-medium text-muted-foreground">{spec.label}</p>
-    <p className="text-2xl font-bold tabular-nums text-foreground mt-0.5">
+<div className="border-border bg-card dark:bg-card/80 mt-3 flex items-center gap-4 rounded-xl border p-4">
+  <div className="min-w-0 flex-1">
+    <p className="text-muted-foreground text-xs font-medium">{spec.label}</p>
+    <p className="text-foreground mt-0.5 text-2xl font-bold tabular-nums">
       {spec.value}
     </p>
     {spec.description && (
-      <p className="text-xs text-muted-foreground mt-1">{spec.description}</p>
+      <p className="text-muted-foreground mt-1 text-xs">{spec.description}</p>
     )}
   </div>
   {spec.trend && spec.trendValue && (
-    <div className={cn(
-      "flex items-center gap-1 text-sm font-medium",
-      spec.trend === "up" ? "text-emerald-500" :
-      spec.trend === "down" ? "text-rose-500" :
-      "text-muted-foreground"
-    )}>
-      {spec.trend === "up" ? <TrendingUp className="h-4 w-4" /> :
-       spec.trend === "down" ? <TrendingDown className="h-4 w-4" /> :
-       <Minus className="h-4 w-4" />}
+    <div
+      className={cn(
+        "flex items-center gap-1 text-sm font-medium",
+        spec.trend === "up"
+          ? "text-emerald-500"
+          : spec.trend === "down"
+            ? "text-rose-500"
+            : "text-muted-foreground"
+      )}
+    >
+      {spec.trend === "up" ? (
+        <TrendingUp className="h-4 w-4" />
+      ) : spec.trend === "down" ? (
+        <TrendingDown className="h-4 w-4" />
+      ) : (
+        <Minus className="h-4 w-4" />
+      )}
       {spec.trendValue}
     </div>
   )}
@@ -585,16 +579,21 @@ Multiple stat cards in a single message arrange in a responsive grid:
 Tables render using the shadcn `Table` component inside an `overflow-x-auto` wrapper:
 
 ```tsx
-<div className="mt-3 border-t border-border pt-3">
+<div className="border-border mt-3 border-t pt-3">
   {spec.title && (
-    <p className="mb-2 text-xs font-medium text-muted-foreground">{spec.title}</p>
+    <p className="text-muted-foreground mb-2 text-xs font-medium">
+      {spec.title}
+    </p>
   )}
-  <div className="overflow-x-auto rounded-lg border border-border">
+  <div className="border-border overflow-x-auto rounded-lg border">
     <Table>
       <TableHeader>
         <TableRow className="border-border hover:bg-transparent">
-          {spec.columns.map(col => (
-            <TableHead key={col} className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+          {spec.columns.map((col) => (
+            <TableHead
+              key={col}
+              className="text-muted-foreground text-xs font-medium whitespace-nowrap"
+            >
               {col}
             </TableHead>
           ))}
@@ -604,7 +603,7 @@ Tables render using the shadcn `Table` component inside an `overflow-x-auto` wra
         {spec.rows.map((row, i) => (
           <TableRow key={i} className="border-border">
             {row.map((cell, j) => (
-              <TableCell key={j} className="text-sm whitespace-nowrap py-2">
+              <TableCell key={j} className="py-2 text-sm whitespace-nowrap">
                 {cell}
               </TableCell>
             ))}
@@ -657,8 +656,7 @@ function ViewDataToggle({ data, columns }: { data: ..., columns: string[] }) {
 If a visualization spec fails validation (missing required fields, empty data array, unknown type), render a muted warning instead of crashing:
 
 ```tsx
-<div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-500/20
-                bg-amber-500/5 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
+<div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
   <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
   <span>Could not render this visualization.</span>
 </div>
@@ -677,33 +675,26 @@ Shown when the conversation is empty, AI is configured, and transaction data exi
 ```tsx
 <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
   {/* Icon */}
-  <div className="flex h-16 w-16 items-center justify-center rounded-2xl
-                  bg-primary/10 mb-6">
-    <Sparkles className="h-8 w-8 text-primary" />
+  <div className="bg-primary/10 mb-6 flex h-16 w-16 items-center justify-center rounded-2xl">
+    <Sparkles className="text-primary h-8 w-8" />
   </div>
 
   {/* Greeting */}
-  <h2 className="text-xl font-semibold text-foreground text-center mb-2">
+  <h2 className="text-foreground mb-2 text-center text-xl font-semibold">
     What would you like to know?
   </h2>
-  <p className="text-sm text-muted-foreground text-center max-w-md mb-8">
-    Ask me anything about your finances. I can analyze transactions,
-    spot trends, and show you charts.
+  <p className="text-muted-foreground mb-8 max-w-md text-center text-sm">
+    Ask me anything about your finances. I can analyze transactions, spot
+    trends, and show you charts.
   </p>
 
   {/* Starter question chips */}
-  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 max-w-lg w-full">
-    {STARTER_QUESTIONS.map(q => (
+  <div className="grid w-full max-w-lg grid-cols-1 gap-2 sm:grid-cols-2">
+    {STARTER_QUESTIONS.map((q) => (
       <button
         key={q.label}
         onClick={() => handleStarterClick(q.prompt)}
-        className="flex items-center gap-2.5 rounded-xl border border-border
-                   bg-card px-4 py-3 text-left text-sm
-                   text-card-foreground
-                   transition-all duration-200
-                   hover:border-primary/30 hover:bg-card/80
-                   hover:shadow-md hover:shadow-primary/5
-                   dark:bg-card/60 dark:hover:bg-card/80"
+        className="border-border bg-card text-card-foreground hover:border-primary/30 hover:bg-card/80 hover:shadow-primary/5 dark:bg-card/60 dark:hover:bg-card/80 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-sm transition-all duration-200 hover:shadow-md"
       >
         <span className="text-primary shrink-0">{q.icon}</span>
         <span>{q.label}</span>
@@ -758,17 +749,16 @@ Shown when no AI provider/model/key is set in settings.
 
 ```tsx
 <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
-  <div className="flex h-16 w-16 items-center justify-center rounded-2xl
-                  bg-muted mb-6">
-    <BotMessageSquare className="h-8 w-8 text-muted-foreground" />
+  <div className="bg-muted mb-6 flex h-16 w-16 items-center justify-center rounded-2xl">
+    <BotMessageSquare className="text-muted-foreground h-8 w-8" />
   </div>
 
-  <h2 className="text-xl font-semibold text-foreground text-center mb-2">
+  <h2 className="text-foreground mb-2 text-center text-xl font-semibold">
     Set up your AI provider
   </h2>
-  <p className="text-sm text-muted-foreground text-center max-w-md mb-6">
-    To use the AI Assistant, configure an API key and model in Settings.
-    Your data stays local -- the AI only sees what you ask about.
+  <p className="text-muted-foreground mb-6 max-w-md text-center text-sm">
+    To use the AI Assistant, configure an API key and model in Settings. Your
+    data stays local -- the AI only sees what you ask about.
   </p>
 
   <Button asChild>
@@ -786,15 +776,14 @@ Shown when AI is configured but there are zero transactions in the database.
 
 ```tsx
 <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
-  <div className="flex h-16 w-16 items-center justify-center rounded-2xl
-                  bg-muted mb-6">
-    <DatabaseZap className="h-8 w-8 text-muted-foreground" />
+  <div className="bg-muted mb-6 flex h-16 w-16 items-center justify-center rounded-2xl">
+    <DatabaseZap className="text-muted-foreground h-8 w-8" />
   </div>
 
-  <h2 className="text-xl font-semibold text-foreground text-center mb-2">
+  <h2 className="text-foreground mb-2 text-center text-xl font-semibold">
     No financial data yet
   </h2>
-  <p className="text-sm text-muted-foreground text-center max-w-md mb-6">
+  <p className="text-muted-foreground mb-6 max-w-md text-center text-sm">
     Sync your bank account first so the assistant has something to analyze.
   </p>
 
@@ -828,26 +817,22 @@ When an API call to the AI provider fails (network error, invalid key, rate limi
 <motion.div
   initial={{ opacity: 0, y: -8 }}
   animate={{ opacity: 1, y: 0 }}
-  className="mx-2 mb-4 flex items-start gap-3 rounded-lg border
-             border-destructive/20 bg-destructive/5 px-4 py-3"
+  className="border-destructive/20 bg-destructive/5 mx-2 mb-4 flex items-start gap-3 rounded-lg border px-4 py-3"
   role="alert"
 >
-  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-  <div className="flex-1 min-w-0">
-    <p className="text-sm font-medium text-destructive">
+  <AlertTriangle className="text-destructive mt-0.5 h-4 w-4 shrink-0" />
+  <div className="min-w-0 flex-1">
+    <p className="text-destructive text-sm font-medium">
       Failed to get a response
     </p>
-    <p className="mt-0.5 text-xs text-destructive/80">
-      {error.message}
-    </p>
+    <p className="text-destructive/80 mt-0.5 text-xs">{error.message}</p>
   </div>
-  <div className="flex items-center gap-2 shrink-0">
+  <div className="flex shrink-0 items-center gap-2">
     <Button
       variant="outline"
       size="sm"
       onClick={handleRetry}
-      className="h-7 text-xs border-destructive/20 text-destructive
-                 hover:bg-destructive/10"
+      className="border-destructive/20 text-destructive hover:bg-destructive/10 h-7 text-xs"
     >
       <RefreshCw className="mr-1 h-3 w-3" />
       Retry
@@ -887,18 +872,18 @@ If the stream is interrupted mid-response (network drop, user navigates away and
 Add a new section on the `/settings` page between "Account Management" and any future sections:
 
 ```tsx
-{/* AI Assistant section */}
+{
+  /* AI Assistant section */
+}
 <motion.section
   initial={{ opacity: 0, y: 20 }}
   animate={{ opacity: 1, y: 0 }}
   transition={{ duration: 0.35, delay: 0.3 }}
   className="flex flex-col gap-4"
 >
-  <h2 className="text-foreground text-lg font-semibold">
-    AI Assistant
-  </h2>
+  <h2 className="text-foreground text-lg font-semibold">AI Assistant</h2>
   <AiAssistantCard />
-</motion.section>
+</motion.section>;
 ```
 
 Stagger delay `0.3` follows the existing pattern (Bank Connection at `0.1`, Account Management at `0.2`).
@@ -949,28 +934,28 @@ Follow the exact same card pattern as `BankConnectionCard`: gradient overlay, ic
 
 ```typescript
 type AiCardStatus =
-  | "not-configured"   // No provider/key set
-  | "configured"       // Provider + key exist
-  | "validating"       // Test Connection in progress
-  | "test-success"     // Connection verified
-  | "test-failure"     // Connection failed
-  | "saving"           // Writing config
-  | "saved"            // Config written successfully
-  | "error";           // Unexpected error
+  | "not-configured" // No provider/key set
+  | "configured" // Provider + key exist
+  | "validating" // Test Connection in progress
+  | "test-success" // Connection verified
+  | "test-failure" // Connection failed
+  | "saving" // Writing config
+  | "saved" // Config written successfully
+  | "error"; // Unexpected error
 ```
 
 Status strip configs (same visual pattern as BankConnectionCard):
 
-| Status           | Icon         | Label                | Color Classes                                              |
-| ---------------- | ------------ | -------------------- | ---------------------------------------------------------- |
-| `not-configured` | `CloudOff`   | "Not configured"     | `bg-muted/10 border-muted-foreground/20 text-muted-foreground` |
-| `configured`     | `ShieldCheck`| "Provider configured"| `bg-emerald-500/10 border-emerald-500/20 text-emerald-500` |
-| `validating`     | `Loader2` (spin) | "Testing connection..." | `bg-amber-500/10 border-amber-500/20 text-amber-500` |
-| `test-success`   | `CheckCircle2` | "Connection verified" | `bg-emerald-500/10 border-emerald-500/20 text-emerald-500` |
-| `test-failure`   | `XCircle`    | "Connection failed"  | `bg-destructive/10 border-destructive/20 text-destructive` |
-| `saving`         | `Loader2` (spin) | "Saving..."     | `bg-primary/10 border-primary/20 text-primary`             |
-| `saved`          | `CheckCircle2` | "Saved successfully" | `bg-emerald-500/10 border-emerald-500/20 text-emerald-500` |
-| `error`          | `AlertTriangle` | "Something went wrong" | `bg-destructive/10 border-destructive/20 text-destructive` |
+| Status           | Icon             | Label                   | Color Classes                                                  |
+| ---------------- | ---------------- | ----------------------- | -------------------------------------------------------------- |
+| `not-configured` | `CloudOff`       | "Not configured"        | `bg-muted/10 border-muted-foreground/20 text-muted-foreground` |
+| `configured`     | `ShieldCheck`    | "Provider configured"   | `bg-emerald-500/10 border-emerald-500/20 text-emerald-500`     |
+| `validating`     | `Loader2` (spin) | "Testing connection..." | `bg-amber-500/10 border-amber-500/20 text-amber-500`           |
+| `test-success`   | `CheckCircle2`   | "Connection verified"   | `bg-emerald-500/10 border-emerald-500/20 text-emerald-500`     |
+| `test-failure`   | `XCircle`        | "Connection failed"     | `bg-destructive/10 border-destructive/20 text-destructive`     |
+| `saving`         | `Loader2` (spin) | "Saving..."             | `bg-primary/10 border-primary/20 text-primary`                 |
+| `saved`          | `CheckCircle2`   | "Saved successfully"    | `bg-emerald-500/10 border-emerald-500/20 text-emerald-500`     |
+| `error`          | `AlertTriangle`  | "Something went wrong"  | `bg-destructive/10 border-destructive/20 text-destructive`     |
 
 ### Form Field Layout
 
@@ -978,7 +963,7 @@ Status strip configs (same visual pattern as BankConnectionCard):
 
 ```tsx
 <div className="space-y-1.5">
-  <label htmlFor="ai-provider" className="text-sm font-medium leading-none">
+  <label htmlFor="ai-provider" className="text-sm leading-none font-medium">
     Provider
   </label>
   <Select value={provider} onValueChange={setProvider}>
@@ -999,70 +984,75 @@ Status strip configs (same visual pattern as BankConnectionCard):
 
 ```tsx
 <div className="space-y-1.5">
-  <label htmlFor="ai-model" className="text-sm font-medium leading-none">
+  <label htmlFor="ai-model" className="text-sm leading-none font-medium">
     Model
   </label>
   <Input
     id="ai-model"
     value={model}
-    onChange={e => setModel(e.target.value)}
+    onChange={(e) => setModel(e.target.value)}
     placeholder={getModelPlaceholder(provider)}
     className="bg-card border-border font-mono text-sm"
   />
-  <p className="text-[11px] text-muted-foreground">
-    {getModelHint(provider)}
-  </p>
+  <p className="text-muted-foreground text-[11px]">{getModelHint(provider)}</p>
 </div>
 ```
 
 Model placeholders and hints per provider:
 
-| Provider    | Placeholder           | Hint                                            |
-| ----------- | --------------------- | ----------------------------------------------- |
-| `openai`    | `"gpt-4o"`            | "e.g., gpt-4o, gpt-4o-mini, o3-mini"           |
+| Provider    | Placeholder                  | Hint                                                      |
+| ----------- | ---------------------------- | --------------------------------------------------------- |
+| `openai`    | `"gpt-4o"`                   | "e.g., gpt-4o, gpt-4o-mini, o3-mini"                      |
 | `anthropic` | `"claude-sonnet-4-20250514"` | "e.g., claude-sonnet-4-20250514, claude-haiku-4-20250414" |
-| `google`    | `"gemini-2.5-pro"`    | "e.g., gemini-2.5-pro, gemini-2.5-flash"        |
-| `ollama`    | `"llama3.1:8b"`       | "Must match a model you have pulled locally"     |
+| `google`    | `"gemini-2.5-pro"`           | "e.g., gemini-2.5-pro, gemini-2.5-flash"                  |
+| `ollama`    | `"llama3.1:8b"`              | "Must match a model you have pulled locally"              |
 
 #### API Key (write-only, hidden for Ollama)
 
 ```tsx
-{provider !== "ollama" && (
-  <div className="space-y-1.5">
-    <label htmlFor="ai-key" className="text-sm font-medium leading-none">
-      API Key{" "}
-      <span className="text-destructive" aria-hidden="true">*</span>
-    </label>
-    <div className="relative">
-      <Input
-        id="ai-key"
-        type={keyVisible ? "text" : "password"}
-        value={apiKey}
-        onChange={e => setApiKey(e.target.value)}
-        placeholder="sk-..."
-        className="bg-card border-border pr-10 font-mono text-xs"
-        autoComplete="off"
-        spellCheck={false}
-        data-1p-ignore
-        data-lpignore="true"
-        aria-required="true"
-      />
-      <button
-        type="button"
-        onClick={() => setKeyVisible(v => !v)}
-        className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1
-                   text-muted-foreground hover:text-foreground transition-colors"
-        aria-label={keyVisible ? "Hide API key" : "Show API key"}
-        tabIndex={-1}
-      >
-        {keyVisible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-      </button>
+{
+  provider !== "ollama" && (
+    <div className="space-y-1.5">
+      <label htmlFor="ai-key" className="text-sm leading-none font-medium">
+        API Key{" "}
+        <span className="text-destructive" aria-hidden="true">
+          *
+        </span>
+      </label>
+      <div className="relative">
+        <Input
+          id="ai-key"
+          type={keyVisible ? "text" : "password"}
+          value={apiKey}
+          onChange={(e) => setApiKey(e.target.value)}
+          placeholder="sk-..."
+          className="bg-card border-border pr-10 font-mono text-xs"
+          autoComplete="off"
+          spellCheck={false}
+          data-1p-ignore
+          data-lpignore="true"
+          aria-required="true"
+        />
+        <button
+          type="button"
+          onClick={() => setKeyVisible((v) => !v)}
+          className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 transition-colors"
+          aria-label={keyVisible ? "Hide API key" : "Show API key"}
+          tabIndex={-1}
+        >
+          {keyVisible ? (
+            <EyeOff className="h-3.5 w-3.5" />
+          ) : (
+            <Eye className="h-3.5 w-3.5" />
+          )}
+        </button>
+      </div>
+      <p className="text-muted-foreground text-[11px]">
+        Write-only -- the key is never displayed after saving.
+      </p>
     </div>
-    <p className="text-[11px] text-muted-foreground">
-      Write-only -- the key is never displayed after saving.
-    </p>
-  </div>
-)}
+  );
+}
 ```
 
 - When an API key is already saved, show a masked indicator in the status strip detail: "API key: sk-...7x9f" (first 3 + last 4 chars).
@@ -1071,33 +1061,36 @@ Model placeholders and hints per provider:
 #### Base URL (Ollama only, conditional)
 
 ```tsx
-{provider === "ollama" && (
-  <div className="space-y-1.5">
-    <label htmlFor="ai-base-url" className="text-sm font-medium leading-none">
-      Base URL
-    </label>
-    <Input
-      id="ai-base-url"
-      value={baseUrl}
-      onChange={e => setBaseUrl(e.target.value)}
-      placeholder="http://localhost:11434"
-      className="bg-card border-border font-mono text-sm"
-    />
-    <p className="text-[11px] text-muted-foreground">
-      Default: http://localhost:11434. Change only if Ollama runs on a different port.
-    </p>
-  </div>
-)}
+{
+  provider === "ollama" && (
+    <div className="space-y-1.5">
+      <label htmlFor="ai-base-url" className="text-sm leading-none font-medium">
+        Base URL
+      </label>
+      <Input
+        id="ai-base-url"
+        value={baseUrl}
+        onChange={(e) => setBaseUrl(e.target.value)}
+        placeholder="http://localhost:11434"
+        className="bg-card border-border font-mono text-sm"
+      />
+      <p className="text-muted-foreground text-[11px]">
+        Default: http://localhost:11434. Change only if Ollama runs on a
+        different port.
+      </p>
+    </div>
+  );
+}
 ```
 
 ### Conditional Field Visibility Summary
 
-| Field      | OpenAI | Anthropic | Google | Ollama |
-| ---------- | ------ | --------- | ------ | ------ |
-| Provider   | Yes    | Yes       | Yes    | Yes    |
-| Model      | Yes    | Yes       | Yes    | Yes    |
-| API Key    | Yes    | Yes       | Yes    | No     |
-| Base URL   | No     | No        | No     | Yes    |
+| Field    | OpenAI | Anthropic | Google | Ollama |
+| -------- | ------ | --------- | ------ | ------ |
+| Provider | Yes    | Yes       | Yes    | Yes    |
+| Model    | Yes    | Yes       | Yes    | Yes    |
+| API Key  | Yes    | Yes       | Yes    | No     |
+| Base URL | No     | No        | No     | Yes    |
 
 ### Footer: Privacy Note
 
@@ -1109,7 +1102,10 @@ The privacy note adapts based on the selected provider:
   {provider === "ollama" ? (
     <>Fully private -- all processing stays on your machine.</>
   ) : (
-    <>Your data is sent to {providerDisplayName} for processing, subject to their privacy/retention policy.</>
+    <>
+      Your data is sent to {providerDisplayName} for processing, subject to
+      their privacy/retention policy.
+    </>
   )}
 </p>
 ```
@@ -1119,12 +1115,14 @@ Do not claim "no data is stored by them" -- the app has no way to guarantee a th
 For Ollama, the privacy note gets a subtle emerald accent to draw attention:
 
 ```tsx
-{provider === "ollama" && (
-  <p className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 text-[11px]">
-    <ShieldCheck className="h-3 w-3 shrink-0" />
-    Fully private -- stays on your machine.
-  </p>
-)}
+{
+  provider === "ollama" && (
+    <p className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400">
+      <ShieldCheck className="h-3 w-3 shrink-0" />
+      Fully private -- stays on your machine.
+    </p>
+  );
+}
 ```
 
 ### Footer: Action Buttons
@@ -1141,7 +1139,9 @@ Same layout as BankConnectionCard:
     className="min-w-[130px]"
   >
     {isTesting ? (
-      <><Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> Testing...</>
+      <>
+        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> Testing...
+      </>
     ) : (
       "Test Connection"
     )}
@@ -1153,7 +1153,9 @@ Same layout as BankConnectionCard:
     className="min-w-[80px]"
   >
     {isSaving ? (
-      <><Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> Saving...</>
+      <>
+        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> Saving...
+      </>
     ) : (
       "Save"
     )}
@@ -1178,7 +1180,7 @@ masked preview (`keyPreview`) from the server, never the raw key.
 interface AiConfig {
   provider: "openai" | "anthropic" | "google" | "ollama";
   model: string;
-  apiKey?: string;  // Server-side only; never sent back to the client in full
+  apiKey?: string; // Server-side only; never sent back to the client in full
   baseUrl?: string; // Ollama only
 }
 ```
@@ -1301,13 +1303,13 @@ Individual assistant messages that are actively streaming should have `aria-busy
 
 ### Keyboard Navigation
 
-| Key              | Action                                              |
-| ---------------- | --------------------------------------------------- |
-| `Enter`          | Send message (when input is focused and non-empty)  |
-| `Shift+Enter`    | Insert newline in input                             |
-| `Escape`         | If streaming, cancel/abort the stream               |
-| `Tab`            | Navigate between input, Send button, Clear button   |
-| `Ctrl+L`         | Clear conversation (with confirmation)              |
+| Key           | Action                                             |
+| ------------- | -------------------------------------------------- |
+| `Enter`       | Send message (when input is focused and non-empty) |
+| `Shift+Enter` | Insert newline in input                            |
+| `Escape`      | If streaming, cancel/abort the stream              |
+| `Tab`         | Navigate between input, Send button, Clear button  |
+| `Ctrl+L`      | Clear conversation (with confirmation)             |
 
 ### Screen Reader Considerations
 
@@ -1354,19 +1356,19 @@ src/
 
 ### shadcn Components Used
 
-| Component       | Location                          | Usage                                          |
-| --------------- | --------------------------------- | ---------------------------------------------- |
-| `Card` family   | `@/components/ui/card`            | Settings card, stat cards in messages           |
-| `Button`        | `@/components/ui/button`          | Send, Clear, Retry, CTA buttons                |
-| `Badge`         | `@/components/ui/badge`           | Model indicator in header                      |
-| `Input`         | `@/components/ui/input`           | Model name, API key, base URL fields            |
-| `Textarea`      | `@/components/ui/textarea`        | Chat input, cookie-style large text fields      |
-| `Select`        | `@/components/ui/select`          | Provider dropdown                              |
-| `AlertDialog`   | `@/components/ui/alert-dialog`    | Clear conversation confirmation                 |
-| `Table`         | `@/components/ui/table`           | Inline data tables, "View data" tables          |
-| `Tooltip`       | `@/components/ui/tooltip`         | Copy button tooltip, model badge hover          |
-| `Skeleton`      | `@/components/ui/skeleton`        | Loading states                                  |
-| `Collapsible`   | `@/components/ui/collapsible`     | "View data" toggle (optional, or use motion)    |
+| Component     | Location                       | Usage                                        |
+| ------------- | ------------------------------ | -------------------------------------------- |
+| `Card` family | `@/components/ui/card`         | Settings card, stat cards in messages        |
+| `Button`      | `@/components/ui/button`       | Send, Clear, Retry, CTA buttons              |
+| `Badge`       | `@/components/ui/badge`        | Model indicator in header                    |
+| `Input`       | `@/components/ui/input`        | Model name, API key, base URL fields         |
+| `Textarea`    | `@/components/ui/textarea`     | Chat input, cookie-style large text fields   |
+| `Select`      | `@/components/ui/select`       | Provider dropdown                            |
+| `AlertDialog` | `@/components/ui/alert-dialog` | Clear conversation confirmation              |
+| `Table`       | `@/components/ui/table`        | Inline data tables, "View data" tables       |
+| `Tooltip`     | `@/components/ui/tooltip`      | Copy button tooltip, model badge hover       |
+| `Skeleton`    | `@/components/ui/skeleton`     | Loading states                               |
+| `Collapsible` | `@/components/ui/collapsible`  | "View data" toggle (optional, or use motion) |
 
 ### New shadcn Components Needed
 
@@ -1374,16 +1376,16 @@ src/
 
 ### External Dependencies
 
-| Package              | Purpose                       | Already Installed? |
-| -------------------- | ----------------------------- | ------------------ |
-| `echarts-for-react`  | Chart rendering               | Yes                |
-| `echarts`            | Chart engine                  | Yes                |
-| `motion`             | Animations                    | Yes (`motion/react`) |
-| `lucide-react`       | Icons                         | Yes                |
-| `next-themes`        | Theme detection for charts    | Yes                |
-| `date-fns`           | Timestamp formatting          | Yes                |
-| `react-markdown`     | Markdown rendering in bubbles | **No -- install**  |
-| `remark-gfm`         | GFM support for react-markdown| **No -- install**  |
+| Package             | Purpose                        | Already Installed?   |
+| ------------------- | ------------------------------ | -------------------- |
+| `echarts-for-react` | Chart rendering                | Yes                  |
+| `echarts`           | Chart engine                   | Yes                  |
+| `motion`            | Animations                     | Yes (`motion/react`) |
+| `lucide-react`      | Icons                          | Yes                  |
+| `next-themes`       | Theme detection for charts     | Yes                  |
+| `date-fns`          | Timestamp formatting           | Yes                  |
+| `react-markdown`    | Markdown rendering in bubbles  | **No -- install**    |
+| `remark-gfm`        | GFM support for react-markdown | **No -- install**    |
 
 **Note:** `react-markdown` and `remark-gfm` are optional. A minimal custom Markdown renderer (bold, italic, inline code, lists) can be built without external deps if the team prefers to avoid new dependencies. The custom route is recommended for bundle size.
 
@@ -1391,64 +1393,64 @@ src/
 
 #### Spacing
 
-| Element                   | Token                     | Value   |
-| ------------------------- | ------------------------- | ------- |
-| Page outer padding        | `px-2 sm:px-4`            | 8/16px  |
-| Message vertical gap      | `space-y-6`               | 24px    |
-| Bubble internal padding   | `px-4 py-2.5` (user), `px-4 py-3` (assistant) | 16/10, 16/12 |
-| Card internal padding     | `p-6`                     | 24px    |
-| Form field gap            | `space-y-5`               | 20px    |
-| Input bar vertical padding| `py-3`                    | 12px    |
-| Starter chip padding      | `px-4 py-3`               | 16/12px |
+| Element                    | Token                                         | Value        |
+| -------------------------- | --------------------------------------------- | ------------ |
+| Page outer padding         | `px-2 sm:px-4`                                | 8/16px       |
+| Message vertical gap       | `space-y-6`                                   | 24px         |
+| Bubble internal padding    | `px-4 py-2.5` (user), `px-4 py-3` (assistant) | 16/10, 16/12 |
+| Card internal padding      | `p-6`                                         | 24px         |
+| Form field gap             | `space-y-5`                                   | 20px         |
+| Input bar vertical padding | `py-3`                                        | 12px         |
+| Starter chip padding       | `px-4 py-3`                                   | 16/12px      |
 
 #### Radii
 
-| Element               | Token          | Resolved        |
-| --------------------- | -------------- | --------------- |
-| Message bubble        | `rounded-2xl`  | 1rem (16px)     |
+| Element               | Token                             | Resolved       |
+| --------------------- | --------------------------------- | -------------- |
+| Message bubble        | `rounded-2xl`                     | 1rem (16px)    |
 | Bubble flat corner    | `rounded-br-md` / `rounded-tl-md` | 0.375rem (6px) |
-| Input textarea        | `rounded-xl`   | 0.75rem (12px)  |
-| Send button           | `rounded-lg`   | 0.5rem (8px)    |
-| Starter chip          | `rounded-xl`   | 0.75rem (12px)  |
-| Avatar icon container | `rounded-lg`   | 0.5rem (8px)    |
-| Settings card         | `rounded-xl`   | (Card default)  |
-| Inline stat card      | `rounded-xl`   | 0.75rem (12px)  |
-| Chart container       | (none, contained in bubble) | -- |
+| Input textarea        | `rounded-xl`                      | 0.75rem (12px) |
+| Send button           | `rounded-lg`                      | 0.5rem (8px)   |
+| Starter chip          | `rounded-xl`                      | 0.75rem (12px) |
+| Avatar icon container | `rounded-lg`                      | 0.5rem (8px)   |
+| Settings card         | `rounded-xl`                      | (Card default) |
+| Inline stat card      | `rounded-xl`                      | 0.75rem (12px) |
+| Chart container       | (none, contained in bubble)       | --             |
 
 #### Colors (semantic tokens, not raw values)
 
-| Surface                    | Background                     | Border                                     | Text                    |
-| -------------------------- | ------------------------------ | ------------------------------------------ | ----------------------- |
-| User bubble                | `bg-primary`                   | (none)                                     | `text-primary-foreground`|
-| Assistant bubble           | `bg-card dark:bg-card/80`      | `border-border`                            | `text-card-foreground`  |
-| Input bar background       | `bg-background/80`            | `border-border` (top border)               | `text-foreground`       |
-| Input textarea             | `bg-card`                      | `border-border focus:border-primary/40`    | `text-foreground`       |
-| Starter chip               | `bg-card dark:bg-card/60`      | `border-border hover:border-primary/30`    | `text-card-foreground`  |
-| Header row                 | (transparent)                  | `border-border` (bottom border)            | `text-foreground`       |
-| Error banner               | `bg-destructive/5`             | `border-destructive/20`                    | `text-destructive`      |
-| Tool activity (running)    | (transparent)                  | (none)                                     | `text-muted-foreground` |
-| Settings card overlay      | `from-violet-500/5 to-cyan-500/5` | (none)                                  | (none)                  |
+| Surface                 | Background                        | Border                                  | Text                      |
+| ----------------------- | --------------------------------- | --------------------------------------- | ------------------------- |
+| User bubble             | `bg-primary`                      | (none)                                  | `text-primary-foreground` |
+| Assistant bubble        | `bg-card dark:bg-card/80`         | `border-border`                         | `text-card-foreground`    |
+| Input bar background    | `bg-background/80`                | `border-border` (top border)            | `text-foreground`         |
+| Input textarea          | `bg-card`                         | `border-border focus:border-primary/40` | `text-foreground`         |
+| Starter chip            | `bg-card dark:bg-card/60`         | `border-border hover:border-primary/30` | `text-card-foreground`    |
+| Header row              | (transparent)                     | `border-border` (bottom border)         | `text-foreground`         |
+| Error banner            | `bg-destructive/5`                | `border-destructive/20`                 | `text-destructive`        |
+| Tool activity (running) | (transparent)                     | (none)                                  | `text-muted-foreground`   |
+| Settings card overlay   | `from-violet-500/5 to-cyan-500/5` | (none)                                  | (none)                    |
 
 #### Typography
 
-| Element                | Classes                                           |
-| ---------------------- | ------------------------------------------------- |
-| Page title (header)    | `text-lg font-semibold text-foreground`           |
-| Model badge            | `text-[11px] font-mono`                           |
-| Message text           | `text-sm leading-relaxed`                         |
-| Timestamp              | `text-[10px] text-muted-foreground tabular-nums`  |
-| Tool activity label    | `text-xs italic text-muted-foreground`            |
-| Tool name              | `font-mono text-[10px] text-muted-foreground/60`  |
-| Chart title            | `text-xs font-medium text-muted-foreground`       |
-| Stat card value        | `text-2xl font-bold tabular-nums text-foreground` |
-| Stat card label        | `text-xs font-medium text-muted-foreground`       |
-| Welcome title          | `text-xl font-semibold text-foreground`           |
-| Welcome subtitle       | `text-sm text-muted-foreground`                   |
-| Starter chip text      | `text-sm text-card-foreground`                    |
-| Disclaimer             | `text-[11px] text-muted-foreground`               |
-| Settings field label   | `text-sm font-medium leading-none`                |
-| Settings field hint    | `text-[11px] text-muted-foreground`               |
-| Privacy note           | `text-[11px] text-muted-foreground`               |
+| Element              | Classes                                           |
+| -------------------- | ------------------------------------------------- |
+| Page title (header)  | `text-lg font-semibold text-foreground`           |
+| Model badge          | `text-[11px] font-mono`                           |
+| Message text         | `text-sm leading-relaxed`                         |
+| Timestamp            | `text-[10px] text-muted-foreground tabular-nums`  |
+| Tool activity label  | `text-xs italic text-muted-foreground`            |
+| Tool name            | `font-mono text-[10px] text-muted-foreground/60`  |
+| Chart title          | `text-xs font-medium text-muted-foreground`       |
+| Stat card value      | `text-2xl font-bold tabular-nums text-foreground` |
+| Stat card label      | `text-xs font-medium text-muted-foreground`       |
+| Welcome title        | `text-xl font-semibold text-foreground`           |
+| Welcome subtitle     | `text-sm text-muted-foreground`                   |
+| Starter chip text    | `text-sm text-card-foreground`                    |
+| Disclaimer           | `text-[11px] text-muted-foreground`               |
+| Settings field label | `text-sm font-medium leading-none`                |
+| Settings field hint  | `text-[11px] text-muted-foreground`               |
+| Privacy note         | `text-[11px] text-muted-foreground`               |
 
 ### Conversation Persistence
 
@@ -1457,7 +1459,7 @@ Single conversation stored in `localStorage` under key `banking:assistant:conver
 ```typescript
 interface PersistedConversation {
   messages: ChatMessage[];
-  updatedAt: string;  // ISO timestamp
+  updatedAt: string; // ISO timestamp
 }
 ```
 
@@ -1471,10 +1473,10 @@ interface PersistedConversation {
 
 ### Persistence Summary
 
-| Key / Location                       | Owner                              | Storage          | Content                  |
-| ------------------------------------ | ----------------------------------- | ---------------- | ------------------------ |
-| `banking.config.json` (`ai` key)     | Settings card + `/api/chat` route   | Server-side file | Provider, model, API key |
-| `banking:assistant:conversation:v1` | Assistant page                      | `localStorage`   | Message history          |
+| Key / Location                      | Owner                             | Storage          | Content                  |
+| ----------------------------------- | --------------------------------- | ---------------- | ------------------------ |
+| `banking.config.json` (`ai` key)    | Settings card + `/api/chat` route | Server-side file | Provider, model, API key |
+| `banking:assistant:conversation:v1` | Assistant page                    | `localStorage`   | Message history          |
 
 ---
 

@@ -41,6 +41,7 @@ export function DemoSwitch({
   >(null);
 
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: effect syncs local state on mount or dependency change
     setMounted(true);
   }, []);
 

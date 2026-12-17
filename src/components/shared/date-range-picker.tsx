@@ -152,6 +152,7 @@ export function DateRangePicker({
   const toTime = value.range?.to.getTime();
   // Follow the committed value (arrows, presets, URL) while the draft is idle.
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: effect syncs local state on mount or dependency change
     setDraft({
       preset: value.preset,
       from: fromTime === undefined ? undefined : new Date(fromTime),
