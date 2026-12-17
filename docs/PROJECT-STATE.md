@@ -7,6 +7,17 @@
 
 ---
 
+## This session changes (2026-12-17) — Agentic track: research 0001 "grill the idea"
+
+**Summary:** Start of the long-running "App in Agent" track on the `agentic` integration branch. Added `docs/research/0001-grill-the-idea.md`: adversarial review of the vision (prior art, feasibility, banking risks incl. prompt injection via transaction text, generative UI risks, riskiest assumptions with PoCs R1 to R8). No code changes.
+
+**Next actions:**
+
+- Serjoga to decide how the agent acts (recommended: semantic command bus shared with the UI, not DOM driving).
+- Phase 0 ADRs listed in the research doc (docs process, command bus, reversibility and ledger, agent runtime, trust model, voice transport).
+
+---
+
 ## This session changes (2026-12-17) — Removed CodeBoarding integration and OpenCode setup
 
 **Summary:** Project cleanup. The CodeBoarding integration (`.codeboarding/`, `.github/workflows/codeboarding.yml`, `.github/workflows/codeboarding-sync.yml`) and the `.opencode/` agent setup were removed. Text references were cleaned in `AGENTS.md` (preserved-config list, "Opencode agent" section) and `README.md`. Older entries below are kept as history.
