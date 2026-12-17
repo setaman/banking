@@ -2,8 +2,18 @@
 
 **Current Phase:** Vivid redesign implemented; PR #46 approved by the client and merged to main
 **Current Sprint:** redesign (direction B "Vivid")
-**Last Session:** 2026-12-13
+**Last Session:** 2026-12-17
 **Branch:** `claude/relaxed-hypatia-by6eyj`; redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+
+---
+
+## This session changes (2026-12-17) — Removed CodeBoarding integration and OpenCode setup
+
+**Summary:** Project cleanup. The CodeBoarding integration (`.codeboarding/`, `.github/workflows/codeboarding.yml`, `.github/workflows/codeboarding-sync.yml`) and the `.opencode/` agent setup were removed. Text references were cleaned in `AGENTS.md` (preserved-config list, "Opencode agent" section) and `README.md`. Older entries below are kept as history.
+
+**Next actions:**
+
+- The earlier next-action about merging a CodeBoarding sync PR (2026-10-07) is obsolete; no CodeBoarding workflows remain.
 
 ---
 
