@@ -1,4 +1,4 @@
-import { getDb, updateDb } from "@/lib/db";
+import { getDb, toPlain, updateDb } from "@/lib/db";
 import type {
   BankAdapter,
   BankCredentials,
@@ -43,8 +43,13 @@ export async function syncBank(
     // atomic update once every account has been processed.
     const accountUpserts: UnifiedAccount[] = [];
     const newBalances: UnifiedBalance[] = [];
-    const removedTransactionIds = new Set<string>();
-    const addedTransactions: UnifiedTransaction[] = [];
+    // Per account, in order: the reconcile window and the transactions added.
+    // Replayed against the live data inside the single update below.
+    const transactionSteps: {
+      accountId: string;
+      since: Date | undefined;
+      added: UnifiedTransaction[];
+    }[] = [];
     // Working view of the stored transactions (dedup and reconciliation).
     let workingTransactions = [
       ...db.data.transactions,
@@ -140,10 +145,6 @@ export async function syncBank(
           { accountId: account.id, since }
         );
         if (removedCount > 0) {
-          const keptSet = new Set(kept);
-          for (const t of workingTransactions) {
-            if (!keptSet.has(t)) removedTransactionIds.add(t.id);
-          }
           workingTransactions = kept;
           console.log(
             `[Sync] Removed ${removedCount} superseded/stale pending transactions for account ${account.id}`
@@ -196,6 +197,12 @@ export async function syncBank(
         }
 
         // Deduplicate and insert
+        const stepAdded: UnifiedTransaction[] = [];
+        transactionSteps.push({
+          accountId: account.id,
+          since,
+          added: stepAdded,
+        });
         const existingIds = new Set(workingTransactions.map((t) => t.id));
         const newTransactions = mappedTransactions.filter((t) => {
           const id = t.id || createTransactionId(t);
@@ -212,7 +219,7 @@ export async function syncBank(
           detectAndTagInternalTransfer(tx, account);
 
           workingTransactions.push(tx);
-          addedTransactions.push(tx);
+          stepAdded.push(tx);
         }
 
         totalNewTransactions += newTransactions.length;
@@ -268,12 +275,25 @@ export async function syncBank(
         else draft.accounts.push(account);
       }
       draft.balances.push(...newBalances);
-      if (removedTransactionIds.size > 0) {
-        draft.transactions = draft.transactions.filter(
-          (t) => !removedTransactionIds.has(t.id)
-        );
+      // Same reconcile-then-insert order as before, per account. Removal is
+      // by position against a plain mirror of the table, never by id (ids can
+      // repeat, or be missing).
+      let mirror = toPlain(draft.transactions) as UnifiedTransaction[];
+      for (const step of transactionSteps) {
+        const { kept, removedCount } = reconcilePendingTransactions(mirror, {
+          accountId: step.accountId,
+          since: step.since,
+        });
+        if (removedCount > 0) {
+          const keptSet = new Set(kept);
+          for (let i = mirror.length - 1; i >= 0; i--) {
+            if (!keptSet.has(mirror[i])) draft.transactions.splice(i, 1);
+          }
+          mirror = kept;
+        }
+        draft.transactions.push(...step.added);
+        mirror.push(...step.added);
       }
-      draft.transactions.push(...addedTransactions);
       draft.syncHistory.push(metadata);
       draft.meta.lastModifiedAt = new Date().toISOString();
     });

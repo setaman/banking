@@ -12,7 +12,13 @@ import { dirname, join } from "path";
 import { open } from "lowdb";
 import type { Db } from "lowdb";
 
-import { DbMigrationError, migrateLegacyDb } from "./migrate";
+import { isStorageRefusal } from "./errors";
+import {
+  COLLECTIONS,
+  DbMigrationError,
+  assertNotEmptyOverLegacy,
+  migrateLegacyDb,
+} from "./migrate";
 import { DEFAULT_DB } from "./schema";
 import type { Database } from "./schema";
 import { generateDemoData } from "./seed";
@@ -74,6 +80,7 @@ const globals = ((globalThis as { __bankingDb?: DbGlobals }).__bankingDb ??= {
  * sort or edit it and the RSC serializer sees plain objects).
  */
 export function toPlain<T>(value: T): DeepMutable<T> {
+  if (value === undefined) return undefined as DeepMutable<T>;
   return JSON.parse(JSON.stringify(value)) as DeepMutable<T>;
 }
 
@@ -90,17 +97,6 @@ function createEmptyDb(): Database {
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);
-}
-
-/** Filesystem errors that mean "this storage cannot be written". */
-function isStorageRefusal(error: unknown): boolean {
-  const code = (error as NodeJS.ErrnoException | undefined)?.code;
-  return (
-    code === "EACCES" ||
-    code === "EROFS" ||
-    code === "EPERM" ||
-    code === "ENOSPC"
-  );
 }
 
 /**
@@ -156,22 +152,26 @@ function readJournalCopy(): Database | undefined {
 
 /** Data served from memory when the real file cannot be opened for writing. */
 function loadReadOnlyDb(): CachedDb {
-  let data = readJournalCopy();
-  if (!data) {
-    data = createEmptyDb();
+  let data: Database = readJournalCopy() ?? createEmptyDb();
+  if (!existsSync(DB_PATHS.real)) {
     try {
       // A deployment may ship a (lowdb 7) db.json: still show it.
       if (existsSync(DB_PATHS.legacyReal)) {
         const raw = JSON.parse(readFileSync(DB_PATHS.legacyReal, "utf8"));
         if (raw && typeof raw === "object" && !Array.isArray(raw)) {
-          data = { ...data, ...raw };
+          const merged = { ...data, ...raw } as Database;
+          // Same shape check as the migration: bad collections fall back.
+          for (const key of COLLECTIONS) {
+            if (!Array.isArray(merged[key])) (merged[key] as unknown[]) = [];
+          }
+          data = merged;
         }
       }
     } catch {
       // Unreadable too: serve the empty default.
     }
   }
-  return { db: open<Database>(":memory:", data as Database), readOnly: true };
+  return { db: open<Database>(":memory:", data), readOnly: true };
 }
 
 /**
@@ -185,7 +185,9 @@ function loadRealDb(): CachedDb {
     const migrated = migrateLegacyDb();
     if (migrated) return { db: migrated };
     mkdirSync(dirname(DB_PATHS.real), { recursive: true });
-    return { db: open<Database>(DB_PATHS.real, createEmptyDb()) };
+    const db = open<Database>(DB_PATHS.real, createEmptyDb());
+    assertNotEmptyOverLegacy(db);
+    return { db };
   } catch (error) {
     if (isStorageRefusal(error)) {
       console.error("[DB] Data directory is not writable:", error);
@@ -307,10 +309,16 @@ export async function updateDb(
     });
     return { success: true };
   } catch (error) {
-    console.error("[DB] Write failed:", error);
     if (callerError !== undefined) {
-      return { success: false, error: "The data could not be saved." };
+      const reason =
+        callerError instanceof Error ? callerError.message : undefined;
+      console.error("[DB] Update rejected:", reason ?? callerError);
+      return {
+        success: false,
+        error: reason ?? "The data could not be saved.",
+      };
     }
+    console.error("[DB] Write failed:", error);
     // The file can no longer be trusted: reopen it on the next access.
     if (resolved === "real") invalidateDbCache();
     return {

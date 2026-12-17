@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { mkdir, readFile, rename, writeFile } from "fs/promises";
 import { dirname } from "path";
 
@@ -26,7 +27,7 @@ export async function createBackup(): Promise<OperationResult> {
   try {
     const db = await getDb("real");
     await mkdir(dirname(backupPath), { recursive: true });
-    const tmp = `${backupPath}.tmp`;
+    const tmp = `${backupPath}.${process.pid}.${randomUUID()}.tmp`;
     await writeFile(tmp, `${JSON.stringify(db.data)}\n`, "utf8");
     await rename(tmp, backupPath);
     return { success: true };
@@ -63,10 +64,18 @@ export async function loadBackup(): Promise<
 
   try {
     // A .jsonl snapshot is one line; the legacy .json is one document.
-    const parsed = DatabaseSchema.safeParse(
-      JSON.parse(isLines ? raw.split("\n", 1)[0] : raw)
+    const rawBackup: unknown = JSON.parse(
+      isLines ? raw.split("\n", 1)[0] : raw
     );
-    if (parsed.success) return { success: true, data: parsed.data };
+    const parsed = DatabaseSchema.safeParse(rawBackup);
+    // The parse is only a gate: restore the raw object so unknown fields
+    // survive (as in the migration), with defaults for missing keys.
+    if (parsed.success) {
+      return {
+        success: true,
+        data: { ...parsed.data, ...(rawBackup as object) } as Database,
+      };
+    }
   } catch {
     // Falls through to the shared error below.
   }

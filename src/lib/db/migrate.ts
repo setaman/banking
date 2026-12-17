@@ -3,6 +3,7 @@ import { existsSync, readFileSync, renameSync, rmSync } from "fs";
 import { open } from "lowdb";
 import type { Db } from "lowdb";
 
+import { isStorageRefusal } from "./errors";
 import { DEFAULT_DB } from "./schema";
 import type { Database } from "./schema";
 import { DB_PATHS } from "./storage";
@@ -18,7 +19,7 @@ export class DbMigrationError extends Error {
   }
 }
 
-const COLLECTIONS = [
+export const COLLECTIONS = [
   "accounts",
   "transactions",
   "balances",
@@ -64,8 +65,12 @@ function freeBackupPath(): string {
  * open the same file twice.
  */
 export function migrateLegacyDb(): Db<Database> | undefined {
-  if (existsSync(DB_PATHS.real) || !existsSync(DB_PATHS.legacyReal)) {
-    return undefined;
+  if (!existsSync(DB_PATHS.legacyReal)) return undefined;
+  if (existsSync(DB_PATHS.real)) {
+    // A blank db.jsonl (0 bytes or whitespace) holds no data: it is not a
+    // finished migration. Remove it and migrate from db.json.
+    if (readFileSync(DB_PATHS.real, "utf8").trim() !== "") return undefined;
+    rmSync(DB_PATHS.real);
   }
 
   const legacy = DB_PATHS.legacyReal;
@@ -135,9 +140,8 @@ export function migrateLegacyDb(): Db<Database> | undefined {
       // Best effort.
     }
     if (error instanceof DbMigrationError) throw error;
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code === "EACCES" || code === "EROFS" || code === "EPERM") {
-      throw error; // Storage is read-only: the caller falls back to memory.
+    if (isStorageRefusal(error)) {
+      throw error; // Storage is read-only or full: the caller falls back.
     }
     return refuse(
       error instanceof Error ? error.message : "verification failed",
@@ -157,4 +161,28 @@ export function migrateLegacyDb(): Db<Database> | undefined {
     `[DB] Migrated data/db.json to data/db.jsonl (${JSON.stringify(sourceCounts)}).`
   );
   return db;
+}
+
+/**
+ * Guards against silently showing nothing: when `db.jsonl` holds an empty
+ * database while a non-empty `db.json` sits next to it, refuse (the user sees
+ * the banner) instead of serving an empty dashboard. Never touches either file.
+ */
+export function assertNotEmptyOverLegacy(db: Db<Database>): void {
+  if (!existsSync(DB_PATHS.legacyReal)) return;
+  const current = counts(db.data as unknown as Record<string, unknown>);
+  if (COLLECTIONS.some((k) => current[k] > 0)) return;
+  let legacy: Record<string, number>;
+  try {
+    legacy = counts(JSON.parse(readFileSync(DB_PATHS.legacyReal, "utf8")));
+  } catch {
+    return; // Unreadable legacy file: nothing we can compare against.
+  }
+  if (COLLECTIONS.every((k) => legacy[k] === 0)) return;
+  db.close();
+  throw new DbMigrationError(
+    "data/db.jsonl is empty, but data/db.json still holds records. " +
+      "Nothing has been changed. Move data/db.jsonl away to migrate " +
+      "data/db.json again, or move data/db.json away to keep an empty database."
+  );
 }
