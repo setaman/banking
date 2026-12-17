@@ -18,7 +18,7 @@ This project simulates a **professional software engineering agency** working wi
 - **Version control**: Use GitHub for all collaboration (branching strategy, commits, PRs, issues, project boards)
 - **Technology decisions**: Agents decide the stack autonomously (already established: Next.js 16, TypeScript, Tailwind)
 - **Code quality**: Document all code and maintain user-facing documentation
-- **Cleanup discipline**: Remove unused code/artifacts (preserve agent config: `.opencode`, `AGENTS.md`, `.claude/`)
+- **Cleanup discipline**: Remove unused code/artifacts (preserve agent config: `AGENTS.md`, `.claude/`)
 
 ### Session Protocol 
 
@@ -166,9 +166,5 @@ If you add tests or CI
 Where to get help
 
 - Use `.claude/agents/*` for agent behavior guidance and `AGENTS.md` for project-wide rules.
-
-Opencode agent
-
-- A local agent spec is available at `.claude/agents/opencode.md` to run as the default coding agent. It synthesizes `react-specialist`, `planner`, and `architect` behaviors with repository-specific constraints.
 
 End of AGENTS.md
