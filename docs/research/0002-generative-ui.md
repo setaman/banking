@@ -1,6 +1,6 @@
 # Research 0002: Generative UI for the App-in-Agent assistant
 
-- **Status:** Research complete, decision pending (see §8)
+- **Status:** Research complete. Three-tier model is the working direction; the tier 2 library choice (json-render vs A2UI) is deferred to the concrete architecture work (see §8)
 - **Date:** 2026-12-17
 - **Phase:** 0 (foundation and research)
 - **Question:** How can the assistant go beyond the screens we ship and build whatever UI a request needs, without giving up the banking guarantees (visible, attributable, reversible, confirmed)?
@@ -135,9 +135,9 @@ json-render wins on velocity in a Next.js + AI SDK + Zod codebase; A2UI wins on 
 4. **Spike C (actions):** surface Button to registry action to receipt with undo, and a write action routed to host confirmation. Depends on the Phase 1 action registry.
 5. **Spike D (tier 3, later):** one MCP App canvas, read-only, via `MCPAppRenderer`, to judge whether the open-ended tier earns its keep.
 
-## 8. Decision needed
+## 8. Decision (deferred)
 
-Fundamental architecture choice with trade-offs, so it goes to the project owner:
+Fundamental architecture choice with trade-offs. Reviewed 2026-12-17: the tier model and guardrails are the working direction; json-render vs A2UI will be decided when the concrete architecture is designed, then recorded as an ADR. The proposal stands as:
 
 > Adopt the three-tier model (tool-bound, declarative catalog, sandboxed canvas) with **json-render** behind an adapter for tier 2, data and actions only by reference, and confirmation chrome never generated.
 
