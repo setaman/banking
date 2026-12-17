@@ -7,6 +7,17 @@
 
 ---
 
+## This session changes (2026-12-17) — Agentic track foundation (Phase 0)
+
+**Summary:** Started the "App in Agent" track. Created the long-lived integration branch `agentic` from `main` (`fad217e`) and added its foundation docs: `docs/vision.md` (goal, principles, roadmap phases 0 to 4), `docs/architecture/README.md` and `docs/architecture/current-state.md` (codebase audit), `docs/adr/` with a template, index and ADR-0001 (branching and ADR process). `AGENTS.md` gained an "Agentic track" section that overrides the role-play on that branch.
+
+**Next actions:**
+
+- Phase 0: critical research review of the idea (prior art, feasibility) and a PoC of the riskiest assumption.
+- Phase 1 prerequisites: test runner and CI for PRs into `agentic`; split `api/chat/route.ts` before extending it.
+
+---
+
 ## This session changes (2026-12-17) — Removed CodeBoarding integration and OpenCode setup
 
 **Summary:** Project cleanup. The CodeBoarding integration (`.codeboarding/`, `.github/workflows/codeboarding.yml`, `.github/workflows/codeboarding-sync.yml`) and the `.opencode/` agent setup were removed. Text references were cleaned in `AGENTS.md` (preserved-config list, "Opencode agent" section) and `README.md`. Older entries below are kept as history.
