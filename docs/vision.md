@@ -67,7 +67,7 @@ Each phase runs through several threads, rounds and iterations. A phase ends whe
 
 - Audit of the existing codebase ([current-state.md](architecture/current-state.md)).
 - Integration branch `agentic` and the ADR process ([ADR-0001](adr/0001-branching-and-adr-process.md)).
-- A critical research review of the idea: prior art, pros and cons, feasibility, what already exists, where it breaks.
+- A critical research review of the idea: prior art, pros and cons, feasibility, what already exists, where it breaks ([research 0001](research/0001-grill-the-idea.md)).
 - A proof of concept that tests the riskiest assumption (likely: can an agent reliably drive the real UI through a typed contract, with receipts and undo?).
 
 **Exit:** the research and PoC results are written up, and the first architecture ADRs for Phase 1 are proposed.

@@ -7,6 +7,17 @@
 
 ---
 
+## This session changes (2026-12-17) — Agentic track: research 0001 "grill the idea"
+
+**Summary:** Start of the long-running "App in Agent" track on the `agentic` integration branch. Added `docs/research/0001-grill-the-idea.md`: adversarial review of the vision (prior art, feasibility, banking risks incl. prompt injection via transaction text, generative UI risks, riskiest assumptions with PoCs R1 to R8). No code changes.
+
+**Next actions:**
+
+- Decided: the agent acts through a shared command bus, UI shows it ([ADR-0002](adr/0002-agent-acts-through-shared-command-bus.md)).
+- Phase 0 ADRs listed in the research doc (docs process, command bus, reversibility and ledger, agent runtime, trust model, voice transport).
+
+---
+
 ## This session changes (2026-12-17) — Agentic track foundation (Phase 0)
 
 **Summary:** Started the "App in Agent" track. Created the long-lived integration branch `agentic` from `main` (`fad217e`) and added its foundation docs: `docs/vision.md` (goal, principles, roadmap phases 0 to 4), `docs/architecture/README.md` and `docs/architecture/current-state.md` (codebase audit), `docs/adr/` with a template, index and ADR-0001 (branching and ADR process). `AGENTS.md` gained an "Agentic track" section that overrides the role-play on that branch.
