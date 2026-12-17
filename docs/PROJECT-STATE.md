@@ -13,7 +13,7 @@
 
 **Next actions:**
 
-- Serjoga to decide how the agent acts (recommended: semantic command bus shared with the UI, not DOM driving).
+- Project owner to decide how the agent acts (recommended: semantic command bus shared with the UI, not DOM driving).
 - Phase 0 ADRs listed in the research doc (docs process, command bus, reversibility and ledger, agent runtime, trust model, voice transport).
 
 ---

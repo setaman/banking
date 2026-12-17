@@ -14,7 +14,7 @@
 
 1. **Not new as a set of parts.** Persistent in-app banking assistants that take actions shipped this year (Starling Assistant, March 2026; Revolut AIR, April 2026). OS vendors are building the "agent wraps all apps" layer (Siri App Intents, Android AppFunctions, Copilot Actions). OpenAI and the MCP Apps standard already use the phrase "apps inside the agent", in the opposite direction: your app becomes a widget inside _their_ agent. Frameworks for agent-drives-frontend exist (CopilotKit/AG-UI, A2UI, WebMCP, Vercel AI SDK 7).
 2. **Possibly new as an architecture.** None of the sources found describe a first-party app whose _own UI is a typed, observable, undoable tool surface_ for a persistent agent, with an action ledger, risk tiers and threads bound to domain objects. Banks ship "a chat that can call some backend functions". That gap is where this project is worth doing.
-3. **The naive reading fails.** If "the agent acts through the UI" means the agent clicks DOM elements or reads screenshots, it is slower, more fragile and more injectable than calling the same function directly, and it buys nothing for a first-party app. The agent must act through the **same command layer the UI uses**, and the UI must _show_ it acting. That is the core design bet, and the one decision escalated to Serjoga (see [Decisions needed](#decisions-needed)).
+3. **The naive reading fails.** If "the agent acts through the UI" means the agent clicks DOM elements or reads screenshots, it is slower, more fragile and more injectable than calling the same function directly, and it buys nothing for a first-party app. The agent must act through the **same command layer the UI uses**, and the UI must _show_ it acting. That is the core design bet, and the one decision escalated to the project owner (see [Decisions needed](#decisions-needed)).
 4. **"Undo everything" is false in banking.** SEPA Instant transfers are final in seconds. Reversibility must be a typed property of each action (reversible, compensatable, irreversible), and irreversible actions need stage, confirm (SCA), commit.
 5. **Biggest concrete risk is security, not UX:** transaction descriptions and counterparty names are attacker-controlled text that flows straight into the agent's context. Anyone can send you 1 cent with a crafted reference. This is a banking-specific prompt injection channel and must shape the architecture from day one.
 6. **The current app is the wrong test bed for risky actions as is.** BanKing is a local-first, read-only personal finance dashboard. It has almost no write actions and no payments. A PoC needs a sandboxed "bank core" (mock accounts, transfers, standing orders, cards) to exercise permissions, confirmation and undo honestly.
@@ -29,7 +29,7 @@ The vision bundles three separable claims. They succeed or fail independently.
 | C2  | **App as toolset.** Everything the user can do in the UI (and some things under it), the agent can do, visibly, on the user's behalf. | For a fixed task set, the agent completes tasks through the app's own actions with high success, and the user can see and undo what happened.     |
 | C3  | **Agent owns orchestration.** The agent manages threads, context and sub-agents; the app does not hard-code conversations.            | Long-running or parallel work (monthly review, sync reconciliation, dispute drafting) runs as sub-agents with their own threads and reports back. |
 
-Plus the generative UI extension (Serjoga, 2026-12-17): **C4**, the agent is not limited to existing screens and can build the UI a request needs. Covered at risk level in [section 6](#6-generative-ui-risk-view); the deep technical survey is a separate research thread.
+Plus the generative UI extension (added 2026-12-17): **C4**, the agent is not limited to existing screens and can build the UI a request needs. Covered at risk level in [section 6](#6-generative-ui-risk-view); the deep technical survey is a separate research track.
 
 ## 2. Is it already built? Prior art
 
@@ -64,7 +64,7 @@ A persistent bottom sheet with tool calls is a Copilot sidebar with better place
 ### A2 🔴 "Acting through the UI" via DOM or pixels is the wrong abstraction
 
 Computer use agents have improved fast (OSWorld from ~12% to 66%+ in a year, frontier claims above 85% on OSWorld-Verified) but long-horizon real workflows still sit around 20% on OSWorld 2.0 [19]. Every tool step costs latency; in voice pipelines one tool call adds 0.9 to 1.1 s regardless of architecture [20]. DOM-driving also inherits every injection problem agentic browsers have [10]. For a first-party app this is pure cost: we own the code, so we can call the function.
-**Response:** the agent acts through a **semantic command bus** shared with the UI. "Acting through the UI" means the UI _reflects_ the command visibly (navigates, highlights the changed rows, shows the receipt), not that the agent clicks. Optional ghost-cursor animation is presentation, not mechanism. This is the central bet and needs Serjoga's sign-off.
+**Response:** the agent acts through a **semantic command bus** shared with the UI. "Acting through the UI" means the UI _reflects_ the command visibly (navigates, highlights the changed rows, shows the receipt), not that the agent clicks. Optional ghost-cursor animation is presentation, not mechanism. This is the central bet and needs the project owner's sign-off.
 
 ### A3 🔴 "Everything reversible" is false in banking
 
@@ -142,7 +142,7 @@ An agent that fills the wrong field once in 50 runs is a bug report that can't b
 
 ## 6. Generative UI: risk view
 
-Serjoga's extension: the agent should not be limited to existing screens and can build whatever UI a request needs. The technical survey (A2UI, MCP Apps, AI SDK, CopilotKit, Thesys and others) runs in its own research thread. The risks that matter for this grill:
+The generative UI extension: the agent should not be limited to existing screens and can build whatever UI a request needs. The technical survey (A2UI, MCP Apps, AI SDK, CopilotKit, Thesys and others) is a separate research track. The risks that matter for this grill:
 
 - **Fabricated numbers look more credible in a chart.** A hallucinated figure in text is suspicious; the same figure in a polished chart looks authoritative. Today's BanKing assistant already guards this (a grounding gate that holds the answer until a lookup ran this turn). Generative UI must keep that property: **data binds from tool results by reference, the model chooses layout, not values.**
 - **Spoofed confirmations.** If the agent can draw any UI, it can draw something that looks like a confirmation or an SCA prompt. Rule: confirmation, authentication, payee and amount displays for irreversible actions are **trusted, non-generated chrome**, visually distinct, never inside a generated surface.
@@ -151,7 +151,7 @@ Serjoga's extension: the agent should not be limited to existing screens and can
 - **Reproducibility and audit.** A generated screen the user acted on must be reconstructible later (store the spec plus data references in the receipt).
 - **Regulatory disclosure.** Art. 50 requires AI-generated content to be identifiable [21]; generated surfaces need a visible marker.
 
-**Position for the GenUI thread:** generative UI is in scope and likely a differentiator, but as _composition of trusted components bound to tool data_, with a narrow, explicit escape hatch for free-form surfaces that can't trigger writes. The GenUI thread should confirm or refute this.
+**Position for the GenUI research:** generative UI is in scope and likely a differentiator, but as _composition of trusted components bound to tool data_, with a narrow, explicit escape hatch for free-form surfaces that can't trigger writes. The GenUI research should confirm or refute this.
 
 ## 7. What would genuinely differentiate it
 
@@ -175,7 +175,7 @@ Ordered by "would kill or reshape the project". Each PoC is small and runs on Ba
 | R5  | Voice can drive the app acceptably                          | One voice flow ("move 50 euros to savings") through LiveKit Agents and through AI SDK 7 realtime. Measure mouth-to-ear incl. one tool call.                                                                      | p50 above 2 s with one tool call: voice stays query-only.                                    | M    |
 | R6  | Context cost is bounded                                     | Instrument tokens per turn with view snapshots + scoped command catalogs over the R1 run.                                                                                                                        | Cost per active user per month above a budget we set in the ADR.                             | S    |
 | R7  | Sub-agent threads add value                                 | One background sub-agent (monthly review) with its own thread and receipts.                                                                                                                                      | Users don't open or act on its output in R2 sessions: defer phase 2 sub-agent work.          | M    |
-| R8  | Generative UI can stay trustworthy                          | Owned by the GenUI thread; minimum check: catalog-composed answer with data-by-reference, plus a spoofed-confirmation attempt in the R4 red-team.                                                                | A generated surface can trigger a write or imitate trusted chrome.                           | S    |
+| R8  | Generative UI can stay trustworthy                          | Owned by the GenUI research; minimum check: catalog-composed answer with data-by-reference, plus a spoofed-confirmation attempt in the R4 red-team.                                                                | A generated surface can trigger a write or imitate trusted chrome.                           | S    |
 
 Order: R1 + R3 + R4 first (they share the command bus and mock bank), then R6, R2, R5, R7.
 
