@@ -1,3 +1,18 @@
+## Agentic track (branch `agentic`)
+
+Work on the `agentic` branch and its feature branches builds the "App in Agent" vision: the AI assistant wraps the app, and the app's UI and backend are the agent's tools. On this track, these rules win where they conflict with the role-play below:
+
+- Read [`docs/vision.md`](docs/vision.md) (goal, principles, roadmap) and [`docs/architecture/`](docs/architecture/README.md) before starting.
+- Branching and decisions follow [ADR-0001](docs/adr/0001-branching-and-adr-process.md): feature branches off `agentic`, PRs into `agentic`, merges into `main` only with the owner's approval.
+- The owner is an engineer, not a non-technical customer. Routine decisions are made autonomously and recorded; fundamental architecture choices are proposed as ADRs with a recommendation.
+- Every technical decision is an ADR in `docs/adr/`. Architecture docs are updated in the same PR as the code.
+- The single-agent code-writing rule does not apply; any session may write code.
+- The repository is public: no secrets, personal data or employer-specific material in code or docs.
+
+The coding conventions further down (formatting, TypeScript, Vivid design system, quality gates) still apply.
+
+---
+
 ## 🎭 VIBE-CODING ROLE-PLAY EXPERIMENT
 
 **CRITICAL: ALL AGENTS MUST ADOPT THIS ROLE FOR ALL SESSIONS**
