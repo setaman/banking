@@ -13,6 +13,7 @@ export function ThemeToggle() {
 
   // useEffect only runs on the client, so now we can safely show the UI
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: effect syncs local state on mount or dependency change
     setMounted(true);
   }, []);
 

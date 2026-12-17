@@ -104,8 +104,7 @@ export type ListAvailableModelsResult =
   | { success: false; error: string; fallback: string[] };
 
 export type TestAiConnectionResult =
-  | { success: true; latencyMs: number }
-  | { success: false; error: string };
+  { success: true; latencyMs: number } | { success: false; error: string };
 
 /** Max time to wait for a provider response before treating it as failed. */
 const TEST_CONNECTION_TIMEOUT_MS = 15_000;

@@ -19,8 +19,7 @@ const TestConnectionInputSchema = z.object({
 // --- Action return types ---
 
 export type TestConnectionResult =
-  | { success: true; accountCount: number }
-  | { success: false; error: string };
+  { success: true; accountCount: number } | { success: false; error: string };
 
 // --- Actions ---
 

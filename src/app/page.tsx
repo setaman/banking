@@ -144,6 +144,7 @@ export default function Home(): React.JSX.Element {
   }, [preset, startDate, endDate, selectedAccountId, setCustomRange]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: effect syncs local state on mount or dependency change
     void fetchData();
   }, [fetchData]);
 

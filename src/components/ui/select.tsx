@@ -147,10 +147,7 @@ function SelectScrollUpButton({
   return (
     <SelectPrimitive.ScrollUpButton
       data-slot="select-scroll-up-button"
-      className={cn(
-        "flex items-center justify-center py-1",
-        className
-      )}
+      className={cn("flex items-center justify-center py-1", className)}
       {...props}
     >
       <ChevronUpIcon className="size-4" />
@@ -165,10 +162,7 @@ function SelectScrollDownButton({
   return (
     <SelectPrimitive.ScrollDownButton
       data-slot="select-scroll-down-button"
-      className={cn(
-        "flex items-center justify-center py-1",
-        className
-      )}
+      className={cn("flex items-center justify-center py-1", className)}
       {...props}
     >
       <ChevronDownIcon className="size-4" />

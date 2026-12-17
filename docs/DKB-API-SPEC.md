@@ -20,6 +20,7 @@ The DKB API requires session credentials obtained by reverse-engineering the mai
 **Note:** The X-XSRF-TOKEN / CSRF header is not required for the API calls used by this project; only the `Cookie` header is necessary.
 
 **User Setup:**
+
 1. Open DKB webapp in browser and log in
 2. Open DevTools (F12) → Network tab
 3. Make any API call (fetch accounts, transactions, etc.)
@@ -49,6 +50,7 @@ The DKB API requires session credentials obtained by reverse-engineering the mai
 **Description:** Fetch all accounts for the user, excluding loans.
 
 **Query Parameters:**
+
 - `filter[product.type][NEQ]=loan` - Exclude loan products
 
 **Response Schema:**
@@ -126,27 +128,33 @@ The DKB API requires session credentials obtained by reverse-engineering the mai
 **Description:** Fetch transactions for a specific account with pagination.
 
 **Path Parameters:**
+
 - `accountId` - UUID from account list (e.g., `d5565bbe-5dea-4cc2-b2ac-459ddc675bf0`)
 
 **Query Parameters:**
+
 - `expand=Merchant` - Include merchant information in response
 - `page[after]=<cursor>` - Pagination cursor from previous response (optional, for fetching next page)
 - `filter[bookingDate][GE]=YYYY-MM-DD` - Optional booking date lower bound
 - `filter[bookingDate][LE]=YYYY-MM-DD` - Optional booking date upper bound
 
 **Important:**
+
 - Do NOT include `page[size]` when performing year-by-year or multi-year initial syncs — setting `page[size]` can cause the API to return empty responses beyond the 2-year default window.
 
 **Pagination:**
+
 - Response includes `meta.page.next` with cursor value
 - Use `page[after]=<cursor>` to fetch next page
 - Cursor format: `YYYY-MM-DD,YYYY-MM-DD-HH.MM.SS.milliseconds`
 - Iterate until `meta.page.next` is absent
 
 **Initial sync strategy (recommended):**
+
 - The DKB API only returns up to the most recent 2 years by default when requesting transactions without an explicit booking date range. To reliably sync all historical data, request transactions one calendar year at a time.
 
 Algorithm:
+
 1. Start with the current year (e.g., today is 2026-01-25 → first range `2026-01-01` to `2026-12-31`).
 2. For each year, request `GET /accounts/accounts/{id}/transactions?expand=Merchant&filter[bookingDate][GE]={year}-01-01&filter[bookingDate][LE]={year}-12-31`.
 3. Follow pagination within that year using `page[after]=<cursor>` while `meta.page.next` is present.
@@ -154,6 +162,7 @@ Algorithm:
 5. Continue to previous years until an empty year is encountered or a configured maximum lookback is reached (recommended default max: 30 years).
 
 **Example:**
+
 ```
 Year 2026: GET /accounts/accounts/{id}/transactions?expand=Merchant&filter[bookingDate][GE]=2026-01-01&filter[bookingDate][LE]=2026-12-31
   -> Follow meta.page.next pages until exhausted

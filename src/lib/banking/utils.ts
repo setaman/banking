@@ -9,7 +9,7 @@ export function createTransactionId(
   tx: Pick<
     UnifiedTransaction,
     "accountId" | "date" | "amount" | "description" | "counterparty"
-  >,
+  >
 ): string {
   const input = [
     tx.accountId,
