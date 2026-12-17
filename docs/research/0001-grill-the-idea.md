@@ -2,7 +2,7 @@
 
 |          |                                                                                                                                                   |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status   | Draft for review                                                                                                                                  |
+| Status   | Accepted; decision recorded in ADR-0002                                                                                                           |
 | Date     | 2026-12-17                                                                                                                                        |
 | Phase    | 0 (Foundation)                                                                                                                                    |
 | Question | Is the idea new, is it realistic for banking, what would make it genuinely different, and which assumptions could kill it?                        |
@@ -14,7 +14,7 @@
 
 1. **Not new as a set of parts.** Persistent in-app banking assistants that take actions shipped this year (Starling Assistant, March 2026; Revolut AIR, April 2026). OS vendors are building the "agent wraps all apps" layer (Siri App Intents, Android AppFunctions, Copilot Actions). OpenAI and the MCP Apps standard already use the phrase "apps inside the agent", in the opposite direction: your app becomes a widget inside _their_ agent. Frameworks for agent-drives-frontend exist (CopilotKit/AG-UI, A2UI, WebMCP, Vercel AI SDK 7).
 2. **Possibly new as an architecture.** None of the sources found describe a first-party app whose _own UI is a typed, observable, undoable tool surface_ for a persistent agent, with an action ledger, risk tiers and threads bound to domain objects. Banks ship "a chat that can call some backend functions". That gap is where this project is worth doing.
-3. **The naive reading fails.** If "the agent acts through the UI" means the agent clicks DOM elements or reads screenshots, it is slower, more fragile and more injectable than calling the same function directly, and it buys nothing for a first-party app. The agent must act through the **same command layer the UI uses**, and the UI must _show_ it acting. That is the core design bet, and the one decision escalated to the project owner (see [Decisions needed](#decisions-needed)).
+3. **The naive reading fails.** If "the agent acts through the UI" means the agent clicks DOM elements or reads screenshots, it is slower, more fragile and more injectable than calling the same function directly, and it buys nothing for a first-party app. The agent must act through the **same command layer the UI uses**, and the UI must _show_ it acting. That is the core design bet, now accepted in [ADR-0002](../adr/0002-agent-acts-through-shared-command-bus.md).
 4. **"Undo everything" is false in banking.** SEPA Instant transfers are final in seconds. Reversibility must be a typed property of each action (reversible, compensatable, irreversible), and irreversible actions need stage, confirm (SCA), commit.
 5. **Biggest concrete risk is security, not UX:** transaction descriptions and counterparty names are attacker-controlled text that flows straight into the agent's context. Anyone can send you 1 cent with a crafted reference. This is a banking-specific prompt injection channel and must shape the architecture from day one.
 6. **The current app is the wrong test bed for risky actions as is.** BanKing is a local-first, read-only personal finance dashboard. It has almost no write actions and no payments. A PoC needs a sandboxed "bank core" (mock accounts, transfers, standing orders, cards) to exercise permissions, confirmation and undo honestly.
@@ -64,7 +64,7 @@ A persistent bottom sheet with tool calls is a Copilot sidebar with better place
 ### A2 🔴 "Acting through the UI" via DOM or pixels is the wrong abstraction
 
 Computer use agents have improved fast (OSWorld from ~12% to 66%+ in a year, frontier claims above 85% on OSWorld-Verified) but long-horizon real workflows still sit around 20% on OSWorld 2.0 [19]. Every tool step costs latency; in voice pipelines one tool call adds 0.9 to 1.1 s regardless of architecture [20]. DOM-driving also inherits every injection problem agentic browsers have [10]. For a first-party app this is pure cost: we own the code, so we can call the function.
-**Response:** the agent acts through a **semantic command bus** shared with the UI. "Acting through the UI" means the UI _reflects_ the command visibly (navigates, highlights the changed rows, shows the receipt), not that the agent clicks. Optional ghost-cursor animation is presentation, not mechanism. This is the central bet and needs the project owner's sign-off.
+**Response:** the agent acts through a **semantic command bus** shared with the UI. "Acting through the UI" means the UI _reflects_ the command visibly (navigates, highlights the changed rows, shows the receipt), not that the agent clicks. Optional ghost-cursor animation is presentation, not mechanism. This is the central bet; accepted in [ADR-0002](../adr/0002-agent-acts-through-shared-command-bus.md).
 
 ### A3 🔴 "Everything reversible" is false in banking
 
@@ -183,9 +183,9 @@ Order: R1 + R3 + R4 first (they share the command bus and mock bank), then R6, R
 
 Only one item is fundamental enough to escalate; the rest are routine and will be decided in ADRs.
 
-1. **How the agent acts (escalated).** Recommendation: semantic command bus shared with the UI, UI reflects agent actions visibly; no DOM or pixel driving. Alternative: DOM-level agent (works on any screen without instrumentation, but slower, fragile and injectable).
+1. **How the agent acts: decided 2026-12-17.** The owner chose the semantic command bus shared with the UI, with the UI visibly reflecting agent actions; no DOM or pixel driving. Recorded as [ADR-0002](../adr/0002-agent-acts-through-shared-command-bus.md).
 2. **Sandbox bank core (routine, decided):** add mock accounts, payees, transfers, standing orders and card freeze for the PoC. Real bank writes are out of scope.
-3. **Proposed ADRs for phase 0:** ADR-0001 docs and branching process; ADR-0002 command bus and command schema; ADR-0003 reversibility classes and action ledger; ADR-0004 agent runtime (AI SDK 7 vs. CopilotKit/AG-UI vs. Mastra, needs its own comparison); ADR-0005 trust model (provenance, gating, trusted chrome); ADR-0006 voice transport (after R5).
+3. **Next ADRs (numbers assigned when written):** command schema and registry; reversibility classes and action ledger; agent runtime (AI SDK 7 vs. CopilotKit/AG-UI vs. Mastra, needs its own comparison); trust model (provenance, gating, trusted chrome); voice transport (after R5).
 
 ## Sources
 

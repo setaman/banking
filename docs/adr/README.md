@@ -2,9 +2,10 @@
 
 Every technical decision on the `agentic` track is recorded here. The process is defined in [ADR-0001](0001-branching-and-adr-process.md); new records start from the [template](0000-template.md).
 
-| ADR                                       | Title                                                                             | Status   | Date       |
-| ----------------------------------------- | --------------------------------------------------------------------------------- | -------- | ---------- |
-| [0001](0001-branching-and-adr-process.md) | Develop on a long-lived `agentic` integration branch and record decisions as ADRs | Accepted | 2026-12-17 |
+| ADR                                                   | Title                                                                             | Status   | Date       |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------- | -------- | ---------- |
+| [0001](0001-branching-and-adr-process.md)             | Develop on a long-lived `agentic` integration branch and record decisions as ADRs | Accepted | 2026-12-17 |
+| [0002](0002-agent-acts-through-shared-command-bus.md) | Let the agent act through a shared command bus, with the UI showing what it did   | Accepted | 2026-12-17 |
 
 ## Quick rules
 

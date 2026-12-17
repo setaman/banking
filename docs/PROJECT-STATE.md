@@ -13,7 +13,7 @@
 
 **Next actions:**
 
-- Project owner to decide how the agent acts (recommended: semantic command bus shared with the UI, not DOM driving).
+- Decided: the agent acts through a shared command bus, UI shows it ([ADR-0002](adr/0002-agent-acts-through-shared-command-bus.md)).
 - Phase 0 ADRs listed in the research doc (docs process, command bus, reversibility and ledger, agent runtime, trust model, voice transport).
 
 ---
