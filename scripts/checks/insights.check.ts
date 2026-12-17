@@ -3,20 +3,11 @@
  * Expected figures come from the redesign figures.md (today = 28 Nov 2026).
  */
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-
 import { formatApproxEuro, formatCurrency } from "@/lib/format";
 import { buildInsights, type InsightGate } from "@/lib/stats/insights";
 
-import { TODAY, expectEqual, finish, transactions } from "./fixture";
+import { TODAY, db, expectEqual, finish, transactions } from "./fixture";
 
-interface DemoDb {
-  balances: { accountId: string; amount: number; fetchedAt: string }[];
-}
-const db = JSON.parse(
-  readFileSync(resolve(process.cwd(), "data/db-demo.json"), "utf8")
-) as DemoDb;
 const latest = new Map<string, { at: string; amount: number }>();
 for (const b of db.balances) {
   const cur = latest.get(b.accountId);
@@ -47,40 +38,40 @@ expectEqual(
 
 // Safety net
 const safety = ready("safety", d.safetyNet);
-expectEqual("safety months", safety.monthsText, "8,1");
+expectEqual("safety months", safety.monthsText, "7,4");
 expectEqual("safety status", safety.statusLabel, "Excellent coverage");
 expectEqual(
   "safety avg spending",
   eur(safety.avgMonthlySpending),
-  eur(2986.58)
+  eur(3116.57)
 );
 
 // Volatility
 const vol = ready("volatility", d.volatility);
-expectEqual("sigma", eur(vol.sigma), eur(278.31));
-expectEqual("variation", Math.round(vol.variationPercent * 10) / 10, 9.3);
+expectEqual("sigma", eur(vol.sigma), eur(165.67));
+expectEqual("variation", Math.round(vol.variationPercent * 10) / 10, 5.3);
 expectEqual(
   "outside months",
   vol.months
     .filter((m) => m.outside)
     .map((m) => `${m.shortLabel} ${whole(m.deviation)}`),
-  ["Aug 434", "Sep -324"]
+  ["Jun -188", "Aug 190", "Oct 201"]
 );
 expectEqual("volatility months", vol.months.length, 5);
 
 // Weekday
 const wk = ready("weekday", d.weekday);
-expectEqual("weekend diff", Math.round(wk.differencePercent * 10) / 10, -21.2);
-expectEqual("weekend avg", eur(wk.weekend.average), eur(105.27));
-expectEqual("weekday avg", eur(wk.weekday.average), eur(133.57));
-expectEqual("weekday days", [wk.weekday.days, wk.weekend.days], [85, 34]);
+expectEqual("weekend diff", Math.round(wk.differencePercent * 10) / 10, -15);
+expectEqual("weekend avg", eur(wk.weekend.average), eur(112.74));
+expectEqual("weekday avg", eur(wk.weekday.average), eur(132.69));
+expectEqual("weekday days", [wk.weekday.days, wk.weekend.days], [86, 37]);
 expectEqual(
   "without regular",
   [
     eur(wk.weekdayWithoutRegular.average),
     eur(wk.weekendWithoutRegular.average),
   ],
-  [eur(65.59), eur(64.76)]
+  [eur(66.27), eur(73.78)]
 );
 
 // Budget split
@@ -88,18 +79,18 @@ const split = ready("split", d.budgetSplit);
 expectEqual(
   "50/30/20",
   [split.needs.percent, split.wants.percent, split.saved.percent],
-  [54, 18, 28]
+  [60, 18, 22]
 );
 expectEqual(
   "split amounts",
   [eur(split.needs.amount), eur(split.wants.amount), eur(split.saved.amount)],
-  [eur(11174.95), eur(3757.95), eur(5699.52)]
+  [eur(11906.61), eur(3676.24), eur(4418.99)]
 );
-expectEqual("split income", eur(split.income), eur(20632.42));
+expectEqual("split income", eur(split.income), eur(20001.84));
 expectEqual(
   "split deltas",
   [split.needs.diffPp, split.wants.diffPp, split.saved.diffPp],
-  [4, -12, 8]
+  [10, -12, 2]
 );
 
 // Projection
@@ -107,46 +98,43 @@ const proj = ready("projection", d.projection);
 expectEqual(
   "projections 1/3/5/10",
   [1, 3, 5, 10].map((y) => formatApproxEuro(proj.points[y - 1].projected)),
-  ["~37.877 €", "~65.235 €", "~92.592 €", "~160.987 €"].map((s) => s)
+  ["~33.675 €", "~54.887 €", "~76.098 €", "~129.126 €"].map((s) => s)
 );
 expectEqual(
   "range",
   [whole(proj.rangeLow), whole(proj.rangeHigh)],
-  [158215, 163759]
+  [126211, 132040]
 );
-expectEqual("monthly saving", eur(proj.monthlySaving), eur(1139.9));
+expectEqual("monthly saving", eur(proj.monthlySaving), eur(883.8));
 expectEqual("projection caveat", proj.caveat !== null && proj.lowHistory, true);
 
 // Recurring
 const rec = ready("recurring", d.recurring);
 expectEqual("recurring groups", rec.groupCount, 10);
-expectEqual("recurring total", eur(rec.monthlyTotal), eur(1582.98));
-expectEqual("recurring share", rec.incomeSharePercent, 38);
-expectEqual("income avg", eur(rec.avgMonthlyIncome), eur(4126.48));
+expectEqual("recurring total", eur(rec.monthlyTotal), eur(1495.87));
+expectEqual("recurring share", rec.incomeSharePercent, 37);
+expectEqual("income avg", eur(rec.avgMonthlyIncome), eur(4000.37));
 expectEqual(
   "income note",
   rec.income.map((i) => [i.payee, eur(i.amount)]),
-  [["TechCorp GmbH", eur(4070.34)]]
+  [["TechCorp GmbH", eur(3956.7)]]
 );
 
 // Last 30 days
 const pulse = ready("pulse", d.lastThirtyDays);
 expectEqual("pulse window", pulse.metaText, "30 Oct to 28 Nov 2026");
 expectEqual("pulse days", pulse.days.length, 30);
-expectEqual("pulse median", whole(pulse.median), 44);
-expectEqual("pulse empty days", pulse.emptyDays, 4);
+expectEqual("pulse median", whole(pulse.median), 51);
+expectEqual("pulse empty days", pulse.emptyDays, 8);
 expectEqual(
   "pulse biggest",
   [eur(pulse.biggest?.amount ?? 0), pulse.biggest?.date],
-  [eur(1468.06), "2026-11-01"]
+  [eur(1514.42), "2026-11-01"]
 );
 expectEqual(
   "pulse income",
   pulse.incomes.map((i) => [eur(i.amount), i.date]),
-  [
-    [eur(4164.25), "2026-11-01"],
-    [eur(99.64), "2026-11-04"],
-  ]
+  [[eur(4075.75), "2026-11-01"]]
 );
 
 // Insufficient history: only 1 complete month

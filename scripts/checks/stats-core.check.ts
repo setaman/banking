@@ -76,9 +76,9 @@ const avg = calculateMonthlyAverages({
   transactions,
   today: TODAY,
 });
-expectEqual("avg income", eur(avg.avgMonthlyIncome), "4.126,48" + NB + "€");
-expectEqual("avg spending", eur(avg.avgMonthlyExpenses), "2.986,58" + NB + "€");
-expectEqual("avg net", avg.avgMonthlyNet, 1139.9);
+expectEqual("avg income", eur(avg.avgMonthlyIncome), "4.000,37" + NB + "€");
+expectEqual("avg spending", eur(avg.avgMonthlyExpenses), "3.116,57" + NB + "€");
+expectEqual("avg net", avg.avgMonthlyNet, 883.8);
 expectEqual("avg monthCount", avg.monthCount, 5);
 
 const flows = calculateMonthlyFlow(transactions, TODAY);
@@ -89,26 +89,26 @@ expectEqual(
   [false, false]
 );
 
-const fund = calculateEmergencyFund(24198.06, transactions, TODAY);
-expectEqual("safety net months", fund.months.toFixed(1), "8.1");
+const fund = calculateEmergencyFund(23069.81, transactions, TODAY);
+expectEqual("safety net months", fund.months.toFixed(1), "7.4");
 expectEqual("safety net monthCount", fund.monthCount, 5);
 
 const vol = calculateExpenseVolatility(transactions, TODAY);
 expectEqual("volatility monthCount", vol.monthCount, 5);
-expectEqual("volatility mean", Math.round(vol.mean * 100) / 100, 2986.58);
+expectEqual("volatility mean", Math.round(vol.mean * 100) / 100, 3116.57);
 
 const split = calculateBudgetSplit(transactions, TODAY);
-expectEqual("split needs", split.needs, 11174.95);
-expectEqual("split wants", split.wants, 3757.95);
-expectEqual("split saved", split.saved, 5699.52);
+expectEqual("split needs", split.needs, 11906.61);
+expectEqual("split wants", split.wants, 3676.24);
+expectEqual("split saved", split.saved, 4418.99);
 expectEqual(
   "split income",
   Math.round((split.needs + split.wants + split.saved) * 100) / 100,
-  20632.42
+  20001.84
 );
 
 const pred = calculateBalancePrediction({
-  totalBalance: 24198.06,
+  totalBalance: 23069.81,
   monthlyCashFlow: flows,
   years: 10,
   currentMonth: "2026-11",
@@ -118,12 +118,12 @@ if (pred.available) {
   expectEqual(
     "prediction 2027",
     formatApproxEuro(pred.prediction.points[0].projected),
-    "~37.877" + NB + "€"
+    "~33.675" + NB + "€"
   );
   expectEqual(
     "prediction 2036",
     formatApproxEuro(pred.prediction.points[9].projected),
-    "~160.987" + NB + "€"
+    "~129.126" + NB + "€"
   );
 } else {
   expectEqual("prediction available", false, true);
@@ -142,12 +142,12 @@ const chg = (
 expectEqual(
   "income",
   chg(nov.income, oct.income, "amount", "up")?.text,
-  "+1,3" + NB + "%"
+  "+2,7" + NB + "%"
 );
 expectEqual(
   "expenses",
   chg(nov.expenses, oct.expenses, "amount", "down")?.text,
-  M + "0,5" + NB + "%"
+  M + "12,9" + NB + "%"
 );
 expectEqual(
   "expenses tone",
@@ -157,7 +157,7 @@ expectEqual(
 expectEqual(
   "net",
   chg(nov.net, oct.net, "amount", "up")?.text,
-  "+6,8" + NB + "%"
+  "+82,0" + NB + "%"
 );
 const rate = (f: { income: number; net: number }): number =>
   (f.net / f.income) * 100;
@@ -166,15 +166,15 @@ const e2i = (f: { income: number; expenses: number }): number =>
 expectEqual(
   "savings rate",
   chg(rate(nov), rate(oct), "rate", "up")?.text,
-  "+1,3" + NB + "pp"
+  "+12,7" + NB + "pp"
 );
-expectEqual("savings rate now", formatPercent(rate(nov)), "25,7" + NB + "%");
+expectEqual("savings rate now", formatPercent(rate(nov)), "29,1" + NB + "%");
 expectEqual(
   "expense-to-income",
   chg(e2i(nov), e2i(oct), "rate", "down")?.text,
-  M + "1,3" + NB + "pp"
+  M + "12,7" + NB + "pp"
 );
-expectEqual("e2i now", formatPercent(e2i(nov)), "74,3" + NB + "%");
+expectEqual("e2i now", formatPercent(e2i(nov)), "70,9" + NB + "%");
 
 // --- section 5.4 edge rows ---
 const edge = (c: number | null, p: number | null) =>
@@ -221,12 +221,12 @@ expectEqual(
   grouped.groups.map((g) => `${g.label} ${g.amount.toFixed(2)}`),
   [
     "Rent 950.00",
-    "Groceries 916.48",
-    "Bills 351.14",
-    "Shopping 279.34",
-    "Transport 223.39",
-    "Dining 146.41",
-    "Other 300.29",
+    "Groceries 869.62",
+    "Bills 351.23",
+    "Dining 301.92",
+    "Transport 204.66",
+    "Shopping 69.80",
+    "Other 142.39",
   ]
 );
 const other = grouped.groups[grouped.groups.length - 1];
@@ -236,7 +236,7 @@ expectEqual(
   other.includes.map((i) => `${i.category} ${i.amount.toFixed(2)}`),
   ["Healthcare 29.99", "Entertainment 23.98"]
 );
-expectEqual("nov total", grouped.total, 3167.05);
+expectEqual("nov total", grouped.total, 2889.62);
 expectEqual(
   "max 10 groups",
   groupCategories({

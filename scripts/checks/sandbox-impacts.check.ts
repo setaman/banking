@@ -11,9 +11,15 @@ import {
   type ScenarioRule,
 } from "@/lib/stats/sandbox-projector";
 
-import { TODAY, expectEqual, finish, transactions } from "./fixture";
+import {
+  TODAY,
+  expectClose,
+  expectEqual,
+  finish,
+  transactions,
+} from "./fixture";
 
-const BALANCE = 24198.06;
+const BALANCE = 23069.81;
 const NOW = TODAY.slice(0, 7);
 const flow = calculateMonthlyFlow(transactions, TODAY);
 
@@ -63,12 +69,12 @@ expectEqual("status ok", base.status, "ok");
 if (base.status === "ok") {
   expectEqual("121 points (month 0..120)", base.points.length, 121);
   expectEqual("point 0 is the balance", base.points[0].scenario, BALANCE);
-  expectEqual("mean monthly net", base.meanMonthlyNet, 1139.9);
-  expectEqual("baseline month 12", Math.round(base.points[12].baseline), 37877);
+  expectEqual("mean monthly net", base.meanMonthlyNet, 883.8);
+  expectEqual("baseline month 12", Math.round(base.points[12].baseline), 33675);
   expectEqual(
     "baseline month 120",
     Math.round(base.points[120].baseline),
-    160987
+    129126
   );
 }
 
@@ -81,7 +87,8 @@ expectEqual(
 );
 
 const impacts = computeRuleImpacts(BALANCE, flow, demo, 10, NOW)!;
-expectEqual("one-time -18000 impact", impacts.b, -18000);
+// Float sums: compare with a tolerance, not strictly.
+expectClose("one-time -18000 impact", impacts.b, -18000);
 expectEqual("subscription impact", Math.round(impacts.c * 100) / 100, 3598.8);
 expectEqual(
   "disabled rule reports if-on impact",

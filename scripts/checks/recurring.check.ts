@@ -26,7 +26,7 @@ const total = expenses.reduce((s, g) => s + g.monthlyAmount, 0);
 // figures.md lists 11 groups because REWE appears as two amount clusters;
 // spec 13.3 merges by payee, so the engine yields 10 rows (same 1.582,98 total).
 expectEqual("expense groups (REWE merged)", expenses.length, 10);
-expectEqual("monthly total", Math.round(total * 100) / 100, 1582.98);
+expectEqual("monthly total", Math.round(total * 100) / 100, 1495.87);
 expectEqual(
   "largest first",
   expenses.every(
@@ -52,7 +52,7 @@ expectEqual("TechCorp occurrences", tc?.occurrences, 5);
 expectEqual(
   "TechCorp monthly",
   tc ? Math.round(tc.monthlyAmount * 100) / 100 : null,
-  4070.34
+  3956.7
 );
 expectEqual(
   "TechCorp interval 31",

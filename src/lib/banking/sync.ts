@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { getDb, invalidateDbCache, persistDb } from "@/lib/db";
 import type {
   BankAdapter,
@@ -9,6 +11,32 @@ import type {
 import { createTransactionId } from "@/lib/banking/utils";
 import { reconcilePendingTransactions } from "@/lib/banking/pending-reconciliation";
 import { createBackup } from "@/lib/db/backup";
+
+const LooseIdSchema = z
+  .union([z.string(), z.number()])
+  .optional()
+  .catch(undefined);
+
+/**
+ * Optional extras some adapters attach to an account beyond UnifiedAccount.
+ * Parsed tolerantly: anything malformed is treated as absent.
+ */
+const AccountExtrasSchema = z.object({
+  referenceAccount: z
+    .object({ iban: LooseIdSchema, accountNumber: LooseIdSchema })
+    .optional()
+    .catch(undefined),
+  accountNumber: LooseIdSchema,
+  accountNr: LooseIdSchema,
+});
+
+/** The part of a DKB raw transaction used for internal-transfer detection. */
+const RawTransferPartiesSchema = z.object({
+  attributes: z.object({
+    creditor: z.object({ name: z.unknown() }).optional().catch(undefined),
+    debtor: z.object({ name: z.unknown() }).optional().catch(undefined),
+  }),
+});
 
 /** Defensive: strip the session cookie from any message before it is stored or returned. */
 function redactCookie(message: string, credentials: BankCredentials): string {
@@ -52,15 +80,14 @@ export async function syncBank(
     for (const acc of accounts) {
       // acc.iban may be present on attributes
       // acc likely matches UnifiedAccount shape produced by the adapter
-      if ((acc as any).iban) {
-        const iban = String((acc as any).iban)
-          .replace(/\s+/g, "")
-          .toUpperCase();
+      const extras = AccountExtrasSchema.parse(acc);
+      if (acc.iban) {
+        const iban = String(acc.iban).replace(/\s+/g, "").toUpperCase();
         ownAccountIdsByIban.set(iban, acc.id);
       }
 
       // If the adapter included a referenceAccount under attributes, use it too
-      const ref = (acc as any).referenceAccount;
+      const ref = extras.referenceAccount;
       if (ref?.iban) {
         const rIban = String(ref.iban).replace(/\s+/g, "").toUpperCase();
         ownAccountIdsByIban.set(rIban, acc.id);
@@ -71,15 +98,13 @@ export async function syncBank(
       }
 
       // Some adapters may expose account number directly on the unified account under `externalId` or similar; attempt to capture common keys
-      const possibleAccountNr =
-        (acc as any).accountNumber || (acc as any).accountNr;
+      const possibleAccountNr = extras.accountNumber || extras.accountNr;
       if (possibleAccountNr) {
         ownAccountIdsByAccountNr.set(String(possibleAccountNr), acc.id);
       }
 
       // Holder name mapping (normalize: trim + collapse spaces + lowercase)
-      const holderName =
-        (acc as any).holderName || (acc as any).name || undefined;
+      const holderName = acc.holderName || acc.name || undefined;
       if (holderName) {
         const n = String(holderName).replace(/\s+/g, " ").trim().toLowerCase();
         const existing = holderNameToAccountIds.get(n) || [];
@@ -158,9 +183,9 @@ export async function syncBank(
           try {
             if (!TAG_INTERNAL_TRANSFERS) return false;
 
-            const raw = tx.raw as any;
-            const attrs = raw?.attributes;
-            if (!attrs) return false;
+            const parsed = RawTransferPartiesSchema.safeParse(tx.raw);
+            if (!parsed.success) return false;
+            const attrs = parsed.data.attributes;
 
             // Simplified logic: consider it an internal transfer if both creditor and debtor names
             // exactly match the current account's holder name (or account.name) after normalization.
@@ -168,11 +193,10 @@ export async function syncBank(
             const debName = attrs.debtor?.name;
             if (!credName || !debName) return false;
 
-            const normalize = (s: string) =>
+            const normalize = (s: unknown) =>
               String(s).replace(/\s+/g, " ").trim().toLowerCase();
 
-            const acctHolder =
-              (currentAccount as any).holderName || currentAccount.name || "";
+            const acctHolder = currentAccount.holderName || currentAccount.name;
             const nAcct = normalize(acctHolder);
             const nCred = normalize(credName);
             const nDeb = normalize(debName);
@@ -187,7 +211,7 @@ export async function syncBank(
             }
 
             return false;
-          } catch (e) {
+          } catch {
             return false;
           }
         }

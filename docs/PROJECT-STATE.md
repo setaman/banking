@@ -3,7 +3,32 @@
 **Current Phase:** Vivid redesign implemented; PR #46 approved by the client and merged to main
 **Current Sprint:** redesign (direction B "Vivid")
 **Last Session:** 2026-12-17
-**Branch:** `claude/relaxed-hypatia-by6eyj`; redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+**Branch:** `claude/adoring-euler-venbkk` (previous: `claude/relaxed-hypatia-by6eyj`); redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+
+---
+
+## This session changes (2026-12-17) — Hermetic engine checks and lint cleanup
+
+**Summary:** `npm run check:engine` now passes in a fresh clone on any date and in any timezone. The checks no longer read `data/` or depend on the real clock. A parallel change replaced the `any` types in `src/lib/banking/sync.ts` with proper types/zod, so `npm run lint` reports 0 errors. The earlier note "check:engine still fails for the known reasons" is resolved.
+
+**Changed files**
+
+- `src/lib/db/seed.ts`: `generateDemoData(now: Date = new Date())` takes an optional reference date. The production call in `src/lib/db/index.ts` is unchanged (no argument), so behaviour is the same.
+- `scripts/checks/fixtures/demo-db.json` (new, committed) and `scripts/checks/fixtures/generate-demo-fixture.ts` (new): deterministic demo database built with reference date 2026-11-28. Regenerate with `TZ=UTC npx tsx scripts/checks/fixtures/generate-demo-fixture.ts` only when the seed changes on purpose.
+- `scripts/checks/fixture.ts`: loads only the committed fixture, exports `db` (accounts, balances, transactions) and `transactions` (internal transfers removed), and adds `expectClose` (tolerance compare for floats).
+- `scripts/checks/dashboard.check.ts`, `insights.check.ts`: use the fixture instead of `data/db-demo.json`.
+- `scripts/checks/dashboard.check.ts`, `insights.check.ts`, `recurring.check.ts`, `sandbox-impacts.check.ts`, `stats-core.check.ts`: expected values recomputed for the new fixture (old values came from a stale local `db-demo.json`). The hard-coded total balance changed from 24.198,06 to 23.069,81 (the fixture's total).
+- `scripts/checks/sandbox-impacts.check.ts`: the one-time -18000 impact uses `expectClose`.
+- `scripts/checks/assistant-engine.check.ts`: `ai` v7 accepts an empty assistant shell and `convertToModelMessages` drops it, so the old "the shell alone is rejected" assertion was replaced by assertions of that v7 behaviour. The `dropEmptyAssistantShells` assertions are unchanged.
+- `src/lib/banking/sync.ts`: `any` types replaced (parallel change).
+
+**Decisions**
+
+- No engine function needed a new reference-date parameter: everything the checks call already takes `today` / `currentMonth`; only `generateDemoData` read the real clock.
+- New expected values were checked for consistency (net = income - spending per month, average over complete months Jun to Oct 2026 only, Nov excluded, month-end balances + Nov net = total, baselines = balance + n x average net) and not pasted blindly.
+- Hermeticity was verified with a fixed fake "now" (2027-04-03T23:30Z) under `TZ=Pacific/Kiritimati`, `America/Los_Angeles` and `UTC`.
+
+**Next actions:** Open the PR (lead). If the demo seed is changed on purpose, regenerate the fixture and re-verify the check expectations.
 
 ---
 

@@ -3,27 +3,13 @@
  * Expected figures come from the redesign figures.md (today = 28 Nov 2026).
  */
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-
-import type { UnifiedTransaction } from "@/lib/banking/types";
 import { isInternalTransfer } from "@/lib/banking/internal-transfer";
 import { buildMonthEndBalances } from "@/lib/stats/balance-series";
 import { addDays } from "@/lib/stats/chart-buckets";
 import { buildDashboardData, previousPeriod } from "@/lib/stats/dashboard";
 import { formatCurrency } from "@/lib/format";
 
-import { TODAY, expectEqual, finish, transactions } from "./fixture";
-
-interface DemoDb {
-  accounts: { id: string; name: string; type: string }[];
-  balances: { accountId: string; amount: number; fetchedAt: string }[];
-  transactions: UnifiedTransaction[];
-}
-
-const db = JSON.parse(
-  readFileSync(resolve(process.cwd(), "data/db-demo.json"), "utf8")
-) as DemoDb;
+import { TODAY, db, expectEqual, finish, transactions } from "./fixture";
 
 const latest = new Map<string, number>();
 const latestAt = new Map<string, string>();
@@ -53,11 +39,11 @@ const nov = buildDashboardData({
 });
 
 // Balance and month ends
-expectEqual("total balance", eur(nov.hero.total), `24.198,06${NB}€`);
+expectEqual("total balance", eur(nov.hero.total), `23.069,81${NB}€`);
 expectEqual(
   "month-end totals Jun..Nov",
   nov.hero.monthEnds.map((m) => m.total),
-  [18808.14, 19780.2, 20604.87, 22074.56, 23101.22, 24198.06]
+  [18573.5, 19361.67, 19954.12, 21232.08, 21883.68, 23069.81]
 );
 expectEqual(
   "month-end labels",
@@ -65,38 +51,38 @@ expectEqual(
   ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]
 );
 const last = nov.hero.monthEnds[5].byAccount;
-expectEqual("Girokonto", last["demo_checking"], 11698.06);
+expectEqual("Girokonto", last["demo_checking"], 10569.81);
 expectEqual("Tagesgeldkonto", last["demo_savings"], 12500);
 expectEqual(
   "Girokonto month-ends",
   nov.hero.monthEnds.map((m) => m.byAccount["demo_checking"]),
-  [6308.14, 7280.2, 8104.87, 9574.56, 10601.22, 11698.06]
+  [6073.5, 6861.67, 7454.12, 8732.08, 9383.68, 10569.81]
 );
-expectEqual("hero vs 31 Oct", nov.hero.vsPrevMonthEnd?.amount, 1096.84);
+expectEqual("hero vs 31 Oct", nov.hero.vsPrevMonthEnd?.amount, 1186.13);
 expectEqual(
   "hero vs 31 Oct pct",
   nov.hero.vsPrevMonthEnd?.pct?.toFixed(1),
-  "4.7"
+  "5.4"
 );
 expectEqual("hero vs date", nov.hero.vsPrevMonthEnd?.dateLabel, "31 Oct 2026");
-expectEqual("hero since 30 Jun", nov.hero.sinceStart?.amount, 5389.92);
+expectEqual("hero since 30 Jun", nov.hero.sinceStart?.amount, 4496.31);
 expectEqual("hero since date", nov.hero.sinceStart?.dateLabel, "30 Jun 2026");
 
 // Stat sparklines
 expectEqual(
   "income Jun..Nov",
   nov.sparkMonths.map((m) => m.income),
-  [4177.68, 3866.46, 4245.23, 4132.19, 4210.86, 4263.89]
+  [4037.49, 3853.7, 3898.9, 4242.9, 3968.85, 4075.75]
 );
 expectEqual(
   "spending Jun..Nov",
   nov.sparkMonths.map((m) => m.expenses),
-  [2771.24, 2894.4, 3420.56, 2662.5, 3184.2, 3167.05]
+  [2928.68, 3065.53, 3306.45, 2964.94, 3317.25, 2889.62]
 );
 expectEqual(
   "net Jun..Nov",
   nov.sparkMonths.map((m) => m.net),
-  [1406.44, 972.06, 824.67, 1469.69, 1026.66, 1096.84]
+  [1108.81, 788.17, 592.45, 1277.96, 651.6, 1186.13]
 );
 expectEqual(
   "incomplete flags",
@@ -105,18 +91,18 @@ expectEqual(
 );
 
 // Nov stats and indicators
-expectEqual("Nov income", nov.periodStats.income, 4263.89);
-expectEqual("Nov expenses", nov.periodStats.expenses, 3167.05);
-expectEqual("Nov net", nov.periodStats.net, 1096.84);
+expectEqual("Nov income", nov.periodStats.income, 4075.75);
+expectEqual("Nov expenses", nov.periodStats.expenses, 2889.62);
+expectEqual("Nov net", nov.periodStats.net, 1186.13);
 expectEqual(
   "Nov savings rate",
   nov.periodStats.savingsRate?.toFixed(1),
-  "25.7"
+  "29.1"
 );
 expectEqual(
   "Nov expense-to-income",
   nov.periodStats.expenseToIncome?.toFixed(1),
-  "74.3"
+  "70.9"
 );
 // Nov is the current, incomplete month (today is 28 Nov): it compares with the
 // same span of October (1-28 Oct), not with all of October.
@@ -124,30 +110,30 @@ const DASH = "\u2013";
 expectEqual(
   "income change",
   nov.changes.income?.label,
-  `+1,3${NB}% vs 1${DASH}28 Oct`
+  `+2,7${NB}% vs 1${DASH}28 Oct`
 );
 expectEqual(
   "expenses change",
   nov.changes.expenses?.label,
-  `+3,8${NB}% vs 1${DASH}28 Oct`
+  `${M}8,4${NB}% vs 1${DASH}28 Oct`
 );
 expectEqual(
   "net change",
   nov.changes.net?.label,
-  `${M}5,5${NB}% vs 1${DASH}28 Oct`
+  `+45,8${NB}% vs 1${DASH}28 Oct`
 );
 expectEqual(
   "savings-rate change",
   nov.changes.savingsRate?.label,
-  `${M}1,8${NB}pp vs 1${DASH}28 Oct`
+  `+8,6${NB}pp vs 1${DASH}28 Oct`
 );
 expectEqual(
   "expense-to-income change",
   nov.changes.expenseToIncome?.label,
-  `+1,8${NB}pp vs 1${DASH}28 Oct`
+  `${M}8,6${NB}pp vs 1${DASH}28 Oct`
 );
 expectEqual("income tone", nov.changes.income?.tone, "positive");
-expectEqual("expenses tone", nov.changes.expenses?.tone, "negative");
+expectEqual("expenses tone", nov.changes.expenses?.tone, "positive");
 
 // Like for like: the comparison period is 1-28 Oct, same length as 1-28 Nov
 const partial = previousPeriod("2026-11-01", "2026-11-30", TODAY);
@@ -178,10 +164,10 @@ expectEqual("avg months", avg.months, [
 expectEqual("avg span", avg.spanLabel, "Jun to Oct 2026");
 expectEqual("avg count label", avg.countLabel, "5-month avg");
 expectEqual("avg current label", avg.currentLabel, "Nov so far");
-expectEqual("avg income", avg.income, 4126.48);
-expectEqual("avg expenses", avg.expenses, 2986.58);
-expectEqual("avg net", avg.net, 1139.9);
-expectEqual("avg ratio", avg.expenseToIncomeAvg?.toFixed(1), "72.4");
+expectEqual("avg income", avg.income, 4000.37);
+expectEqual("avg expenses", avg.expenses, 3116.57);
+expectEqual("avg net", avg.net, 883.8);
+expectEqual("avg ratio", avg.expenseToIncomeAvg?.toFixed(1), "77.9");
 expectEqual(
   "avg columns",
   avg.columns.map((c) => `${c.label}${c.incomplete ? "*" : ""}`),
@@ -189,21 +175,21 @@ expectEqual(
 );
 
 // Donut and footer
-expectEqual("donut total", nov.categoryGroups.total, 3167.05);
+expectEqual("donut total", nov.categoryGroups.total, 2889.62);
 expectEqual(
   "donut groups",
   nov.categoryGroups.groups.map((g) => [g.label, g.amount]),
   [
     ["Rent", 950],
-    ["Groceries", 916.48],
-    ["Bills", 351.14],
-    ["Shopping", 279.34],
-    ["Transport", 223.39],
-    ["Dining", 146.41],
-    ["Other", 300.29],
+    ["Groceries", 869.62],
+    ["Bills", 351.23],
+    ["Dining", 301.92],
+    ["Transport", 204.66],
+    ["Shopping", 69.8],
+    ["Other", 142.39],
   ]
 );
-expectEqual("transaction count", nov.transactionCount, 57);
+expectEqual("transaction count", nov.transactionCount, 48);
 expectEqual("period label", nov.periodLabel, "1 Nov 2026 to 28 Nov 2026");
 expectEqual("period end", nov.periodTo, "2026-11-28");
 
@@ -216,7 +202,7 @@ const giro = buildDashboardData({
   accountId: "demo_checking",
   today: TODAY,
 });
-expectEqual("single account total", giro.hero.total, 11698.06);
+expectEqual("single account total", giro.hero.total, 10569.81);
 
 // Hero for one account (today 28 Nov): every figure is that account's own
 const giroHero = giro.hero;
@@ -288,7 +274,7 @@ const rolling = buildDashboardData({
 });
 expectEqual("rolling basis", rolling.averages.basis, "recent");
 expectEqual("rolling span", rolling.averages.spanLabel, "Jun to Oct 2026");
-expectEqual("rolling income", rolling.averages.income, 4126.48);
+expectEqual("rolling income", rolling.averages.income, 4000.37);
 expectEqual("rolling current", rolling.averages.currentLabel, "Nov so far");
 
 // A range shorter than a month (last 7 days) uses the latest complete months
@@ -309,7 +295,7 @@ expectEqual(
 expectEqual("week current", week.averages.currentLabel, "Nov so far");
 
 // Hero is balance today: it does not follow the range
-expectEqual("hero ignores range", eur(range.hero.total), `24.198,06${NB}€`);
+expectEqual("hero ignores range", eur(range.hero.total), `23.069,81${NB}€`);
 expectEqual(
   "balance history follows range end",
   range.balanceMonthEnds.at(-1)?.month,
