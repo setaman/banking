@@ -210,9 +210,13 @@ function seededRandom(seed: number): () => number {
  * seeded generator and "now" is pinned to the start of the day. Every server
  * instance (and every call) therefore produces identical data, which is what
  * lets demo mode live in memory on a read-only, multi-instance host.
+ *
+ * @param now Reference date the 6-month window ends on (local start of that
+ *   day is used). Defaults to the real current date; the engine checks pass a
+ *   fixed date to build their committed fixture.
  */
-export function generateDemoData(): Database {
-  const now = startOfDay(new Date());
+export function generateDemoData(now: Date = new Date()): Database {
+  now = startOfDay(now);
   const startDate = subMonths(now, 6);
   const transactions: UnifiedTransaction[] = [];
   const balances: UnifiedBalance[] = [];

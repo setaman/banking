@@ -468,7 +468,6 @@ async function main(): Promise<void> {
       ];
       for (const shell of shells) {
         const body = [user, shell, followUp];
-        // Without the sanitiser at least the empty one is a schema failure.
         const filtered = dropEmptyAssistantShells(body) as UIMessage[];
         assert.deepEqual(
           filtered.map((m) => m.id),
@@ -479,13 +478,21 @@ async function main(): Promise<void> {
         });
         assert.ok(validated.success);
       }
+      // `ai` v7 no longer rejects an empty assistant shell: validation passes
+      // and `convertToModelMessages` silently drops it. We keep the sanitiser
+      // anyway so the shell never reaches a provider or the persisted history,
+      // and so behaviour does not depend on this library detail. Pin what v7
+      // does so a future change is noticed.
       const raw = await safeValidateUIMessages<UIMessage>({
         messages: [user, shells[0], followUp],
       });
-      assert.equal(
-        raw.success,
-        false,
-        "sanity: the empty shell alone is rejected"
+      assert.ok(raw.success, "ai v7 accepts the empty shell");
+      const rawModel = await convertToModelMessages(raw.data, {
+        ignoreIncompleteToolCalls: true,
+      });
+      assert.ok(
+        rawModel.every((m) => m.role !== "assistant"),
+        "ai v7 drops the empty shell when converting"
       );
     }
   );
