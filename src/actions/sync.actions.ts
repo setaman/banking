@@ -3,8 +3,8 @@
 import { getAdapter, registerAdapter } from "@/lib/banking/adapters";
 import { dkbAdapter } from "@/lib/banking/adapters/dkb";
 import { syncBank } from "@/lib/banking/sync";
-import { getDb, invalidateDbCache, getDbMode } from "@/lib/db";
-import { DB_PATHS } from "@/lib/db/storage";
+import { getDb, getDbMode, replaceAll, toPlain, updateDb } from "@/lib/db";
+import { loadBackup } from "@/lib/db/backup";
 import type { OperationResult } from "@/lib/db/backup";
 import {
   COOKIE_REQUIRED_ERROR,
@@ -13,8 +13,6 @@ import {
   type SyncMetadata,
   type SyncRequest,
 } from "@/lib/banking/types";
-import { DatabaseSchema } from "@/lib/db/schema";
-import { copyFile, readFile } from "fs/promises";
 import { revalidatePath } from "next/cache";
 
 // Register adapters on module load
@@ -61,9 +59,6 @@ export async function triggerSync(input: SyncRequest): Promise<SyncMetadata> {
 
   const result = await syncBank(adapter, credentials);
 
-  // Invalidate cache to ensure fresh data on next read
-  invalidateDbCache();
-
   // Revalidate all paths to refresh UI
   revalidatePath("/");
   revalidatePath("/transactions");
@@ -85,14 +80,14 @@ export async function getSyncStatus(): Promise<{
 
   return {
     lastSyncAt: successfulSyncs[0]?.lastSyncAt ?? null,
-    syncHistory: db.data.syncHistory.slice(-10), // Last 10 syncs
+    syncHistory: toPlain(db.data.syncHistory.slice(-10)), // Last 10 syncs
   };
 }
 
 /** Every stored sync run, newest first (the Sync history page). */
 export async function getSyncHistory(): Promise<SyncMetadata[]> {
   const db = await getDb();
-  return [...db.data.syncHistory].sort((a, b) =>
+  return toPlain([...db.data.syncHistory]).sort((a, b) =>
     b.lastSyncAt.localeCompare(a.lastSyncAt)
   );
 }
@@ -104,25 +99,15 @@ export async function restoreFromBackup(): Promise<OperationResult> {
   }
 
   try {
-    const mode = await getDbMode();
-    const targetPath = DB_PATHS[mode];
-    const backupPath = DB_PATHS.backup;
+    // Validate the backup against the DB schema before restoring
+    const backup = await loadBackup();
+    if (!backup.success) return backup;
 
-    // Invalidate cache before overwriting to prevent stale writes
-    invalidateDbCache();
-
-    // Validate backup file against DB schema before restoring
-    const raw = await readFile(backupPath, "utf-8");
-    const parsed = DatabaseSchema.safeParse(JSON.parse(raw));
-    if (!parsed.success) {
-      return {
-        success: false,
-        error: "Backup file is corrupted or has invalid schema.",
-      };
-    }
-
-    await copyFile(backupPath, targetPath);
-    invalidateDbCache();
+    // One durable, all-or-nothing replacement of the live database
+    const restored = await updateDb("real", (draft) =>
+      replaceAll(draft, backup.data)
+    );
+    if (!restored.success) return restored;
 
     revalidatePath("/");
     revalidatePath("/transactions");

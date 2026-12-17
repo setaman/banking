@@ -73,7 +73,9 @@ see [Data & Security](../README.md#data--security) in the README.
 
 ## 5. Data Directory
 
-BanKing stores all application data locally in `data/db.json` using LowDB (a file-based JSON database).
+BanKing stores all application data locally in `data/db.jsonl` using LowDB 8 (a file-based JSON Lines database: the data on the first line, then one small change per line; it is compacted to a single line when the app stops).
+
+**Upgrading from an older version:** if `data/db.json` exists and `data/db.jsonl` does not, the app converts it automatically on first start, checks that every record arrived, and only then renames the old file to `data/db.json.lowdb7-backup`. Your data is never deleted. If the old file is damaged the app refuses to convert it, leaves it untouched and shows an error.
 
 - The `data/` directory is listed in `.gitignore`, so it will **not** exist after cloning the repository
   for the first time.
@@ -245,8 +247,8 @@ Another process is already using that port. Either stop it or start BanKing on a
 
 **Missing data directory**
 
-If you see errors reading or writing `data/db.json` on a fresh install, ensure the process has write
-permission to the project directory. The `data/` directory and `db.json` file are created
+If you see errors reading or writing `data/db.jsonl` on a fresh install, ensure the process has write
+permission to the project directory. The `data/` directory and `db.jsonl` file are created
 automatically on first use, so this usually indicates a permissions issue rather than a missing
 folder.
 

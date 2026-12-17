@@ -99,7 +99,7 @@ let sandboxCwd: string | undefined;
  * An empty temp directory, created once per process. Claude Code treats its
  * cwd as the project: pointing it at an empty folder means there is nothing
  * to read, no project CLAUDE.md or settings and no git repo (and so none of
- * this app's own files, including `data/db.json` and `banking.config.json`).
+ * this app's own files, including `data/db.jsonl` and `banking.config.json`).
  */
 function getSandboxCwd(): string {
   sandboxCwd ??= mkdtempSync(join(tmpdir(), "banking-claude-code-"));

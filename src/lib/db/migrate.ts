@@ -1,0 +1,159 @@
+import { existsSync, readFileSync, renameSync, rmSync } from "fs";
+
+import { open } from "lowdb";
+import type { Db } from "lowdb";
+
+import { DatabaseSchema } from "./schema";
+import type { Database } from "./schema";
+import { DB_PATHS } from "./storage";
+
+/**
+ * Raised when the lowdb 7 file (`data/db.json`) cannot be migrated. The old
+ * file is never modified in that case; the message says what to do.
+ */
+export class DbMigrationError extends Error {
+  constructor(message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.name = "DbMigrationError";
+  }
+}
+
+const COLLECTIONS = [
+  "accounts",
+  "transactions",
+  "balances",
+  "syncHistory",
+] as const;
+
+function counts(data: Record<string, unknown>): Record<string, number> {
+  const result: Record<string, number> = {};
+  for (const key of COLLECTIONS) {
+    const value = data[key];
+    result[key] = Array.isArray(value) ? value.length : 0;
+  }
+  return result;
+}
+
+/** A free name for the post-migration backup: never overwrites a file. */
+function freeBackupPath(): string {
+  let candidate: string = DB_PATHS.legacyRealBackup;
+  for (let i = 1; existsSync(/* turbopackIgnore: true */ candidate); i++) {
+    candidate = `${DB_PATHS.legacyRealBackup}.${i}`;
+  }
+  return candidate;
+}
+
+/**
+ * One-time migration from lowdb 7 (`data/db.json`) to lowdb 8
+ * (`data/db.jsonl`). Synchronous on purpose, so two concurrent requests in the
+ * same process cannot interleave (the caller caches the result on
+ * `globalThis`).
+ *
+ * Flow:
+ * 1. `db.jsonl` exists, or there is no `db.json`: nothing to do (`undefined`).
+ * 2. Read and validate `db.json`. If it is not valid JSON or fails the schema,
+ *    throw `DbMigrationError` and leave the file untouched.
+ * 3. Create `db.jsonl` from the file's own JSON (not the zod output, which
+ *    would drop unknown fields; zod only fills missing top-level keys).
+ * 4. Verify the new file's data equals the source and the record counts match.
+ *    On a mismatch the new (partial) file is removed and an error is thrown;
+ *    the old file is still untouched.
+ * 5. Only then rename `db.json` to `db.json.lowdb7-backup`.
+ *
+ * Returns the open database when a migration happened, so the caller does not
+ * open the same file twice.
+ */
+export function migrateLegacyDb(): Db<Database> | undefined {
+  if (existsSync(DB_PATHS.real) || !existsSync(DB_PATHS.legacyReal)) {
+    return undefined;
+  }
+
+  const legacy = DB_PATHS.legacyReal;
+  const refuse = (reason: string, cause?: unknown): never => {
+    console.error(
+      `[DB] Migration of ${legacy} refused: ${reason}`,
+      cause ?? ""
+    );
+    throw new DbMigrationError(
+      `The saved data in data/db.json could not be upgraded (${reason}). ` +
+        "The file has not been changed. Restore a good copy of it " +
+        "(for example data/db-backup.json) or move it away to start empty.",
+      { cause }
+    );
+  };
+
+  let text: string;
+  let raw: unknown;
+  try {
+    text = readFileSync(legacy, "utf8");
+    raw = JSON.parse(text);
+  } catch (error) {
+    return refuse("it is not valid JSON", error);
+  }
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    return refuse("it does not hold a database object");
+  }
+
+  const parsed = DatabaseSchema.safeParse(raw);
+  if (!parsed.success) {
+    return refuse(
+      `it does not match the database format: ${parsed.error.issues
+        .slice(0, 3)
+        .map((i) => `${i.path.join(".")}: ${i.message}`)
+        .join("; ")}`,
+      parsed.error
+    );
+  }
+
+  // The file's own data, plus defaults for top-level keys it lacks.
+  const source = { ...parsed.data, ...(raw as object) } as Database;
+  const sourceCounts = counts(source as unknown as Record<string, unknown>);
+  const sourceJson = JSON.stringify(source);
+
+  let db: Db<Database> | undefined;
+  try {
+    db = open<Database>(DB_PATHS.real, source);
+    const migratedCounts = counts(
+      db.data as unknown as Record<string, unknown>
+    );
+    const same =
+      JSON.stringify(db.data) === sourceJson &&
+      COLLECTIONS.every((k) => migratedCounts[k] === sourceCounts[k]);
+    if (!same) {
+      throw new Error(
+        `record counts differ (source ${JSON.stringify(sourceCounts)}, ` +
+          `new ${JSON.stringify(migratedCounts)})`
+      );
+    }
+  } catch (error) {
+    // Our own half-made file only; never the user's data.
+    try {
+      db?.close();
+      rmSync(DB_PATHS.real, { force: true });
+    } catch {
+      // Best effort.
+    }
+    if (error instanceof DbMigrationError) throw error;
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "EACCES" || code === "EROFS" || code === "EPERM") {
+      throw error; // Storage is read-only: the caller falls back to memory.
+    }
+    return refuse(
+      error instanceof Error ? error.message : "verification failed",
+      error
+    );
+  }
+
+  // Verified: keep the old file under a new name (never deleted).
+  try {
+    renameSync(legacy, freeBackupPath());
+  } catch (error) {
+    // db.jsonl is complete and verified; a leftover db.json is harmless
+    // because db.jsonl now takes precedence. Report, do not fail.
+    console.error("[DB] Could not rename the old data/db.json:", error);
+  }
+  console.log(
+    `[DB] Migrated data/db.json to data/db.jsonl (${JSON.stringify(sourceCounts)}).`
+  );
+  return db;
+}

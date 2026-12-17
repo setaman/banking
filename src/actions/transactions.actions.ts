@@ -1,6 +1,6 @@
 "use server";
 
-import { getDb } from "@/lib/db";
+import { getDb, toPlain } from "@/lib/db";
 import { isInternalTransfer } from "@/lib/banking/internal-transfer";
 import type { UnifiedTransaction } from "@/lib/banking/types";
 import { classifyTransaction } from "@/lib/stats/categories";
@@ -212,7 +212,7 @@ export async function getTransactions(
     transactions = transactions.filter((t) => !isInternalTransfer(t));
   }
 
-  return transactions.sort((a, b) =>
+  return toPlain(transactions).sort((a, b) =>
     b.bookingDate.localeCompare(a.bookingDate)
   );
 }
