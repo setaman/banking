@@ -70,7 +70,7 @@ The industry has converged on three tiers, named by how much control the fronten
 ## 4. Banking constraints that decide the design
 
 1. **No model-typed numbers.** Every money figure on a generated surface must come from a deterministic query, never from model-written literals. The spec references data; the host resolves it.
-2. **Every action is a registered action.** A button on a generated surface can only invoke an action from the same registry the agent uses (UI-as-tools and backend tools), so it gets the same receipt, audit entry, undo and permission tier. Generated UI never gets its own side effects.
+2. **Every action is a registered action.** (In research 0001 terms: a command on the semantic command bus shared by UI and agent.) A button on a generated surface can only invoke an action from the same registry the agent uses (UI-as-tools and backend tools), so it gets the same receipt, audit entry, undo and permission tier. Generated UI never gets its own side effects.
 3. **Confirmation chrome is never generated.** Approval of a risky action (transfer, standing order, limit change) is rendered by trusted host components outside any generated surface, with a real user gesture. A generated surface can _request_ an action; it cannot _confirm_ one. This blocks UI spoofing and prompt-injected "click here to confirm" layouts.
 4. **Generated content is labelled.** The user can always tell app-built UI from agent-built UI (subtle marker, provenance on hover: which thread, which data, when).
 5. **Design-system conformance by construction.** Catalog components are Vivid components; the agent picks and composes, it does not style. Open-ended surfaces are fenced visually and functionally.
