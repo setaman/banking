@@ -1,11 +1,19 @@
-import { existsSync, mkdirSync, readFileSync } from "fs";
-import { dirname } from "path";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+} from "fs";
+import { tmpdir } from "os";
+import { dirname, join } from "path";
 
 import { open } from "lowdb";
 import type { Db } from "lowdb";
 
 import { DbMigrationError, migrateLegacyDb } from "./migrate";
-import { DEFAULT_DB, DatabaseSchema } from "./schema";
+import { DEFAULT_DB } from "./schema";
 import type { Database } from "./schema";
 import { generateDemoData } from "./seed";
 import { DB_PATHS } from "./storage";
@@ -122,21 +130,48 @@ function loadDemoDb(): CachedDb {
   return { db: open(":memory:", generateDemoData()), day: today() };
 }
 
+/**
+ * Reads `data/db.jsonl` without writing to its directory: lowdb replays the
+ * journal when it opens a file, so open a copy in the temp directory.
+ */
+function readJournalCopy(): Database | undefined {
+  if (!existsSync(DB_PATHS.real)) return undefined;
+  const dir = mkdtempSync(join(tmpdir(), "banking-ro-"));
+  const copy = join(dir, "db.jsonl");
+  try {
+    copyFileSync(DB_PATHS.real, copy);
+    const db = open<Database>(copy, createEmptyDb());
+    try {
+      return toPlain(db.data) as Database;
+    } finally {
+      db.close();
+    }
+  } catch (error) {
+    console.error("[DB] Could not read data/db.jsonl:", error);
+    return undefined;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 /** Data served from memory when the real file cannot be opened for writing. */
 function loadReadOnlyDb(): CachedDb {
-  let data = createEmptyDb();
-  try {
-    // A deployment may ship a (lowdb 7) db.json: still show it.
-    if (!existsSync(DB_PATHS.real) && existsSync(DB_PATHS.legacyReal)) {
-      const parsed = DatabaseSchema.safeParse(
-        JSON.parse(readFileSync(DB_PATHS.legacyReal, "utf8"))
-      );
-      if (parsed.success) data = parsed.data;
+  let data = readJournalCopy();
+  if (!data) {
+    data = createEmptyDb();
+    try {
+      // A deployment may ship a (lowdb 7) db.json: still show it.
+      if (existsSync(DB_PATHS.legacyReal)) {
+        const raw = JSON.parse(readFileSync(DB_PATHS.legacyReal, "utf8"));
+        if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+          data = { ...data, ...raw };
+        }
+      }
+    } catch {
+      // Unreadable too: serve the empty default.
     }
-  } catch {
-    // Unreadable too: serve the empty default.
   }
-  return { db: open(":memory:", data), readOnly: true };
+  return { db: open<Database>(":memory:", data as Database), readOnly: true };
 }
 
 /**

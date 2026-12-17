@@ -3,7 +3,7 @@ import { existsSync, readFileSync, renameSync, rmSync } from "fs";
 import { open } from "lowdb";
 import type { Db } from "lowdb";
 
-import { DatabaseSchema } from "./schema";
+import { DEFAULT_DB } from "./schema";
 import type { Database } from "./schema";
 import { DB_PATHS } from "./storage";
 
@@ -94,19 +94,20 @@ export function migrateLegacyDb(): Db<Database> | undefined {
     return refuse("it does not hold a database object");
   }
 
-  const parsed = DatabaseSchema.safeParse(raw);
-  if (!parsed.success) {
-    return refuse(
-      `it does not match the database format: ${parsed.error.issues
-        .slice(0, 3)
-        .map((i) => `${i.path.join(".")}: ${i.message}`)
-        .join("; ")}`,
-      parsed.error
-    );
+  // Lenient on purpose: the old app never validated this file, so per-record
+  // formats are not checked. Only the shape the app relies on is.
+  const data = raw as Record<string, unknown>;
+  for (const key of COLLECTIONS) {
+    if (key in data && !Array.isArray(data[key])) {
+      return refuse(`"${key}" is not a list`);
+    }
+  }
+  if ("meta" in data && (typeof data.meta !== "object" || !data.meta)) {
+    return refuse('"meta" is not an object');
   }
 
   // The file's own data, plus defaults for top-level keys it lacks.
-  const source = { ...parsed.data, ...(raw as object) } as Database;
+  const source = { ...structuredClone(DEFAULT_DB), ...data } as Database;
   const sourceCounts = counts(source as unknown as Record<string, unknown>);
   const sourceJson = JSON.stringify(source);
 
