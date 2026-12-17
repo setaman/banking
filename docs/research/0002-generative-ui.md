@@ -82,7 +82,7 @@ Adopt a three-tier model with clear defaults:
 
 ### Tier 1: Tool-bound components (default for known tasks)
 
-Typed AI SDK tool parts render existing app components: action receipts with undo (as in the work prototype), transaction lists, account cards, the confirmation sheet. Zero new tech. This is also how Phase 1 UI-as-tools shows its work.
+Typed AI SDK tool parts render existing app components: action receipts with undo (as in the earlier mobile prototype), transaction lists, account cards, the confirmation sheet. Zero new tech. This is also how Phase 1 UI-as-tools shows its work.
 
 ### Tier 2: Declarative surfaces from the Vivid catalog (default for "build me a view")
 
@@ -137,7 +137,7 @@ json-render wins on velocity in a Next.js + AI SDK + Zod codebase; A2UI wins on 
 
 ## 8. Decision needed
 
-Fundamental architecture choice with trade-offs, so it goes to Serjoga:
+Fundamental architecture choice with trade-offs, so it goes to the project owner:
 
 > Adopt the three-tier model (tool-bound, declarative catalog, sandboxed canvas) with **json-render** behind an adapter for tier 2, data and actions only by reference, and confirmation chrome never generated.
 
