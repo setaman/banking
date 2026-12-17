@@ -4,7 +4,7 @@
 - **Date:** 2026-12-17
 - **Phase:** 0 (foundation and research)
 - **Question:** How can the assistant go beyond the screens we ship and build whatever UI a request needs, without giving up the banking guarantees (visible, attributable, reversible, confirmed)?
-- **Related:** `docs/research/0001` (App-in-Agent grilling), `docs/design/ai-assistant-ui.md` (current assistant spec), `src/lib/ai/visualization.ts` (today's chart spec)
+- **Related:** `docs/research/0001` (App-in-Agent grilling), `docs/adr/0002-agent-acts-through-shared-command-bus.md`, `docs/design/ai-assistant-ui.md` (current assistant spec), `src/lib/ai/visualization.ts` (today's chart spec)
 
 All versions below were checked against the npm registry and primary docs on 2026-12-17. Re-check before adopting; this space moves monthly.
 
@@ -70,7 +70,7 @@ The industry has converged on three tiers, named by how much control the fronten
 ## 4. Banking constraints that decide the design
 
 1. **No model-typed numbers.** Every money figure on a generated surface must come from a deterministic query, never from model-written literals. The spec references data; the host resolves it.
-2. **Every action is a registered action.** (In research 0001 terms: a command on the semantic command bus shared by UI and agent.) A button on a generated surface can only invoke an action from the same registry the agent uses (UI-as-tools and backend tools), so it gets the same receipt, audit entry, undo and permission tier. Generated UI never gets its own side effects.
+2. **Every action is a registered action.** (Per ADR-0002: a typed command on the shared command bus, with the same gating as agent actions.) A button on a generated surface can only invoke an action from the same registry the agent uses (UI-as-tools and backend tools), so it gets the same receipt, audit entry, undo and permission tier. Generated UI never gets its own side effects.
 3. **Confirmation chrome is never generated.** Approval of a risky action (transfer, standing order, limit change) is rendered by trusted host components outside any generated surface, with a real user gesture. A generated surface can _request_ an action; it cannot _confirm_ one. This blocks UI spoofing and prompt-injected "click here to confirm" layouts.
 4. **Generated content is labelled.** The user can always tell app-built UI from agent-built UI (subtle marker, provenance on hover: which thread, which data, when).
 5. **Design-system conformance by construction.** Catalog components are Vivid components; the agent picks and composes, it does not style. Open-ended surfaces are fenced visually and functionally.
@@ -132,7 +132,7 @@ json-render wins on velocity in a Next.js + AI SDK + Zod codebase; A2UI wins on 
 1. **ADR:** record the three-tier model and the tier 2 library choice once decided (§8).
 2. **Spike A (tier 2, about 3 days):** `render_surface` tool plus a 6-component Vivid catalog (Card, Stack, Stat, BarChart, Table, Button) with `$query` bindings over two existing finance tools; inline placement only. Exit criterion: the five current visualization shapes are replaced and no money literal reaches the screen.
 3. **Spike B (placement):** panel and page placements plus pin/unpin with spec persistence in lowdb.
-4. **Spike C (actions):** surface Button to registry action to receipt with undo, and a write action routed to host confirmation. Depends on the Phase 1 action registry.
+4. **Spike C (actions):** surface Button to registry action to receipt with undo, and a write action routed to host confirmation. Depends on the Phase 1 command bus (ADR-0002).
 5. **Spike D (tier 3, later):** one MCP App canvas, read-only, via `MCPAppRenderer`, to judge whether the open-ended tier earns its keep.
 
 ## 8. Decision (deferred)
