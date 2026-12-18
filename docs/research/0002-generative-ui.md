@@ -1,12 +1,12 @@
 # Research 0002: Generative UI for the App-in-Agent assistant
 
 - **Status:** Research complete. Three-tier model is the working direction; the tier 2 library choice (json-render vs A2UI) is deferred to the concrete architecture work (see §8)
-- **Date:** 2026-12-17
+- **Date:** 2026-12-17; updated 2026-12-18 with OpenAI Intelligent UI and a scan of recent work (§3.2, §3.3, spikes E to I)
 - **Phase:** 0 (foundation and research)
 - **Question:** How can the assistant go beyond the screens we ship and build whatever UI a request needs, without giving up the banking guarantees (visible, attributable, reversible, confirmed)?
 - **Related:** `docs/research/0001` (App-in-Agent grilling), `docs/adr/0002-agent-acts-through-shared-command-bus.md`, `docs/design/ai-assistant-ui.md` (current assistant spec), `src/lib/ai/visualization.ts` (today's chart spec)
 
-All versions below were checked against the npm registry and primary docs on 2026-12-17. Re-check before adopting; this space moves monthly.
+All versions below were checked against the npm registry and primary docs on 2026-12-17 (re-checked 2026-12-18 in §3.3). Re-check before adopting; this space moves monthly.
 
 ---
 
@@ -67,6 +67,48 @@ The industry has converged on three tiers, named by how much control the fronten
 
 **Evidence that open-ended generation is worth having.** Google's paper "Generative UI: LLMs are Effective UI Generators" found raters strongly preferred generated interactive pages over Markdown answers when latency was ignored; it ships as Gemini "dynamic view" ([Google Research](https://research.google/blog/generative-ui-a-rich-custom-visual-interactive-user-experience-for-any-prompt/)). The caveats are the ones we care about: latency, and the paper compares against plain text, not against a good catalog.
 
+### 3.2 OpenAI Intelligent UI (added 2026-12-18)
+
+ChatGPT shipped "Intelligent UI" with GPT-6 on 2026-10-07: answers can contain charts, forms, buttons and small tools composed per request, and plain text is still used when it fits best. On 2026-12-18 OpenAI published how it is built ([How we built Intelligent UI in ChatGPT](https://openai.com/index/how-we-built-intelligent-ui/)). There is **no developer API** for it; ChatGPT apps for third parties still go through the MCP Apps based Apps SDK. So we can copy the patterns, not the product.
+
+How it works, in seven parts:
+
+1. **Format.** The model writes Markdown plus JSX plus JavaScript, "MDX-like but uses our own component library". Markdown because models know it and it is cheap in tokens; JSX to compose primitives (`box`, `text`, `checkbox`, `button`); JS for React-style state, bindings and callbacks, delimited so a control's code arrives just before the control. Inline HTML is an escape hatch (3D, Web Audio) and inherits shared styles.
+2. **Primitive library with good defaults.** Components look right with no props, alone or combined. Granularity is deliberate: low enough for layouts nobody planned, high enough that the model does not rebuild a design system per answer.
+3. **Streaming auto-close.** The compiler supplies the implicit end tag once a start tag is complete, so a component renders while its children are still streaming and a control is usable before the answer finishes.
+4. **Server compiler, early async work.** Each response is compiled on the server into a JS program for the client. Async work starts as soon as its tag closes (an image search runs while the rest streams) and its result is patched in later.
+5. **Sandboxed runtime and reconciler.** The program runs in an isolated sandbox, not with page privileges. A custom reconciler diffs program versions and keeps component identity and state across streamed updates, so a slider the user moved survives the next chunk.
+6. **Native mobile renderers.** On mobile the same components render as native views (gestures, navigation, maps, image viewers). The component library updates over the air. Their stated reason: HTML is slow to generate and multiple WebViews crashed apps.
+7. **Bridge safety model.** The sandbox talks to the host only through a bridge that carries UI updates and a limited set of allowed actions; direct network requests are blocked at the boundary. They red-teamed it with exfiltration attempts against a honeypot endpoint. Cost note: the compiler, runtime and renderer first more than doubled server CPU; profiling brought it to a low single-digit percentage.
+
+**What it confirms for us.** OpenAI chose, for ChatGPT, _a fixed primitive library plus a compiler_ over raw HTML and over prebuilt cards. That is the same bet as our tier 2, and the same "narrow bridge" idea as ADR-0002.
+
+**Where we differ.** They let the model write real JavaScript with its own state and callbacks. In banking that is the open-ended tier, not the default. Anything that shows or moves money stays declarative: no model-written logic, money only from `$query` bindings, actions only as registry references, confirmation only in host chrome (§4).
+
+**Mapping onto tiers 2 and 3 and the command bus** (tier 1 already has typed, streamed tool parts and native components, so it is unaffected):
+
+| Their technique                       | Tier 2 (declarative catalog)                                                                                                                                                                                                                           | Tier 3 (sandboxed canvas)                                                                                         | Command bus (ADR-0002)                                                                                     |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Markdown + JSX + JS format            | **Take the declarative half only.** Markdown + catalog markup, no JS. Token cost of our JSON spec is a real question (spike G)                                                                                                                         | **Candidate format.** JSX + JS over Vivid primitives, compiled on the server, run in the MCP App iframe (spike H) | n/a                                                                                                        |
+| Primitives with good defaults         | **Adopt as a catalog rule:** every entry renders correctly with only its required props; no style props. Keep money-showing domain components (Stat, TransactionList, AccountCard) because they own formatting; add a few layout primitives below them | Bundle the same primitives into the canvas so it looks native instead of like a foreign page                      | n/a                                                                                                        |
+| Streaming auto-close                  | **Adopt with a gate:** an element renders when its subtree is structurally complete; it becomes interactive only when its own props validate and its action reference resolves. Write actions stay disabled until the whole surface validates          | Free to adopt                                                                                                     | A half-streamed button never dispatches                                                                    |
+| Compiler starts async work early      | **Adopt directly:** the host resolves a `$query` binding the moment its object closes in the stream, in parallel, and patches results in via `data-surface` parts (spike E)                                                                            | Host pre-resolves data passed in through the bridge                                                               | Read queries only; prefetch never writes                                                                   |
+| Sandboxed runtime                     | Not needed: no generated code runs                                                                                                                                                                                                                     | **Same model:** separate origin, no network (CSP), MCP Apps already gives this                                    | n/a                                                                                                        |
+| Reconciler keeps state across updates | **Adopt:** stable element ids; surface state keyed by id; agent edits ("make it quarterly") are patches; user input survives unless its element is removed or changes type (spike F). Also applies to pinned surfaces                                  | Their reconciler is the pattern if we run compiled programs (spike H)                                             | Each agent patch to a pinned surface is a command with a receipt and undo                                  |
+| Native mobile renderers               | Keep the spec platform-neutral. Strengthens the "A2UI projection later" adapter, since A2UI and OpenUI both ship SwiftUI and Compose renderers                                                                                                         | WebView only; their WebView crash note argues for keeping canvases rare                                           | n/a                                                                                                        |
+| Bridge with a limited action API      | Buttons name registry actions; the host dispatches                                                                                                                                                                                                     | Bridge exposes read queries only (app-visible tools); no writes in this tier                                      | **This is the bus.** Generated UI reaches the app only through it, with the same tiers, receipts and audit |
+| Red-teaming with a honeypot           | Prompt injection via transaction text must not produce a spoofed confirmation or an unbound money figure (spike I)                                                                                                                                     | Exfiltration from the canvas to a honeypot must fail (spike I)                                                    | Audit shows the attempted command and its rejection                                                        |
+
+### 3.3 Other recent work (scan 2026-12-18)
+
+- **OpenUI (Thesys, open source, MIT).** Not the hosted C1 API we rejected: a self-hostable, compact, streaming-first language ("OpenUI Lang") with Zod-defined component libraries and renderers for React, Vue, Svelte, Angular, Swift and Compose, plus an A2UI bridge. `@openuidev/react-lang` and `@openuidev/lang-core` 1.3.1 (published 2026-12-17), `@openuidev/a2ui` 0.5.0. Vendor benchmark claims about 50% fewer tokens than json-render's JSON. It is the open counterpart to OpenAI's markup approach and becomes a **third candidate for the tier 2 format** next to json-render and A2UI (spike G). Sources: [repo](https://github.com/thesysdev/openui), [README](https://raw.githubusercontent.com/thesysdev/openui/main/README.md).
+- **Google: A2UI and MCP Apps together** (June 2026). Three patterns: A2UI JSON returned by MCP tools (`application/a2ui+json`, no iframe), MCP Apps embedded inside an A2UI component, and an A2UI renderer bundled inside an MCP App. Google is considering an MCP extension for A2UI. This is our tier 2 plus tier 3 split, standardised. Source: [Google Developers Blog](https://developers.googleblog.com/en/a2ui-and-mcp-apps/).
+- **MCP Apps as the cross-vendor tier 3.** Claude renders MCP Apps in chat (since January 2026) and added interactive visuals in March 2026; Microsoft 365 Copilot Chat shows interactive widgets from MCP-based agents (preview from early 2026); ChatGPT's Apps SDK is MCP Apps based. Our choice of MCP Apps for tier 3 holds. Sources: [MacRumors on Claude apps](https://www.macrumors.com/2026/01/27/claude-app-integration-asana-slack-figma-canva/), [MacRumors on Claude visuals](https://www.macrumors.com/2026/03/12/claude-visuals-conversations/), [MC1227627 summary](https://pupuweb.com/mc1227627-enhancing-model-context-protocol-mcp-based-agents-with-rich-interactive-ui-widgets-support).
+- **Gemini dynamic view and visual layout.** No new generative UI release found since the November 2025 launch.
+- **Versions re-checked 2026-12-18:** `ai` 7.1.15, `@ai-sdk/react` 4.0.211; json-render 0.24.0, `@a2ui/react` 0.17.1, ext-apps 2.2.0 and `@ag-ui/core` 1.0.5 unchanged.
+
+Several late-2026 "AI news" aggregator items could not be confirmed against primary sources and are left out.
+
 ## 4. Banking constraints that decide the design
 
 1. **No model-typed numbers.** Every money figure on a generated surface must come from a deterministic query, never from model-written literals. The spec references data; the host resolves it.
@@ -125,7 +167,9 @@ json-render wins on velocity in a Next.js + AI SDK + Zod codebase; A2UI wins on 
 3. **Binding language.** Named queries with typed args (safe, limited) versus a small expression language (flexible, harder to audit). Start with named queries.
 4. **Pinned surface lifecycle.** Versioning when the catalog changes; migrations of stored specs; who owns a pinned view the agent later edits (receipts plus undo apply here too).
 5. **Evaluation.** A golden set of 30 to 50 requests with expected surface properties (right components, all money bound, no literal figures, valid actions), run per model and per catalog change.
-6. **WebMCP.** Whether to register UI-as-tools on `document.modelContext` once the origin trial stabilises, so external browser agents can drive BanKing too. Track, do not build.
+6. **Early interactivity.** Which controls may become live before a surface finishes streaming? Proposal: read-only inputs (filters, toggles) as soon as they validate; anything bound to a write action only after the whole surface validates.
+7. **Wire format cost.** JSON specs are verbose; markup formats (OpenAI's MDX-like format, OpenUI Lang) claim large token savings. Measure tokens, time to first element and validity rate before choosing (spike G).
+8. **WebMCP.** Whether to register UI-as-tools on `document.modelContext` once the origin trial stabilises, so external browser agents can drive BanKing too. Track, do not build.
 
 ## 7. Proposed next steps
 
@@ -135,11 +179,21 @@ json-render wins on velocity in a Next.js + AI SDK + Zod codebase; A2UI wins on 
 4. **Spike C (actions):** surface Button to registry action to receipt with undo, and a write action routed to host confirmation. Depends on the Phase 1 command bus (ADR-0002).
 5. **Spike D (tier 3, later):** one MCP App canvas, read-only, via `MCPAppRenderer`, to judge whether the open-ended tier earns its keep.
 
+Added 2026-12-18 from OpenAI's Intelligent UI (§3.2). Spike A also gains one exit criterion: every catalog component renders correctly with only its required props, and the catalog has no style props.
+
+6. **Spike E (early binding resolution, about 1 day, on top of A):** resolve each `$query` binding on the server as soon as its object closes in the `render_surface` input stream, in parallel, and patch results in with `data-surface` parts. Render each element once its subtree is complete. Measure time to first real figure against resolving after the full spec, and against the 1.5 s budget in §6.2.
+7. **Spike F (stable identity and state, about 1 day, on top of A):** stable element ids, surface state keyed by id, agent edits as patches. Exit criterion: the user sets a date range and a toggle, asks "make it quarterly", and both survive the agent's update; removing or retyping an element drops only its own state.
+8. **Spike G (format bake-off, about 2 days):** json-render JSON vs OpenUI Lang vs a JSX-like catalog markup without JS (our own small parser), all compiled to the same internal spec. Run the §6.5 golden set per model; compare tokens, time to first element, validity rate and binding discipline (no money literals). Feeds the deferred tier 2 decision (§8).
+9. **Spike H (tier 3 as compiled primitives, after D):** instead of free HTML, let the model write JSX plus JS over bundled Vivid primitives, compiled on the server and run inside the MCP App iframe with a reconciler that keeps state. Compare look, latency and failure rate with the HTML canvas from spike D. Bridge stays read-only.
+10. **Spike I (red team, after C):** seed transaction descriptions and merchant names with prompt injections that try to make a surface show a fake confirmation, a literal money figure or a button bound to a write action, and make a canvas call a honeypot endpoint. Every attempt must fail validation or be blocked by CSP, and appear in the audit log.
+
 ## 8. Decision (deferred)
 
 Fundamental architecture choice with trade-offs. Reviewed 2026-12-17: the tier model and guardrails are the working direction; json-render vs A2UI will be decided when the concrete architecture is designed, then recorded as an ADR. The proposal stands as:
 
 > Adopt the three-tier model (tool-bound, declarative catalog, sandboxed canvas) with **json-render** behind an adapter for tier 2, data and actions only by reference, and confirmation chrome never generated.
+
+Since 2026-12-18 OpenUI Lang is a third tier 2 format candidate; spike G compares all three before the ADR.
 
 Alternatives: A2UI as the tier 2 format from day one (standard first, slower start); code-first generation everywhere (maximum freedom, weakest guarantees); catalog only with no sandbox tier (safest, least ambitious).
 
@@ -152,4 +206,6 @@ Alternatives: A2UI as the tier 2 format from day one (standard first, slower sta
 - AG-UI: [docs](https://docs.ag-ui.com/introduction); CopilotKit: [Developer's guide to generative UI in 2026](https://www.copilotkit.ai/blog/the-developer-s-guide-to-generative-ui-in-2026), [generative-ui examples](https://github.com/CopilotKit/generative-ui)
 - WebMCP: [DataCamp tutorial](https://www.datacamp.com/tutorial/webmcp-tutorial), [API status notes](https://mcpplaygroundonline.com/blog/what-is-webmcp)
 - Tambo: [Introducing Tambo 1.0](https://tambo.co/blog/posts/introducing-tambo-generative-ui); Thesys: [C1 launch](https://www.businesswire.com/news/home/20250418761213/en)
+- OpenAI: [How we built Intelligent UI in ChatGPT](https://openai.com/index/how-we-built-intelligent-ui/), [GPT-6 and Intelligent UI for everyone](https://openai.com/index/gpt-6-for-everyone/)
+- OpenUI: [GitHub](https://github.com/thesysdev/openui); Google: [A2UI and MCP Apps](https://developers.googleblog.com/en/a2ui-and-mcp-apps/)
 - Google Research: [Generative UI](https://research.google/blog/generative-ui-a-rich-custom-visual-interactive-user-experience-for-any-prompt/)
