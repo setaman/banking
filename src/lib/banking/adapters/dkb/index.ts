@@ -40,10 +40,6 @@ export const dkbAdapter: BankAdapter = {
 
     let dkbTransactions: DkbTransaction[] = [];
 
-    // Helper: format YYYY-MM-DD
-    const formatDate = (y: number, m: number, d: number) =>
-      new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
-
     if (since) {
       // Subsequent sync: fetch from last sync date until today
       const from = since.toISOString().slice(0, 10);

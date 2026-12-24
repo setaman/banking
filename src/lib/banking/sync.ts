@@ -17,6 +17,27 @@ function redactCookie(message: string, credentials: BankCredentials): string {
   return cookie ? message.split(cookie).join("[redacted]") : message;
 }
 
+/**
+ * Optional fields some adapters attach to the unified account at runtime.
+ * They are not part of the stored schema, so they are read defensively.
+ */
+type AccountWithExtras = UnifiedAccount & {
+  referenceAccount?: {
+    iban?: string | number;
+    accountNumber?: string | number;
+  };
+  accountNumber?: string | number;
+  accountNr?: string | number;
+};
+
+/** Shape of the DKB raw payload fields used for internal-transfer detection. */
+type RawTransferAttributes = {
+  attributes?: {
+    creditor?: { name?: unknown };
+    debtor?: { name?: unknown };
+  };
+};
+
 export async function syncBank(
   adapter: BankAdapter,
   credentials: BankCredentials
@@ -65,18 +86,17 @@ export async function syncBank(
     // Build holder name lookup for name-based detection (normalized lowercase)
     const holderNameToAccountIds = new Map<string, string[]>();
 
-    for (const acc of accounts) {
+    for (const unifiedAcc of accounts) {
+      const acc: AccountWithExtras = unifiedAcc;
       // acc.iban may be present on attributes
       // acc likely matches UnifiedAccount shape produced by the adapter
-      if ((acc as any).iban) {
-        const iban = String((acc as any).iban)
-          .replace(/\s+/g, "")
-          .toUpperCase();
+      if (acc.iban) {
+        const iban = String(acc.iban).replace(/\s+/g, "").toUpperCase();
         ownAccountIdsByIban.set(iban, acc.id);
       }
 
       // If the adapter included a referenceAccount under attributes, use it too
-      const ref = (acc as any).referenceAccount;
+      const ref = acc.referenceAccount;
       if (ref?.iban) {
         const rIban = String(ref.iban).replace(/\s+/g, "").toUpperCase();
         ownAccountIdsByIban.set(rIban, acc.id);
@@ -87,15 +107,13 @@ export async function syncBank(
       }
 
       // Some adapters may expose account number directly on the unified account under `externalId` or similar; attempt to capture common keys
-      const possibleAccountNr =
-        (acc as any).accountNumber || (acc as any).accountNr;
+      const possibleAccountNr = acc.accountNumber || acc.accountNr;
       if (possibleAccountNr) {
         ownAccountIdsByAccountNr.set(String(possibleAccountNr), acc.id);
       }
 
       // Holder name mapping (normalize: trim + collapse spaces + lowercase)
-      const holderName =
-        (acc as any).holderName || (acc as any).name || undefined;
+      const holderName = acc.holderName || acc.name || undefined;
       if (holderName) {
         const n = String(holderName).replace(/\s+/g, " ").trim().toLowerCase();
         const existing = holderNameToAccountIds.get(n) || [];
@@ -162,7 +180,7 @@ export async function syncBank(
           try {
             if (!TAG_INTERNAL_TRANSFERS) return false;
 
-            const raw = tx.raw as any;
+            const raw = tx.raw as RawTransferAttributes | undefined;
             const attrs = raw?.attributes;
             if (!attrs) return false;
 
@@ -172,11 +190,11 @@ export async function syncBank(
             const debName = attrs.debtor?.name;
             if (!credName || !debName) return false;
 
-            const normalize = (s: string) =>
+            const normalize = (s: unknown) =>
               String(s).replace(/\s+/g, " ").trim().toLowerCase();
 
             const acctHolder =
-              (currentAccount as any).holderName || currentAccount.name || "";
+              currentAccount.holderName || currentAccount.name || "";
             const nAcct = normalize(acctHolder);
             const nCred = normalize(credName);
             const nDeb = normalize(debName);
@@ -191,7 +209,7 @@ export async function syncBank(
             }
 
             return false;
-          } catch (e) {
+          } catch {
             return false;
           }
         }
