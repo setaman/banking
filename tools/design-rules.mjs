@@ -1,6 +1,6 @@
 /**
  * Design rule selectors (single source of truth).
- * Consumed by eslint.config.mjs (no-restricted-syntax) and by the oxlint JS plugin.
+ * Consumed by the oxlint JS plugin (tools/ox-design-plugin.mjs).
  */
 const CLASS_CONTEXTS = [
   "JSXAttribute[name.name='className']",

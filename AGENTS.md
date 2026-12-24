@@ -63,7 +63,7 @@ Formatting & linting
 
 - oxfmt (pinned exactly, beta) formats all file types: double quotes, trailing commas (ES5), 2-space indent, print width 80, tabs disabled (`.oxfmtrc.json`). Prettier is no longer used.
 - Tailwind class sorting is built into oxfmt (`sortTailwindcss`, same algorithm as `prettier-plugin-tailwindcss`, resolved against `src/app/globals.css`). Do not reorder Tailwind classes manually. Class-name helper functions are not auto-detected: when you add a new one, add it to `sortTailwindcss.functions` in `.oxfmtrc.json` (currently `cn`, `clsx`, `cva`, `cx`, `tw`, `twMerge`).
-- `npm run format:check` is the gate (`oxfmt --check` exits 1 when files need formatting; do not use `--list-different`, it exits 0). oxfmt honours `.gitignore`; there is no ignore file of its own.
+- `npm run format:check` is the gate (`oxfmt --check` exits 1 when files need formatting; do not use `--list-different`, it exits 0). oxfmt honours `.gitignore`; extra excludes go in `ignorePatterns` in `.oxfmtrc.json`.
 - oxlint: project uses `.oxlintrc.json` (typescript, react, nextjs, jsx-a11y, import, unicorn, oxc plugins; the design rules run as a JS plugin from `tools/ox-design-plugin.mjs`, selectors in `tools/design-rules.mjs`). Use `npm run lint`. ESLint is no longer used; existing `eslint-disable` comments are honoured by oxlint.
 - Editor automation: prefer running `npm run format` and `npx oxlint --fix` before commits.
 

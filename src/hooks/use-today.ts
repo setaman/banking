@@ -29,8 +29,23 @@ function subscribeToday(notify: () => void): () => void {
       nextMidnight.getTime() - now.getTime() + 50
     );
   };
+  const refresh = (): void => {
+    notify();
+    clearTimeout(timer);
+    schedule();
+  };
+  const onVisibility = (): void => {
+    if (document.visibilityState === "visible") refresh();
+  };
   schedule();
-  return () => clearTimeout(timer);
+  // A timer can be swallowed by device sleep, so re-check on wake.
+  document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("focus", refresh);
+  return () => {
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("focus", refresh);
+  };
 }
 
 /**
