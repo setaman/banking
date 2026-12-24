@@ -30,16 +30,11 @@ export const getExpenseVolatilityTool = tool({
   description:
     "Measures how much monthly expenses fluctuate: standard deviation and mean of monthly expenses (EUR), and the coefficient of variation (standard deviation / mean — higher means less predictable spending). Use this to answer 'how consistent is my spending' style questions.",
   inputSchema: paramsSchema,
-  execute: async ({
-    startDate,
-    endDate,
-  }): Promise<GetExpenseVolatilityResult> => {
+  execute: async (): Promise<GetExpenseVolatilityResult> => {
     // Complete-months figures need the whole history: the calculation picks
     // its own complete months, so a date-filtered subset would break the
-    // "which months are complete" decision. startDate/endDate are accepted
+    // "which months are complete" decision. startDate/endDate are still accepted by the schema
     // for backwards compatibility but intentionally not applied.
-    void startDate;
-    void endDate;
     const transactions = await getTransactions(undefined, {
       excludeInternal: true,
     });

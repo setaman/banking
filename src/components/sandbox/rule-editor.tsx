@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useToday } from "@/hooks/use-today";
 import { formatCurrency } from "@/lib/format";
 import type { ScenarioRule } from "@/lib/stats/sandbox-projector";
 
@@ -188,7 +189,7 @@ export function RuleEditor({
   spanLabel,
   onChange,
 }: RuleEditorProps): React.ReactElement {
-  const now = React.useMemo(() => new Date(), []);
+  const now = useToday();
 
   if (rule.type === "recurring") {
     const startLabel =

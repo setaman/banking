@@ -722,7 +722,6 @@ function pruneToValidPrefix(
     // blob has none, and a malformed value is simply normalized away.
     const rawMetadata = (item as { metadata?: unknown }).metadata;
     const { metadata: _discard, ...rest } = item as PersistedChatMessage;
-    void _discard;
     const metadata = readMessageMetadata(rawMetadata);
     valid.push(Object.keys(metadata).length > 0 ? { ...rest, metadata } : rest);
   }

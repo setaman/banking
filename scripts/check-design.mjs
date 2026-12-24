@@ -180,6 +180,8 @@ for (const f of findings) {
 const byRule = {};
 for (const f of findings) byRule[f.rule] = (byRule[f.rule] ?? 0) + 1;
 console.log(`\nlint:design: ${findings.length} finding(s)`);
-for (const [rule, n] of Object.entries(byRule).sort())
+for (const [rule, n] of Object.entries(byRule).sort(([a], [b]) =>
+  a < b ? -1 : a > b ? 1 : 0
+))
   console.log(`  ${rule}: ${n}`);
 process.exit(findings.length ? 1 : 0);
