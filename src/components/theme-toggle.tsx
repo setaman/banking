@@ -18,7 +18,7 @@ export function ThemeToggle() {
   }, []);
 
   return (
-    <div className="text-text-secondary flex items-center justify-between gap-3 text-xs">
+    <div className="flex items-center justify-between gap-3 text-xs text-text-secondary">
       <label htmlFor={id}>Dark theme</label>
       <Switch
         id={id}

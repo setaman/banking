@@ -109,13 +109,13 @@ The `8rem` accounts for the fixed header offset (`pt-32` = 8rem from `layout.tsx
 ### Header Row
 
 ```tsx
-<div className="border-border flex items-center justify-between border-b px-2 py-3">
+<div className="flex items-center justify-between border-b border-border px-2 py-3">
   {/* Left cluster */}
   <div className="flex items-center gap-3">
-    <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-lg">
-      <BotMessageSquare className="text-primary h-4 w-4" />
+    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+      <BotMessageSquare className="h-4 w-4 text-primary" />
     </div>
-    <h1 className="text-foreground text-lg font-semibold">AI Assistant</h1>
+    <h1 className="text-lg font-semibold text-foreground">AI Assistant</h1>
     {/* Model badge -- desktop only */}
     <Badge
       variant="secondary"
@@ -161,7 +161,7 @@ The `8rem` accounts for the fixed header offset (`pt-32` = 8rem from `layout.tsx
 ### Pinned Input Bar
 
 ```tsx
-<div className="border-border bg-background/80 sticky bottom-0 border-t px-2 py-3 sm:px-4">
+<div className="sticky bottom-0 border-t border-border bg-background/80 px-2 py-3 sm:px-4">
   <div className="relative">
     <Textarea
       ref={inputRef}
@@ -170,7 +170,7 @@ The `8rem` accounts for the fixed header offset (`pt-32` = 8rem from `layout.tsx
       onKeyDown={handleKeyDown}
       placeholder="Ask about your finances..."
       rows={1}
-      className="bg-card border-border focus:border-primary/40 max-h-[160px] min-h-[44px] resize-none rounded-xl pr-12 text-sm"
+      className="rounded-xl max-h-[160px] min-h-[44px] resize-none border-border bg-card pr-12 text-sm focus:border-primary/40"
       disabled={isStreaming}
       aria-label="Message input"
     />
@@ -178,7 +178,7 @@ The `8rem` accounts for the fixed header offset (`pt-32` = 8rem from `layout.tsx
       size="icon"
       onClick={handleSend}
       disabled={input.trim() === "" || isStreaming}
-      className="bg-primary text-primary-foreground hover:bg-primary/90 absolute right-2 bottom-2 h-8 w-8 rounded-lg disabled:opacity-40"
+      className="absolute right-2 bottom-2 h-8 w-8 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
       aria-label="Send message"
     >
       {isStreaming ? (
@@ -188,7 +188,7 @@ The `8rem` accounts for the fixed header offset (`pt-32` = 8rem from `layout.tsx
       )}
     </Button>
   </div>
-  <p className="text-muted-foreground mt-1.5 text-center text-[11px]">
+  <p className="mt-1.5 text-center text-[11px] text-muted-foreground">
     Answers are AI-generated and may be inaccurate. Verify important figures.
   </p>
 </div>
@@ -228,10 +228,10 @@ interface ToolActivity {
 ```tsx
 <div className="flex justify-end">
   <div className="max-w-[85%] sm:max-w-[75%] md:max-w-[65%]">
-    <div className="bg-primary text-primary-foreground rounded-2xl rounded-br-md px-4 py-2.5 text-sm leading-relaxed">
+    <div className="rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm leading-relaxed text-primary-foreground">
       {message.content}
     </div>
-    <p className="text-muted-foreground mt-1 text-right text-[10px] tabular-nums">
+    <p className="mt-1 text-right text-[10px] text-muted-foreground tabular-nums">
       {formatTime(message.timestamp)}
     </p>
   </div>
@@ -248,8 +248,8 @@ interface ToolActivity {
 ```tsx
 <div className="flex gap-3">
   {/* Avatar */}
-  <div className="bg-primary/10 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg">
-    <Sparkles className="text-primary h-3.5 w-3.5" />
+  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+    <Sparkles className="h-3.5 w-3.5 text-primary" />
   </div>
 
   {/* Content column */}
@@ -260,7 +260,7 @@ interface ToolActivity {
     )}
 
     {/* Text body */}
-    <div className="border-border bg-card text-card-foreground dark:bg-card/80 rounded-2xl rounded-tl-md border px-4 py-3 text-sm leading-relaxed">
+    <div className="rounded-2xl rounded-tl-md border border-border bg-card px-4 py-3 text-sm leading-relaxed text-card-foreground dark:bg-card/80">
       <MarkdownRenderer content={message.content} />
 
       {/* Inline visualizations */}
@@ -271,12 +271,12 @@ interface ToolActivity {
 
     {/* Footer row: timestamp + copy */}
     <div className="mt-1 flex items-center gap-2">
-      <p className="text-muted-foreground text-[10px] tabular-nums">
+      <p className="text-[10px] text-muted-foreground tabular-nums">
         {formatTime(message.timestamp)}
       </p>
       <button
         onClick={() => copyToClipboard(message.content)}
-        className="text-muted-foreground hover:text-foreground rounded p-0.5 transition-colors"
+        className="rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
         aria-label="Copy message"
       >
         <Copy className="h-3 w-3" />
@@ -310,7 +310,7 @@ While `message.isStreaming === true`, append a blinking cursor after the last to
 ```tsx
 {
   message.isStreaming && (
-    <span className="bg-primary ml-0.5 inline-block h-4 w-[2px] animate-pulse rounded-full align-middle" />
+    <span className="ml-0.5 inline-block h-4 w-[2px] animate-pulse rounded-full bg-primary align-middle" />
   );
 }
 ```
@@ -324,7 +324,7 @@ If no text has arrived yet (streaming just started), show three pulsing dots ins
   {[0, 1, 2].map((i) => (
     <div
       key={i}
-      className="bg-muted-foreground/50 h-1.5 w-1.5 animate-pulse rounded-full"
+      className="h-1.5 w-1.5 animate-pulse rounded-full bg-muted-foreground/50"
       style={{ animationDelay: `${i * 150}ms` }}
     />
   ))}
@@ -338,16 +338,16 @@ When the assistant invokes a tool (e.g., querying transaction data), show an act
 ```tsx
 function ToolActivityIndicator({ activity }: { activity: ToolActivity }) {
   return (
-    <div className="text-muted-foreground mb-2 flex items-center gap-2 text-xs">
+    <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
       {activity.status === "running" ? (
-        <Loader2 className="text-primary h-3 w-3 animate-spin" />
+        <Loader2 className="h-3 w-3 animate-spin text-primary" />
       ) : activity.status === "complete" ? (
-        <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+        <CheckCircle2 className="text-emerald-500 h-3 w-3" />
       ) : (
-        <XCircle className="text-destructive h-3 w-3" />
+        <XCircle className="h-3 w-3 text-destructive" />
       )}
       <span className="italic">{activity.displayLabel}</span>
-      <span className="text-muted-foreground/60 font-mono text-[10px]">
+      <span className="font-mono text-[10px] text-muted-foreground/60">
         {activity.toolName}
       </span>
     </div>
@@ -381,7 +381,11 @@ The assistant can embed visualizations inside its messages. The spec is a constr
 
 ```typescript
 type VisualizationSpec =
-  BarChartSpec | LineChartSpec | PieChartSpec | StatCardSpec | TableSpec;
+  | BarChartSpec
+  | LineChartSpec
+  | PieChartSpec
+  | StatCardSpec
+  | TableSpec;
 
 interface BarChartSpec {
   readonly type: "bar";
@@ -530,14 +534,14 @@ All inline charts share these ECharts option defaults:
 A single stat card renders as a compact inline element, not a full dashboard card:
 
 ```tsx
-<div className="border-border bg-card dark:bg-card/80 mt-3 flex items-center gap-4 rounded-xl border p-4">
+<div className="rounded-xl mt-3 flex items-center gap-4 border border-border bg-card p-4 dark:bg-card/80">
   <div className="min-w-0 flex-1">
-    <p className="text-muted-foreground text-xs font-medium">{spec.label}</p>
-    <p className="text-foreground mt-0.5 text-2xl font-bold tabular-nums">
+    <p className="text-xs font-medium text-muted-foreground">{spec.label}</p>
+    <p className="text-2xl mt-0.5 font-bold text-foreground tabular-nums">
       {spec.value}
     </p>
     {spec.description && (
-      <p className="text-muted-foreground mt-1 text-xs">{spec.description}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{spec.description}</p>
     )}
   </div>
   {spec.trend && spec.trendValue && (
@@ -579,20 +583,20 @@ Multiple stat cards in a single message arrange in a responsive grid:
 Tables render using the shadcn `Table` component inside an `overflow-x-auto` wrapper:
 
 ```tsx
-<div className="border-border mt-3 border-t pt-3">
+<div className="mt-3 border-t border-border pt-3">
   {spec.title && (
-    <p className="text-muted-foreground mb-2 text-xs font-medium">
+    <p className="mb-2 text-xs font-medium text-muted-foreground">
       {spec.title}
     </p>
   )}
-  <div className="border-border overflow-x-auto rounded-lg border">
+  <div className="overflow-x-auto rounded-lg border border-border">
     <Table>
       <TableHeader>
         <TableRow className="border-border hover:bg-transparent">
           {spec.columns.map((col) => (
             <TableHead
               key={col}
-              className="text-muted-foreground text-xs font-medium whitespace-nowrap"
+              className="text-xs font-medium whitespace-nowrap text-muted-foreground"
             >
               {col}
             </TableHead>
@@ -656,7 +660,7 @@ function ViewDataToggle({ data, columns }: { data: ..., columns: string[] }) {
 If a visualization spec fails validation (missing required fields, empty data array, unknown type), render a muted warning instead of crashing:
 
 ```tsx
-<div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
+<div className="border-amber-500/20 bg-amber-500/5 text-amber-600 dark:text-amber-400 mt-3 flex items-center gap-2 rounded-lg border px-3 py-2 text-xs">
   <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
   <span>Could not render this visualization.</span>
 </div>
@@ -675,15 +679,15 @@ Shown when the conversation is empty, AI is configured, and transaction data exi
 ```tsx
 <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
   {/* Icon */}
-  <div className="bg-primary/10 mb-6 flex h-16 w-16 items-center justify-center rounded-2xl">
-    <Sparkles className="text-primary h-8 w-8" />
+  <div className="rounded-2xl mb-6 flex h-16 w-16 items-center justify-center bg-primary/10">
+    <Sparkles className="h-8 w-8 text-primary" />
   </div>
 
   {/* Greeting */}
-  <h2 className="text-foreground mb-2 text-center text-xl font-semibold">
+  <h2 className="text-xl mb-2 text-center font-semibold text-foreground">
     What would you like to know?
   </h2>
-  <p className="text-muted-foreground mb-8 max-w-md text-center text-sm">
+  <p className="mb-8 max-w-md text-center text-sm text-muted-foreground">
     Ask me anything about your finances. I can analyze transactions, spot
     trends, and show you charts.
   </p>
@@ -694,9 +698,9 @@ Shown when the conversation is empty, AI is configured, and transaction data exi
       <button
         key={q.label}
         onClick={() => handleStarterClick(q.prompt)}
-        className="border-border bg-card text-card-foreground hover:border-primary/30 hover:bg-card/80 hover:shadow-primary/5 dark:bg-card/60 dark:hover:bg-card/80 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-left text-sm transition-all duration-200 hover:shadow-md"
+        className="rounded-xl flex items-center gap-2.5 border border-border bg-card px-4 py-3 text-left text-sm text-card-foreground transition-all duration-200 hover:border-primary/30 hover:bg-card/80 hover:shadow-md hover:shadow-primary/5 dark:bg-card/60 dark:hover:bg-card/80"
       >
-        <span className="text-primary shrink-0">{q.icon}</span>
+        <span className="shrink-0 text-primary">{q.icon}</span>
         <span>{q.label}</span>
       </button>
     ))}
@@ -749,14 +753,14 @@ Shown when no AI provider/model/key is set in settings.
 
 ```tsx
 <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
-  <div className="bg-muted mb-6 flex h-16 w-16 items-center justify-center rounded-2xl">
-    <BotMessageSquare className="text-muted-foreground h-8 w-8" />
+  <div className="rounded-2xl mb-6 flex h-16 w-16 items-center justify-center bg-muted">
+    <BotMessageSquare className="h-8 w-8 text-muted-foreground" />
   </div>
 
-  <h2 className="text-foreground mb-2 text-center text-xl font-semibold">
+  <h2 className="text-xl mb-2 text-center font-semibold text-foreground">
     Set up your AI provider
   </h2>
-  <p className="text-muted-foreground mb-6 max-w-md text-center text-sm">
+  <p className="mb-6 max-w-md text-center text-sm text-muted-foreground">
     To use the AI Assistant, configure an API key and model in Settings. Your
     data stays local -- the AI only sees what you ask about.
   </p>
@@ -776,14 +780,14 @@ Shown when AI is configured but there are zero transactions in the database.
 
 ```tsx
 <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
-  <div className="bg-muted mb-6 flex h-16 w-16 items-center justify-center rounded-2xl">
-    <DatabaseZap className="text-muted-foreground h-8 w-8" />
+  <div className="rounded-2xl mb-6 flex h-16 w-16 items-center justify-center bg-muted">
+    <DatabaseZap className="h-8 w-8 text-muted-foreground" />
   </div>
 
-  <h2 className="text-foreground mb-2 text-center text-xl font-semibold">
+  <h2 className="text-xl mb-2 text-center font-semibold text-foreground">
     No financial data yet
   </h2>
-  <p className="text-muted-foreground mb-6 max-w-md text-center text-sm">
+  <p className="mb-6 max-w-md text-center text-sm text-muted-foreground">
     Sync your bank account first so the assistant has something to analyze.
   </p>
 
@@ -817,29 +821,29 @@ When an API call to the AI provider fails (network error, invalid key, rate limi
 <motion.div
   initial={{ opacity: 0, y: -8 }}
   animate={{ opacity: 1, y: 0 }}
-  className="border-destructive/20 bg-destructive/5 mx-2 mb-4 flex items-start gap-3 rounded-lg border px-4 py-3"
+  className="mx-2 mb-4 flex items-start gap-3 rounded-lg border border-destructive/20 bg-destructive/5 px-4 py-3"
   role="alert"
 >
-  <AlertTriangle className="text-destructive mt-0.5 h-4 w-4 shrink-0" />
+  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
   <div className="min-w-0 flex-1">
-    <p className="text-destructive text-sm font-medium">
+    <p className="text-sm font-medium text-destructive">
       Failed to get a response
     </p>
-    <p className="text-destructive/80 mt-0.5 text-xs">{error.message}</p>
+    <p className="mt-0.5 text-xs text-destructive/80">{error.message}</p>
   </div>
   <div className="flex shrink-0 items-center gap-2">
     <Button
       variant="outline"
       size="sm"
       onClick={handleRetry}
-      className="border-destructive/20 text-destructive hover:bg-destructive/10 h-7 text-xs"
+      className="h-7 border-destructive/20 text-xs text-destructive hover:bg-destructive/10"
     >
       <RefreshCw className="mr-1 h-3 w-3" />
       Retry
     </Button>
     <button
       onClick={dismissError}
-      className="text-destructive/60 hover:text-destructive p-1"
+      className="p-1 text-destructive/60 hover:text-destructive"
       aria-label="Dismiss error"
     >
       <X className="h-3.5 w-3.5" />
@@ -857,7 +861,7 @@ When an API call to the AI provider fails (network error, invalid key, rate limi
 If the stream is interrupted mid-response (network drop, user navigates away and back), append to the partial message:
 
 ```tsx
-<div className="mt-2 flex items-center gap-1.5 text-xs text-amber-500">
+<div className="text-amber-500 mt-2 flex items-center gap-1.5 text-xs">
   <AlertTriangle className="h-3 w-3" />
   <span className="italic">Response was interrupted</span>
 </div>
@@ -881,7 +885,7 @@ Add a new section on the `/settings` page between "Account Management" and any f
   transition={{ duration: 0.35, delay: 0.3 }}
   className="flex flex-col gap-4"
 >
-  <h2 className="text-foreground text-lg font-semibold">AI Assistant</h2>
+  <h2 className="text-lg font-semibold text-foreground">AI Assistant</h2>
   <AiAssistantCard />
 </motion.section>;
 ```
@@ -967,7 +971,7 @@ Status strip configs (same visual pattern as BankConnectionCard):
     Provider
   </label>
   <Select value={provider} onValueChange={setProvider}>
-    <SelectTrigger id="ai-provider" className="bg-card border-border">
+    <SelectTrigger id="ai-provider" className="border-border bg-card">
       <SelectValue placeholder="Select a provider..." />
     </SelectTrigger>
     <SelectContent>
@@ -992,9 +996,9 @@ Status strip configs (same visual pattern as BankConnectionCard):
     value={model}
     onChange={(e) => setModel(e.target.value)}
     placeholder={getModelPlaceholder(provider)}
-    className="bg-card border-border font-mono text-sm"
+    className="border-border bg-card font-mono text-sm"
   />
-  <p className="text-muted-foreground text-[11px]">{getModelHint(provider)}</p>
+  <p className="text-[11px] text-muted-foreground">{getModelHint(provider)}</p>
 </div>
 ```
 
@@ -1026,7 +1030,7 @@ Model placeholders and hints per provider:
           value={apiKey}
           onChange={(e) => setApiKey(e.target.value)}
           placeholder="sk-..."
-          className="bg-card border-border pr-10 font-mono text-xs"
+          className="border-border bg-card pr-10 font-mono text-xs"
           autoComplete="off"
           spellCheck={false}
           data-1p-ignore
@@ -1036,7 +1040,7 @@ Model placeholders and hints per provider:
         <button
           type="button"
           onClick={() => setKeyVisible((v) => !v)}
-          className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 transition-colors"
+          className="rounded absolute top-1/2 right-2 -translate-y-1/2 p-1 text-muted-foreground transition-colors hover:text-foreground"
           aria-label={keyVisible ? "Hide API key" : "Show API key"}
           tabIndex={-1}
         >
@@ -1047,7 +1051,7 @@ Model placeholders and hints per provider:
           )}
         </button>
       </div>
-      <p className="text-muted-foreground text-[11px]">
+      <p className="text-[11px] text-muted-foreground">
         Write-only -- the key is never displayed after saving.
       </p>
     </div>
@@ -1072,9 +1076,9 @@ Model placeholders and hints per provider:
         value={baseUrl}
         onChange={(e) => setBaseUrl(e.target.value)}
         placeholder="http://localhost:11434"
-        className="bg-card border-border font-mono text-sm"
+        className="border-border bg-card font-mono text-sm"
       />
-      <p className="text-muted-foreground text-[11px]">
+      <p className="text-[11px] text-muted-foreground">
         Default: http://localhost:11434. Change only if Ollama runs on a
         different port.
       </p>
@@ -1097,7 +1101,7 @@ Model placeholders and hints per provider:
 The privacy note adapts based on the selected provider:
 
 ```tsx
-<p className="text-muted-foreground flex items-center gap-1.5 text-[11px]">
+<p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
   <Lock className="h-3 w-3 shrink-0" />
   {provider === "ollama" ? (
     <>Fully private -- all processing stays on your machine.</>
@@ -1117,7 +1121,7 @@ For Ollama, the privacy note gets a subtle emerald accent to draw attention:
 ```tsx
 {
   provider === "ollama" && (
-    <p className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400">
+    <p className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 text-[11px]">
       <ShieldCheck className="h-3 w-3 shrink-0" />
       Fully private -- stays on your machine.
     </p>

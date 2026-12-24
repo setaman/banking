@@ -288,7 +288,7 @@ export default function AssistantPage(): React.JSX.Element {
       }
     }
 
-    load();
+    void load();
     return () => {
       cancelled = true;
     };

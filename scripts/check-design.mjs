@@ -2,8 +2,8 @@
 /**
  * Design lint (redesign W05).
  *
- * 1. Runs ESLint through its Node API and keeps only the design rules
- *    (no-restricted-syntax, no-restricted-imports), so unrelated lint issues
+ * 1. Runs oxlint and keeps only the design rules (the design/restricted-syntax
+ *    JS plugin in tools/, and no-restricted-imports), so unrelated lint issues
  *    do not get in the way.
  * 2. Scans src/styles/bk/**\/*.css: no colour literals (keywords transparent,
  *    currentColor and white are allowed) and font-size must be var() or on the
@@ -12,13 +12,16 @@
  * Usage: npm run lint:design [-- file ...]
  * Exit code 1 when anything is found. Warn-level findings count.
  */
-import { ESLint } from "eslint";
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 const root = process.cwd();
 const args = process.argv.slice(2).map((a) => resolve(root, a));
-const DESIGN_RULES = new Set(["no-restricted-syntax", "no-restricted-imports"]);
+const DESIGN_RULES = new Set([
+  "design(restricted-syntax)",
+  "design(restricted-imports)",
+]);
 const FONT_SIZES = new Set([
   "11px",
   "12px",
@@ -47,26 +50,48 @@ const isBkCss = (f) =>
 
 const lintTargets = args.length ? args.filter(isLintable) : ["src"];
 if (lintTargets.length) {
-  const eslint = new ESLint({ cwd: root });
-  const results = await eslint.lintFiles(lintTargets);
+  let raw = "";
+  try {
+    raw = execFileSync(
+      "npx",
+      [
+        "oxlint",
+        "--format",
+        "json",
+        "--no-error-on-unmatched-pattern",
+        ...lintTargets,
+      ],
+      { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }
+    );
+  } catch (err) {
+    // oxlint exits non-zero when it reports anything; stdout still holds the JSON.
+    raw = err.stdout ?? "";
+    if (!raw) throw err;
+  }
+  const parsed = JSON.parse(raw);
+  const diagnostics = Array.isArray(parsed)
+    ? parsed
+    : (parsed.diagnostics ?? []);
   const seen = new Set();
-  for (const r of results) {
-    for (const m of r.messages) {
-      if (!DESIGN_RULES.has(m.ruleId ?? "")) continue;
-      const key = `${r.filePath}:${m.line}:${m.column}:${m.message}`;
-      if (seen.has(key)) continue; // overlapping selectors report a node twice
-      seen.add(key);
-      findings.push({
-        file: relative(root, r.filePath),
-        line: m.line,
-        column: m.column,
-        rule:
-          m.ruleId === "no-restricted-imports"
-            ? "imports"
-            : classify(m.message),
-        message: m.message,
-      });
-    }
+  for (const d of diagnostics) {
+    if (!DESIGN_RULES.has(d.code)) continue;
+    const span = d.labels?.[0]?.span ?? {};
+    const file = relative(root, resolve(root, d.filename ?? ""));
+    const line = span.line ?? 0;
+    const column = span.column ?? 0;
+    const key = `${file}:${line}:${column}:${d.message}`;
+    if (seen.has(key)) continue; // overlapping selectors report a node twice
+    seen.add(key);
+    findings.push({
+      file,
+      line,
+      column,
+      rule:
+        d.code === "design(restricted-imports)"
+          ? "imports"
+          : classify(d.message),
+      message: d.message,
+    });
   }
 }
 
@@ -155,6 +180,8 @@ for (const f of findings) {
 const byRule = {};
 for (const f of findings) byRule[f.rule] = (byRule[f.rule] ?? 0) + 1;
 console.log(`\nlint:design: ${findings.length} finding(s)`);
-for (const [rule, n] of Object.entries(byRule).sort())
+for (const [rule, n] of Object.entries(byRule).sort(([a], [b]) =>
+  a < b ? -1 : a > b ? 1 : 0
+))
   console.log(`  ${rule}: ${n}`);
 process.exit(findings.length ? 1 : 0);

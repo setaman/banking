@@ -13,10 +13,11 @@ import {
   subYears,
   addYears,
   differenceInDays,
-  startOfDay,
   isAfter,
   isSameDay,
 } from "date-fns";
+
+import { useToday } from "@/hooks/use-today";
 
 export type DateRange = {
   from: Date;
@@ -341,7 +342,7 @@ export function useDateRange(initialPreset: DateRangePreset = "thisMonth") {
     });
   }, []);
 
-  const today = startOfDay(new Date());
+  const today = useToday();
   const canNavigateBack = state.navigationUnit !== null;
   const canNavigateForward =
     state.navigationUnit !== null &&

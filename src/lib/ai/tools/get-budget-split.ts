@@ -57,13 +57,11 @@ export const getBudgetSplitTool = tool({
     "`deficit` (0 when not in deficit). Use this for budgeting/" +
     "affordability questions.",
   inputSchema: paramsSchema,
-  execute: async ({ startDate, endDate }): Promise<GetBudgetSplitResult> => {
+  execute: async (): Promise<GetBudgetSplitResult> => {
     // Complete-months figures need the whole history: the calculation picks
     // its own complete months, so a date-filtered subset would break the
-    // "which months are complete" decision. startDate/endDate are accepted
+    // "which months are complete" decision. startDate/endDate are still accepted by the schema
     // for backwards compatibility but intentionally not applied.
-    void startDate;
-    void endDate;
     const transactions = await getTransactions(undefined, {
       excludeInternal: true,
     });

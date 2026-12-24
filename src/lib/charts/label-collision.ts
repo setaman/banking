@@ -59,7 +59,8 @@ export function resolveCollisions(
     }
   });
 
-  const pos: number[] = new Array<number>(order.length);
+  // Filled for every index by the cluster loop below.
+  const pos: number[] = [];
   for (const c of clusters) {
     for (let k = 0; k < c.count; k++) pos[c.first + k] = c.start + k * minGap;
   }
@@ -76,7 +77,8 @@ export function resolveCollisions(
     }
   }
 
-  const results: CollisionResult[] = new Array<CollisionResult>(items.length);
+  // Filled for every item index by the loop below.
+  const results: CollisionResult[] = [];
   order.forEach((o, i) => {
     results[o.index] = {
       position: pos[i],
