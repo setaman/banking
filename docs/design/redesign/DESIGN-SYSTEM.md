@@ -293,8 +293,8 @@ One rule for every "vs previous period" figure (stat tiles, hero):
 
 - Colour follows meaning, not the sign: income, net, savings rate up = good (`--bk-positive`); expenses, expense-to-income up = bad (`--bk-negative`). Down reverses this.
 - An arrow (up/down chevron) and the sign always accompany the colour.
-- The previous period has the same length as the selected period (a complete Nov compares with all of Oct, "vs Oct").
-- **Incomplete periods compare like for like.** The current month so far (1 to 5 Dec) compares with the same days of the previous month (1 to 5 Nov) and says so: `vs 1–5 Nov` (`vs 1 Nov` on day one). A range that ends today ("Last 7 days", "Last 30 days") compares with the preceding range of the same length. A range reaching past today counts only up to today. Never compare a part of a period with the whole of the previous one.
+- **Calendar periods compare with the whole previous one, even while unfinished** (client decision, 2026-12-24). A month (also the current month so far) compares with all of the previous month (`vs Nov`); a year (from 1 Jan to 31 Dec or to today) compares with all of the previous calendar year (`vs 2025`).
+- **Every other range compares with the preceding range of the same length** (`vs previous period`): "Last 7/30 days", "Last 3/6/12 months" (also when they happen to start on the 1st) and custom ranges. A range reaching past today counts only up to today. "All time" has no comparison.
 - The hero states its comparison point as a date: `+1.096,84 € (+4,7 %) vs 31 Oct 2026`.
 
 ### 5.5 Averages and spans (complete months)

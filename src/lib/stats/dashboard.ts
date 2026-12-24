@@ -134,6 +134,8 @@ export interface DashboardBuildInput {
   /** Selected range, ISO dates; both optional (open range). */
   startDate?: string;
   endDate?: string;
+  /** The range is a "Last N" preset, not a calendar period. */
+  rolling?: boolean;
   /** Restrict flows and balances to one account. */
   accountId?: string;
   /** ISO date treated as today (default: current date). */
@@ -348,41 +350,43 @@ export function buildAverages(
 }
 
 /**
- * Previous period (§5.4): a whole calendar month (or the current month so
- * far) compares with the whole previous month ("vs Oct"); any other range
- * compares with the preceding range of the same length.
+ * Previous period (§5.4): a calendar month or year, finished or not, compares
+ * with the whole previous one ("vs Oct", "vs 2025"); any other range compares
+ * with the preceding range of the same length. `rolling` marks a "Last N"
+ * preset, which is never a calendar period even if it starts on the 1st.
  */
 export function previousPeriod(
   startDate: string,
   endDate: string,
-  today: string
+  today: string,
+  rolling = false
 ): { from: string; to: string; vsLabel: string } {
   const month = monthOf(startDate);
   const wholeMonth =
+    !rolling &&
     startDate === monthStart(month) &&
     monthOf(endDate) === month &&
     (endDate === monthEnd(month) || endDate >= today);
-  // The current month is incomplete: compare like for like, 1-5 Dec with
-  // 1-5 Nov, never with all of November.
-  const partial = wholeMonth && endDate >= today && today < monthEnd(month);
-  if (partial) {
-    const prev = previousMonth(month);
-    const day = Number(today.substring(8, 10));
-    const lastDay = Number(monthEnd(prev).substring(8, 10));
-    const upTo = Math.min(day, lastDay);
-    const name = monthShortName(prev);
-    return {
-      from: monthStart(prev),
-      to: `${prev}-${String(upTo).padStart(2, "0")}`,
-      vsLabel: upTo === 1 ? `vs 1 ${name}` : `vs 1\u2013${upTo} ${name}`,
-    };
-  }
   if (wholeMonth) {
     const prev = previousMonth(month);
     return {
       from: monthStart(prev),
       to: monthEnd(prev),
       vsLabel: `vs ${monthShortName(prev)}`,
+    };
+  }
+  const year = startDate.substring(0, 4);
+  const wholeYear =
+    !rolling &&
+    startDate === `${year}-01-01` &&
+    endDate.startsWith(year) &&
+    (endDate === `${year}-12-31` || endDate >= today);
+  if (wholeYear) {
+    const prev = Number(year) - 1;
+    return {
+      from: `${prev}-01-01`,
+      to: `${prev}-12-31`,
+      vsLabel: `vs ${prev}`,
     };
   }
   // Any other range compares with the preceding range of the same length; a
@@ -535,7 +539,7 @@ export function buildDashboardData(input: DashboardBuildInput): DashboardBuild {
 
   const prev =
     input.startDate && input.endDate
-      ? previousPeriod(startDate, endDate, today)
+      ? previousPeriod(startDate, endDate, today, input.rolling)
       : null;
   const prevTxs = prev ? inRange(flowTxs, prev.from, prev.to) : [];
   const prevTotals = prevTxs.length > 0 ? totalsOf(prevTxs) : null;

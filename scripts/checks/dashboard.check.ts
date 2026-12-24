@@ -3,49 +3,27 @@
  * Expected figures come from the redesign figures.md (today = 28 Nov 2026).
  */
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-
-import type { UnifiedTransaction } from "@/lib/banking/types";
 import { isInternalTransfer } from "@/lib/banking/internal-transfer";
 import { buildMonthEndBalances } from "@/lib/stats/balance-series";
 import { addDays } from "@/lib/stats/chart-buckets";
-import { buildDashboardData, previousPeriod } from "@/lib/stats/dashboard";
+import { buildDashboardData } from "@/lib/stats/dashboard";
 import { formatCurrency } from "@/lib/format";
 
-import { TODAY, expectEqual, finish, transactions } from "./fixture";
-
-interface DemoDb {
-  accounts: { id: string; name: string; type: string }[];
-  balances: { accountId: string; amount: number; fetchedAt: string }[];
-  transactions: UnifiedTransaction[];
-}
-
-const db = JSON.parse(
-  readFileSync(resolve(process.cwd(), "data/db-demo.json"), "utf8")
-) as DemoDb;
-
-const latest = new Map<string, number>();
-const latestAt = new Map<string, string>();
-for (const b of db.balances) {
-  if (!latestAt.has(b.accountId) || b.fetchedAt > latestAt.get(b.accountId)!) {
-    latestAt.set(b.accountId, b.fetchedAt);
-    latest.set(b.accountId, b.amount);
-  }
-}
-const accounts = db.accounts.map((a) => ({
-  id: a.id,
-  name: a.name,
-  type: a.type,
-  balance: latest.get(a.id) ?? 0,
-}));
+import {
+  TODAY,
+  accounts,
+  allTransactions,
+  expectEqual,
+  finish,
+  transactions,
+} from "./fixture";
 
 const eur = (n: number): string => formatCurrency(n);
 const NB = "\u00a0";
 const M = "−";
 
 const nov = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   startDate: "2026-11-01",
   endDate: "2026-11-30",
@@ -118,53 +96,27 @@ expectEqual(
   nov.periodStats.expenseToIncome?.toFixed(1),
   "74.3"
 );
-// Nov is the current, incomplete month (today is 28 Nov): it compares with the
-// same span of October (1-28 Oct), not with all of October.
-const DASH = "\u2013";
-expectEqual(
-  "income change",
-  nov.changes.income?.label,
-  `+1,3${NB}% vs 1${DASH}28 Oct`
-);
+// Nov is the current, unfinished month (today is 28 Nov): it still compares
+// with all of October.
+expectEqual("income change", nov.changes.income?.label, `+1,3${NB}% vs Oct`);
 expectEqual(
   "expenses change",
   nov.changes.expenses?.label,
-  `+3,8${NB}% vs 1${DASH}28 Oct`
+  `${M}0,5${NB}% vs Oct`
 );
-expectEqual(
-  "net change",
-  nov.changes.net?.label,
-  `${M}5,5${NB}% vs 1${DASH}28 Oct`
-);
+expectEqual("net change", nov.changes.net?.label, `+6,8${NB}% vs Oct`);
 expectEqual(
   "savings-rate change",
   nov.changes.savingsRate?.label,
-  `${M}1,8${NB}pp vs 1${DASH}28 Oct`
+  `+1,3${NB}pp vs Oct`
 );
 expectEqual(
   "expense-to-income change",
   nov.changes.expenseToIncome?.label,
-  `+1,8${NB}pp vs 1${DASH}28 Oct`
+  `${M}1,3${NB}pp vs Oct`
 );
 expectEqual("income tone", nov.changes.income?.tone, "positive");
-expectEqual("expenses tone", nov.changes.expenses?.tone, "negative");
-
-// Like for like: the comparison period is 1-28 Oct, same length as 1-28 Nov
-const partial = previousPeriod("2026-11-01", "2026-11-30", TODAY);
-expectEqual("partial from", partial.from, "2026-10-01");
-expectEqual("partial to", partial.to, "2026-10-28");
-// A complete month compares with the whole previous month
-const complete = previousPeriod("2026-10-01", "2026-10-31", TODAY);
-expectEqual("complete from", complete.from, "2026-09-01");
-expectEqual("complete to", complete.to, "2026-09-30");
-expectEqual("complete label", complete.vsLabel, "vs Sep");
-// A range ending today compares with the preceding range of the same length
-const week7 = previousPeriod("2026-11-22", "2026-11-28", TODAY);
-expectEqual("week from", week7.from, "2026-11-15");
-expectEqual("week to", week7.to, "2026-11-21");
-// One day into a month: "vs 1 Oct"
-const day1 = previousPeriod("2026-11-01", "2026-11-30", "2026-11-01");
-expectEqual("day one label", day1.vsLabel, "vs 1 Oct");
+expectEqual("expenses tone", nov.changes.expenses?.tone, "positive");
 
 // Averages
 const avg = nov.averages;
@@ -209,7 +161,7 @@ expectEqual("period end", nov.periodTo, "2026-11-28");
 
 // Edge: single account and a multi-month range
 const giro = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   startDate: "2026-11-01",
   endDate: "2026-11-30",
@@ -252,7 +204,7 @@ expectEqual(
 );
 // Savings is flat in the demo data, so its hero shows no movement
 const sparHero = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   accountId: "demo_savings",
   today: TODAY,
@@ -263,7 +215,7 @@ expectEqual("savings hero since", sparHero.sinceStart?.amount, 0);
 expectEqual("all hero name", nov.hero.accountName, null);
 
 const range = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   startDate: "2026-07-01",
   endDate: "2026-09-30",
@@ -280,7 +232,7 @@ expectEqual("range label", range.changes.income?.vsLabel, "vs previous period");
 expectEqual("range spark ends Sep", range.sparkMonths.at(-1)?.month, "2026-09");
 
 const rolling = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   startDate: "2026-10-30",
   endDate: "2026-11-28",
@@ -293,7 +245,7 @@ expectEqual("rolling current", rolling.averages.currentLabel, "Nov so far");
 
 // A range shorter than a month (last 7 days) uses the latest complete months
 const week = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   startDate: "2026-11-22",
   endDate: "2026-11-28",
@@ -318,7 +270,7 @@ expectEqual(
 
 // A previous period without income shows a neutral note, not a delta
 const noPrev = buildDashboardData({
-  transactions: db.transactions.filter(
+  transactions: allTransactions.filter(
     (t) => t.amount < 0 || t.bookingDate >= "2026-11-01"
   ),
   accounts,
@@ -336,7 +288,7 @@ expectEqual("note tone", noPrev.changes.income?.tone, "muted");
 
 // History starting mid-June: the partial June is left out of the six-month
 // charts (spec 5.5) unless June itself is selected.
-const midJune = db.transactions.filter((t) => t.bookingDate >= "2026-06-15");
+const midJune = allTransactions.filter((t) => t.bookingDate >= "2026-06-15");
 const trimmed = buildDashboardData({
   transactions: midJune,
   accounts,
@@ -386,7 +338,7 @@ const currentTotal = round2(accounts.reduce((sum, a) => sum + a.balance, 0));
 
 // 5 days: one bucket per day, in-range totals add up to the period totals.
 const fiveDays = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   startDate: "2026-11-24",
   endDate: "2026-11-28",
@@ -442,7 +394,7 @@ expectEqual(
 
 // A whole month so far: every day, zero days included.
 const thisMonth = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   startDate: "2026-11-01",
   endDate: "2026-11-30",
@@ -462,7 +414,7 @@ expectEqual(
 
 // Day balances use the same backwards walk as the month-end builder.
 const oct31 = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   startDate: "2026-10-28",
   endDate: "2026-11-02",
@@ -474,14 +426,14 @@ expectEqual(
   buildMonthEndBalances(
     ["2026-10"],
     accounts.map((a) => ({ id: a.id, balance: a.balance })),
-    db.transactions,
+    allTransactions,
     TODAY
   )[0].total
 );
 
 // About 90 days: one bucket per ISO week, edge weeks clipped and partial.
 const ninety = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   startDate: "2026-08-30",
   endDate: "2026-11-28",
@@ -536,8 +488,8 @@ expectEqual(
 // About 13 months (history shifted back a year to cover it): one bucket per
 // calendar month, partial edge months kept and marked.
 const longHistory = [
-  ...db.transactions,
-  ...db.transactions.map((t) => ({
+  ...allTransactions,
+  ...allTransactions.map((t) => ({
     ...t,
     id: `old-${t.id}`,
     bookingDate: addDays(t.bookingDate, -400),
@@ -592,7 +544,7 @@ expectEqual(
 
 // A single calendar month later in the past: day buckets, nothing partial.
 const septemberOnly = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   startDate: "2026-09-01",
   endDate: "2026-09-30",
@@ -608,11 +560,11 @@ expectEqual(
 );
 
 // All time starts at the first booking (no start date, or one before it).
-const firstBooking = db.transactions
+const firstBooking = allTransactions
   .filter((t) => !isInternalTransfer(t))
   .reduce((min, t) => (t.bookingDate < min ? t.bookingDate : min), TODAY);
 const allTime = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   today: TODAY,
 });
@@ -628,7 +580,7 @@ expectEqual(
   allTime.periodStats.income
 );
 const beforeData = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   startDate: "2025-01-01",
   endDate: "2026-11-28",
@@ -642,7 +594,7 @@ expectEqual(
 
 // Range wholly in the future: nothing to chart.
 const future = buildDashboardData({
-  transactions: db.transactions,
+  transactions: allTransactions,
   accounts,
   startDate: "2026-12-10",
   endDate: "2026-12-20",

@@ -26,8 +26,17 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDateRange } from "@/hooks/use-date-range";
+import { useDateRange, type DateRangePreset } from "@/hooks/use-date-range";
 import type { UnifiedAccount } from "@/lib/banking/types";
+
+/** Presets that compare with the preceding range of the same length. */
+const ROLLING_PRESETS: readonly DateRangePreset[] = [
+  "last7days",
+  "last30days",
+  "last3months",
+  "last6months",
+  "last12months",
+];
 
 /** Page skeleton shown before the first data arrives (spec 7.23). */
 function DashboardSkeleton(): React.JSX.Element {
@@ -112,7 +121,10 @@ export default function Home(): React.JSX.Element {
         ...(selectedAccountId !== "all" && { accountId: selectedAccountId }),
       };
 
-      const statsData = await getDashboardStats(filters);
+      const statsData = await getDashboardStats({
+        ...filters,
+        rolling: ROLLING_PRESETS.includes(preset),
+      });
       if (seq !== requestSeqRef.current) return;
 
       // "All time" adopts the real data span so the navigator can label it.

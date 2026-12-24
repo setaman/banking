@@ -7,6 +7,22 @@
 
 ---
 
+## This session changes (2026-12-24) — engine checks repaired, `check:engine` passes
+
+No app behaviour changed and no expected figure was edited.
+
+- Data checks: the expected figures came from a `data/db-demo.json` whose amounts were random; since `7c02928` the app generates different, today-anchored demo data in memory, so the file could not be recreated. The 298 bookings survived in the Transactions prototype and are now frozen in `scripts/checks/fixtures/demo-2026-11-28.json`. All checks use them through `scripts/checks/fixture.ts` (no `data/`, no clock, no generator).
+- Assistant check: `ai` 7.1 no longer rejects an assistant message without parts (it skips it). The assertion and the comment in `api/chat/route.ts` now say so; `dropEmptyAssistantShells` stays.
+- Note: the fixture does not test `seed.ts`; generator changes no longer affect the checks.
+
+---
+
+## This session changes (2026-12-24) — "vs ..." figures compare whole calendar periods
+
+Client decision: a selected month or year, finished or not, compares with the whole previous month or year ("vs Nov", "vs 2025"). The like-for-like "vs 1–24 Nov" behaviour is gone, and "This year" / "Last year" now compare with the full previous calendar year. "Last N days/months" presets and custom ranges still use the preceding range of the same length (`rolling` flag from the dashboard page). Logic: `previousPeriod()` in `src/lib/stats/dashboard.ts`; DESIGN-SYSTEM §5.4; new check `scripts/checks/previous-period.check.ts` (branch `claude/pensive-allen-dk0d83`, PR #58, not merged). `origin/main` (PR #57, tooling switch below) is merged into this branch and all checks were re-run on the new tooling.
+
+---
+
 ## This session changes (2026-12-24) — TypeScript 7, oxlint and oxfmt tooling switch
 
 **Summary:** The client approved the switch to the native TypeScript compiler, oxlint and oxfmt after PR #55 was merged. ESLint and Prettier are gone. Work is on `claude/vigilant-newton-vq2b7c`; nothing is pushed yet.
@@ -38,7 +54,7 @@
 **Remaining work**
 
 - Triage the 28 `jsx-a11y` warnings with the designer.
-- `check:engine` date drift: several checks hardcode dates around Nov 2026 and fail now that the current month has moved on.
+- `check:engine` date drift: fixed on `claude/pensive-allen-dk0d83` (see above).
 - Verify a live DKB sync against the real bank (only a fake adapter was tested).
 - File the oxfmt union-type formatting divergence from Prettier upstream.
 
@@ -69,13 +85,12 @@
 
 **Known pre-existing failures (not caused by this work)**
 
-- `check:engine`: date drift in some checks, and `insights.check.ts` and `dashboard.check.ts` read `data/db-demo.json`, which the app no longer generates (ENOENT).
+- `check:engine` failures: fixed on 2026-12-24 (see above).
 - 9 lint errors (`no-explicit-any`) and 3 warnings, mostly in `src/lib/banking/sync.ts`.
 
 **Next actions:**
 
 - Verify a live DKB sync against the real bank (only a fake adapter was tested) and keep an eye on the first real migration.
-- Make the engine checks hermetic (generate the demo fixture from `seed.ts`, pin dates).
 - Move to TypeScript 7 once typescript-eslint supports it.
 
 ---

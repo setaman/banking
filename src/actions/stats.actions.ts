@@ -60,7 +60,7 @@ export interface DashboardStats {
 }
 
 export async function getDashboardStats(
-  filters?: TransactionFilters
+  filters?: TransactionFilters & { rolling?: boolean }
 ): Promise<DashboardStats> {
   const [allTransactions, accounts] = await Promise.all([
     // Full history (once): month windows, averages and balance series.
@@ -74,6 +74,7 @@ export async function getDashboardStats(
     startDate: filters?.startDate,
     endDate: filters?.endDate,
     accountId: filters?.accountId,
+    rolling: filters?.rolling,
   });
 
   const { income, expenses } = built.periodStats;

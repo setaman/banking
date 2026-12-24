@@ -466,7 +466,6 @@ async function main(): Promise<void> {
       ];
       for (const shell of shells) {
         const body = [user, shell, followUp];
-        // Without the sanitiser at least the empty one is a schema failure.
         const filtered = dropEmptyAssistantShells(body) as UIMessage[];
         assert.deepEqual(
           filtered.map((m) => m.id),
@@ -476,14 +475,26 @@ async function main(): Promise<void> {
           messages: filtered,
         });
         assert.ok(validated.success);
+        const model = await convertToModelMessages(validated.data, {
+          ignoreIncompleteToolCalls: true,
+        });
+        assert.deepEqual(
+          model.map((m) => m.role),
+          ["user", "user"]
+        );
       }
+      // ai 7.0 rejected a message without parts; since ai 7.1 the validator
+      // accepts an empty assistant turn and the converter skips it.
       const raw = await safeValidateUIMessages<UIMessage>({
         messages: [user, shells[0], followUp],
       });
-      assert.equal(
-        raw.success,
-        false,
-        "sanity: the empty shell alone is rejected"
+      assert.ok(raw.success);
+      const rawModel = await convertToModelMessages(raw.data, {
+        ignoreIncompleteToolCalls: true,
+      });
+      assert.deepEqual(
+        rawModel.map((m) => m.role),
+        ["user", "user"]
       );
     }
   );

@@ -13,7 +13,7 @@ export interface ChangeInput {
   kind: "amount" | "rate";
   /** Which direction is good (colour follows meaning, not sign). */
   goodWhen: "up" | "down";
-  /** "vs Oct" for calendar months, otherwise "vs previous period". */
+  /** "vs Oct" or "vs 2025" for calendar periods, else "vs previous period". */
   vsLabel: string;
 }
 

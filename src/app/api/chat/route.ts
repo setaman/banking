@@ -235,13 +235,13 @@ function trimToRecentPairs(
 // partial assistant message verbatim. It can only contain `text` (possibly
 // `state: "streaming"`), `reasoning`, `step-start`, and tool parts, in any
 // tool state, so the part allowlist below needs no change for it. The one
-// shape that would be rejected is an assistant message with NO usable
-// content (Stop pressed before the first token: `parts: []`, only
-// `step-start`, or only an unfinished tool call): `uiMessagesSchema` requires
-// at least one part, and an empty assistant turn is meaningless to a
-// provider. `dropEmptyAssistantShells` removes those before validation
-// instead of failing the follow-up with a 400 (see `dropEmptyAssistantShells`
-// in `@/lib/ai/tool-steps`, a pure helper so it can be unit-checked).
+// odd shape is an assistant message with NO usable content (Stop pressed
+// before the first token: `parts: []`, only `step-start`, or only an
+// unfinished tool call): an empty assistant turn is meaningless to a
+// provider. `ai` 7.1 accepts and skips it (7.0 rejected it with a 400);
+// `dropEmptyAssistantShells` removes it before validation so this does not
+// depend on the SDK version (see `@/lib/ai/tool-steps`, a pure helper so it
+// can be unit-checked).
 // ---------------------------------------------------------------------------
 
 /** True for an error produced by aborting (client closed / pressed Stop). */

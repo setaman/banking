@@ -3,27 +3,12 @@
  * Expected figures come from the redesign figures.md (today = 28 Nov 2026).
  */
 
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-
 import { formatApproxEuro, formatCurrency } from "@/lib/format";
 import { buildInsights, type InsightGate } from "@/lib/stats/insights";
 
-import { TODAY, expectEqual, finish, transactions } from "./fixture";
+import { TODAY, accounts, expectEqual, finish, transactions } from "./fixture";
 
-interface DemoDb {
-  balances: { accountId: string; amount: number; fetchedAt: string }[];
-}
-const db = JSON.parse(
-  readFileSync(resolve(process.cwd(), "data/db-demo.json"), "utf8")
-) as DemoDb;
-const latest = new Map<string, { at: string; amount: number }>();
-for (const b of db.balances) {
-  const cur = latest.get(b.accountId);
-  if (!cur || b.fetchedAt > cur.at)
-    latest.set(b.accountId, { at: b.fetchedAt, amount: b.amount });
-}
-const balance = [...latest.values()].reduce((s, b) => s + b.amount, 0);
+const balance = accounts.reduce((sum, a) => sum + a.balance, 0);
 
 function ready<T>(label: string, g: InsightGate<T>): T {
   if (g.status !== "ready") {

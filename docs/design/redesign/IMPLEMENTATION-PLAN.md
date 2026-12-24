@@ -119,7 +119,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
   - Create `src/lib/stats/change-indicator.ts`:
     - `computeChange({ current, previous, kind: "amount" | "rate", goodWhen: "up" | "down", vsLabel }) → { text, mode: "pct" | "abs" | "pp" | "flat", direction, tone: "positive" | "negative" | "muted" } | null`
     - Follows the §5.4 table exactly: absolute € when |previous| < 100 €, the sign flipped, or the change is beyond ±999 %; `pp` for rates; `±0,0 %` when |change| < 0,05; null without previous data.
-    - `vsLabel` is "vs Oct" for calendar months, otherwise "vs previous period".
+    - `vsLabel` is "vs Oct" or "vs 2025" for calendar periods, otherwise "vs previous period".
   - Create `src/lib/stats/category-groups.ts`:
     - `groupCategories(spendByCategory) → { total, groups: { key, label, amount, share, percent, members: Category[], includes: { category, amount }[] }[] }`
     - §8.6a: below 2 % folds into Other, at most 10 groups, sorted descending, Other last.
