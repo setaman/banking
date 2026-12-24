@@ -14,7 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useToday } from "@/hooks/use-today";
 import { formatCurrency } from "@/lib/format";
 import type { ScenarioRule } from "@/lib/stats/sandbox-projector";
 
@@ -167,6 +166,8 @@ function OneTimeAmount({
 
 export interface RuleEditorProps {
   rule: ScenarioRule;
+  /** Today, shared with the row summary so both name the same months. */
+  today: Date;
   /** Id prefix for the controls; also used to label them. */
   idPrefix: string;
   /** Fixed payments the user can cancel (any order; shown largest first). */
@@ -184,17 +185,16 @@ export interface RuleEditorProps {
  */
 export function RuleEditor({
   rule,
+  today,
   idPrefix,
   recurringOptions,
   spanLabel,
   onChange,
 }: RuleEditorProps): React.ReactElement {
-  const now = useToday();
-
   if (rule.type === "recurring") {
     const startLabel =
       rule.startMonthOffset > 0
-        ? monthLabel(rule.startMonthOffset, now)
+        ? monthLabel(rule.startMonthOffset, today)
         : "Now";
     return (
       <>
@@ -238,8 +238,8 @@ export function RuleEditor({
           <RangeField
             id={`${idPrefix}-year`}
             label="Happens in"
-            valueLabel={yearLabel(year, now)}
-            valueText={`Year ${year}, ${monthLabel(year * 12, now)}`}
+            valueLabel={yearLabel(year, today)}
+            valueText={`Year ${year}, ${monthLabel(year * 12, today)}`}
             min={1}
             max={10}
             step={1}

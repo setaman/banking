@@ -15,6 +15,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useToday } from "@/hooks/use-today";
 import type { ScenarioRule } from "@/lib/stats/sandbox-projector";
 
 import { RuleEditor } from "./rule-editor";
@@ -76,6 +77,7 @@ export function RulesCard({
   recurringOptions,
   spanLabel,
 }: RulesCardProps): React.ReactElement {
+  const today = useToday();
   const uid = React.useId();
   const titleId = `${uid}-title`;
   const listRef = React.useRef<HTMLUListElement>(null);
@@ -197,6 +199,7 @@ export function RulesCard({
                 <RuleRow
                   key={rule.id}
                   rule={rule}
+                  today={today}
                   impact={impacts?.[rule.id] ?? 0}
                   expanded={expanded}
                   editorId={editorId}
@@ -206,6 +209,7 @@ export function RulesCard({
                 >
                   <RuleEditor
                     rule={rule}
+                    today={today}
                     idPrefix={`${uid}-${rule.id}`}
                     recurringOptions={recurringOptions}
                     spanLabel={spanLabel}

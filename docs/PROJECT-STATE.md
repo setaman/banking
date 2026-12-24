@@ -22,7 +22,7 @@
 **Notes on oxfmt**
 
 - New class-name helpers must be added to `sortTailwindcss.functions` in `.oxfmtrc.json` (not auto-detected, unlike the Prettier plugin). Currently: `cn`, `clsx`, `cva`, `cx`, `tw`, `twMerge`.
-- `oxfmt --check` is the gate (exits 1 on unformatted files); `--list-different` exits 0 and must not be used. `printWidth` 80 and `sortPackageJson: false` are explicit because the defaults differ.
+- `oxfmt --check` is the gate (exits 1 on unformatted files). `printWidth` 80 and `sortPackageJson: false` are explicit because the defaults differ.
 
 **Timings (this machine, before to after)**
 

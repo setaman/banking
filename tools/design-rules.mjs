@@ -52,9 +52,11 @@ export const designRules = [
  * oxlint's built-in no-restricted-imports drops the configured `message`.
  */
 export const designImportRules = [
-  {
-    selector: "ImportDeclaration[source.value='motion/react']",
-    message:
-      "'motion/react' import is restricted from being used. Design: no motion/react. Use CSS transitions (spec section 2).",
-  },
-];
+  "ImportDeclaration",
+  "ExportNamedDeclaration",
+  "ExportAllDeclaration",
+].map((node) => ({
+  selector: `${node}[source.value='motion/react']`,
+  message:
+    "'motion/react' import is restricted from being used. Design: no motion/react. Use CSS transitions (spec section 2).",
+}));
