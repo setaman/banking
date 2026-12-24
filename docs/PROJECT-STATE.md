@@ -7,6 +7,12 @@
 
 ---
 
+## This session changes (2026-12-24) — "vs ..." figures compare whole calendar periods
+
+Client decision: a selected month or year, finished or not, compares with the whole previous month or year ("vs Nov", "vs 2025"). The like-for-like "vs 1–24 Nov" behaviour is gone, and "This year" / "Last year" now compare with the full previous calendar year. "Last N days/months" presets and custom ranges still use the preceding range of the same length (`rolling` flag from the dashboard page). Logic: `previousPeriod()` in `src/lib/stats/dashboard.ts`; DESIGN-SYSTEM §5.4; new check `scripts/checks/previous-period.check.ts` (branch `claude/pensive-allen-dk0d83`, not merged).
+
+---
+
 ## This session changes (2026-12-17) — Tech stack upgrade (all major versions) and lowdb 8 migration
 
 **Summary:** The client asked for all major upgrades. Done in four phases on `claude/vigilant-newton-vq2b7c`; nothing is pushed or merged to master yet.

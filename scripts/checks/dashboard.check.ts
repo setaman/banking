@@ -10,7 +10,7 @@ import type { UnifiedTransaction } from "@/lib/banking/types";
 import { isInternalTransfer } from "@/lib/banking/internal-transfer";
 import { buildMonthEndBalances } from "@/lib/stats/balance-series";
 import { addDays } from "@/lib/stats/chart-buckets";
-import { buildDashboardData, previousPeriod } from "@/lib/stats/dashboard";
+import { buildDashboardData } from "@/lib/stats/dashboard";
 import { formatCurrency } from "@/lib/format";
 
 import { TODAY, expectEqual, finish, transactions } from "./fixture";
@@ -118,53 +118,27 @@ expectEqual(
   nov.periodStats.expenseToIncome?.toFixed(1),
   "74.3"
 );
-// Nov is the current, incomplete month (today is 28 Nov): it compares with the
-// same span of October (1-28 Oct), not with all of October.
-const DASH = "\u2013";
-expectEqual(
-  "income change",
-  nov.changes.income?.label,
-  `+1,3${NB}% vs 1${DASH}28 Oct`
-);
+// Nov is the current, unfinished month (today is 28 Nov): it still compares
+// with all of October.
+expectEqual("income change", nov.changes.income?.label, `+1,3${NB}% vs Oct`);
 expectEqual(
   "expenses change",
   nov.changes.expenses?.label,
-  `+3,8${NB}% vs 1${DASH}28 Oct`
+  `${M}0,5${NB}% vs Oct`
 );
-expectEqual(
-  "net change",
-  nov.changes.net?.label,
-  `${M}5,5${NB}% vs 1${DASH}28 Oct`
-);
+expectEqual("net change", nov.changes.net?.label, `+6,8${NB}% vs Oct`);
 expectEqual(
   "savings-rate change",
   nov.changes.savingsRate?.label,
-  `${M}1,8${NB}pp vs 1${DASH}28 Oct`
+  `+1,3${NB}pp vs Oct`
 );
 expectEqual(
   "expense-to-income change",
   nov.changes.expenseToIncome?.label,
-  `+1,8${NB}pp vs 1${DASH}28 Oct`
+  `${M}1,3${NB}pp vs Oct`
 );
 expectEqual("income tone", nov.changes.income?.tone, "positive");
-expectEqual("expenses tone", nov.changes.expenses?.tone, "negative");
-
-// Like for like: the comparison period is 1-28 Oct, same length as 1-28 Nov
-const partial = previousPeriod("2026-11-01", "2026-11-30", TODAY);
-expectEqual("partial from", partial.from, "2026-10-01");
-expectEqual("partial to", partial.to, "2026-10-28");
-// A complete month compares with the whole previous month
-const complete = previousPeriod("2026-10-01", "2026-10-31", TODAY);
-expectEqual("complete from", complete.from, "2026-09-01");
-expectEqual("complete to", complete.to, "2026-09-30");
-expectEqual("complete label", complete.vsLabel, "vs Sep");
-// A range ending today compares with the preceding range of the same length
-const week7 = previousPeriod("2026-11-22", "2026-11-28", TODAY);
-expectEqual("week from", week7.from, "2026-11-15");
-expectEqual("week to", week7.to, "2026-11-21");
-// One day into a month: "vs 1 Oct"
-const day1 = previousPeriod("2026-11-01", "2026-11-30", "2026-11-01");
-expectEqual("day one label", day1.vsLabel, "vs 1 Oct");
+expectEqual("expenses tone", nov.changes.expenses?.tone, "positive");
 
 // Averages
 const avg = nov.averages;
