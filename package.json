@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "oxlint",
+    "lint:types": "oxlint --type-aware",
     "lint:design": "node scripts/check-design.mjs",
     "check:engine": "rc=0; for f in scripts/checks/*.check.ts; do echo \"== $f\"; npx tsx \"$f\" && echo \"PASS $f\" || { echo \"FAIL $f\"; rc=1; }; done; exit $rc",
     "typecheck": "tsc --noEmit"
@@ -53,15 +54,14 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^10.17.0",
-    "eslint-config-next": "16.5.3",
-    "eslint-config-prettier": "^10.2.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "tw-animate-css": "^1.5.0",
-    "typescript": "^6.0.3"
+    "typescript": "7.1.2"
   },
   "engines": {
     "node": ">=22"

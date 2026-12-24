@@ -1,19 +1,12 @@
-import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
-
 /**
- * Design rules (redesign W05). Error-level (W30).
- * Selectors match string literals and template elements inside `className`
- * attributes and inside cn()/cva()/clsx() calls. esquery regexes cannot hold a
- * literal slash, so `\x2f` stands for "/".
+ * Design rule selectors (single source of truth).
+ * Consumed by eslint.config.mjs (no-restricted-syntax) and by the oxlint JS plugin.
  */
 const CLASS_CONTEXTS = [
   "JSXAttribute[name.name='className']",
   "CallExpression[callee.name=/^(cn|cva|clsx)$/]",
 ];
 
-/** One selector per (context, node kind) for a class-name regex. */
 function classSelectors(re, message) {
   return CLASS_CONTEXTS.flatMap((ctx) => [
     { selector: `${ctx} Literal[value=/${re}/]`, message },
@@ -25,7 +18,7 @@ const COLOUR_LITERAL = "#[0-9a-fA-F]{3,8}\\b|\\b(rgb|rgba|hsl|hsla|oklch)\\(";
 const STYLE_COLOUR_PROPS =
   "^(color|background|backgroundColor|borderColor|borderTopColor|borderBottomColor|borderLeftColor|borderRightColor|outlineColor|fill|stroke|boxShadow|caretColor|accentColor)$";
 
-const designRules = [
+export const designRules = [
   ...classSelectors(
     "\\b(text|bg|border|ring|fill|stroke|from|to|via|divide|outline|shadow|accent|decoration|caret|placeholder)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-[0-9]|-(white|black)\\x2f[0-9\\[]",
     "Design: raw palette class or white/black opacity. Use a token (bg-card, text-muted-foreground, border-border, ...)."
@@ -54,38 +47,14 @@ const designRules = [
   },
 ];
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
+/**
+ * Restricted imports, expressed as selectors so the custom message survives.
+ * oxlint's built-in no-restricted-imports drops the configured `message`.
+ */
+export const designImportRules = [
   {
-    files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/lib/chart-theme.ts"],
-    rules: {
-      "no-restricted-syntax": ["error", ...designRules],
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [
-            {
-              name: "motion/react",
-              message:
-                "Design: no motion/react. Use CSS transitions (spec section 2).",
-            },
-          ],
-        },
-      ],
-    },
+    selector: "ImportDeclaration[source.value='motion/react']",
+    message:
+      "'motion/react' import is restricted from being used. Design: no motion/react. Use CSS transitions (spec section 2).",
   },
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-    // One-time QA scripts and screenshots (gitignored, not part of the app):
-    "qa/**",
-  ]),
-]);
-
-export default eslintConfig;
+];
