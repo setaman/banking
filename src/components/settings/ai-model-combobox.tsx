@@ -115,6 +115,7 @@ export function AiModelCombobox({
   // provider changes so re-opening the popover fetches fresh results.
   React.useEffect(() => {
     hasFetchedRef.current = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: effect syncs local state on mount or dependency change
     setModels([]);
     setFallbackNote(null);
   }, [provider]);

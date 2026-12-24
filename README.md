@@ -71,7 +71,7 @@ The specification is [`docs/design/redesign/DESIGN-SYSTEM.md`](docs/design/redes
 
 ### Data & Backend
 
-- **Database:** LowDB (file-based JSON storage)
+- **Database:** LowDB (file-based JSON Lines storage, lowdb 8)
 - **Validation:** Zod (runtime schema validation)
 - **Charts:** ECharts + echarts-for-react
 - **Dates:** date-fns (date manipulation)
@@ -146,7 +146,7 @@ Make sure the dev server is running, then trigger a sync:
 curl -X POST http://localhost:3000/api/sync
 ```
 
-Your data will be imported and stored locally in `/data/db.json`. Refresh the dashboard to see your real transactions.
+Your data will be imported and stored locally in `/data/db.jsonl`. Refresh the dashboard to see your real transactions.
 
 **Note:** DKB session credentials expire after 15-30 minutes of inactivity. When you get authentication errors, repeat
 Step 1 to extract fresh credentials.
@@ -316,7 +316,7 @@ Key theme features:
 
 ## Data & Security
 
-- **Local Only:** All data persists to `/data/db.json` (gitignored)
+- **Local Only:** All data persists to `/data/db.jsonl` (gitignored)
 - **No Cloud:** Zero external data transmission except direct API calls to DKB
 - **No Passwords Stored:** Authentication via session cookies (not stored in database)
 - **Deduplication:** SHA256 hashing prevents duplicate transactions

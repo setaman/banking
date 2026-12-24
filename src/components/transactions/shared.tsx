@@ -3,12 +3,7 @@ import type { UnifiedTransaction } from "@/lib/banking/types";
 
 /** Columns the transactions table can be sorted by (the `sort` query param). */
 export type SortField =
-  | "date"
-  | "description"
-  | "counterparty"
-  | "category"
-  | "amount"
-  | "account";
+  "date" | "description" | "counterparty" | "category" | "amount" | "account";
 
 /** Sort direction (the `dir` query param). */
 export type SortDirection = "asc" | "desc";

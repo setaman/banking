@@ -3,7 +3,43 @@
 **Current Phase:** Vivid redesign implemented; PR #46 approved by the client and merged to main
 **Current Sprint:** redesign (direction B "Vivid")
 **Last Session:** 2026-12-17
-**Branch:** `claude/relaxed-hypatia-by6eyj`; redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+**Branch:** `claude/vigilant-newton-vq2b7c` (stack upgrade, not yet merged to master); redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+
+---
+
+## This session changes (2026-12-17) — Tech stack upgrade (all major versions) and lowdb 8 migration
+
+**Summary:** The client asked for all major upgrades. Done in four phases on `claude/vigilant-newton-vq2b7c`; nothing is pushed or merged to master yet.
+
+**Phases**
+
+1. `cf27356` In-major updates plus `npm audit fix`: Next 16.1.4 to 16.5.3, React 19.2.3 to 19.3.1, the rest within their majors. 0 production vulnerabilities. The new `react-hooks/set-state-in-effect` rule is suppressed per line for existing intentional effects.
+2. `7b01f95` Majors: TypeScript 6.0, ESLint 10, lucide-react 1, react-day-picker 10. TypeScript 7 was skipped because typescript-eslint does not support it yet; revisit when it does.
+3. `256d2bf`, `5fdfb84`, `9f7e428` lowdb 7 to 8.0.3 with automatic data migration, a lenient migration gate and a review hardening pass.
+
+**Key versions:** Next 16.5.3, React 19.3.1, TypeScript ^6.0.3, ESLint ^10.17, Tailwind ^4.3.5, zod ^4.6.7, ai ^7.1.10, lucide-react ^1.94, react-day-picker ^10.0.3, lowdb ^8.0.3 (Node 22+).
+
+**lowdb 8 behaviour**
+
+- The real database is `data/db.jsonl` (JSON Lines: data on line 1, then one JSON Patch per update; compacted to one line on clean shutdown only, still valid after a crash). Demo data stays in memory. All writes go through `updateDb(mode?, fn)` in `src/lib/db/index.ts`; `db.data` is read-only. Code that returns data from actions copies it with `toPlain`.
+- One-time migration (`src/lib/db/migrate.ts`): if `data/db.jsonl` is missing (or blank) and `data/db.json` exists, the file is checked for shape only (valid JSON object, collections are lists; no per-record validation, as the old app had none), copied raw into `db.jsonl`, verified (content equality and record counts), and only then renamed to `data/db.json.lowdb7-backup`. It is never deleted or overwritten. A bad file is left untouched and a banner in the layout explains it. An empty `db.jsonl` next to a non-empty `db.json` is refused the same way.
+- Backups: `data/db-backup.jsonl` (one-line snapshot before each sync); restore also accepts an old `db-backup.json`. Restore keeps the raw backup object.
+- Read-only hosts: reads are served from memory (from `db.jsonl`, else a legacy `db.json`), changes return the read-only message.
+- Warning: two processes must never share one `data/` directory (lowdb 8 allows one process per file and detects a second only at its next write). Do not run two instances on the same folder.
+- Sync now collects fetched data and applies it in one atomic update; pending-transaction cleanup is replayed per account by position inside that update.
+
+**Checks run:** `npm run typecheck`, `npm run lint` (no new findings), `npm run lint:design` (0), `npm run build`, `npx prettier --check .`, `npm audit --omit=dev` (0), `npm run check:engine` (identical to the pre-upgrade output apart from the known failures below). Migration tested end to end with a real `next start` (figures match the source, backup file byte-identical, change persisted across restart, invalid JSON refused, parallel cold-start requests, read-only mount, `next dev` HMR without "already open" errors) and demo-mode smoke test on all seven pages.
+
+**Known pre-existing failures (not caused by this work)**
+
+- `check:engine`: date drift in some checks, and `insights.check.ts` and `dashboard.check.ts` read `data/db-demo.json`, which the app no longer generates (ENOENT).
+- 9 lint errors (`no-explicit-any`) and 3 warnings, mostly in `src/lib/banking/sync.ts`.
+
+**Next actions:**
+
+- Verify a live DKB sync against the real bank (only a fake adapter was tested) and keep an eye on the first real migration.
+- Make the engine checks hermetic (generate the demo fixture from `seed.ts`, pin dates).
+- Move to TypeScript 7 once typescript-eslint supports it.
 
 ---
 

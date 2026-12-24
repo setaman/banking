@@ -39,68 +39,68 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 
 ## 2. Waves
 
-| Wave | Workstreams (parallel within a wave) | Needs |
-|---|---|---|
-| 0 | W01 tokens/fonts/ui primitives (in progress) | – |
-| 1 | W02 stats core · W03 chart foundation · W04 assistant engine | none (they touch no W01 files) |
-| 2 | W05 style scaffolding + lint + QA harness · W06 engine fixes · W07 dashboard data | W01; W06, W07 need W02 |
-| 3 | W08 insights engine · W09 shared display · W10 shared feedback · W11 shared forms + settings rows · W12 shared data display · W13 app shell · W14 sidebar and sync controls · W15 dashboard mini graphics | W05; W08 needs W06; W12 merges after W09; W15 needs W03 |
-| 4 | W16 dashboard page · W17 dashboard charts · W18 insights page + top cards · W19 insights lower cards · W20 transactions filter bar · W21 transactions page/summary/list · W22 sandbox rules · W23 sandbox page/results · W24 assistant page + composer · W25 assistant messages + evidence · W26 assistant charts · W27 settings page/bank/preferences · W28 settings accounts + AI profiles · W29 sync history | Wave 3 (and W03, W04, W06, W07 as noted) |
-| 5 | W30 polish + lint to error · W31 docs | all |
+| Wave | Workstreams (parallel within a wave)                                                                                                                                                                                                                                                                                                                                                                            | Needs                                                   |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 0    | W01 tokens/fonts/ui primitives (in progress)                                                                                                                                                                                                                                                                                                                                                                    | –                                                       |
+| 1    | W02 stats core · W03 chart foundation · W04 assistant engine                                                                                                                                                                                                                                                                                                                                                    | none (they touch no W01 files)                          |
+| 2    | W05 style scaffolding + lint + QA harness · W06 engine fixes · W07 dashboard data                                                                                                                                                                                                                                                                                                                               | W01; W06, W07 need W02                                  |
+| 3    | W08 insights engine · W09 shared display · W10 shared feedback · W11 shared forms + settings rows · W12 shared data display · W13 app shell · W14 sidebar and sync controls · W15 dashboard mini graphics                                                                                                                                                                                                       | W05; W08 needs W06; W12 merges after W09; W15 needs W03 |
+| 4    | W16 dashboard page · W17 dashboard charts · W18 insights page + top cards · W19 insights lower cards · W20 transactions filter bar · W21 transactions page/summary/list · W22 sandbox rules · W23 sandbox page/results · W24 assistant page + composer · W25 assistant messages + evidence · W26 assistant charts · W27 settings page/bank/preferences · W28 settings accounts + AI profiles · W29 sync history | Wave 3 (and W03, W04, W06, W07 as noted)                |
+| 5    | W30 polish + lint to error · W31 docs                                                                                                                                                                                                                                                                                                                                                                           | all                                                     |
 
 ### Hot-spot files: the only workstream allowed to touch each
 
-| File | Owner(s), in order |
-|---|---|
-| `src/app/globals.css` | W01. Then W05 adds exactly one `@import` line and, only if W01 left them out, the `--color-cat-1..10/other/income` mappings. |
-| `src/app/layout.tsx` | W01 (fonts), then W13 (shell) |
-| `eslint.config.mjs` | W05 (warn), then W30 (error) |
-| `package.json` | W05 (scripts), then W30 (remove `motion` only if unused) |
-| `src/components/ui/*` | W01. Exceptions: W10 may edit `ui/button.tsx` (text / danger-text variants and disabled state, if W01 did not add them); W30 does the final pass. |
-| `src/styles/bk/index.css` | W05 |
-| `src/lib/format.ts`, `src/lib/stats/calculations.ts`, `src/lib/stats/category-colors.ts` | W02 |
-| `src/lib/stats/categories.ts`, `sandbox-projector.ts`, `transaction-summary.ts`, `src/lib/banking/{types,sync}.ts` | W06 |
-| `src/actions/stats.actions.ts`, `src/actions/accounts.actions.ts` | W07 |
-| `src/lib/chart-theme.ts` | W03 |
-| `src/app/api/chat/route.ts`, `src/hooks/use-chat-persistence.ts` | W04 |
-| `src/app/(dashboard)/assistant/page.tsx` | W24 |
-| `src/app/transactions/page.tsx` | W21 |
-| `src/app/page.tsx` | W16 |
-| `src/hooks/use-scenarios.ts` | W22 |
-| `src/lib/ai/visualization-mapper.ts` | W26 |
-| Docs (`AGENTS.md`, `docs/*`, `README.md`, `.claude/agents/designer-high.md`) | W31 |
+| File                                                                                                               | Owner(s), in order                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/globals.css`                                                                                              | W01. Then W05 adds exactly one `@import` line and, only if W01 left them out, the `--color-cat-1..10/other/income` mappings.                      |
+| `src/app/layout.tsx`                                                                                               | W01 (fonts), then W13 (shell)                                                                                                                     |
+| `eslint.config.mjs`                                                                                                | W05 (warn), then W30 (error)                                                                                                                      |
+| `package.json`                                                                                                     | W05 (scripts), then W30 (remove `motion` only if unused)                                                                                          |
+| `src/components/ui/*`                                                                                              | W01. Exceptions: W10 may edit `ui/button.tsx` (text / danger-text variants and disabled state, if W01 did not add them); W30 does the final pass. |
+| `src/styles/bk/index.css`                                                                                          | W05                                                                                                                                               |
+| `src/lib/format.ts`, `src/lib/stats/calculations.ts`, `src/lib/stats/category-colors.ts`                           | W02                                                                                                                                               |
+| `src/lib/stats/categories.ts`, `sandbox-projector.ts`, `transaction-summary.ts`, `src/lib/banking/{types,sync}.ts` | W06                                                                                                                                               |
+| `src/actions/stats.actions.ts`, `src/actions/accounts.actions.ts`                                                  | W07                                                                                                                                               |
+| `src/lib/chart-theme.ts`                                                                                           | W03                                                                                                                                               |
+| `src/app/api/chat/route.ts`, `src/hooks/use-chat-persistence.ts`                                                   | W04                                                                                                                                               |
+| `src/app/(dashboard)/assistant/page.tsx`                                                                           | W24                                                                                                                                               |
+| `src/app/transactions/page.tsx`                                                                                    | W21                                                                                                                                               |
+| `src/app/page.tsx`                                                                                                 | W16                                                                                                                                               |
+| `src/hooks/use-scenarios.ts`                                                                                       | W22                                                                                                                                               |
+| `src/lib/ai/visualization-mapper.ts`                                                                               | W26                                                                                                                                               |
+| Docs (`AGENTS.md`, `docs/*`, `README.md`, `.claude/agents/designer-high.md`)                                       | W31                                                                                                                                               |
 
 ## 3. Behaviours that must not break
 
-| Behaviour | Implemented / kept by | Re-checked by |
-|---|---|---|
-| Click a month on income vs expenses opens `/transactions?dateFrom=YYYY-MM-01&dateTo=YYYY-MM-<last>` (today at `income-expenses-chart.tsx:35-46`) | W17 | W21 (the period chip shows the range), W30 |
-| Transactions URL params `search, categories, accounts, minAmount, maxAmount, dateFrom, dateTo, sort, dir, page`: no new params; any filter change resets `page`; Back/Forward work; `<Suspense>` boundary kept | W21 (owner), W20 (writes only through `onChange`) | W30 |
-| Assistant persistence (`use-chat-persistence.ts`): restore after hydration via `setMessages`; `MAX_PERSISTED_MESSAGES` < route `MAX_MESSAGES` (50); tool evidence and the new `stopped` flag survive reload | W04 | W24, W25, W30 |
-| Assistant viewport height after the shell change: only the thread scrolls; composer always visible; on phone the tab bar is a static last row | W13 (shell `:has()` rule), W24 (removes `calc(100dvh - 8rem - 3.5rem)` at `assistant/page.tsx:483-484`) | W30 at 1440/1024/390 with a long thread |
-| Follow-up message after a stopped answer is accepted (route part allowlist at `route.ts:555-568`) | W04 | W24 |
-| Sync error details flow: `SyncButton` opens `SyncErrorDetails`; Settings failed callout; Sync history error rows | W14 | W27, W29, W30 |
-| ECharts dispose guards (pattern at `bar-chart-view.tsx:28-40`, `comparison-chart.tsx:340-350`) | W03 (`ThemedChart`) | W17, W18, W23, W26 (rapid period/route changes, StrictMode dev, no console errors), W30 |
-| Demo mode toggle: sidebar switch and Settings › Preferences stay in step (both read `DemoContext`); syncing pauses while on | W14 | W13 (More sheet links to `/settings#preferences`), W27, W30 |
-| Theme toggle (switch in sidebar, segmented control in Preferences) | W14, W27 | W30 |
-| Category colours identical on every surface | W02 (`category-colors.ts`), W03 (palette) | W17, W19, W21, W26 |
-| Dashboard date range and session persistence (`use-date-range.ts`) | W16 | W30 |
+| Behaviour                                                                                                                                                                                                      | Implemented / kept by                                                                                   | Re-checked by                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Click a month on income vs expenses opens `/transactions?dateFrom=YYYY-MM-01&dateTo=YYYY-MM-<last>` (today at `income-expenses-chart.tsx:35-46`)                                                               | W17                                                                                                     | W21 (the period chip shows the range), W30                                              |
+| Transactions URL params `search, categories, accounts, minAmount, maxAmount, dateFrom, dateTo, sort, dir, page`: no new params; any filter change resets `page`; Back/Forward work; `<Suspense>` boundary kept | W21 (owner), W20 (writes only through `onChange`)                                                       | W30                                                                                     |
+| Assistant persistence (`use-chat-persistence.ts`): restore after hydration via `setMessages`; `MAX_PERSISTED_MESSAGES` < route `MAX_MESSAGES` (50); tool evidence and the new `stopped` flag survive reload    | W04                                                                                                     | W24, W25, W30                                                                           |
+| Assistant viewport height after the shell change: only the thread scrolls; composer always visible; on phone the tab bar is a static last row                                                                  | W13 (shell `:has()` rule), W24 (removes `calc(100dvh - 8rem - 3.5rem)` at `assistant/page.tsx:483-484`) | W30 at 1440/1024/390 with a long thread                                                 |
+| Follow-up message after a stopped answer is accepted (route part allowlist at `route.ts:555-568`)                                                                                                              | W04                                                                                                     | W24                                                                                     |
+| Sync error details flow: `SyncButton` opens `SyncErrorDetails`; Settings failed callout; Sync history error rows                                                                                               | W14                                                                                                     | W27, W29, W30                                                                           |
+| ECharts dispose guards (pattern at `bar-chart-view.tsx:28-40`, `comparison-chart.tsx:340-350`)                                                                                                                 | W03 (`ThemedChart`)                                                                                     | W17, W18, W23, W26 (rapid period/route changes, StrictMode dev, no console errors), W30 |
+| Demo mode toggle: sidebar switch and Settings › Preferences stay in step (both read `DemoContext`); syncing pauses while on                                                                                    | W14                                                                                                     | W13 (More sheet links to `/settings#preferences`), W27, W30                             |
+| Theme toggle (switch in sidebar, segmented control in Preferences)                                                                                                                                             | W14, W27                                                                                                | W30                                                                                     |
+| Category colours identical on every surface                                                                                                                                                                    | W02 (`category-colors.ts`), W03 (palette)                                                               | W17, W19, W21, W26                                                                      |
+| Dashboard date range and session persistence (`use-date-range.ts`)                                                                                                                                             | W16                                                                                                     | W30                                                                                     |
 
 ## 4. Chart technology decisions
 
-| Graphic | Tech | Reason |
-|---|---|---|
-| Hero sparkline, stat sparklines, savings-rate columns, ratio bar, average columns (§7.4–7.6a, §8.6) | SVG React (W15) | Small, no interaction, CSS motion (draw/rise) |
-| Money flow (single-level fan from Income) | **SVG** (W17) | §8.6 needs a 14px label collision pass, 136px reserved labels, Saved label and fade-in. ECharts Sankey labels cannot be collision-managed. Geometry is trivial (one source). `<title>` per ribbon. |
-| Phone stacked bar (< 520px card width) | HTML/SVG (W17) | §8.6 |
-| Spending donut + legend | SVG (W17) | Fixed 160px, sweep animation, no tooltip needed |
-| Balance history | ECharts (W17) | Axis tooltip/crosshair. End labels drawn as `graphic` elements positioned by `label-collision.ts`; the §8.6 domain rule comes from `scales.ts`. |
-| Income vs expenses | ECharts (W17) | Click-a-month, tooltip |
-| Insights projection | ECharts (W18) | Per-year hover tooltip, band |
-| Insights deviation, weekday, last 30 days (broken column, income lane) | SVG (W19) | Custom marks (§7.50–7.52). True values in `<title>` and `aria-label`. |
-| Zone meter, you-vs-guideline, composition bar, comparison bars, run strip | HTML/CSS | §7.31, §7.49, §7.53, §7.54, §7.56 |
-| Sandbox 10-year projection | ECharts (W23) | Crosshair tooltip with signed difference, 121 points, event hairlines as `markLine`, collision-managed end labels |
-| Assistant inline charts | ECharts via the mapper (W26) | Tooltips. A `pie` spec renders as a static category bar (§8.8: no pie outside the spending panel). |
+| Graphic                                                                                             | Tech                         | Reason                                                                                                                                                                                             |
+| --------------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero sparkline, stat sparklines, savings-rate columns, ratio bar, average columns (§7.4–7.6a, §8.6) | SVG React (W15)              | Small, no interaction, CSS motion (draw/rise)                                                                                                                                                      |
+| Money flow (single-level fan from Income)                                                           | **SVG** (W17)                | §8.6 needs a 14px label collision pass, 136px reserved labels, Saved label and fade-in. ECharts Sankey labels cannot be collision-managed. Geometry is trivial (one source). `<title>` per ribbon. |
+| Phone stacked bar (< 520px card width)                                                              | HTML/SVG (W17)               | §8.6                                                                                                                                                                                               |
+| Spending donut + legend                                                                             | SVG (W17)                    | Fixed 160px, sweep animation, no tooltip needed                                                                                                                                                    |
+| Balance history                                                                                     | ECharts (W17)                | Axis tooltip/crosshair. End labels drawn as `graphic` elements positioned by `label-collision.ts`; the §8.6 domain rule comes from `scales.ts`.                                                    |
+| Income vs expenses                                                                                  | ECharts (W17)                | Click-a-month, tooltip                                                                                                                                                                             |
+| Insights projection                                                                                 | ECharts (W18)                | Per-year hover tooltip, band                                                                                                                                                                       |
+| Insights deviation, weekday, last 30 days (broken column, income lane)                              | SVG (W19)                    | Custom marks (§7.50–7.52). True values in `<title>` and `aria-label`.                                                                                                                              |
+| Zone meter, you-vs-guideline, composition bar, comparison bars, run strip                           | HTML/CSS                     | §7.31, §7.49, §7.53, §7.54, §7.56                                                                                                                                                                  |
+| Sandbox 10-year projection                                                                          | ECharts (W23)                | Crosshair tooltip with signed difference, 121 points, event hairlines as `markLine`, collision-managed end labels                                                                                  |
+| Assistant inline charts                                                                             | ECharts via the mapper (W26) | Tooltips. A `pie` spec renders as a static category bar (§8.8: no pie outside the spending panel).                                                                                                 |
 
 **Rule for all charts:** draw at the measured pixel size with `useMeasuredSize` and never scale through `viewBox`. All chart text is 11px or larger.
 
@@ -109,6 +109,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 ### Wave 1
 
 **W02 Stats core (engine)**
+
 - **Goal:** complete-months helper, change indicators, category grouping, category colour binding, de-DE formatting, and complete months inside every existing average.
 - **Files:**
   - Create `src/lib/stats/complete-months.ts`:
@@ -145,6 +146,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
   - `formatPercent(25.7) === "25,7 %"`.
 
 **W03 Chart foundation (infra)**
+
 - **Goal:** one palette module and one ECharts wrapper with dispose guards; measured-size SVG helpers; scales and collision helpers.
 - **Files:**
   - Create `src/lib/chart-theme.ts`:
@@ -167,9 +169,10 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
   - Create `src/lib/charts/label-collision.ts`: `resolveCollisions(items, minGap = 14, bounds)` pushes labels apart around their mean and flags a leader line when a label moved more than 3px.
   - Create `src/components/charts/chart-legend.tsx`: 8px dot + 11px label; a value-legend variant ("Total 24.198 €").
   - Create `src/styles/bk/charts.css`: `.bk-chart-text`, `.bk-chart-fill` (min 220px, 200px on phone), legend.
-- **Acceptance:** A-ENG plus tsc. `getPalette(true).income === "#34D399"`. Manual test of the scales: balance 18.808–24.198 € gives domain 5k–25k as in §8.6. *(Note for the executor: by the §8.6 rule as written — step 2.500 for a 5.390 € range, floor of min − 5 % — the domain comes out near 17.500–25.000 €, not 5k–25k. Check the rule against the prototype's `drawBalance` before using this as the pass condition.)*
+- **Acceptance:** A-ENG plus tsc. `getPalette(true).income === "#34D399"`. Manual test of the scales: balance 18.808–24.198 € gives domain 5k–25k as in §8.6. _(Note for the executor: by the §8.6 rule as written — step 2.500 for a 5.390 € range, floor of min − 5 % — the domain comes out near 17.500–25.000 €, not 5k–25k. Check the rule against the prototype's `drawBalance` before using this as the pass condition.)_
 
 **W04 Assistant engine**
+
 - **Goal:** Stop (abort), data for the step list, evidence counts, retry-after, prose rules, persistence of the stopped flag.
 - **Files:**
   - Modify `src/app/api/chat/route.ts`:
@@ -187,6 +190,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 ### Wave 2
 
 **W05 Style scaffolding, lint, QA harness (infra)**
+
 - **Files:**
   - Modify `src/app/globals.css`: one line, `@import "../styles/bk/index.css" layer(components);`, plus the `--color-cat-*` mappings if W01 omitted them.
   - Create `src/styles/bk/index.css`: imports every area file.
@@ -208,6 +212,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** tsc; `npm run build` passes with the empty stubs; `npm run lint:design` reports the existing violations as findings (expected); the harness runs against `/sync-history`.
 
 **W06 Engine fixes (engine)**
+
 - **Files:**
   - Modify `src/lib/stats/categories.ts`, `detectRecurring(txs, { kind = "expense" })`:
     - Merge clusters by normalised payee (sum of the clusters' monthly amounts, all transactions kept).
@@ -238,6 +243,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
   - Old sync records still parse.
 
 **W07 Dashboard data (engine)**
+
 - **Files:**
   - Create `src/lib/stats/balance-series.ts`: month-end totals per account and in total, worked backwards from current balances minus later transactions.
   - Create `src/lib/stats/dashboard.ts` (pure builders):
@@ -254,6 +260,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 ### Wave 3
 
 **W08 Insights engine**
+
 - **Files:**
   - Create `src/lib/stats/insights.ts` with one builder per card, all over complete months except the last-30-days card:
     - projection with likely range per year and confidence flags;
@@ -271,6 +278,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-ENG. Check: safety net 8,1 months; swing ±278,31 € (9,3 %), Aug +434 €, Sep −324 €; weekend −21,2 %; 50/30/20 split 54/18/28 %; projections ~37.877 / ~65.235 / ~92.592 / ~160.987 € with range 158.215–163.759 €.
 
 **W09 Shared display primitives**
+
 - **Files:** create under `src/components/shared/`:
   - `page-header.tsx`: `PageHeader` (title, description, actions; phone wrap) and `SectionHeading` (title + meta).
   - `panel.tsx`: card, head with title/meta, `fill` variant giving `.bk-card--fill` / `.bk-chart-fill` for equal row heights (§7.3).
@@ -284,6 +292,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI, with a temporary `qa/redesign/fixtures` page rendered inside `/sync-history` locally (not committed) or Storybook-free visual checks in W16.
 
 **W10 Shared feedback**
+
 - **Files:**
   - `src/components/shared/callout.tsx`: tinted callout (§7.36) in negative/warning/info tones (info icon `--bk-info`); actions; dismiss; `retryAfterSeconds` countdown ("Retry in 23 s"); slot for disclosure and log box; role alert or status.
   - `src/components/shared/log-box.tsx`: §7.38 with copy (check icon for 2 s).
@@ -294,6 +303,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI. The countdown ticks; reduced motion stops the ring.
 
 **W11 Shared forms + settings rows**
+
 - **Files:** under `src/components/shared/`:
   - `amount-field.tsx`: §7.40, de-DE parse and display, `inputmode="decimal"`.
   - `segmented-control.tsx`: §7.12, radiogroup.
@@ -305,6 +315,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI; keyboard: Escape and focus return on the menu and dialog.
 
 **W12 Shared data display** (merge after W09)
+
 - **Files:** under `src/components/shared/`:
   - `category-bar.tsx`: §7.31, from W02 groups; interactive legend (`aria-pressed`, dims others to 25 %) or static; Other note; phone one-column list.
   - `compact-table.tsx`: §7.47; narrow fold through a container query; optional footer row; evidence mode (5 rows + "Show all N rows").
@@ -317,6 +328,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI.
 
 **W13 App shell**
+
 - **Files:**
   - Modify `src/app/layout.tsx`:
     - `.bk-shell` = sidebar + `main` (`.bk-content`, max 1120px, 24/32px padding; phone 16px), then `<MobileTabBar/>` as the last child.
@@ -332,6 +344,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Behaviour checks:** all 7 routes reachable on desktop and phone; More sheet keyboard flow. The Assistant height stays wrong until W24 (expected on the branch).
 
 **W14 Sidebar and sync controls**
+
 - **Files:**
   - Modify `src/components/sync-status.tsx`: green dot + "Synced 1 min ago".
   - Modify `src/components/sync-button.tsx`: bordered "Sync now" with loading ring; keep the `SyncErrorDetails` trigger.
@@ -342,6 +355,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI. Behaviour: a forced sync error opens the details dialog; demo and theme toggles apply app-wide.
 
 **W15 Dashboard mini graphics**
+
 - **Files:** create in `src/components/charts/mini/`:
   - `sparkline.tsx`: 64px slot; domain min..max ±10 %; 12 % area, 1.5px line, 3px end dot; `hero` variant with month labels and no end label; draws left to right in 500ms.
   - `rate-columns.tsx`: 6 columns, zero baseline, top = max rounded up to 10 %; previous months 60 %, current 100 %; negative values as a 2px `--bk-negative` stub.
@@ -354,6 +368,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 ### Wave 4
 
 **W16 Dashboard page and tiles**
+
 - **Files:**
   - Rewrite `src/app/page.tsx`:
     - Grid per §9.1 and §9.1a; footer "57 transactions from 1 Nov 2026 to 28 Nov 2026".
@@ -378,6 +393,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI against `dashboard.html`. Behaviour: period navigation and account filter; the period persists across reloads.
 
 **W17 Dashboard charts**
+
 - **Files:**
   - Create `src/components/dashboard/money-flow-card.tsx`: SVG fan; link opacity 35→85 % (dark) / 20→70 % (light); collision pass; Saved label "25,7 % of income"; no Saved band when net is negative; ribbons fade in over 800ms; below 520px card width switches to `money-flow-bar.tsx`.
   - Create `src/components/dashboard/money-flow-bar.tsx`: §8.6 phone stacked bar.
@@ -390,6 +406,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI. Behaviour: click-a-month; Sankey and legend amounts match exactly (Other 300,29 €); rapid period switching without console errors.
 
 **W18 Insights page and top cards**
+
 - **Files:**
   - Rewrite `src/app/(dashboard)/insights/page.tsx`:
     - `getInsights()`; header basis "Based on Jun to Oct 2026, all accounts"; footer data rule.
@@ -404,6 +421,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI against `insights.html` and `?state=insufficient`.
 
 **W19 Insights lower cards**
+
 - **Files:**
   - Modify `recurring-expenses-card.tsx`: static `CategoryBar`, `CompactTable` (all rows, fold under 500px), income note.
   - Modify `expense-volatility-card.tsx`: SVG deviation chart (§7.50).
@@ -414,16 +432,18 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI. Values match figures.md; only one column is broken.
 
 **W20 Transactions filter bar**
+
 - **Files:**
   - Rewrite `src/components/transactions/transaction-filters.tsx` (exports `TransactionFilterBar`): search (min 280px; clear button) plus four triggers; row 2 of chips only while a filter applies; phone 2×2 grid.
   - Create `filter-trigger.tsx`: §7.28 (active state, count in `--bk-primary` 600).
   - Create `filter-popovers.tsx`: category and account checkbox rows with counts (empty options muted); period presets plus custom dates; amount via `AmountField` with Apply on Enter.
   - Create `filter-chips.tsx`: §7.29, focus moves on removal.
   - `src/styles/bk/transactions-filters.css`.
-- **Contract:** `TransactionFilterBar({ value: TxFilterState, counts, accounts, onChange(patch: Partial<TxFilterState>), onClearAll })`, where `TxFilterState = { search, categories: string[], accounts: string[], minAmount?, maxAmount?, dateFrom?, dateTo? }`. The type is defined by W21 in `filter-state.ts`. The period preset is *derived* from `dateFrom`/`dateTo`; no new URL param.
+- **Contract:** `TransactionFilterBar({ value: TxFilterState, counts, accounts, onChange(patch: Partial<TxFilterState>), onClearAll })`, where `TxFilterState = { search, categories: string[], accounts: string[], minAmount?, maxAmount?, dateFrom?, dateTo? }`. The type is defined by W21 in `filter-state.ts`. The period preset is _derived_ from `dateFrom`/`dateTo`; no new URL param.
 - **Acceptance:** A-UI against `transactions.html?state=filtered`.
 
 **W21 Transactions page, summary, list**
+
 - **Files:**
   - Modify `src/app/transactions/page.tsx`: URL parsing through `filter-state.ts`; `updateParams` kept; summary from the whole filtered set; table head "23 of 298 transactions" with "Showing 1 to 50"; paging scrolls the table head into view; empty-result and page-level empty states.
   - Create `src/components/transactions/filter-state.ts`: parse/serialize the 10 params and preset derivation.
@@ -436,6 +456,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Behaviour:** all 10 params round-trip through reload and Back; every filter change resets `page`; the dashboard month click lands with a period chip.
 
 **W22 Sandbox rules**
+
 - **Files:**
   - Create `src/components/sandbox/rule-row.tsx`: §7.41; impact tone; off state.
   - Create `rule-editor.tsx`: four editors per §9.4; the bipolar slider fills from the centre; `aria-valuetext`; cancel list is fixed payments only, largest first.
@@ -448,6 +469,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI against `sandbox.html`. Adding a rule focuses its first control.
 
 **W23 Sandbox page and results**
+
 - **Files:**
   - Modify `src/app/(dashboard)/sandbox/page.tsx`:
     - Header with description and scenario menu.
@@ -463,6 +485,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI. Impacts add up to the hero figure on screen. The baseline 10-year figure equals the Insights projection (~160.987 €). Undo restores the rule in its place.
 
 **W24 Assistant page and composer**
+
 - **Files:**
   - Modify `src/app/(dashboard)/assistant/page.tsx`:
     - Root carries `data-fullheight`; delete the `calc()` at 483-484.
@@ -481,6 +504,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Behaviour:** persistence reload; Stop keeps partial text and shows "Stopped"; the follow-up after Stop succeeds; viewport height at all three widths.
 
 **W25 Assistant messages and evidence**
+
 - **Files:**
   - Modify `chat-message.tsx`: bubbles; meta row with copy; prose rules; non-blinking caret; Stopped and Interrupted states; live step list while running; `article` labels; motion removed.
   - Create `step-list.tsx`: §7.46, from W04 `deriveSteps`.
@@ -489,6 +513,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI on the streaming and conversation states; evidence never opens by itself.
 
 **W26 Assistant charts**
+
 - **Files:**
   - Modify `visualization-renderer.tsx`: 200px (180px phone); "View data" toggle; parse-failure fallback; drop `AnimatePresence`.
   - Modify `src/lib/ai/visualization-mapper.ts`: delete the palette at 42-62 and use `chart-theme`; ignore any colour in specs; spend columns with the asked-about month at 100 % and its value label; avg line over complete months.
@@ -500,6 +525,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI. Category colours match the dashboard; no dispose errors.
 
 **W27 Settings page, bank connection, preferences**
+
 - **Files:**
   - Modify `src/app/settings/page.tsx`: four sections, header description, `#preferences` anchor.
   - Modify `src/components/settings/bank-connection-card.tsx`:
@@ -513,6 +539,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI against `settings.html`. Behaviour: Preferences and sidebar toggles stay in step; a failed sync shows the callout and the details flow.
 
 **W28 Settings accounts and AI profiles**
+
 - **Files:**
   - Modify `account-management-card.tsx`: entity rows; "Not seen since" question from `lastSeenAt` versus the last successful sync; muted closed rows; confirm dialogs.
   - Modify `ai-provider-card.tsx`: Profiles panel; inline add/edit; panel-level empty state with "Add profile".
@@ -522,6 +549,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 - **Acceptance:** A-UI. Only one inline form open at a time; focus returns after Save or Cancel.
 
 **W29 Sync history**
+
 - **Files:**
   - Modify `src/app/sync-history/page.tsx`: server fetch; header with description and "Sync now"; page-level empty state.
   - Create `src/lib/banking/sync-history-summary.ts`: last-30-days figures, partial counts only when records carry them, duration presence.
@@ -534,6 +562,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
 ### Wave 5
 
 **W30 Polish and enforcement**
+
 - **Files:**
   - Modify `eslint.config.mjs`: design rules to **error**.
   - Final pass over `src/components/ui/{slider,dialog,alert-dialog,input,tooltip,calendar}.tsx` against §7.8–7.15 (named exception).
@@ -547,6 +576,7 @@ This plan replaces the earlier one. It follows the final spec (`/home/user/banki
   - Every behaviour in §3 re-checked.
 
 **W31 Docs**
+
 - **Files:**
   - `docs/PROJECT-STATE.md`: summary, files, blockers, next steps.
   - `docs/PRD.md`: lines 18 and 313–316.

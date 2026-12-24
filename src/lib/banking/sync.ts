@@ -1,10 +1,11 @@
-import { getDb, invalidateDbCache, persistDb } from "@/lib/db";
+import { getDb, toPlain, updateDb } from "@/lib/db";
 import type {
   BankAdapter,
   BankCredentials,
   SyncMetadata,
   UnifiedTransaction,
   UnifiedAccount,
+  UnifiedBalance,
 } from "@/lib/banking/types";
 import { createTransactionId } from "@/lib/banking/utils";
 import { reconcilePendingTransactions } from "@/lib/banking/pending-reconciliation";
@@ -38,6 +39,21 @@ export async function syncBank(
   try {
     // Fetch accounts
     const accounts = await adapter.fetchAccounts(credentials);
+    // Fetched data is collected here and written to the database in a single
+    // atomic update once every account has been processed.
+    const accountUpserts: UnifiedAccount[] = [];
+    const newBalances: UnifiedBalance[] = [];
+    // Per account, in order: the reconcile window and the transactions added.
+    // Replayed against the live data inside the single update below.
+    const transactionSteps: {
+      accountId: string;
+      since: Date | undefined;
+      added: UnifiedTransaction[];
+    }[] = [];
+    // Working view of the stored transactions (dedup and reconciliation).
+    let workingTransactions = [
+      ...db.data.transactions,
+    ] as unknown as UnifiedTransaction[];
     let totalNewTransactions = 0;
     let totalFetched = 0;
     let syncedAccounts = 0;
@@ -90,28 +106,16 @@ export async function syncBank(
 
     for (const account of accounts) {
       try {
-        // Upsert account
-        const existingIdx = db.data.accounts.findIndex(
-          (a) => a.id === account.id
-        );
         const syncTimestamp = startTime.toISOString();
-        if (existingIdx >= 0) {
-          db.data.accounts[existingIdx] = {
-            ...account,
-            lastSyncedAt: syncTimestamp,
-            lastSeenAt: syncTimestamp,
-          };
-        } else {
-          db.data.accounts.push({
-            ...account,
-            lastSyncedAt: syncTimestamp,
-            lastSeenAt: syncTimestamp,
-          });
-        }
+        accountUpserts.push({
+          ...account,
+          lastSyncedAt: syncTimestamp,
+          lastSeenAt: syncTimestamp,
+        });
 
         // Fetch and store balance
         const balance = await adapter.fetchBalances(account.id, credentials);
-        db.data.balances.push(balance);
+        newBalances.push(balance);
 
         // Fetch transactions (since last sync or all)
         const lastSync = db.data.syncHistory
@@ -137,11 +141,11 @@ export async function syncBank(
         // description/date (see docs/PROJECT-STATE.md for details). Only runs
         // after a successful fetch so a failed fetch never deletes data.
         const { kept, removedCount } = reconcilePendingTransactions(
-          db.data.transactions,
+          workingTransactions,
           { accountId: account.id, since }
         );
         if (removedCount > 0) {
-          db.data.transactions = kept;
+          workingTransactions = kept;
           console.log(
             `[Sync] Removed ${removedCount} superseded/stale pending transactions for account ${account.id}`
           );
@@ -193,7 +197,13 @@ export async function syncBank(
         }
 
         // Deduplicate and insert
-        const existingIds = new Set(db.data.transactions.map((t) => t.id));
+        const stepAdded: UnifiedTransaction[] = [];
+        transactionSteps.push({
+          accountId: account.id,
+          since,
+          added: stepAdded,
+        });
+        const existingIds = new Set(workingTransactions.map((t) => t.id));
         const newTransactions = mappedTransactions.filter((t) => {
           const id = t.id || createTransactionId(t);
           return !existingIds.has(id);
@@ -208,7 +218,8 @@ export async function syncBank(
           // Detect and tag internal transfers using raw attributes
           detectAndTagInternalTransfer(tx, account);
 
-          db.data.transactions.push(tx);
+          workingTransactions.push(tx);
+          stepAdded.push(tx);
         }
 
         totalNewTransactions += newTransactions.length;
@@ -257,10 +268,35 @@ export async function syncBank(
       durationMs: Date.now() - startTime.getTime(),
     };
 
-    db.data.syncHistory.push(metadata);
-    db.data.meta.lastModifiedAt = new Date().toISOString();
-    const saved = await persistDb(db);
-    invalidateDbCache();
+    const saved = await updateDb((draft) => {
+      for (const account of accountUpserts) {
+        const idx = draft.accounts.findIndex((a) => a.id === account.id);
+        if (idx >= 0) draft.accounts[idx] = account;
+        else draft.accounts.push(account);
+      }
+      draft.balances.push(...newBalances);
+      // Same reconcile-then-insert order as before, per account. Removal is
+      // by position against a plain mirror of the table, never by id (ids can
+      // repeat, or be missing).
+      let mirror = toPlain(draft.transactions) as UnifiedTransaction[];
+      for (const step of transactionSteps) {
+        const { kept, removedCount } = reconcilePendingTransactions(mirror, {
+          accountId: step.accountId,
+          since: step.since,
+        });
+        if (removedCount > 0) {
+          const keptSet = new Set(kept);
+          for (let i = mirror.length - 1; i >= 0; i--) {
+            if (!keptSet.has(mirror[i])) draft.transactions.splice(i, 1);
+          }
+          mirror = kept;
+        }
+        draft.transactions.push(...step.added);
+        mirror.push(...step.added);
+      }
+      draft.syncHistory.push(metadata);
+      draft.meta.lastModifiedAt = new Date().toISOString();
+    });
 
     if (!saved.success) {
       // Fetched data could not be stored: report it instead of crashing.
@@ -289,10 +325,10 @@ export async function syncBank(
       durationMs: Date.now() - startTime.getTime(),
     };
 
-    db.data.syncHistory.push(metadata);
     // Best effort: a failed save must not hide the sync error itself.
-    await persistDb(db);
-    invalidateDbCache();
+    await updateDb((draft) => {
+      draft.syncHistory.push(metadata);
+    });
 
     return metadata;
   }
