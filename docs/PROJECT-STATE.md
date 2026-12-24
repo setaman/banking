@@ -2,8 +2,45 @@
 
 **Current Phase:** Vivid redesign implemented; PR #46 approved by the client and merged to main
 **Current Sprint:** redesign (direction B "Vivid")
-**Last Session:** 2026-12-17
+**Last Session:** 2026-12-24
 **Branch:** `claude/vigilant-newton-vq2b7c` (stack upgrade, not yet merged to master); redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+
+---
+
+## This session changes (2026-12-24) — TypeScript 7, oxlint and oxfmt tooling switch
+
+**Summary:** The client approved the switch to the native TypeScript compiler, oxlint and oxfmt after PR #55 was merged. ESLint and Prettier are gone. Work is on `claude/vigilant-newton-vq2b7c`; nothing is pushed yet.
+
+**Commits**
+
+- `ed7cbbd` TypeScript 7.1.2 (native compiler), oxlint 1.99 and oxlint-tsgolint for type-aware rules. ESLint and its plugins removed. The design rules now run as an oxlint JS plugin (`tools/ox-design-plugin.mjs`). The JS plugin API is alpha, so oxlint and oxlint-tsgolint are pinned to exact versions. 9 ESLint rules have no oxlint equivalent, among them `@next/next/no-location-assign-relative-destination`.
+- `08f1139` Fixes: the 3 floating promises were already caught internally, so they were annotated only (no behaviour change). The `any` types in `src/lib/banking/sync.ts` are replaced by real types.
+- `beda912` Fixes: the new `useToday` hook makes the render pure (no `new Date()` during render); remaining type-aware findings resolved.
+- `c42969b` Prettier and prettier-plugin-tailwindcss replaced by oxfmt 0.84.0 (beta, pinned exactly). Config in `.oxfmtrc.json`; scripts `npm run format` and `npm run format:check`. Reformat: TS union types and `cva` class sorting.
+- `c836b5b` `sortTailwindcss.stylesheet` set to `src/app/globals.css`, so Tailwind 4 theme utilities sort correctly (Prettier had been running without it). Class order changes only; the token multiset of every changed file is unchanged and no changed class string has conflicting classes.
+
+**Notes on oxfmt**
+
+- New class-name helpers must be added to `sortTailwindcss.functions` in `.oxfmtrc.json` (not auto-detected, unlike the Prettier plugin). Currently: `cn`, `clsx`, `cva`, `cx`, `tw`, `twMerge`.
+- `oxfmt --check` is the gate (exits 1 on unformatted files); `--list-different` exits 0 and must not be used. `printWidth` 80 and `sortPackageJson: false` are explicit because the defaults differ.
+
+**Timings (this machine, before to after)**
+
+| Task             | Before                             | After                            |
+| ---------------- | ---------------------------------- | -------------------------------- |
+| Type check       | `tsc` 6.0: 14.7 s cold, 2.4 s warm | `tsc` 7.1: 0.55 s                |
+| Lint             | ESLint 10: 11.4 to 13.7 s          | oxlint: 0.63 s; type-aware 1.2 s |
+| Format check     | Prettier: 8.0 to 9.0 s             | oxfmt: 0.7 s                     |
+| Production build | 34.4 s                             | 16.6 s (clean `.next`)           |
+
+**Checks run:** `npm ci` clean; `npm run typecheck`, `npm run lint`, `npm run lint:types` (exit 0, jsx-a11y warnings only), `npm run lint:design` (0), `npm run format:check`, `npm run build`. `npm run check:engine` has the identical pass/fail set as before (known date drift). Demo-mode smoke test of `/`, `/transactions`, `/insights`, `/sandbox`, `/assistant`, `/settings` and `/sync-history`: all 200, no console errors; screenshots of `/` and `/transactions` look unchanged.
+
+**Remaining work**
+
+- Triage the 28 `jsx-a11y` warnings with the designer.
+- `check:engine` date drift: several checks hardcode dates around Nov 2026 and fail now that the current month has moved on.
+- Verify a live DKB sync against the real bank (only a fake adapter was tested).
+- File the oxfmt union-type formatting divergence from Prettier upstream.
 
 ---
 
