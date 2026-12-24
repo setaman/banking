@@ -308,10 +308,9 @@ function legendFor(
 export function buildBarChartOption(
   spec: BarChartSpec,
   palette: ChartPalette,
-  size: MeasuredSize,
+  _size: MeasuredSize,
   analysis: BarAnalysis = analyseBarSpec(spec)
 ): EChartsOption {
-  void size;
   const labels = spec.data.map((d) => d.label);
   const hasSeries2 = spec.data.some((d) => d.value2 !== undefined);
   const [c1, c2] = seriesColors(palette);
@@ -423,9 +422,8 @@ export function buildBarChartOption(
 export function buildLineChartOption(
   spec: LineChartSpec,
   palette: ChartPalette,
-  size: MeasuredSize
+  _size: MeasuredSize
 ): EChartsOption {
-  void size;
   const labels = spec.data.map((d) => d.label);
   const hasSeries2 = spec.data.some((d) => d.value2 !== undefined);
   const [c1, c2] = [palette.primary, palette.spend];

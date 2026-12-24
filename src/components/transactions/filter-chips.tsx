@@ -138,7 +138,7 @@ export function FilterChips({
   focusSearch,
 }: FilterChipsProps): React.JSX.Element | null {
   const rootRef = React.useRef<HTMLDivElement>(null);
-  const pendingFocus = React.useRef<string | "search" | null>(null);
+  const pendingFocus = React.useRef<string | null>(null);
   const signature = chips.map((c) => c.key).join("|");
 
   React.useEffect(() => {

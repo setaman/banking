@@ -107,7 +107,8 @@ export interface SettingsRowProps {
    * ids to label and describe the control by.
    */
   children?:
-    React.ReactNode | ((props: SettingsRowControlProps) => React.ReactNode);
+    | React.ReactNode
+    | ((props: SettingsRowControlProps) => React.ReactNode);
   className?: string;
   id?: string;
 }

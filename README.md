@@ -57,7 +57,7 @@ The specification is [`docs/design/redesign/DESIGN-SYSTEM.md`](docs/design/redes
 
 - **Framework:** Next.js 16.1.4 (App Router, React 19)
 - **React:** 19.2.3
-- **TypeScript:** 5.x (strict mode enabled)
+- **TypeScript:** 7.x native compiler (strict mode enabled)
 - **Node.js:** 20.x or later
 
 ### UI & Styling
@@ -157,7 +157,9 @@ Step 1 to extract fresh credentials.
 npm run dev      # Start development server (localhost:3000)
 npm run build    # Build for production
 npm run start    # Start production server
-npm run lint     # Run ESLint
+npm run lint     # Run oxlint
+npm run lint:types    # Run oxlint with type-aware rules
+npm run typecheck     # Type check (native TypeScript 7 compiler)
 npm run lint:design   # Check the design-system rules (must report 0)
 npm run check:engine  # Run the stats and insights calculation checks (needs npx tsx)
 ```
@@ -275,7 +277,7 @@ banking/
 ├── data/                       # Local database (gitignored)
 ├── next.config.ts              # Next.js configuration
 ├── tsconfig.json               # TypeScript configuration
-├── eslint.config.mjs           # ESLint configuration
+├── .oxlintrc.json              # oxlint configuration
 └── package.json                # Dependencies
 ```
 
@@ -310,8 +312,8 @@ Key theme features:
 
 ### Code Style
 
-- **Prettier:** Double quotes, trailing commas (ES5), 2-space indent
-- **ESLint:** Next.js recommended config with TypeScript support
+- **oxfmt:** Double quotes, trailing commas (ES5), 2-space indent, built-in Tailwind class sorting (`npm run format`, `npm run format:check`)
+- **oxlint:** correctness rules plus React, Next.js and a11y rules, with design-system rules as a JS plugin
 - **TypeScript:** Strict mode enabled with path aliases
 
 ## Data & Security

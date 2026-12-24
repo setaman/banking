@@ -12,6 +12,8 @@ import { signedWhole, summarizeRule } from "./rule-types";
 
 export interface RuleRowProps {
   rule: ScenarioRule;
+  /** Today, shared with the editor so both name the same months. */
+  today: Date;
   /** Year-10 effect of the rule in euros (what it would add when off). */
   impact: number;
   expanded: boolean;
@@ -31,6 +33,7 @@ export interface RuleRowProps {
  */
 export function RuleRow({
   rule,
+  today,
   impact,
   expanded,
   editorId,
@@ -66,7 +69,7 @@ export function RuleRow({
             <span>{rule.name}</span>
             <ChevronDown size={14} aria-hidden="true" />
           </span>
-          <span className="bk-rule-sum">{summarizeRule(rule)}</span>
+          <span className="bk-rule-sum">{summarizeRule(rule, today)}</span>
         </button>
         <div className="bk-rule-impact">
           <span className={cn("bk-rule-impact-v", rule.enabled && tone)}>

@@ -174,7 +174,9 @@ interface LoginSession {
 /** Active logins, keyed by the opaque id handed to the UI. */
 const loginSessions = new Map<string, LoginSession>();
 
+// oxlint-disable-next-line no-control-regex -- ESC (0x1b) is the ANSI CSI introducer being stripped
 const ANSI_RE = /\u001b\[[0-9;?]*[ -/]*[@-~]/g;
+// oxlint-disable-next-line no-control-regex -- stop the URL at an ESC (0x1b) that begins an ANSI sequence
 const LOGIN_URL_RE = /https:\/\/[^\s"'<>\u001b]+/g;
 const ALLOWED_LOGIN_HOSTS: readonly string[] = [
   "claude.ai",
@@ -242,7 +244,7 @@ export async function startClaudeCodeLoginProcess(
     return null;
   }
 
-  for (const id of [...loginSessions.keys()]) {
+  for (const id of loginSessions.keys()) {
     endLogin(id);
   }
 

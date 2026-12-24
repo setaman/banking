@@ -130,7 +130,7 @@ function TransactionsPageContent(): React.JSX.Element {
         setLoading(false);
       }
     }
-    loadData();
+    void loadData();
   }, []);
 
   const accountNames = useMemo(

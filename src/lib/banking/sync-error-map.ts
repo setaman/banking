@@ -5,7 +5,12 @@
  */
 
 export type SyncErrorKind =
-  "network" | "session" | "cookie" | "server" | "demo" | "unknown";
+  | "network"
+  | "session"
+  | "cookie"
+  | "server"
+  | "demo"
+  | "unknown";
 
 export interface SyncErrorInfo {
   readonly kind: SyncErrorKind;

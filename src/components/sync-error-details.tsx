@@ -60,7 +60,7 @@ export function SyncErrorDetails({
         onRetry={info.fixInSettings ? onRetry : undefined}
         retryLabel="Retry sync"
       />
-      <p className="text-text-secondary text-sm">
+      <p className="text-sm text-text-secondary">
         {lastSuccessfulSync
           ? `Last successful sync ${formatDistanceToNow(
               new Date(lastSuccessfulSync.lastSyncAt),
@@ -69,7 +69,7 @@ export function SyncErrorDetails({
           : null}
         <Link
           href="/sync-history"
-          className="text-primary-text font-medium hover:underline"
+          className="font-medium text-primary-text hover:underline"
         >
           View sync history
         </Link>

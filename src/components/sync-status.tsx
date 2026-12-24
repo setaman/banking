@@ -42,7 +42,7 @@ export function SyncStatus() {
 
   return (
     <span
-      className="text-text-secondary flex items-center gap-2 text-xs"
+      className="flex items-center gap-2 text-xs text-text-secondary"
       role="status"
     >
       <span

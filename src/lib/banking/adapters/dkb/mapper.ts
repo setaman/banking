@@ -151,7 +151,7 @@ export function mapDkbTransaction(
   raw: z.infer<typeof DkbTransactionResponseSchema>,
   accountId: string
 ): UnifiedTransaction {
-  const { id, attributes } = raw;
+  const { attributes } = raw;
   const amount = parseFloat(attributes.amount.value);
   const isDebit = amount < 0;
 

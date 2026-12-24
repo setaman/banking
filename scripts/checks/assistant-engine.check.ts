@@ -169,8 +169,6 @@ async function main(): Promise<void> {
     "old persisted search output (no totalMatched) still parses",
     () => {
       const { totalMatched: _a, returned: _b, ...old } = searchOutput;
-      void _a;
-      void _b;
       const e = parseTransactionEvidence("search_transactions", old);
       assert.ok(e);
       assert.equal(e.total, 2);

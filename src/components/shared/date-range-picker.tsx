@@ -14,6 +14,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import type { DateRange, NavigationUnit } from "@/hooks/use-date-range";
+import { useToday } from "@/hooks/use-today";
 import { cn } from "@/lib/utils";
 
 export type { DateRange };
@@ -226,7 +227,7 @@ export function DateRangePicker({
   };
 
   // Days after today are not selectable and the band never covers them.
-  const today = startOfDay(new Date());
+  const today = useToday();
   const shown =
     draft.from && draft.from <= today
       ? {

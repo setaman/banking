@@ -47,7 +47,7 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
   // Initialize sync status on mount and whenever the data mode flips
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: effect syncs local state on mount or dependency change
-    refreshSyncStatus();
+    void refreshSyncStatus();
   }, [refreshSyncStatus, isDemoMode]);
 
   const triggerManualSync = React.useCallback(

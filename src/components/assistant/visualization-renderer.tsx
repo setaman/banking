@@ -227,7 +227,6 @@ function VisualizationContent({
       );
     default: {
       const _exhaustive: never = spec;
-      void _exhaustive;
       return <VisualizationFallback spec={spec} />;
     }
   }
