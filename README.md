@@ -312,7 +312,7 @@ Key theme features:
 
 ### Code Style
 
-- **Prettier:** Double quotes, trailing commas (ES5), 2-space indent
+- **oxfmt:** Double quotes, trailing commas (ES5), 2-space indent, built-in Tailwind class sorting (`npm run format`, `npm run format:check`)
 - **oxlint:** correctness rules plus React, Next.js and a11y rules, with design-system rules as a JS plugin
 - **TypeScript:** Strict mode enabled with path aliases
 

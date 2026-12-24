@@ -35,6 +35,7 @@ Commands
 - Lint: `npm run lint` (runs `oxlint` using `.oxlintrc.json`; must report 0 errors)
 - Type-aware lint: `npm run lint:types` (`oxlint --type-aware`, uses `oxlint-tsgolint`)
 - Design lint: `npm run lint:design` (design-system rules; must report 0)
+- Format: `npm run format` (oxfmt, writes) and `npm run format:check` (oxfmt --check, exits 1 if files need formatting)
 - Engine checks: `npm run check:engine` (stats and insights calculations; must pass)
 - Screenshot harness: `node qa/redesign/shoot.mjs --route <r> --proto <file> --tag <t>` (captures a route next to its prototype; output in `qa/redesign/out`, gitignored)
 - Type check: `npm run typecheck` (`tsc --noEmit`; TypeScript 7 native compiler) — run before major PRs
@@ -60,10 +61,11 @@ Single-file / single-test guidance (if framework exists)
 
 Formatting & linting
 
-- Prettier is configured: double quotes, trailing commas (ES5), 2-space indent, tabs disabled (`.prettierrc`).
-- Prettier plugin: `prettier-plugin-tailwindcss` is used for sorting Tailwind classes—do not reorder Tailwind classes manually.
+- oxfmt (pinned exactly, beta) formats all file types: double quotes, trailing commas (ES5), 2-space indent, print width 80, tabs disabled (`.oxfmtrc.json`). Prettier is no longer used.
+- Tailwind class sorting is built into oxfmt (`sortTailwindcss`, same algorithm as `prettier-plugin-tailwindcss`, resolved against `src/app/globals.css`). Do not reorder Tailwind classes manually. Class-name helper functions are not auto-detected: when you add a new one, add it to `sortTailwindcss.functions` in `.oxfmtrc.json` (currently `cn`, `clsx`, `cva`, `cx`, `tw`, `twMerge`).
+- `npm run format:check` is the gate (`oxfmt --check` exits 1 when files need formatting; do not use `--list-different`, it exits 0). oxfmt honours `.gitignore`; there is no ignore file of its own.
 - oxlint: project uses `.oxlintrc.json` (typescript, react, nextjs, jsx-a11y, import, unicorn, oxc plugins; the design rules run as a JS plugin from `tools/ox-design-plugin.mjs`, selectors in `tools/design-rules.mjs`). Use `npm run lint`. ESLint is no longer used; existing `eslint-disable` comments are honoured by oxlint.
-- Editor automation: prefer running `npx prettier --write .` and `npx oxlint --fix` before commits.
+- Editor automation: prefer running `npm run format` and `npx oxlint --fix` before commits.
 
 Import ordering and style
 
@@ -149,12 +151,12 @@ Files & references
 
 - Main docs: `docs/PROJECT-STATE.md`, `docs/ROADMAP.md`, `docs/PRD.md`.
   - Read `@PRD` (see `docs/PRD.md`) regularly to keep track of project context, decisions, and requirements.
-- Config & scripts: `package.json`, `.prettierrc`, `.oxlintrc.json`, `tsconfig.json`.
+- Config & scripts: `package.json`, `.oxfmtrc.json`, `.oxlintrc.json`, `tsconfig.json`.
 
 Quick checklist for agents before pushing a change
 
 - Read `docs/PROJECT-STATE.md`.
-- Run `npm run lint`, `npm run lint:types` and `npx prettier --check .`.
+- Run `npm run lint`, `npm run lint:types` and `npm run format:check`.
 - Run `npm run typecheck` (native TypeScript 7 compiler).
 - Run any local demo flows manually (e.g., start dev server and perform basic UI checks) when changing UI/UX.
 - Update `docs/PROJECT-STATE.md` with what you changed and next steps.

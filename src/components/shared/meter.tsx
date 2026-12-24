@@ -1,7 +1,11 @@
 import { cn } from "@/lib/utils";
 
 export type MeterTone =
-  "primary" | "positive" | "negative" | "neutral" | "muted";
+  | "primary"
+  | "positive"
+  | "negative"
+  | "neutral"
+  | "muted";
 
 interface MeterProps {
   /** Current value, clamped to 0..max. */

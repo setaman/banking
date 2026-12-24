@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": false,
+  "trailingComma": "es5",
+  "sortPackageJson": false,
+  "sortImports": false,
+  "sortTailwindcss": {
+    "functions": ["cn", "clsx", "cva", "cx", "tw", "twMerge"]
+  },
+  "ignorePatterns": []
+}

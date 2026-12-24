@@ -2372,7 +2372,7 @@ Config Files:
 ├── tsconfig.json                                  - TypeScript configuration
 ├── eslint.config.mjs                              - ESLint flat config
 ├── postcss.config.mjs                             - PostCSS + Tailwind CSS 4
-├── .prettierrc                                    - Code formatting rules
+├── .oxfmtrc.json                                  - Code formatting rules (oxfmt)
 ├── tailwind.config.ts                             - Tailwind configuration
 ├── package.json                                   - Dependencies
 └── banking.config.example.json                    - Credential template

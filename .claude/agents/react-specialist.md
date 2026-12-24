@@ -292,7 +292,7 @@ Best practices:
 
 - TypeScript strict
 - ESLint configured
-- Prettier formatting
+- oxfmt formatting
 - Husky pre-commit
 - Conventional commits
 - Semantic versioning

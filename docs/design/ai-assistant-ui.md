@@ -381,7 +381,11 @@ The assistant can embed visualizations inside its messages. The spec is a constr
 
 ```typescript
 type VisualizationSpec =
-  BarChartSpec | LineChartSpec | PieChartSpec | StatCardSpec | TableSpec;
+  | BarChartSpec
+  | LineChartSpec
+  | PieChartSpec
+  | StatCardSpec
+  | TableSpec;
 
 interface BarChartSpec {
   readonly type: "bar";
