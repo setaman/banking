@@ -22,12 +22,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       icons={{
-        success: <CircleCheckIcon className="text-positive size-4.5" />,
-        info: <InfoIcon className="text-info size-4.5" />,
-        warning: <TriangleAlertIcon className="text-warning size-4.5" />,
-        error: <OctagonXIcon className="text-destructive size-4.5" />,
+        success: <CircleCheckIcon className="size-4.5 text-positive" />,
+        info: <InfoIcon className="size-4.5 text-info" />,
+        warning: <TriangleAlertIcon className="size-4.5 text-warning" />,
+        error: <OctagonXIcon className="size-4.5 text-destructive" />,
         loading: (
-          <Loader2Icon className="text-primary-text size-4.5 animate-spin" />
+          <Loader2Icon className="size-4.5 animate-spin text-primary-text" />
         ),
       }}
       style={

@@ -56,13 +56,13 @@ function Slider({
     >
       <SliderPrimitive.Track
         data-slot="slider-track"
-        className="bg-muted relative grow overflow-hidden rounded-xs data-[orientation=horizontal]:h-1 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1"
+        className="relative grow overflow-hidden rounded-xs bg-muted data-[orientation=horizontal]:h-1 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1"
       >
         {showBipolar ? (
           <div
             data-slot="slider-range"
             aria-hidden="true"
-            className="bg-primary absolute h-full"
+            className="absolute h-full bg-primary"
             style={{
               left: `${Math.min(zeroPct, valuePct)}%`,
               width: `${Math.abs(valuePct - zeroPct)}%`,
@@ -71,7 +71,7 @@ function Slider({
         ) : (
           <SliderPrimitive.Range
             data-slot="slider-range"
-            className="bg-primary absolute data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full"
+            className="absolute bg-primary data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full"
           />
         )}
       </SliderPrimitive.Track>
@@ -79,7 +79,7 @@ function Slider({
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
-          className="border-card bg-primary focus-visible:outline-ring block size-4 shrink-0 rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none"
+          className="block size-4 shrink-0 rounded-full border-2 border-card bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none"
         />
       ))}
     </SliderPrimitive.Root>

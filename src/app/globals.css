@@ -481,7 +481,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-body text-base antialiased;
+    @apply bg-background font-body text-base text-foreground antialiased;
   }
 
   /* Spec 11: one global focus ring (2px solid primary fill, 2px offset;

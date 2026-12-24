@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * with not-disabled / not-aria-disabled so they never apply while disabled.
  */
 const buttonVariants = cva(
-  "focus-visible:outline-ring aria-invalid:outline-destructive inline-flex shrink-0 items-center justify-center gap-2 rounded-sm text-base font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-sm text-base font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45 aria-invalid:outline-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -22,18 +22,18 @@ const buttonVariants = cva(
           "bg-destructive text-destructive-foreground not-disabled:not-aria-disabled:hover:bg-destructive/90",
         /* Secondary: transparent with a 1px border */
         outline:
-          "text-foreground not-disabled:not-aria-disabled:hover:bg-muted border bg-transparent",
+          "border bg-transparent text-foreground not-disabled:not-aria-disabled:hover:bg-muted",
         secondary:
-          "text-foreground not-disabled:not-aria-disabled:hover:bg-muted border bg-transparent",
+          "border bg-transparent text-foreground not-disabled:not-aria-disabled:hover:bg-muted",
         /* Ghost and icon: transparent, secondary text */
         ghost:
-          "text-text-secondary not-disabled:not-aria-disabled:hover:bg-muted not-disabled:not-aria-disabled:hover:text-foreground bg-transparent",
+          "bg-transparent text-text-secondary not-disabled:not-aria-disabled:hover:bg-muted not-disabled:not-aria-disabled:hover:text-foreground",
         link: "text-primary-text underline-offset-4 not-disabled:not-aria-disabled:hover:underline",
         /* Text button: actions and navigation, aligned to the content edge */
-        text: "text-primary-text not-disabled:not-aria-disabled:hover:bg-muted bg-transparent",
+        text: "bg-transparent text-primary-text not-disabled:not-aria-disabled:hover:bg-muted",
         /* Destructive text button: placed apart from the main actions */
         "danger-text":
-          "text-destructive not-disabled:not-aria-disabled:hover:bg-destructive-subtle bg-transparent",
+          "bg-transparent text-destructive not-disabled:not-aria-disabled:hover:bg-destructive-subtle",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

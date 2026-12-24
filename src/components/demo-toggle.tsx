@@ -129,7 +129,7 @@ export function DemoToggle() {
   const id = React.useId();
 
   return (
-    <div className="text-text-secondary flex items-center justify-between gap-3 text-xs">
+    <div className="flex items-center justify-between gap-3 text-xs text-text-secondary">
       <label htmlFor={id}>Demo data</label>
       <DemoSwitch id={id} aria-label="Demo data" />
     </div>

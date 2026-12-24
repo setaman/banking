@@ -47,7 +47,7 @@ export function SyncButton({
         variant={header ? "secondary" : "outline"}
         size="sm"
         className={cn(
-          !header && "text-text-secondary w-full",
+          !header && "w-full text-text-secondary",
           hasError && "text-negative"
         )}
         onClick={() => setIsOpen(true)}

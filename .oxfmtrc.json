@@ -9,7 +9,8 @@
   "sortPackageJson": false,
   "sortImports": false,
   "sortTailwindcss": {
-    "functions": ["cn", "clsx", "cva", "cx", "tw", "twMerge"]
+    "functions": ["cn", "clsx", "cva", "cx", "tw", "twMerge"],
+    "stylesheet": "./src/app/globals.css"
   },
   "ignorePatterns": []
 }
