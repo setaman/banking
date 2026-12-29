@@ -110,7 +110,7 @@ Styling & UI patterns
 - Vivid design system (follow strictly). The spec is `docs/design/redesign/DESIGN-SYSTEM.md` (v2.2); read the relevant section before building or changing UI.
   - Tokens live in `src/app/globals.css`. Tailwind scales are closed: use only system colours, type sizes, radii and shadows; no arbitrary colour, size or shadow values.
   - Components named in the spec get `.bk-*` classes in `src/styles/bk/*.css`, using only `--bk-*` variables (no colour literals, no off-scale font sizes).
-  - Shared building blocks live in `src/components/shared`; charts live in `src/components/charts` and render through `ThemedChart`. `chart-theme.ts` is the only TypeScript file allowed to contain colour literals.
+  - Shared building blocks live in `src/components/shared`; charts live in `src/components/charts` and render through `ThemedChart` (register new chart types and components in `src/components/charts/echarts.ts`, or they are silently not drawn). `chart-theme.ts` is the only TypeScript file allowed to contain colour literals.
   - `npm run lint:design` must report 0 and `npm run check:engine` must pass before a change is done.
   - Banned mannerisms are listed in DESIGN-SYSTEM.md §2 (side-border accents, rule lines under headings, pills for plain meta text, all-caps labels, gradient-filled headings, glow, blur effects, hover-scale, pulsing or typing animations, inner scrollbars, and the rest). A reviewer holds that list against every change.
   - Averages, baselines and projections use complete months only (§5.5); name the months used. Never average in the current month.

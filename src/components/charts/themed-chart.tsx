@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import ReactECharts from "echarts-for-react";
+import ReactEChartsCore from "echarts-for-react/lib/core";
 import type { EChartsOption } from "echarts";
 
 import { useChartTheme, type ChartPalette } from "@/lib/chart-theme";
 
+import { echarts } from "./echarts";
 import { useMeasuredSize, type MeasuredSize } from "./use-measured-size";
 
 interface ThemedChartProps {
@@ -33,7 +34,7 @@ function ChartCanvas({
   option,
   onEvents,
 }: ChartCanvasProps): React.JSX.Element {
-  const chartRef = useRef<ReactECharts | null>(null);
+  const chartRef = useRef<ReactEChartsCore | null>(null);
 
   // Dispose the ECharts instance on unmount. Capture `chartRef.current` at
   // effect-setup time (not inside the cleanup closure) and guard with
@@ -55,8 +56,9 @@ function ChartCanvas({
   }, []);
 
   return (
-    <ReactECharts
+    <ReactEChartsCore
       ref={chartRef}
+      echarts={echarts}
       option={option}
       onEvents={onEvents}
       style={{ height: "100%", width: "100%" }}

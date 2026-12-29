@@ -2,8 +2,31 @@
 
 **Current Phase:** Vivid redesign implemented; PR #46 approved by the client and merged to main
 **Current Sprint:** redesign (direction B "Vivid")
-**Last Session:** 2026-12-24
-**Branch:** `claude/vigilant-newton-vq2b7c` (stack upgrade, not yet merged to master); redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+**Last Session:** 2026-12-29
+**Branch:** `claude/adoring-brahmagupta-3hl62l` (faster dev restart and build, not yet merged); redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+
+---
+
+## This session changes (2026-12-29) — faster dev restart and cold build
+
+**Summary:** The client asked for quicker builds and dev server starts. No visual or behaviour change.
+
+- Dev restart: Next exits without flushing Turbopack's filesystem cache, so stopping dev soon after a compile lost it. `npm run dev` now runs `scripts/dev.mjs`, which sets an internal Next flag to flush on exit (exit can take up to about 3 s after large compiles). If a Next upgrade drops the flag, restarts are only slower again.
+- Charts: `ThemedChart` uses a modular ECharts build (`src/components/charts/echarts.ts`). New chart types and components must be registered there.
+- AI SDK packages are no longer bundled into the server (`serverExternalPackages` in `next.config.ts`).
+
+**Files:** `scripts/dev.mjs`, `package.json`, `src/components/charts/echarts.ts`, `src/components/charts/themed-chart.tsx`, `next.config.ts`, `AGENTS.md`.
+
+**Timings (this machine, before to after)**
+
+- Dev restart, home page first load: 6.5 s -> about 1.0 s when the server had been stopped right after use.
+- Cold production build: about 16 s -> 12 s; repeat build about 3 s (already cached before)
+
+**Next steps**
+
+- After a Next upgrade, check that a quick stop and restart of `npm run dev` is still warm.
+- Verify the assistant's charts and a provider reply with a live model.
+- Existing bug, not fixed here: the Sandbox comparison chart draws the scenario line wrongly when the scenario goes below zero and a one-time payment is added (ECharts visualMap gradient error in src/components/sandbox/comparison-chart.tsx).
 
 ---
 
