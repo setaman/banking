@@ -24,6 +24,7 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { EntityList, EntityRow } from "@/components/shared/entity-row";
 import { SettingsPanel } from "@/components/shared/settings-section";
+import { useSync } from "@/contexts/sync-context";
 import { closeAccount, reactivateAccount } from "@/actions/accounts.actions";
 import type { UnifiedAccount } from "@/lib/banking/types";
 import { formatDate } from "@/lib/format";
@@ -118,6 +119,13 @@ export function AccountManagementCard({
   );
   const submittingRef = React.useRef(false);
   const focusRowRef = React.useRef<string | null>(null);
+
+  // A sync reloads the list too. That must not pull focus to a row left over
+  // from an earlier, cancelled dialog.
+  const { dataVersion } = useSync();
+  React.useEffect(() => {
+    focusRowRef.current = null;
+  }, [dataVersion]);
 
   // Focus goes to the row's first control after its state changed. The old
   // control (a menu button, an answered question) may have been replaced.

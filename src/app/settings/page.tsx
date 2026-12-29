@@ -9,6 +9,7 @@ import { BankConnectionCard } from "@/components/settings/bank-connection-card";
 import { PreferencesPanel } from "@/components/settings/preferences-panel";
 import { PageHeader } from "@/components/shared/page-header";
 import { SettingsSection } from "@/components/shared/settings-section";
+import { useSync } from "@/contexts/sync-context";
 import type { UnifiedAccount } from "@/lib/banking/types";
 
 /**
@@ -21,27 +22,24 @@ export default function SettingsPage() {
     new Set()
   );
   const [refreshKey, setRefreshKey] = useState(0);
+  const { dataVersion } = useSync();
 
   useEffect(() => {
     let cancelled = false;
-    getAccounts()
-      .then((fetchedAccounts) => {
-        if (!cancelled) setAccounts(fetchedAccounts);
+    // Set together: a new account without its active flag would read as stale.
+    Promise.all([getAccounts(), getActiveAccountIds()])
+      .then(([fetchedAccounts, fetchedActiveIds]) => {
+        if (cancelled) return;
+        setAccounts(fetchedAccounts);
+        setActiveAccountIds(fetchedActiveIds);
       })
       .catch((err: unknown) =>
         console.error("Failed to fetch accounts for settings:", err)
       );
-    getActiveAccountIds()
-      .then((fetchedActiveIds) => {
-        if (!cancelled) setActiveAccountIds(fetchedActiveIds);
-      })
-      .catch((err: unknown) =>
-        console.error("Failed to fetch active account ids for settings:", err)
-      );
     return () => {
       cancelled = true;
     };
-  }, [refreshKey]);
+  }, [refreshKey, dataVersion]);
 
   return (
     <>

@@ -3,11 +3,26 @@
 **Current Phase:** Vivid redesign implemented; PR #46 approved by the client and merged to main
 **Current Sprint:** redesign (direction B "Vivid")
 **Last Session:** 2026-12-29
-**Branch:** `claude/great-mayer-ntsspt` (chart tooltips, PR open, not merged); redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+**Branch:** `claude/great-mayer-ntsspt` (reload after sync); chart PR setaman/banking#59 was merged to main on 2026-12-29 (`838dcad`); redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+
+---
+
+## This session changes (2026-12-29) — new data appears after a sync
+
+Client report: after a successful sync the app did not react; new data only appeared after a page reload. Cause: the client pages load data in effects, which `router.refresh()` and `revalidatePath` do not reach.
+
+- `SyncContext` has `dataVersion`, raised after every sync that stored data (success or partial). Dashboard, Transactions, Insights, Sandbox, Settings and Assistant reload on it in place: no remount, no skeleton, selections stay, and a failed reload keeps what is on screen. A new client page that loads data in an effect must list `dataVersion` too.
+- The context re-reads the sync history after every attempt, so the Settings connection card shows the latest run.
+- A successful sync shows a toast, "Accounts synced", with the number of new transactions.
+- Dashboard "All time" is re-read after a sync, so later bookings are included.
+- Known limit: an "All time" span chosen before leaving the dashboard is stored as a custom range and does not grow with a later sync (as before; choose "All time" again).
+- Verified in the browser with a temporary fake adapter (removed). Not verified against the real bank.
 
 ---
 
 ## This session changes (2026-12-29) — chart tooltips and hover bands
+
+Merged to main with PR setaman/banking#59 (merge commit `838dcad`).
 
 Client feedback: hand-drawn charts showed their data in the browser's native tooltip, and hovering an assistant bar chart painted the hover band over the bar.
 

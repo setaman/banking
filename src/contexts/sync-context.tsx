@@ -14,6 +14,11 @@ interface SyncContextValue {
   syncError: string | null;
   lastSyncResult: SyncMetadata | null;
   syncHistory: SyncMetadata[];
+  /**
+   * Goes up after every sync that stored data (success or partial). Client
+   * pages that load data in effects list it as a dependency to reload.
+   */
+  dataVersion: number;
   /** The cookie is passed straight to the action and never kept here. */
   triggerManualSync: (cookie: string) => Promise<SyncMetadata>;
   refreshSyncStatus: () => Promise<void>;
@@ -31,6 +36,7 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
   const [lastSyncResult, setLastSyncResult] =
     React.useState<SyncMetadata | null>(null);
   const [syncHistory, setSyncHistory] = React.useState<SyncMetadata[]>([]);
+  const [dataVersion, setDataVersion] = React.useState(0);
 
   const refreshSyncStatus = React.useCallback(async () => {
     try {
@@ -59,6 +65,8 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
       try {
         const result = await triggerSync({ cookie, institutionId: "dkb" });
         setLastSyncResult(result);
+        // A partial sync shows as an error below, but it did store data.
+        if (result.status !== "error") setDataVersion((v) => v + 1);
 
         if (result.status === "success") {
           setSyncStatus("success");
@@ -88,10 +96,13 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
           error: errorMessage,
         };
       } finally {
+        // Failed runs are recorded too. Reloaded before the syncing state
+        // ends, so the previous run is never shown as the latest one.
+        await refreshSyncStatus();
         setIsSyncing(false);
       }
     },
-    []
+    [refreshSyncStatus]
   );
 
   const value = React.useMemo(
@@ -102,6 +113,7 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
       syncError,
       lastSyncResult,
       syncHistory,
+      dataVersion,
       triggerManualSync,
       refreshSyncStatus,
     }),
@@ -112,6 +124,7 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
       syncError,
       lastSyncResult,
       syncHistory,
+      dataVersion,
       triggerManualSync,
       refreshSyncStatus,
     ]
