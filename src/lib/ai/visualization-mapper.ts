@@ -13,7 +13,11 @@ import type { EChartsOption } from "echarts";
 
 import type { VisualizationSpec } from "@/lib/ai/visualization";
 import type { MeasuredSize } from "@/components/charts/use-measured-size";
-import { tooltipStyle, type ChartPalette } from "@/lib/chart-theme";
+import {
+  shadowPointer,
+  tooltipStyle,
+  type ChartPalette,
+} from "@/lib/chart-theme";
 import { compactEuro, zeroDomain } from "@/lib/charts/scales";
 import { formatCurrency } from "@/lib/format";
 import {
@@ -256,7 +260,7 @@ function axisTooltip(palette: ChartPalette, shape: "bar" | "line"): object {
     trigger: "axis",
     axisPointer:
       shape === "bar"
-        ? { type: "shadow", shadowStyle: { color: palette.panelAlt } }
+        ? shadowPointer(palette)
         : { type: "line", lineStyle: { color: palette.chrome.axis } },
     ...tooltipStyle(palette),
     formatter: (params: TooltipParam | TooltipParam[]): string => {

@@ -11,6 +11,7 @@ import {
   axisStyle,
   baseOption,
   gridStyle,
+  shadowPointer,
   tooltipStyle,
   type ChartPalette,
 } from "@/lib/chart-theme";
@@ -102,10 +103,7 @@ export function BalanceForecastCard({
         tooltip: {
           ...tooltipStyle(palette),
           trigger: "axis",
-          axisPointer: {
-            type: "shadow",
-            shadowStyle: { color: palette.panelAlt, opacity: 0.5 },
-          },
+          axisPointer: shadowPointer(palette),
           formatter: (params: unknown): string => {
             const list = (Array.isArray(params) ? params : [params]) as {
               dataIndex?: number;

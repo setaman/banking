@@ -61,9 +61,6 @@
   transform-origin: 50% 0;
 }
 
-.bk-mini-hit {
-  fill: transparent;
-}
 .bk-mini-axis {
   stroke: var(--bk-chart-axis);
   stroke-width: 1;

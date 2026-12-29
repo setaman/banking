@@ -1,8 +1,11 @@
+"use client";
+
 import type { ReactNode } from "react";
 
+import { useChartTooltip } from "@/components/charts/chart-tooltip";
 import { formatCurrency, formatCurrencyWhole } from "@/lib/format";
 import type { CategoryGroup } from "@/lib/stats/category-groups";
-import { categoryBgClass } from "@/lib/stats/category-colors";
+import { categoryBgClass, categoryColorVar } from "@/lib/stats/category-colors";
 import { cn } from "@/lib/utils";
 
 import { CategoryMarker } from "./category-marker";
@@ -27,8 +30,8 @@ interface CategoryBarProps {
   className?: string;
 }
 
-const groupBg = (g: CategoryGroup): string =>
-  categoryBgClass(g.key === "other" ? "Other" : g.label);
+const colorName = (g: CategoryGroup): string =>
+  g.key === "other" ? "Other" : g.label;
 
 /**
  * Category composition bar (spec 7.31): one stacked bar and a legend with
@@ -44,11 +47,13 @@ export function CategoryBar({
   hideNote = false,
   className,
 }: CategoryBarProps): React.JSX.Element | null {
+  const { activeKey, bind, tooltip } = useChartTooltip();
   if (groups.length === 0) return null;
 
   const interactive = onSelect !== undefined;
   const money = interactive ? formatCurrency : formatCurrencyWhole;
   const other = groups.find((g) => g.includes.length > 0);
+  const total = groups.reduce((sum, g) => sum + g.amount, 0);
   const summary = groups
     .map((g) => `${g.label} ${money(g.amount)}, ${g.percent} %`)
     .join("; ");
@@ -65,16 +70,29 @@ export function CategoryBar({
         {groups.map((g) => (
           <div
             key={g.key}
-            title={`${g.label} ${money(g.amount)}`}
+            {...bind(g.key, {
+              title: g.label,
+              rows: [
+                {
+                  label: "Amount",
+                  value: money(g.amount),
+                  color: categoryColorVar(colorName(g)),
+                },
+                { label: "Share of total", value: `${g.percent} %` },
+                { label: "Total", value: money(total) },
+              ],
+            })}
             className={cn(
-              "bk-catbar-seg",
-              groupBg(g),
+              "bk-catbar-seg bk-seg-hit",
+              categoryBgClass(colorName(g)),
+              activeKey === g.key && "is-active",
               selectedKey !== null && selectedKey !== g.key && "is-dim"
             )}
             style={{ flex: `${g.amount.toFixed(2)} 0 0` }}
           />
         ))}
       </div>
+      {tooltip}
       <ul
         className={cn(
           "bk-catbar-legend",
@@ -86,9 +104,7 @@ export function CategoryBar({
         {groups.map((g) => {
           const content = (
             <>
-              <CategoryMarker
-                category={g.key === "other" ? "Other" : g.label}
-              />
+              <CategoryMarker category={colorName(g)} />
               <span className="bk-catbar-name">{g.label}</span>
               <span className="bk-catbar-amt">{money(g.amount)}</span>
               <span className="bk-catbar-pct">{g.percent} %</span>

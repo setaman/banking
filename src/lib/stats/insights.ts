@@ -560,8 +560,8 @@ export interface VolatilityMonth {
   outside: boolean;
   /** "+434 €". */
   deviationText: string;
-  /** "Aug 2026: 3.420,56 €, +434 € vs average". */
-  tooltip: string;
+  /** "Aug 2026". */
+  label: string;
 }
 
 export interface VolatilityInsight {
@@ -614,7 +614,7 @@ export function buildVolatility(
       deviation,
       outside: Math.abs(deviation) > v.standardDeviation,
       deviationText: signedWhole(deviation),
-      tooltip: `${monthYearLabel(m)}: ${formatCurrency(spending)}, ${signedWhole(deviation)} vs average`,
+      label: monthYearLabel(m),
     };
   });
   const variationPercent =
@@ -650,8 +650,6 @@ export interface WeekdayColumn {
   average: number;
   /** Days with spending. */
   days: number;
-  /** "Sat: 127,79 € per day with spending (20 days)". */
-  tooltip: string;
 }
 
 export interface WeekdayGroupStats {
@@ -744,7 +742,6 @@ export function buildWeekday(
       weekend,
       average: s.average,
       days: s.days,
-      tooltip: `${label}: ${formatCurrency(s.average)} per day with spending (${plural(s.days, "day", "days")})`,
     };
   });
 

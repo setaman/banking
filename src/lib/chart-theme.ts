@@ -268,6 +268,19 @@ export function tooltipStyle(palette: ChartPalette): Record<string, unknown> {
   };
 }
 
+/**
+ * §8.4 column hover band, shared by the bar charts. `z: 1` keeps it behind the
+ * series (ECharts defaults to 50, on top of the bars). Same look as
+ * `.bk-chart-band` of the hand-drawn charts.
+ */
+export function shadowPointer(palette: ChartPalette): Record<string, unknown> {
+  return {
+    type: "shadow",
+    z: 1,
+    shadowStyle: { color: palette.panelAlt, opacity: 0.6 },
+  };
+}
+
 /** §8.5 legend: 8px circle + 11px label; only for 2+ series. */
 export function legendStyle(palette: ChartPalette): Record<string, unknown> {
   return {

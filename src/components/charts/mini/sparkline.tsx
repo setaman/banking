@@ -4,6 +4,7 @@ import { monthShortName } from "@/lib/stats/complete-months";
 import type { SparkMonth } from "@/lib/stats/dashboard";
 import { formatCurrency } from "@/lib/format";
 
+import { useChartTooltip } from "../chart-tooltip";
 import { MiniSvg, type MiniTone } from "./mini-svg";
 
 /** Which `SparkMonth` series a stat sparkline plots. */
@@ -44,53 +45,92 @@ export function Sparkline({
     first && last
       ? `${SERIES_NAME[series]}, ${monthShortName(first.month)} to ${monthShortName(last.month)}`
       : SERIES_NAME[series];
+  const { activeKey, bind, tooltip } = useChartTooltip();
   return (
-    <MiniSvg variant="slot" ariaLabel={label}>
-      {({ width: w, height: h }) => {
-        if (values.length === 0) return null;
-        const lo0 = Math.min(...values);
-        const hi0 = Math.max(...values);
-        const pad = (hi0 - lo0) * 0.1 || 1;
-        const lo = lo0 - pad;
-        const hi = hi0 + pad;
-        const n = values.length;
-        const x = (i: number): number =>
-          n === 1 ? w / 2 : 4 + (i * (w - 8)) / (n - 1);
-        const y = (v: number): number => h - ((v - lo) / (hi - lo)) * h;
-        const line = values
-          .map(
-            (v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`
-          )
-          .join(" ");
-        const lastV = values[n - 1];
-        return (
-          <g className="bk-mini-draw">
-            <path
-              d={`${line} L${x(n - 1).toFixed(1)},${h} L${x(0).toFixed(1)},${h} Z`}
-              className={`bk-spark-area bk-spark-area--${tone}`}
-            />
-            <path d={line} className={`bk-spark-line bk-spark-line--${tone}`} />
-            <circle
-              cx={x(n - 1)}
-              cy={y(lastV)}
-              r={3}
-              className={`bk-spark-dot bk-spark-dot--${tone}`}
-            />
-            {months.map((m, i) => (
-              <circle
-                key={m.month}
-                cx={x(i)}
-                cy={y(values[i])}
-                r={6}
-                className="bk-mini-hit"
-              >
-                <title>{`${monthShortName(m.month)}: ${formatCurrency(values[i])}`}</title>
-              </circle>
-            ))}
-          </g>
-        );
-      }}
-    </MiniSvg>
+    <>
+      <MiniSvg variant="slot" ariaLabel={label}>
+        {({ width: w, height: h }) => {
+          if (values.length === 0) return null;
+          const lo0 = Math.min(...values);
+          const hi0 = Math.max(...values);
+          const pad = (hi0 - lo0) * 0.1 || 1;
+          const lo = lo0 - pad;
+          const hi = hi0 + pad;
+          const n = values.length;
+          const x = (i: number): number =>
+            n === 1 ? w / 2 : 4 + (i * (w - 8)) / (n - 1);
+          const y = (v: number): number => h - ((v - lo) / (hi - lo)) * h;
+          const line = values
+            .map(
+              (v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`
+            )
+            .join(" ");
+          const lastV = values[n - 1];
+          // Each month's slot reaches halfway to its neighbours.
+          const edge = (i: number): number =>
+            i <= 0 ? 0 : i >= n ? w : (x(i - 1) + x(i)) / 2;
+          const active = months.findIndex((m) => m.month === activeKey);
+          return (
+            <>
+              {active >= 0 ? (
+                <rect
+                  x={edge(active)}
+                  y={0}
+                  width={edge(active + 1) - edge(active)}
+                  height={h}
+                  className="bk-chart-band"
+                />
+              ) : null}
+              <g className="bk-mini-draw">
+                <path
+                  d={`${line} L${x(n - 1).toFixed(1)},${h} L${x(0).toFixed(1)},${h} Z`}
+                  className={`bk-spark-area bk-spark-area--${tone}`}
+                />
+                <path
+                  d={line}
+                  className={`bk-spark-line bk-spark-line--${tone}`}
+                />
+                <circle
+                  cx={x(n - 1)}
+                  cy={y(lastV)}
+                  r={3}
+                  className={`bk-spark-dot bk-spark-dot--${tone}`}
+                />
+                {active >= 0 ? (
+                  <circle
+                    cx={x(active)}
+                    cy={y(values[active])}
+                    r={3}
+                    className={`bk-spark-dot bk-spark-dot--${tone}`}
+                  />
+                ) : null}
+              </g>
+              {months.map((m, i) => (
+                <rect
+                  key={m.month}
+                  x={edge(i)}
+                  y={0}
+                  width={edge(i + 1) - edge(i)}
+                  height={h}
+                  className="bk-chart-hit"
+                  {...bind(m.month, {
+                    title: monthShortName(m.month),
+                    rows: [
+                      {
+                        label: SERIES_NAME[series],
+                        value: formatCurrency(values[i]),
+                        color: `var(--bk-${tone})`,
+                      },
+                    ],
+                  })}
+                />
+              ))}
+            </>
+          );
+        }}
+      </MiniSvg>
+      {tooltip}
+    </>
   );
 }
 
