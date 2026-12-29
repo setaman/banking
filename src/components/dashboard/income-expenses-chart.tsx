@@ -12,6 +12,7 @@ import {
   baseOption,
   formatTooltipEuro,
   gridStyle,
+  shadowPointer,
   tooltipStyle,
   type ChartPalette,
 } from "@/lib/chart-theme";
@@ -137,10 +138,7 @@ export function IncomeExpensesCard({
         tooltip: {
           ...tooltipStyle(palette),
           trigger: "axis",
-          axisPointer: {
-            type: "shadow",
-            shadowStyle: { color: palette.panelAlt, opacity: 0.6 },
-          },
+          axisPointer: shadowPointer(palette),
           formatter: (params: unknown): string => {
             const list = (Array.isArray(params) ? params : [params]) as {
               dataIndex?: number;

@@ -1,8 +1,9 @@
 "use client";
 
+import { useChartTooltip } from "@/components/charts/chart-tooltip";
 import { ChartText, MeasuredSvg, barPath } from "@/components/charts/svg";
 import { InsightCard } from "@/components/shared/insight-card";
-import { splitMoney } from "@/lib/format";
+import { formatCurrency, splitMoney } from "@/lib/format";
 import { niceStep } from "@/lib/charts/scales";
 import type { InsightGate, VolatilityInsight } from "@/lib/stats/insights";
 
@@ -27,95 +28,132 @@ function DeviationChart({
 }: {
   data: VolatilityInsight;
 }): React.JSX.Element {
+  const { activeKey, bind, tooltip } = useChartTooltip();
   return (
-    <MeasuredSvg ariaLabel={data.ariaLabel}>
-      {({ width: W, height: H }) => {
-        const left = 48;
-        const gutter = 28;
-        const top = 8;
-        const bottom = H - 22;
-        const plotR = W - gutter;
-        const dev = data.months.map((m) => m.deviation);
-        const maxAbs = Math.max(data.sigma, ...dev.map(Math.abs)) * 1.1 || 1;
-        const step = niceStep(maxAbs, 2);
-        const lim = Math.ceil(maxAbs / step) * step;
-        const y = (v: number): number =>
-          top + ((lim - v) / (2 * lim)) * (bottom - top);
-        const ticks: number[] = [];
-        for (let t = -lim; t <= lim + 1e-6; t += step) {
-          if (Math.abs(t) > 1e-6) ticks.push(t);
-        }
-        const n = data.months.length;
-        const slot = (plotR - left) / n;
-        const bw = Math.min(24, slot * 0.5);
-        return (
-          <g>
-            {ticks.map((t) => (
-              <g key={t}>
-                <line
-                  x1={left}
-                  y1={y(t)}
-                  x2={plotR}
-                  y2={y(t)}
-                  className="bk-chart-grid"
-                />
-                <ChartText x={left - 6} y={y(t) + 4} textAnchor="end">
-                  {signedWhole(t)}
-                </ChartText>
-              </g>
-            ))}
-            <rect
-              x={left}
-              y={y(data.sigma)}
-              width={plotR - left}
-              height={y(-data.sigma) - y(data.sigma)}
-              className="bk-dev-band"
-            />
-            {data.months.map((m, i) => {
-              const cx = left + slot * i + slot / 2;
-              const v = m.deviation;
-              const d =
-                v >= 0
-                  ? barPath(cx - bw / 2, y(v), bw, y(0) - y(v), 3)
-                  : barPath(cx - bw / 2, y(0), bw, y(v) - y(0), 3, true);
-              return (
-                <g key={m.month}>
-                  <path
-                    d={d}
-                    className={
-                      m.outside ? "bk-dev-bar bk-dev-bar--out" : "bk-dev-bar"
-                    }
-                  >
-                    <title>{m.tooltip}</title>
-                  </path>
-                  <ChartText x={cx} y={H - 6} textAnchor="middle">
-                    {m.shortLabel}
+    <>
+      <MeasuredSvg ariaLabel={data.ariaLabel}>
+        {({ width: W, height: H }) => {
+          const left = 48;
+          const gutter = 28;
+          const top = 8;
+          const bottom = H - 22;
+          const plotR = W - gutter;
+          const dev = data.months.map((m) => m.deviation);
+          const maxAbs = Math.max(data.sigma, ...dev.map(Math.abs)) * 1.1 || 1;
+          const step = niceStep(maxAbs, 2);
+          const lim = Math.ceil(maxAbs / step) * step;
+          const y = (v: number): number =>
+            top + ((lim - v) / (2 * lim)) * (bottom - top);
+          const ticks: number[] = [];
+          for (let t = -lim; t <= lim + 1e-6; t += step) {
+            if (Math.abs(t) > 1e-6) ticks.push(t);
+          }
+          const n = data.months.length;
+          const slot = (plotR - left) / n;
+          const bw = Math.min(24, slot * 0.5);
+          return (
+            <g>
+              {ticks.map((t) => (
+                <g key={t}>
+                  <line
+                    x1={left}
+                    y1={y(t)}
+                    x2={plotR}
+                    y2={y(t)}
+                    className="bk-chart-grid"
+                  />
+                  <ChartText x={left - 6} y={y(t) + 4} textAnchor="end">
+                    {signedWhole(t)}
                   </ChartText>
                 </g>
-              );
-            })}
-            <line
-              x1={left}
-              y1={y(0)}
-              x2={plotR + 2}
-              y2={y(0)}
-              className="bk-dev-avg"
-            />
-            <ChartText x={left - 6} y={y(0) + 4} textAnchor="end">
-              {wholeInteger(data.mean)}
-            </ChartText>
-            <text
-              x={W}
-              y={y(0) + 4}
-              textAnchor="end"
-              className="bk-dev-avg-label"
-            >
-              avg
-            </text>
-          </g>
-        );
-      }}
-    </MeasuredSvg>
+              ))}
+              <rect
+                x={left}
+                y={y(data.sigma)}
+                width={plotR - left}
+                height={y(-data.sigma) - y(data.sigma)}
+                className="bk-dev-band"
+              />
+              {data.months.map((c, i) =>
+                c.month === activeKey ? (
+                  <rect
+                    key={c.month}
+                    x={left + slot * i}
+                    y={0}
+                    width={slot}
+                    height={bottom}
+                    className="bk-chart-band"
+                  />
+                ) : null
+              )}
+              {data.months.map((m, i) => {
+                const cx = left + slot * i + slot / 2;
+                const v = m.deviation;
+                const d =
+                  v >= 0
+                    ? barPath(cx - bw / 2, y(v), bw, y(0) - y(v), 3)
+                    : barPath(cx - bw / 2, y(0), bw, y(v) - y(0), 3, true);
+                return (
+                  <g key={m.month}>
+                    <path
+                      d={d}
+                      className={
+                        m.outside ? "bk-dev-bar bk-dev-bar--out" : "bk-dev-bar"
+                      }
+                    />
+                    <ChartText x={cx} y={H - 6} textAnchor="middle">
+                      {m.shortLabel}
+                    </ChartText>
+                  </g>
+                );
+              })}
+              <line
+                x1={left}
+                y1={y(0)}
+                x2={plotR + 2}
+                y2={y(0)}
+                className="bk-dev-avg"
+              />
+              <ChartText x={left - 6} y={y(0) + 4} textAnchor="end">
+                {wholeInteger(data.mean)}
+              </ChartText>
+              <text
+                x={W}
+                y={y(0) + 4}
+                textAnchor="end"
+                className="bk-dev-avg-label"
+              >
+                avg
+              </text>
+              {data.months.map((m, i) => (
+                <rect
+                  key={m.month}
+                  x={left + slot * i}
+                  y={0}
+                  width={slot}
+                  height={H}
+                  className="bk-chart-hit"
+                  {...bind(m.month, {
+                    title: m.label,
+                    rows: [
+                      {
+                        label: "Spending",
+                        value: formatCurrency(m.spending),
+                        color: m.outside
+                          ? "var(--bk-spend)"
+                          : "var(--bk-spend-soft)",
+                      },
+                      { label: "vs average", value: m.deviationText },
+                    ],
+                  })}
+                />
+              ))}
+            </g>
+          );
+        }}
+      </MeasuredSvg>
+      {tooltip}
+    </>
   );
 }
 

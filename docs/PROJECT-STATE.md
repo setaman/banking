@@ -2,8 +2,21 @@
 
 **Current Phase:** Vivid redesign implemented; PR #46 approved by the client and merged to main
 **Current Sprint:** redesign (direction B "Vivid")
-**Last Session:** 2026-12-24
-**Branch:** `claude/vigilant-newton-vq2b7c` (stack upgrade, not yet merged to master); redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+**Last Session:** 2026-12-29
+**Branch:** `claude/great-mayer-ntsspt` (chart tooltips, PR open, not merged); redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+
+---
+
+## This session changes (2026-12-29) — chart tooltips and hover bands
+
+Client feedback: hand-drawn charts showed their data in the browser's native tooltip, and hovering an assistant bar chart painted the hover band over the bar.
+
+- One shared tooltip, `useChartTooltip` (`src/components/charts/chart-tooltip.tsx`), replaces every native title on charts (dashboard mini graphics and money flow, three insight charts, category bar). Column charts trigger over the whole slot; works on tap; closes on tap elsewhere, scroll and Escape. Category and money-flow segments add the share with its denominator.
+- The two native titles on insight card text use the Radix tooltip (`insights/text-tip.tsx`), reachable by keyboard and tap.
+- `tooltip` strings removed from the weekday and volatility data in `insights.ts` (the projection one is still used).
+- ECharts hover band: the assistant bars were fully hidden and the income-vs-expenses and forecast charts were washed out, because the band was drawn above the series. `shadowPointer()` in `chart-theme.ts` (`z: 1`) is now used by all three. Bar pixel colours are identical before and during hover.
+- Assistant bar charts: the average line is drawn behind the bars (client approved; it stays above the hover band), the value label has an outline in the card colour and is shifted left where it would cover the "avg" label (narrow charts).
+- Follow-ups on PR 59: legend swatches of two-series and stacked assistant bar charts match their bars (they showed ECharts default colours); an open chart tooltip follows new data and closes with its mark; it stays inside short viewports when flipped below; tooltip radius is 8px (§7.15), in ECharts too.
 
 ---
 

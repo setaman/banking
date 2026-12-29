@@ -2,6 +2,10 @@
 
 import { useId } from "react";
 
+import {
+  useChartTooltip,
+  type ChartTooltipContent,
+} from "@/components/charts/chart-tooltip";
 import { Panel } from "@/components/shared/panel";
 import { useMeasuredSize } from "@/components/charts/use-measured-size";
 import { formatCurrency, formatPercent } from "@/lib/format";
@@ -53,6 +57,8 @@ interface FlowNode {
   readonly amount: number;
   readonly color: string;
   readonly saved: boolean;
+  /** Share of spending in percent; unused for Saved (share of income). */
+  readonly percent: number;
   h: number;
   y: number;
 }
@@ -71,12 +77,14 @@ function FlowSvg({
   height,
 }: FlowSvgProps): React.JSX.Element {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const { activeKey, bind, tooltip } = useChartTooltip();
   const nodes: FlowNode[] = groups.map((g) => ({
     key: g.key,
     name: g.label,
     amount: g.amount,
     color: categoryColorVar(g.label),
     saved: false,
+    percent: g.percent,
     h: 0,
     y: 0,
   }));
@@ -87,6 +95,7 @@ function FlowSvg({
       amount: saved,
       color: "var(--bk-primary)",
       saved: true,
+      percent: 0,
       h: 0,
       y: 0,
     });
@@ -135,6 +144,26 @@ function FlowSvg({
         ? (saved / income) * 100
         : null;
 
+  const tipFor = (n: FlowNode): ChartTooltipContent => {
+    const share = n.saved ? savedPct : n.percent;
+    return {
+      title: n.name,
+      rows: [
+        { label: "Amount", value: formatCurrency(n.amount), color: n.color },
+        ...(share !== null
+          ? [
+              {
+                label: n.saved ? "Share of income" : "Share of spending",
+                value: n.saved ? formatPercent(share) : `${share} %`,
+              },
+            ]
+          : []),
+      ],
+    };
+  };
+  const mark = (n: FlowNode): string =>
+    cn("bk-flow-mark", n.key === activeKey && "is-active");
+
   const srcTops: number[] = [];
   {
     let acc = leftY;
@@ -144,83 +173,120 @@ function FlowSvg({
     }
   }
   return (
-    <svg
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
-      focusable="false"
-      aria-hidden="true"
-    >
-      <defs>
-        {hasIncome
-          ? nodes.map((n, i) => (
-              <linearGradient
-                key={n.key}
-                id={`${uid}-g${i}`}
-                x1={lx + NODE_W}
-                y1={0}
-                x2={rx}
-                y2={0}
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop
-                  offset="0%"
-                  className="bk-flow-from"
-                  style={{ stopColor: n.color }}
+    <>
+      <svg
+        width={width}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
+        focusable="false"
+        aria-hidden="true"
+      >
+        <defs>
+          {hasIncome
+            ? nodes.map((n, i) => (
+                <linearGradient
+                  key={n.key}
+                  id={`${uid}-g${i}`}
+                  x1={lx + NODE_W}
+                  y1={0}
+                  x2={rx}
+                  y2={0}
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop
+                    offset="0%"
+                    className="bk-flow-from"
+                    style={{ stopColor: n.color }}
+                  />
+                  <stop
+                    offset="100%"
+                    className="bk-flow-to"
+                    style={{ stopColor: n.color }}
+                  />
+                </linearGradient>
+              ))
+            : null}
+        </defs>
+        {hasIncome ? (
+          <rect
+            x={lx}
+            y={leftY}
+            width={NODE_W}
+            height={leftH}
+            rx={4}
+            className="bk-flow-bar-income"
+          />
+        ) : null}
+        {hasIncome ? (
+          <g className="bk-flow-ribbons">
+            {nodes.map((n, i) => {
+              const y0 = srcTops[i];
+              const y1 = y0 + n.amount * srcK;
+              const d =
+                `M${lx + NODE_W},${y0} C${midX},${y0} ${midX},${n.y} ${rx},${n.y}` +
+                ` L${rx},${n.y + n.h} C${midX},${n.y + n.h} ${midX},${y1} ${lx + NODE_W},${y1} Z`;
+              return (
+                <path
+                  key={n.key}
+                  d={d}
+                  fill={`url(#${uid}-g${i})`}
+                  className={mark(n)}
+                  {...bind(n.key, tipFor(n))}
                 />
-                <stop
-                  offset="100%"
-                  className="bk-flow-to"
-                  style={{ stopColor: n.color }}
-                />
-              </linearGradient>
-            ))
-          : null}
-      </defs>
-      {hasIncome ? (
-        <rect
-          x={lx}
-          y={leftY}
-          width={NODE_W}
-          height={leftH}
-          rx={4}
-          className="bk-flow-bar-income"
-        />
-      ) : null}
-      {hasIncome ? (
-        <g className="bk-flow-ribbons">
-          {nodes.map((n, i) => {
-            const y0 = srcTops[i];
-            const y1 = y0 + n.amount * srcK;
-            const d =
-              `M${lx + NODE_W},${y0} C${midX},${y0} ${midX},${n.y} ${rx},${n.y}` +
-              ` L${rx},${n.y + n.h} C${midX},${n.y + n.h} ${midX},${y1} ${lx + NODE_W},${y1} Z`;
+              );
+            })}
+          </g>
+        ) : null}
+        {nodes.map((n) => (
+          <rect
+            key={n.key}
+            x={rx}
+            y={n.y}
+            width={NODE_W}
+            height={n.h}
+            rx={Math.min(3, n.h / 2)}
+            style={{ fill: n.color }}
+            className={mark(n)}
+            {...bind(n.key, tipFor(n))}
+          />
+        ))}
+        {nodes.map((n, i) => {
+          const base = labelPos[i];
+          if (n.saved) {
             return (
-              <path key={n.key} d={d} fill={`url(#${uid}-g${i})`}>
-                <title>{`${n.name} ${formatCurrency(n.amount)}`}</title>
-              </path>
+              <g key={n.key}>
+                <text x={textX} y={base} className="bk-flow-label-saved">
+                  Saved
+                </text>
+                <text
+                  x={width}
+                  y={base}
+                  textAnchor="end"
+                  className="bk-flow-label bk-flow-label-amount"
+                >
+                  {formatCurrency(n.amount)}
+                </text>
+                {savedPct !== null ? (
+                  <text
+                    x={width}
+                    y={base + 14}
+                    textAnchor="end"
+                    className="bk-flow-label"
+                  >
+                    {formatPercent(savedPct)} of income
+                  </text>
+                ) : null}
+              </g>
             );
-          })}
-        </g>
-      ) : null}
-      {nodes.map((n) => (
-        <rect
-          key={n.key}
-          x={rx}
-          y={n.y}
-          width={NODE_W}
-          height={n.h}
-          rx={Math.min(3, n.h / 2)}
-          style={{ fill: n.color }}
-        />
-      ))}
-      {nodes.map((n, i) => {
-        const base = labelPos[i];
-        if (n.saved) {
+          }
           return (
             <g key={n.key}>
-              <text x={textX} y={base} className="bk-flow-label-saved">
-                Saved
+              <text
+                x={textX}
+                y={base}
+                className="bk-flow-label bk-flow-label-name"
+              >
+                {fitName(n.name, labelW)}
               </text>
               <text
                 x={width}
@@ -230,60 +296,43 @@ function FlowSvg({
               >
                 {formatCurrency(n.amount)}
               </text>
-              {savedPct !== null ? (
-                <text
-                  x={width}
-                  y={base + 14}
-                  textAnchor="end"
-                  className="bk-flow-label"
-                >
-                  {formatPercent(savedPct)} of income
-                </text>
-              ) : null}
             </g>
           );
-        }
-        return (
-          <g key={n.key}>
+        })}
+        {hasIncome ? (
+          <g>
             <text
-              x={textX}
-              y={base}
-              className="bk-flow-label bk-flow-label-name"
+              x={lx - 8}
+              y={leftY + leftH / 2 - 2}
+              textAnchor="end"
+              className="bk-flow-label-left"
             >
-              {fitName(n.name, labelW)}
+              Income
             </text>
             <text
-              x={width}
-              y={base}
+              x={lx - 8}
+              y={leftY + leftH / 2 + 13}
               textAnchor="end"
-              className="bk-flow-label bk-flow-label-amount"
+              className="bk-flow-label-left-amount"
             >
-              {formatCurrency(n.amount)}
+              {formatCurrency(income)}
             </text>
           </g>
-        );
-      })}
-      {hasIncome ? (
-        <g>
-          <text
-            x={lx - 8}
-            y={leftY + leftH / 2 - 2}
-            textAnchor="end"
-            className="bk-flow-label-left"
-          >
-            Income
-          </text>
-          <text
-            x={lx - 8}
-            y={leftY + leftH / 2 + 13}
-            textAnchor="end"
-            className="bk-flow-label-left-amount"
-          >
-            {formatCurrency(income)}
-          </text>
-        </g>
-      ) : null}
-    </svg>
+        ) : null}
+        {nodes.map((n, i) => (
+          <rect
+            key={n.key}
+            x={rx + NODE_W}
+            y={labelPos[i] - 11}
+            width={width - rx - NODE_W}
+            height={LABEL_GAP + (n.saved ? SAVED_EXTRA : 0)}
+            className="bk-chart-hit"
+            {...bind(n.key, tipFor(n))}
+          />
+        ))}
+      </svg>
+      {tooltip}
+    </>
   );
 }
 

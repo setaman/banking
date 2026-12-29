@@ -9,6 +9,8 @@ import {
   type InsightGate,
 } from "@/lib/stats/insights";
 
+import { TextTip } from "./text-tip";
+
 const QUESTION = "How does your income split against the 50/30/20 rule?";
 
 interface BudgetSplitCardProps {
@@ -124,11 +126,12 @@ export function BudgetSplitCard({
               >
                 <Percent n={f.percent} />
               </div>
-              <div
-                className="bk-ins-split-vs"
-                title={`${formatCurrency(f.amount)} of ${d.deficitMode ? "spending" : "income"}`}
-              >
-                {vsText(f)}
+              <div className="bk-ins-split-vs">
+                <TextTip
+                  tip={`${formatCurrency(f.amount)} of ${d.deficitMode ? "spending" : "income"}`}
+                >
+                  {vsText(f)}
+                </TextTip>
               </div>
             </div>
           );

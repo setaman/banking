@@ -43,6 +43,10 @@
 }
 
 /* ---- Money flow (Sankey) ---- */
+.bk-flow-mark.is-active {
+  stroke: var(--bk-text);
+  stroke-width: 1;
+}
 .bk-flow-from {
   stop-opacity: var(--bk-flow-from-o);
 }
@@ -113,8 +117,6 @@
   display: flex;
   gap: 2px;
   height: 16px;
-  border-radius: 4px;
-  overflow: hidden;
 }
 .bk-flowbar-seg {
   height: 100%;

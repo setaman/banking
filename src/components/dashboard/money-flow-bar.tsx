@@ -1,6 +1,10 @@
+"use client";
+
+import { useChartTooltip } from "@/components/charts/chart-tooltip";
 import { categoryColorVar } from "@/lib/stats/category-colors";
 import type { CategoryGroup } from "@/lib/stats/category-groups";
 import { formatCurrency, formatPercent } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 interface MoneyFlowBarProps {
   readonly groups: readonly CategoryGroup[];
@@ -24,6 +28,9 @@ export function MoneyFlowBar({
 }: MoneyFlowBarProps): React.JSX.Element {
   const spentShare = income > 0 ? (spent / income) * 100 : null;
   const savedBand = saved > 0 ? saved : 0;
+  const { activeKey, bind, tooltip } = useChartTooltip();
+  const segment = (key: string): string =>
+    cn("bk-flowbar-seg bk-seg-hit", key === activeKey && "is-active");
   return (
     <div className="bk-flowbar-wrap">
       <div className="bk-flowbar-total">
@@ -34,8 +41,18 @@ export function MoneyFlowBar({
         {groups.map((g) => (
           <div
             key={g.key}
-            className="bk-flowbar-seg"
-            title={`${g.label} ${formatCurrency(g.amount)}`}
+            className={segment(g.key)}
+            {...bind(g.key, {
+              title: g.label,
+              rows: [
+                {
+                  label: "Amount",
+                  value: formatCurrency(g.amount),
+                  color: categoryColorVar(g.label),
+                },
+                { label: "Share of spending", value: `${g.percent} %` },
+              ],
+            })}
             style={{
               flex: `${g.amount} 0 0`,
               background: categoryColorVar(g.label),
@@ -44,8 +61,25 @@ export function MoneyFlowBar({
         ))}
         {savedBand > 0 ? (
           <div
-            className="bk-flowbar-seg"
-            title={`Saved ${formatCurrency(savedBand)}`}
+            className={segment("saved")}
+            {...bind("saved", {
+              title: "Saved",
+              rows: [
+                {
+                  label: "Amount",
+                  value: formatCurrency(savedBand),
+                  color: "var(--bk-primary)",
+                },
+                ...(savingsRate !== null
+                  ? [
+                      {
+                        label: "Share of income",
+                        value: formatPercent(savingsRate),
+                      },
+                    ]
+                  : []),
+              ],
+            })}
             style={{
               flex: `${savedBand} 0 0`,
               background: "var(--bk-primary)",
@@ -53,6 +87,7 @@ export function MoneyFlowBar({
           />
         ) : null}
       </div>
+      {tooltip}
       <div className="bk-flowbar-split">
         <div>
           <span className="bk-flowbar-k">Spent</span>

@@ -961,10 +961,15 @@ Replaced by the **tinted callout** (§7.36), negative tone: the whole box is tin
   backgroundColor: '--bk-floating',
   borderColor: '--bk-border',
   borderWidth: 1,
+  borderRadius: 8,
   textStyle: { fontFamily: 'DM Sans', fontSize: 12, color: '--bk-text' },
   padding: [8, 12],
 }
 ```
+
+Hand-drawn charts (SVG and HTML) show their values in the shared chart tooltip (`useChartTooltip`, `src/components/charts/chart-tooltip.tsx`), styled like the ECharts one. Never use a native title (`<title>` or `title=`). A column or day triggers over its whole slot; a tap opens the tooltip.
+
+The column hover band of ECharts charts comes from `shadowPointer()` in `chart-theme.ts`: it sits behind the marks, never over them.
 
 ### 8.5 Legend
 

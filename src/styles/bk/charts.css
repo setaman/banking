@@ -71,3 +71,89 @@
 .bk-legend[hidden] {
   display: none;
 }
+
+/* Tooltip of the hand-drawn charts (8.4): same look as the ECharts one. */
+.bk-chart-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: max-content;
+  max-width: 220px;
+  padding: var(--bk-sp-2) var(--bk-sp-3);
+  border: 1px solid var(--bk-border);
+  border-radius: var(--bk-r-sm);
+  background: var(--bk-floating);
+  font: 400 12px/1.5 var(--bk-font-body);
+  color: var(--bk-text);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.bk-chart-tip-title {
+  margin-bottom: var(--bk-sp-1);
+}
+.bk-chart-tip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--bk-sp-4);
+}
+.bk-chart-tip-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bk-chart-tip-marker {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.bk-chart-tip-note {
+  margin-top: var(--bk-sp-1);
+  color: var(--bk-chart-ink-secondary);
+}
+
+/* Column hit areas (the whole slot) and the hover band behind the marks. */
+.bk-chart-hit {
+  fill: transparent;
+}
+.bk-chart-band {
+  fill: var(--bk-panel-alt);
+  fill-opacity: 0.6;
+}
+
+/* Segments of a stacked bar: a taller hit area than the bar, rounded ends on
+   the outer segments (the bar cannot clip), and an inner ring when active. */
+.bk-seg-hit {
+  position: relative;
+}
+.bk-seg-hit::after {
+  content: "";
+  position: absolute;
+  inset: -8px -1px;
+}
+.bk-seg-hit:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.bk-seg-hit:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.bk-seg-hit:only-child {
+  border-radius: 4px;
+}
+.bk-seg-hit.is-active {
+  outline: 2px solid var(--bk-text);
+  outline-offset: -2px;
+}
+
+/* Native-title replacement on card text: looks like the text around it. */
+.bk-tiptext {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: help;
+}
