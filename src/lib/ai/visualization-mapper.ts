@@ -347,6 +347,8 @@ export function buildBarChartOption(
     type: "bar",
     stack: spec.stacked ? "total" : undefined,
     barMaxWidth: 24,
+    // Legend swatch. The data items below set their own bar colour.
+    itemStyle: { color },
     emphasis: { disabled: true },
     data: values.map((v, i) => ({
       value: v,

@@ -16,6 +16,7 @@ Client feedback: hand-drawn charts showed their data in the browser's native too
 - `tooltip` strings removed from the weekday and volatility data in `insights.ts` (the projection one is still used).
 - ECharts hover band: the assistant bars were fully hidden and the income-vs-expenses and forecast charts were washed out, because the band was drawn above the series. `shadowPointer()` in `chart-theme.ts` (`z: 1`) is now used by all three. Bar pixel colours are identical before and during hover.
 - Assistant bar charts: the average line is drawn behind the bars (client approved; it stays above the hover band), the value label has an outline in the card colour and is shifted left where it would cover the "avg" label (narrow charts).
+- Follow-ups on PR 59: legend swatches of two-series and stacked assistant bar charts match their bars (they showed ECharts default colours); an open chart tooltip follows new data and closes with its mark; it stays inside short viewports when flipped below; tooltip radius is 8px (§7.15), in ECharts too.
 
 ---
 

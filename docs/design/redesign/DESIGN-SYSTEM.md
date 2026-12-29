@@ -961,6 +961,7 @@ Replaced by the **tinted callout** (§7.36), negative tone: the whole box is tin
   backgroundColor: '--bk-floating',
   borderColor: '--bk-border',
   borderWidth: 1,
+  borderRadius: 8,
   textStyle: { fontFamily: 'DM Sans', fontSize: 12, color: '--bk-text' },
   padding: [8, 12],
 }

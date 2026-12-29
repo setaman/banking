@@ -27,6 +27,8 @@ export interface ChartTooltipContent {
 /** Handlers to spread onto a mark or its hit area. */
 export interface ChartTooltipTriggerProps {
   readonly "data-chart-tip": string;
+  /** The mark's current content, so an open tooltip can follow it. */
+  readonly "data-chart-tip-content": string;
   readonly onPointerEnter: (e: React.PointerEvent) => void;
   readonly onPointerMove: (e: React.PointerEvent) => void;
   readonly onPointerLeave: (e: React.PointerEvent) => void;
@@ -46,7 +48,8 @@ export interface ChartTooltipController {
 
 interface OpenTooltip {
   readonly key: string;
-  readonly content: ChartTooltipContent;
+  /** JSON of the content, as last read from the mark. */
+  readonly content: string;
   readonly x: number;
   readonly y: number;
 }
@@ -55,21 +58,27 @@ interface OpenTooltip {
 const OFFSET = 12;
 const EDGE = 8;
 
-/** Above the pointer, centred; flips below and clamps to stay in view. */
+/** Above the pointer, centred; flips below, and stays inside the viewport. */
 function TooltipBox({
   content,
   x,
   y,
-}: Omit<OpenTooltip, "key">): React.JSX.Element {
+}: {
+  readonly content: ChartTooltipContent;
+  readonly x: number;
+  readonly y: number;
+}): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const { offsetWidth: w, offsetHeight: h } = el;
-    const maxLeft = document.documentElement.clientWidth - w - EDGE;
+    const { clientWidth, clientHeight } = document.documentElement;
+    const maxLeft = clientWidth - w - EDGE;
     const above = y - h - OFFSET;
+    const below = Math.max(EDGE, Math.min(y + OFFSET, clientHeight - h - EDGE));
     el.style.left = `${Math.max(EDGE, Math.min(x - w / 2, maxLeft))}px`;
-    el.style.top = `${above >= EDGE ? above : y + OFFSET}px`;
+    el.style.top = `${above >= EDGE ? above : below}px`;
   });
   return (
     <div ref={ref} className="bk-chart-tip" role="tooltip">
@@ -116,11 +125,28 @@ export function useChartTooltip(): ChartTooltipController {
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.key === "Escape") close();
     };
+    // Follow the mark: show its new data, close when it goes. Watching the DOM
+    // also covers marks rendered below this component (MeasuredSvg, MiniSvg).
+    const marks = new MutationObserver(() => {
+      const content = document
+        .querySelector(`[data-chart-tip="${id}${openKey}"]`)
+        ?.getAttribute("data-chart-tip-content");
+      setOpen((prev) => {
+        if (!prev || !content) return null;
+        return content === prev.content ? prev : { ...prev, content };
+      });
+    });
+    marks.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ["data-chart-tip", "data-chart-tip-content"],
+    });
     window.addEventListener("scroll", close, true);
     window.addEventListener("resize", close);
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("keydown", onKeyDown);
     return () => {
+      marks.disconnect();
       window.removeEventListener("scroll", close, true);
       window.removeEventListener("resize", close);
       document.removeEventListener("pointerdown", onPointerDown, true);
@@ -130,14 +156,16 @@ export function useChartTooltip(): ChartTooltipController {
 
   const bind = useCallback(
     (key: string, content: ChartTooltipContent): ChartTooltipTriggerProps => {
+      const json = JSON.stringify(content);
       const show = (e: React.MouseEvent): void =>
-        setOpen({ key, content, x: e.clientX, y: e.clientY });
+        setOpen({ key, content: json, x: e.clientX, y: e.clientY });
       // Touch pointers enter and leave around every tap: they use onClick only.
       const hover = (e: React.PointerEvent): void => {
         if (e.pointerType !== "touch") show(e);
       };
       return {
         "data-chart-tip": `${id}${key}`,
+        "data-chart-tip-content": json,
         onPointerEnter: hover,
         onPointerMove: hover,
         onPointerLeave: (e) => {
@@ -154,7 +182,11 @@ export function useChartTooltip(): ChartTooltipController {
     bind,
     tooltip: open
       ? createPortal(
-          <TooltipBox content={open.content} x={open.x} y={open.y} />,
+          <TooltipBox
+            content={JSON.parse(open.content) as ChartTooltipContent}
+            x={open.x}
+            y={open.y}
+          />,
           document.body
         )
       : null,

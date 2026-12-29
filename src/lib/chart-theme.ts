@@ -258,6 +258,7 @@ export function tooltipStyle(palette: ChartPalette): Record<string, unknown> {
     backgroundColor: palette.floating,
     borderColor: palette.border,
     borderWidth: 1,
+    borderRadius: 8,
     padding: [8, 12],
     textStyle: {
       fontFamily: FONT_FAMILY,
