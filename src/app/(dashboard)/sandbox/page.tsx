@@ -26,6 +26,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSync } from "@/contexts/sync-context";
 import { useScenarios } from "@/hooks/use-scenarios";
 import type { UnifiedTransaction } from "@/lib/banking/types";
 import { formatDate } from "@/lib/format";
@@ -101,9 +102,11 @@ function SandboxSkeleton(): React.JSX.Element {
 export default function SandboxPage(): React.JSX.Element {
   const [transactions, setTransactions] = useState<UnifiedTransaction[]>([]);
   const [totalBalance, setTotalBalance] = useState(0);
-  const [loading, setLoading] = useState(true);
+  // True once data is on screen; a failed reload then keeps it there.
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const { dataVersion } = useSync();
   // The open editor belongs to one scenario; a different scenario starts with
   // its first rule open (the default below).
   const [expanded, setExpanded] = useState<{
@@ -128,7 +131,6 @@ export default function SandboxPage(): React.JSX.Element {
     let cancelled = false;
     async function loadData(): Promise<void> {
       try {
-        setLoading(true);
         setError(null);
         const [txData, balanceData] = await Promise.all([
           getTransactions(undefined, { excludeInternal: true }),
@@ -137,19 +139,18 @@ export default function SandboxPage(): React.JSX.Element {
         if (cancelled) return;
         setTransactions(txData);
         setTotalBalance(balanceData);
+        setLoaded(true);
       } catch (err) {
         if (cancelled) return;
         console.error("Failed to load sandbox data:", err);
         setError(err instanceof Error ? err.message : "Failed to load data");
-      } finally {
-        if (!cancelled) setLoading(false);
       }
     }
     void loadData();
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, dataVersion]);
 
   const today = todayIso();
   const completeMonths = useMemo(
@@ -240,11 +241,11 @@ export default function SandboxPage(): React.JSX.Element {
     });
   };
 
-  if (loading && transactions.length === 0 && !error) {
+  if (!loaded && !error) {
     return <SandboxSkeleton />;
   }
 
-  if (error) {
+  if (!loaded && error) {
     return (
       <div className="bk-sbx">
         <PageHeader title="Sandbox" description={DESCRIPTION} />

@@ -26,6 +26,7 @@ import {
   NoTransactionsYet,
   TransactionTable,
 } from "@/components/transactions/transaction-table";
+import { useSync } from "@/contexts/sync-context";
 import { computeTransactionSummary } from "@/lib/stats/transaction-summary";
 import type { UnifiedTransaction, UnifiedAccount } from "@/lib/banking/types";
 
@@ -66,7 +67,8 @@ function matchesFilter(tx: UnifiedTransaction, f: TxFilterState): boolean {
 }
 
 /**
- * Transactions page body: loads all transactions and accounts once, then
+ * Transactions page body: loads all transactions and accounts (again after a
+ * sync, keeping the old rows until the new ones are there), then
  * filters, sorts and paginates them client-side.
  *
  * Filter, sort and page state lives in the URL query string (`search`,
@@ -84,6 +86,7 @@ function TransactionsPageContent(): React.JSX.Element {
   const [transactions, setTransactions] = useState<UnifiedTransaction[]>([]);
   const [accounts, setAccounts] = useState<UnifiedAccount[]>([]);
   const [loading, setLoading] = useState(true);
+  const { dataVersion } = useSync();
 
   const {
     filter,
@@ -115,23 +118,27 @@ function TransactionsPageContent(): React.JSX.Element {
   );
 
   useEffect(() => {
+    let cancelled = false;
     async function loadData(): Promise<void> {
       try {
-        setLoading(true);
         const [txData, accountData] = await Promise.all([
           getTransactions(),
           getAccounts(),
         ]);
+        if (cancelled) return;
         setTransactions(txData);
         setAccounts(accountData);
       } catch (error) {
         console.error("Failed to load transactions:", error);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
     void loadData();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [dataVersion]);
 
   const accountNames = useMemo(
     () => new Map(accounts.map((acc) => [acc.id, acc.name] as const)),

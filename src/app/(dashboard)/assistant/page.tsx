@@ -49,6 +49,7 @@ import {
   useChatPersistence,
 } from "@/hooks/use-chat-persistence";
 import { RECENT_ASSISTANT_MESSAGES_WITH_TOOLS } from "@/components/assistant/history-limits";
+import { useSync } from "@/contexts/sync-context";
 import {
   collectFirstSeen,
   mergeMessageMetadata,
@@ -179,6 +180,8 @@ export default function AssistantPage(): React.JSX.Element {
   const [pageStatus, setPageStatus] = useState<PageStatus>("loading");
   const [showRing, setShowRing] = useState(false);
   const [profiles, setProfiles] = useState<AiProfileStatus[]>([]);
+  const { dataVersion } = useSync();
+  const [mountDataVersion] = useState(dataVersion);
 
   const [input, setInput] = useState("");
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
@@ -257,8 +260,8 @@ export default function AssistantPage(): React.JSX.Element {
   }, [hasHydrated, restoredMessages, setMessages]);
 
   // ---------------------------------------------------------------------------
-  // Load AI config status + transaction count once on mount to decide the
-  // page-level state priority: not-configured -> no-data -> conversation.
+  // Load AI config status + transaction count on mount and after a sync to
+  // decide the page-level state: not-configured -> no-data -> conversation.
   // ---------------------------------------------------------------------------
   useEffect(() => {
     let cancelled = false;
@@ -284,7 +287,12 @@ export default function AssistantPage(): React.JSX.Element {
         setPageStatus("ready");
       } catch (err) {
         console.error("Failed to load assistant page context:", err);
-        if (!cancelled) setPageStatus("not-configured");
+        // A failed reload keeps the page (and the conversation) as it is.
+        if (!cancelled) {
+          setPageStatus((prev) =>
+            prev === "loading" ? "not-configured" : prev
+          );
+        }
       }
     }
 
@@ -292,7 +300,7 @@ export default function AssistantPage(): React.JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [dataVersion]);
 
   // The thread shows nothing for the first 300 ms, then a centred ring.
   useEffect(() => {
@@ -316,11 +324,12 @@ export default function AssistantPage(): React.JSX.Element {
   }, []);
 
   // Focus the composer once the conversation surface becomes available.
+  // Not when a sync made it available: focus then stays with the sync button.
   useEffect(() => {
-    if (pageStatus === "ready") {
+    if (pageStatus === "ready" && dataVersion === mountDataVersion) {
       inputRef.current?.focus();
     }
-  }, [pageStatus]);
+  }, [pageStatus, dataVersion, mountDataVersion]);
 
   // Focus returns to the composer when an answer completes or is stopped:
   // while busy the textarea is disabled, which blurs it.

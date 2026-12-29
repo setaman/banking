@@ -17,6 +17,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { InsightCard } from "@/components/shared/insight-card";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
+import { useSync } from "@/contexts/sync-context";
 import type { InsightsData } from "@/lib/stats/insights";
 
 /** Loading skeleton in the page's own grid (spec 7.23, 9.2). */
@@ -90,6 +91,7 @@ export default function InsightsPage(): React.JSX.Element {
   const [insights, setInsights] = useState<InsightsData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const { dataVersion } = useSync();
 
   useEffect(() => {
     let cancelled = false;
@@ -107,7 +109,7 @@ export default function InsightsPage(): React.JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, [attempt]);
+  }, [attempt, dataVersion]);
 
   if (!insights && !error) return <InsightsSkeleton />;
 

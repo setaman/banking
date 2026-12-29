@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { Callout } from "@/components/shared/callout";
 import { CookieHelp } from "@/components/shared/cookie-help";
@@ -23,6 +24,12 @@ import { getSyncErrorInfo } from "@/lib/banking/sync-error-map";
 interface SyncDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+}
+
+/** Toast text after a successful sync. */
+function describeNewTransactions(count: number): string {
+  if (count === 0) return "No new transactions";
+  return `${count} new ${count === 1 ? "transaction" : "transactions"}`;
 }
 
 /**
@@ -68,7 +75,13 @@ export function SyncDialog({
     }
     // Partial: some accounts synced, so refresh the data but keep the dialog
     // open to show the per-account errors.
-    if (result.status === "success") onOpenChange(false);
+    if (result.status === "success") {
+      onOpenChange(false);
+      toast.success("Accounts synced", {
+        description: describeNewTransactions(result.newTransactions),
+      });
+    }
+    // Server pages (Sync history). Client pages reload on `dataVersion`.
     if (result.status !== "error") router.refresh();
   };
 

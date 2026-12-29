@@ -26,6 +26,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSync } from "@/contexts/sync-context";
 import { useDateRange, type DateRangePreset } from "@/hooks/use-date-range";
 import type { UnifiedAccount } from "@/lib/banking/types";
 
@@ -92,21 +93,29 @@ export default function Home(): React.JSX.Element {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const requestSeqRef = useRef(0);
+  const { dataVersion } = useSync();
+  // The range "All time" turned into, and the data version it was read from.
+  const allTimeSpanRef = useRef<{ key: string; version: number } | null>(null);
 
   const startDate = format(range.from, "yyyy-MM-dd");
   const endDate = format(range.to, "yyyy-MM-dd");
 
   useEffect(() => {
+    let cancelled = false;
     async function fetchAccounts(): Promise<void> {
       try {
-        setAccounts(await getAccounts());
+        const next = await getAccounts();
+        if (!cancelled) setAccounts(next);
       } catch (err) {
         // Not critical: the account menu then lists only "All accounts".
         console.error("Failed to fetch accounts:", err);
       }
     }
     void fetchAccounts();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [dataVersion]);
 
   const fetchData = useCallback(async (): Promise<void> => {
     // Race guard: a newer request makes this one's result stale.
@@ -115,7 +124,12 @@ export default function Home(): React.JSX.Element {
       setLoading(true);
       setError(null);
 
-      const isAllTime = preset === "allTime";
+      // A sync can add bookings outside the adopted span: read it again.
+      const span = allTimeSpanRef.current;
+      const isAllTime =
+        preset === "allTime" ||
+        (span?.key === `${startDate}|${endDate}` &&
+          span.version !== dataVersion);
       const filters = {
         ...(isAllTime ? {} : { startDate, endDate }),
         ...(selectedAccountId !== "all" && { accountId: selectedAccountId }),
@@ -135,13 +149,13 @@ export default function Home(): React.JSX.Element {
           .map((t) => new Date(t.bookingDate).getTime())
           .filter((n) => !Number.isNaN(n));
         if (times.length > 0) {
-          setCustomRange(
-            {
-              from: new Date(Math.min(...times)),
-              to: new Date(Math.max(...times)),
-            },
-            false
-          );
+          const from = new Date(Math.min(...times));
+          const to = new Date(Math.max(...times));
+          allTimeSpanRef.current = {
+            key: `${format(from, "yyyy-MM-dd")}|${format(to, "yyyy-MM-dd")}`,
+            version: dataVersion,
+          };
+          setCustomRange({ from, to }, false);
         }
       }
 
@@ -153,7 +167,14 @@ export default function Home(): React.JSX.Element {
     } finally {
       if (seq === requestSeqRef.current) setLoading(false);
     }
-  }, [preset, startDate, endDate, selectedAccountId, setCustomRange]);
+  }, [
+    preset,
+    startDate,
+    endDate,
+    selectedAccountId,
+    setCustomRange,
+    dataVersion,
+  ]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: effect syncs local state on mount or dependency change
