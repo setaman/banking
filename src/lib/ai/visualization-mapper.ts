@@ -312,7 +312,7 @@ function legendFor(
 export function buildBarChartOption(
   spec: BarChartSpec,
   palette: ChartPalette,
-  _size: MeasuredSize,
+  size: MeasuredSize,
   analysis: BarAnalysis = analyseBarSpec(spec)
 ): EChartsOption {
   const labels = spec.data.map((d) => d.label);
@@ -325,6 +325,14 @@ export function buildBarChartOption(
     ...(spec.stacked ? stackedTotals : allValues),
     ...(average ? [average.value] : []),
   ];
+
+  const gridLeft = 30;
+  const gridRight = average ? 30 : 16;
+  const slot = (size.width - gridLeft - gridRight) / spec.data.length;
+  // The value label is centred on its column: shift it left where it would
+  // leave the plot and cover the "avg" label (about 6px a glyph).
+  const labelShift = (text: string, i: number): number =>
+    Math.min(0, slot * (spec.data.length - i - 0.5) - text.length * 3);
 
   const round = spec.stacked ? 0 : 3;
   const softOf = (color: string): string =>
@@ -353,10 +361,14 @@ export function buildBarChartOption(
               show: true,
               position: v >= 0 ? "top" : "bottom",
               formatter: formatEur(v),
+              offset: [labelShift(formatEur(v), i), 0],
               color: palette.text,
               fontSize: 11,
               fontWeight: 500,
               fontFamily: FONT_FAMILY,
+              // Outline in the card colour: the average line may pass behind.
+              textBorderColor: palette.chrome.surface,
+              textBorderWidth: 4,
             }
           : { show: false },
     })),
@@ -364,6 +376,10 @@ export function buildBarChartOption(
       primary && average
         ? {
             silent: true,
+            // Behind the bars and their labels (z 2). z2 keeps it above the
+            // hover band, which shares z 1.
+            z: 1,
+            z2: 1,
             symbol: "none",
             animation: false,
             lineStyle: { color: palette.text, width: 1.5, type: [4, 3] },
@@ -405,8 +421,8 @@ export function buildBarChartOption(
     animation: false,
     textStyle: { fontFamily: FONT_FAMILY, fontSize: 11 },
     grid: {
-      left: 30,
-      right: average ? 30 : 16,
+      left: gridLeft,
+      right: gridRight,
       top: 20,
       bottom: hasSeries2 ? 44 : 22,
       containLabel: false,

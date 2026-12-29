@@ -3,7 +3,7 @@
 **Current Phase:** Vivid redesign implemented; PR #46 approved by the client and merged to main
 **Current Sprint:** redesign (direction B "Vivid")
 **Last Session:** 2026-12-29
-**Branch:** `claude/great-mayer-ntsspt` (chart tooltips, pushed, no PR yet); redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
+**Branch:** `claude/great-mayer-ntsspt` (chart tooltips, PR open, not merged); redesign PR setaman/banking#46 was merged to main on 2026-12-05 at the client's request
 
 ---
 
@@ -15,7 +15,7 @@ Client feedback: hand-drawn charts showed their data in the browser's native too
 - The two native titles on insight card text use the Radix tooltip (`insights/text-tip.tsx`), reachable by keyboard and tap.
 - `tooltip` strings removed from the weekday and volatility data in `insights.ts` (the projection one is still used).
 - ECharts hover band: the assistant bars were fully hidden and the income-vs-expenses and forecast charts were washed out, because the band was drawn above the series. `shadowPointer()` in `chart-theme.ts` (`z: 1`) is now used by all three. Bar pixel colours are identical before and during hover.
-- Open, not changed: in assistant bar charts the average line (`markLine`, z 5) crosses the value label when the two are close.
+- Assistant bar charts: the average line is drawn behind the bars (client approved; it stays above the hover band), the value label has an outline in the card colour and is shifted left where it would cover the "avg" label (narrow charts).
 
 ---
 
